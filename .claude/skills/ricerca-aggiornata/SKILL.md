@@ -1,11 +1,24 @@
 ---
 name: ricerca-aggiornata
-description: "Usala prima di rispondere a memoria su cose che cambiano (prodotti, hardware, versioni, prezzi, limiti, servizi, notizie, API di IA): Context7, Parallel Search, WebSearch, fonti con data."
+description: "Usala all'inizio di un lavoro nuovo su Claude (hook, skill, regole, pagine, plugin: novità e guide di oggi) e prima di parlare a memoria di cose che cambiano: prodotti, prezzi, versioni, API di IA."
 ---
 
 # Ricerca aggiornata
 
 Mai a memoria su cose che cambiano: la memoria di Claude ha una data, i servizi no.
+
+## Lavori su Claude
+Quando: all'inizio di un lavoro nuovo che tocca Claude stesso (regole, hook, skill, impostazioni, plugin, pagine, connettori, API, modo di lavorare delle chat), o quando una sua funzione non fa ciò che mi aspetto. Una volta per lavoro; mai per una correzione piccola.
+**Una cerca per tutte** (Mario 27/12): Claude cambia ogni settimana; ogni lunedì la Casa del Kit legge tutto ciò che è uscito e dà un voto a ciò che ci riguarda. Le altre chat partono da quella lista.
+1. `python3 -I tools/novita-claude.py <2-4 parole in inglese>` (es. `stop hook timeout`; parole generiche, mai nomi del progetto): i voti già dati, ciò che è uscito dopo l'ultimo giro, i pezzi giusti delle guide di oggi. Tema mai valutato: guarda da solo gli ultimi 45 giorni. Poco o niente: altre parole, `--tutto`, `--giorni 120`.
+2. Apro la sezione ufficiale che parla del lavoro e la leggo intera (l'indirizzo con `.md` prima del `#` dà il solo testo): mai fermarsi al titolo.
+3. Mi chiedo: Claude adesso lo fa già da solo? Allora tolgo il nostro pezzo invece di aggiungerne uno. C'è una strada nuova più semplice? La guida dice il contrario di una nostra regola?
+4. Nel file del lavoro: cosa ho letto, con data e versione. A Mario, nel parere, una riga: cosa c'è di nuovo e se conviene. Una funzione nuova che cambia il suo modo di lavorare la propongo, non la accendo.
+5. Appena uscita: prima si prova nella Casa del Kit o in una chat di prova, poi nei progetti (una funzione dei controlli è uscita il 18/12/2026 ed è stata tolta il 21/12). Un progetto ne trova una utile che nella lista manca: la manda alla Casa del Kit (skill `chat-parallela` «Proposta per il kit»).
+- Le frasi pronte delle pagine «Prompting Claude …» valgono per chi usa l'API (lo dicono loro): nel kit non si copiano, servono a capire come si comporta il modello di oggi.
+
+### Il giro del lunedì (solo Casa del Kit)
+Lo ricorda l'avvio, con la pagella. `python3 -I tools/novita-claude.py --giro`: novità, versioni, sezioni cambiate delle guide, articoli sui metodi, tutto dall'ultimo giro. Apro ciò che ci riguarda e guardo nel kit i punti che tocca; una riga col voto e il perché in `docs/novita-claude.md`; poi `--segna`, commit e push: la lista vale subito in tutti i progetti. A Mario una riga: quante, e la più utile. Le «da provare» gliele propongo una alla volta.
 
 ## Quale strumento
 1. **Manuali di librerie, framework, SDK, CLI** → Context7 (MCP `context7`): prima `resolve-library-id`, poi `query-docs`. Risponde «Monthly quota exceeded» (senza chiave la quota del mese finisce: 14/12): niente secondo tentativo, Parallel Search sul sito ufficiale della documentazione, e lo dico.

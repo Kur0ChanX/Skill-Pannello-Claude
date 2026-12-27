@@ -10,6 +10,7 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
 1. Forma: gli STESSI controlli dello Stop, coi moduli veri (tools/prevolo.py con domande-chiare e lingua-check: 📌,
    scelte, sigle, link, scelte al posto di Mario, domanda ripetuta…), più il consiglio (serve alla riga). Forma
    sbagliata: dice cosa correggere, esce 1, NON prende il numero e non scrive niente. `--guarda`: solo questo.
+   Niente in **grassetto** fuori dalla riga «DOMANDA»: un AVVISO, non un rifiuto (C24-yj).
 2. Forma giusta: prende il numero con tools/numero-scheda.py (lo scrive in docs/misure/numeri-scheda/), scrive in cima
    a «## 0. Aspetta Mario» di docs/DA-FARE.md la riga
    «- <oggi> · [🛑 · ][❗ · ]<segno giallo> <Nome> <numero> · 📮 B<n> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
@@ -99,6 +100,13 @@ def domanda_in_breve(blocco):
             frase = re.split(r'(?<=[.!?])\s', pulito(m.group(1)), maxsplit=1)[0].rstrip('.')
             return frase[:120]
     return ''
+
+
+def senza_grassetto(blocco):
+    """C24-yj (Mario 25/12: «sottolineandomi le parti più importanti»): l'avviso se fuori dalla riga «DOMANDA» niente è in grassetto."""
+    if any(re.search(r'\*\*[^*\n]+\*\*', r) for r in blocco.split('\n') if not PAROLA.search(r)):
+        return ''
+    return 'AVVISO: niente in **grassetto**: evidenzia le parole che decidono (almeno la risposta di ogni scelta) e rilancia, il numero resta lo stesso.'
 
 
 def con_numero(blocco, n, decisiva, dc):
@@ -223,6 +231,9 @@ def main():
         print('\n'.join(problemi[:12]))
         print('domanda.py: forma da correggere · nessun numero preso, niente scritto')
         return 1
+    avviso = senza_grassetto(blocco)
+    if avviso:
+        print(avviso)
     if arg.guarda:
         print(f'domanda.py: forma giusta ({", ".join(CONTROLLI)} e consiglio) · niente numero, niente scritto (--guarda)')
         return 0

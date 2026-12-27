@@ -122,6 +122,11 @@ with tempfile.TemporaryDirectory() as tmp:
 
     uscita = avvio()
     controlla("CHAT NUOVA" not in uscita and "MESSAGGI DOPO" not in uscita, "senza tabella «Catene»: niente riga CHAT NUOVA")
+    controlla("Avvio lento" not in uscita, "avvio veloce: nessuna riga coi secondi")
+    env["AVVIO_TEMPO_DETTO"] = "0"  # C30 (27/12): due riavvii da 44 e 41 secondi, sotto i 45 di prima: non si sapeva quale parte
+    lento = avvio()
+    controlla("Avvio lento (" in lento and "ramo " in lento and "scorte " in lento, "avvio oltre il tempo detto: dice i secondi di ogni parte")
+    del env["AVVIO_TEMPO_DETTO"]
     testa_chi = ("# Chi fa cosa\n\n## Catene\n| Catena | Forma | Segni | Numero | Sessione | Chiusa il |\n|---|---|---|---|---|---|\n"
                  "| Principale | cerchi | 🟢 🟡 🔴 ⚫ | 5 | `session_{}` | — |\n\n## Lavori\n")
     scrivi("docs/CHI-FA-COSA.md", testa_chi.format("01ALTRASESS00"))
@@ -539,6 +544,15 @@ with tempfile.TemporaryDirectory() as tmp:
               "T5 P2: prima volta nella settimana → la riga")
     controlla(giro("2026-12-19") == "" and giro("2026-12-20") == "", "T5 P2: stessa settimana ISO (sab, dom) → niente")
     controlla(giro("2026-12-21").startswith("📊 Pagella") and giro("2026-12-27") == "", "T5 P2: lunedì dopo → di nuovo, una volta")
+    os.makedirs(os.path.join(tmp, "docs"))
+    lista = os.path.join(tmp, "docs", "novita-claude.md")
+    open(lista, "w").close()
+    r = giro("2026-12-28")
+    controlla(r.startswith("📊 Pagella") and "novita-claude.py --giro" in r and "--segna" in r and giro("2026-12-29") == "",
+              "C31: nella Casa del Kit (c'è docs/novita-claude.md) la riga ricorda anche il giro delle novità, una volta: " + repr(r))
+    os.remove(lista)
+    controlla("--giro" not in giro("2027-01-04"), "C31: in un altro progetto niente giro, lo fa la Casa del Kit per tutti")
+    os.rmdir(os.path.join(tmp, "docs"))
     stato = subprocess.run(["git", "-C", tmp, "status", "--short", "--untracked-files=all"], capture_output=True, text=True).stdout
     dentro = os.listdir(os.path.join(tmp, ".git"))
     controlla(stato.strip() == "?? tools/registro.py" and getattr(av, "PAGELLA", "?") in dentro,

@@ -2,6 +2,8 @@
 Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 
 ## Da parte
+- 28/12/2026 00:10 · Una chat non si ferma più col lavoro in coda, e se l'avvio è lento dice quale parte
+- 28/12/2026 00:10 · Prima di un lavoro su Claude ogni chat parte dalle novità di oggi: una le legge per tutte, ogni lunedì
 
 ## Uscite
 - 27/12/2026 17:53 · URGENTE: Mario lo vuole subito (B512 = 1, 27/12): una cosa rimandata o programmata poteva sparire al riassunto · al riassunto non si perde ciò che è in coda, scritto o programmato, e la coda compare anche a computer appena riacceso
