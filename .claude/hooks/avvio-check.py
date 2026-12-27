@@ -984,11 +984,33 @@ def promesse_aperte(riavvio=False):
     return r.stdout.strip()
 
 
+def copia_del_piano():
+    """«39 aperte (…), copia delle HH:MM» dalla copia che richieste.py salva in .git; '' se non c'è."""
+    p = os.path.join(CWD or ".", ".git", "piano-lavoro.txt")
+    try:
+        with open(p, encoding="utf-8") as f:
+            testa = f.readline().strip().split(": ", 1)[-1]
+        quando = os.path.getmtime(p)
+    except (OSError, ValueError):
+        return ""
+    try:
+        from zoneinfo import ZoneInfo
+        ora = datetime.datetime.fromtimestamp(quando, ZoneInfo("Europe/Rome"))
+    except Exception:  # noqa: BLE001  (macchina senza fusi)
+        ora = datetime.datetime.fromtimestamp(quando)
+    return f"{testa}, copia delle {ora:%H:%M}" if testa else ""
+
+
 def piano_di_lavoro(mia, riavvio=False):
-    """C16 (Mario 22/12 «ti recuperi quelle che ancora non hai fatto»): la testa della coda delle sue richieste."""
+    """C16 (Mario 22/12 «ti recuperi quelle che ancora non hai fatto»): la testa della coda delle sue richieste.
+    B512 (27/12): a computer appena riacceso il calcolo andava in tempo scaduto: al riavvio si usa la copia salvata, negli
+    altri avvii solo se il calcolo fallisce."""
     script = os.path.join(CWD or ".", "tools", "richieste.py")
     if not os.path.isfile(script):
         return ""
+    copia = copia_del_piano()
+    if riavvio and copia:
+        return f"PIANO DI LAVORO (C16, skill `domande`): {copia}."
     try:
         import importlib.util
         s = importlib.util.spec_from_file_location("richieste", script)
@@ -997,7 +1019,8 @@ def piano_di_lavoro(mia, riavvio=False):
         blocco, senza = ri.conto(CWD or ".", True).split("\n"), ri.mancano(CWD or ".", mia or "")
         giro = [] if riavvio else ri.giro_manca(CWD or ".")
     except Exception as e:  # noqa: BLE001  un registro rotto non ferma l'avvio, ma si dice
-        return f"PIANO DI LAVORO (C16) non letto: {type(e).__name__}: lancia python3 -I tools/richieste.py piano."
+        return (f"PIANO DI LAVORO (C16) non letto: {type(e).__name__}: " + (f"intanto {copia}. " if copia else "")
+                + "Lancia python3 -I tools/richieste.py piano.")
     if not blocco[0] and not senza and not giro:
         return ""
     coda = "" if riavvio or len(blocco) < 2 else " " + " | ".join(r[:140] for r in blocco[1:4]) + ". Riparti dalla 1"

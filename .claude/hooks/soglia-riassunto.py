@@ -70,15 +70,17 @@ SOGLIA = RIASSUNTO_A + 25000  # 25k dopo il riassunto atteso
 
 T_DOPO = ("RIASSUNTO FATTO: si continua qui. Leggi il PONTE DEL RIASSUNTO qui accanto (parti A e B) e riprendi dal punto "
           "in cui eri. Se il ponte non c'è: python3 -I .claude/hooks/ponte-riassunto.py dopo --a-mano")
-T_P1 = ("📝 {ctx}k (riassunto, 1° avviso): da ora, PRIMA di chiudere ogni turno: nel file del lavoro il punto esatto e il "
-        "prossimo passo (2-3 righe), commit e push di quel file e dei pezzi finiti (il lavoro a metà lo salva la scorta). "
+T_P1 = ("📝 {ctx}k (riassunto, 1° avviso): da ora, PRIMA di chiudere ogni turno: nel file del lavoro il punto esatto, il "
+        "prossimo passo e ciò che hai rimandato (2-3 righe), commit e push di quel file e dei pezzi finiti (il lavoro a metà lo salva la scorta). "
         "Nient'altro adesso.")
 T_P2 = ("⏳ {ctx}k (riassunto, 2° avviso): fra circa {fra}k token la chat si riassume da sola. ADESSO, in poche righe: "
         "1) nel file del lavoro (docs/lavori-in-corso/…): le decisioni col perché non ancora scritte, anche quelle solo "
         "pensate; le conclusioni degli aiutanti non ancora su file; i vincoli d'ordine del prossimo passo («prima X, poi Y»); "
-        "il punto esatto e il prossimo passo; aiutanti e comandi in sottofondo aperti e cosa aspetti da ognuno; 2) commit e "
+        "il punto esatto e il prossimo passo; aiutanti e comandi in sottofondo aperti e cosa aspetti da ognuno; ciò che hai rimandato a dopo il riassunto (chi "
+        "l'ha chiesto e cosa) e le sveglie ancora da suonare; 2) commit e "
         "push di quel file (solo lui: `git commit -m … -- <file>`) e dei pezzi finiti; un pezzo a metà resta alla scorta; "
-        "3) niente aiutanti nuovi né lavori lunghi nuovi fino al riassunto. Poi continua.")
+        "3) niente aiutanti nuovi né lavori lunghi nuovi fino al riassunto: se te ne chiedono uno, scrivilo in quel file e "
+        "fallo dopo. Poi continua.")
 T_OLTRE = ("📝 {ctx}k: il riassunto non è ancora partito (la finestra si legge solo alla ripartenza della macchina). Continua "
            "qui: partirà da solo più avanti. ADESSO nel file del lavoro il punto esatto e il prossimo passo, commit e push; mai una "
            "chat nuova per continuare.")

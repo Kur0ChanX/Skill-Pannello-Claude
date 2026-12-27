@@ -385,15 +385,35 @@ def voce(n, x):
             + (' · prima, come hai detto' if p == 0 else ' · urgente' if p == 1 and stato != 'rotta' else ' · dopo' if p == 3 else ''))
 
 
+COPIA = ('.git', 'piano-lavoro.txt')  # B512: a computer appena riacceso l'avvio usa questa, senza ricalcolare
+
+
+def salva_copia(progetto, testo):
+    """La testa del piano in .git, per l'avvio a freddo; mai un errore (senza cartella .git: niente copia)."""
+    dove = os.path.join(progetto, *COPIA)
+    try:
+        if testo:
+            with open(dove + '.tmp', 'w', encoding='utf-8') as f:
+                f.write('\n'.join(testo.split('\n')[:6]) + '\n')
+            os.replace(dove + '.tmp', dove)
+        elif os.path.exists(dove):
+            os.remove(dove)
+    except OSError:
+        pass
+
+
 def conto(progetto, intero=False):
     """Il blocco per Mario; '' se non c'è niente di aperto."""
     c = coda(progetto)
     if not c:
+        salva_copia(progetto, '')
         return ''
     quanti = ' · '.join(f'{n} {NOMI[s]}' for s in NOMI for n in [sum(x[4] == s for x in c)] if n)
     mostra = c if intero else c[:5]
     fuori = [f'{TI_DEVO}: {len(c)} aperte ({quanti})'] + [voce(n, x) for n, x in enumerate(mostra, 1)]
-    return '\n'.join(fuori + ([f'… e altre {len(c) - len(mostra)}'] if len(c) > len(mostra) else []))
+    testo = '\n'.join(fuori + ([f'… e altre {len(c) - len(mostra)}'] if len(c) > len(mostra) else []))
+    salva_copia(progetto, testo)
+    return testo
 
 
 def prossima(progetto, sessione):
