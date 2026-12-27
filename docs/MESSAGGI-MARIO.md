@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 22:45 · 01WTjqUtM4X1
-spero di aver consentito
-
 ## 2026-12-25 22:52 · 01WTjqUtM4X1
 sì, metti il link fisso alla pagina del kit
 
@@ -134,3 +131,6 @@ attenzione alla compattazione che si perda qualcosa in coda o scritto o programm
 
 ## 2026-12-27 18:52 · 01WTjqUtM4X1
 perché ti sei fermato.?
+
+## 2026-12-27 19:21 · 01WTjqUtM4X1
+ma non doveva prendere sempre il file aggiornato le sessioni senza installare sempre la versione nuova ogni volta?
