@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 22:55 · 01WTjqUtM4X1
-attenzione a domande con lo stesso numero  inventati qualcosa per evitare poi togli dalla radice le risposte tipo 21 22 23 24 o 31 31 33 34 ecc solo 123 e 4
-
 ## 2026-12-25 22:56 · 01WTjqUtM4X1
 chiedi aiuto aiutante opus 5.6
 
@@ -134,3 +131,9 @@ Cerca sempre le regole aggionate per migliorare il modo di lavorare su Claude
 
 ## 2026-12-27 19:53 · 01WTjqUtM4X1
 se le sessioni fanno qualche compito di claude ecc fagli cercare in moto accurato le nuove funzioni o aggiornamenti o metodi di claude appena usciti
+
+## 2026-12-27 20:23 · 01WTjqUtM4X1
+Ogni sessione, prima di un lavoro su Claude, cerca novità e guide ufficiali di quel giorno con un comando solo. È la tua richiesta di stasera.
+
+
+Cosa ne pensi di questa regola? Valutala. Lo si può migliorare, ottimizzare, modificare.
