@@ -60,6 +60,26 @@ MOMENTI = {n: None for n in (
     'PR e versioni', 'uscita del kit', 'arrivo nei progetti', 'pulizia dei rami')}
 
 
+SKILL = '.claude/skills/{}/SKILL.md'.format
+# Modo c: un numero detto a parole e quello del programma: (cosa, regola, come si legge, programma, come si legge, quanto in meno a parole)
+NUMERI = (
+    ('riassunto a tot mila', TESTI[1], r'si riassume da sola a ~(\d+)k', '.claude/riassunto.json', r'"riassunto_a": *(\d+)000\b', 0),
+    ('riassunto a tot mila, nella skill', SKILL('compattazione'), r'si riassume da sola a ~(\d+)k', '.claude/riassunto.json', r'"riassunto_a": *(\d+)000\b', 0),
+    ('giorni di una scorta', TESTI[1], r'quelle di oltre (\d+) giorni', 'tools/pulisci-scorte.py', r'^GIORNI = (\d+)', 0),
+    ('domande solo nominate', TESTI[1], r'altre (\d+) al massimo solo nominate', 'tools/riproponi.py', r'^def scegli\(.*posti=(\d+)', 1),
+    ('minuti di un turno', SKILL('domande'), r'Oltre (\d+) minuti lo ricorda', '.claude/hooks/turno-breve.py', r'^SOGLIA = (\d+)', 0),
+    ('ore di «ferma»', SKILL('domande'), r'«ferma» \((\d+) ore', '.claude/hooks/da-solo.py', r'^ORE_BASE = (\d+)', 0),
+    ('ore da solo', SKILL('domande'), r'a (\d+) ore o \d+ ripartenze', '.claude/hooks/da-solo.py', r'^ORE_MAX = (\d+)', 0),
+    ('ripartenze da solo', SKILL('domande'), r'a \d+ ore o (\d+) ripartenze', '.claude/hooks/da-solo.py', r'^MAX_GIRI = (\d+)', 0),
+    ('ore prima di riguardare una chat', SKILL('domande'), r'ogni (\d+) ore torna in testa', 'tools/richieste.py', r'^RIGUARDA_ORE = (\d+)', 0),
+    ('righe di «Aspettano te»', SKILL('domande'), r'fino a (\d+) righe in tutto', '.claude/hooks/avvio-check.py', r'^def aspettano_te\(.*quante=(\d+)', 0),
+    ('giorni fra due scremature', SKILL('domande'), r'`avvio-check\.py` dopo (\d+) giorni', '.claude/hooks/avvio-check.py', r'giorni < (\d+):', 0),
+    ('lettere di un titolo', SKILL('compattazione'), r'ferma oltre (\d+)', '.claude/hooks/titolo-forma.py', r'^TETTO_COSA = (\d+)', 0),
+    ('giorni del sì di Mario', SKILL('nuova-regola'), r'vale (\d+) giorni', 'tools/pubblica-kit.py', r'\.days > (\d+)', 0),
+    ('righe di cerca-regola', SKILL('nuova-regola'), r'al massimo (\d+)\)', 'tools/cerca-regola.py', r'^TETTO = (\d+)', 0),
+)
+
+
 class Mappa:
     def __init__(self):
         self.pezzi = {}         # (tipo, nome) → [(esito, controllo, dettaglio)]
@@ -366,6 +386,19 @@ def controlla_testi(m, radice):
                 m.esito(tipo, chiave, VERDE, 'la segue un programma', ', '.join(c_sono[:3]))
             else:
                 m.esito(tipo, chiave, PAROLE, 'solo Claude', riga.strip()[:90])
+
+
+def controlla_numeri(m, radice):
+    """Modo c: una regola a parole che contraddice il suo programma. Rosso se i due numeri sono diversi o se ne resta uno solo (frase
+    o costante cambiata: la coppia va rifatta). Spariti tutti e due: la regola non c'è più, niente da dire."""
+    for cosa, regola, detto, programma, vero, meno in NUMERI:
+        a, b = (re.search(forma, leggi(radice, nome) or '', re.M) for nome, forma in ((regola, detto), (programma, vero)))
+        if a and b:
+            uguali = int(a[1]) == int(b[1]) - meno
+            m.esito('numero', cosa, VERDE if uguali else ROSSO, 'regola e programma', '' if uguali else
+                    f'{regola} dice {a[1]}, {programma} usa {int(b[1]) - meno}')
+        elif a or b:
+            m.esito('numero', cosa, ROSSO, 'regola e programma', f'il numero non si trova più in {programma if a else regola}: rifai la coppia in NUMERI')
 
 
 def controlla_errori(m, radice, prove):
@@ -938,6 +971,7 @@ def main():
             controlla_agganci(m, radice, copie, caso)
             controlla_momenti(m, radice, dove, caso)
         controlla_testi(m, radice)
+        controlla_numeri(m, radice)
         controlla_errori(m, radice, prove)
     except SystemExit as e:
         print(e)
