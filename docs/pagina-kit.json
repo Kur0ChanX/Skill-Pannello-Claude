@@ -482,24 +482,6 @@
  ],
  "davedere": [
   {
-   "t": "Falso allarme sul «fatto» in Jona",
-   "r": "Corretto col Kit 133.",
-   "s": "vedi",
-   "d": [
-    [
-     "Prima",
-     "La chat veniva fermata anche se la prova l'aveva fatta."
-    ],
-    [
-     "Adesso",
-     "Riconosce anche le prove scritte per node. Manca vederlo in Jona, quando prende il kit nuovo."
-    ]
-   ],
-   "voci": [
-    "C24-yc"
-   ]
-  },
-  {
    "t": "Domande e messaggi doppi",
    "r": "Corretto col Kit 132.",
    "s": "vedi",
@@ -552,24 +534,6 @@
    ],
    "voci": [
     "C24-zw"
-   ]
-  },
-  {
-   "t": "Il silenzio preso per un sì",
-   "r": "Corretto nella pagina delle domande.",
-   "s": "vedi",
-   "d": [
-    [
-     "Prima",
-     "Una scheda senza risposta poteva partire come risposta tua."
-    ],
-    [
-     "Come lo vedi",
-     "Una scheda senza risposta resta aperta."
-    ]
-   ],
-   "voci": [
-    "C16-b"
    ]
   },
   {
