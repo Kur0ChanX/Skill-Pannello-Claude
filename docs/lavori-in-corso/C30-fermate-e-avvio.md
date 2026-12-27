@@ -19,6 +19,20 @@ Uscito il Kit 140, la chat ha chiuso il turno con «per continuare scrivi vai av
 - [ ] Prove che leggono i messaggi veri (`proposte/in-attesa/2026-12-27-casa-prove-su-dati-veri.md`).
 - [ ] Una domanda sola a Mario per far uscire tutto insieme.
 
+## Decisioni del 27/12 sera (col perché)
+- **Avvio lento, misurato dal registro**: prima del Kit 139 erano gli «altri rami» (59-67 s), corretti. Dopo: 14:44 = 44 s, 16:11 = 41 s, 17:15 = 4,5 s, 18:51 = 3,6 s. Nei due lenti il «piano di lavoro» era scaduto: il Kit 140 al riavvio usa la copia. Quindi NIENTE spostamenti in sottofondo adesso: basta abbassare `TEMPO_MAX` di `avvio-check.py` da 45 a 15 per la sola riga «Avvio lento (…)», così il prossimo riavvio lento dice quale parte. Attenzione: `TEMPO_MAX` serve anche a `tempo_finito()` (riga 138), quello resta 45: ci vuole un numero a parte. Scartato: svuotare la memoria del disco per finta (non rifà il caso vero).
+- **Prove sui messaggi veri**: `tools/giro-notte.py` è della casa (`casa/fuori-dal-kit.txt`), si corregge subito senza sì. Archivio messaggi e richieste vuoti nella prima copia, commit e push nella sua origine; le altre copie nascono da quella. La parte (b) della proposta (la scorta salta i testi di altre chat) NON la faccio: `scorta.py` non si tocca.
+- **Fermate**: la copia è `<scratchpad>/w-fermate`; codice in `archivio/C30/1-fermate.patch` (rifarla con `git -C <copia> diff` dopo ogni ritocco: l'ultima versione ha anche il caso «Ora metti Opus»).
+
+## Ordine dei prossimi passi
+1. Finire `senza_vita_vera` in `tools/giro-notte.py` (prova già scritta e rossa in `tools/test-giro-notte.py`), poi tutte le `tools/test-giro-*.py`, 4 alla volta, poi commit e push.
+2. `TEMPO_MAX` nella copia `w-fermate`, con la prova in `tools/test-avvio-check.py`.
+3. Patch nuova in `archivio/C30/`, giro completo NELLA COPIA (mai due giri insieme).
+4. Proposta unica in `proposte/in-attesa/` e domanda B513 a Mario (scheda nella pagina, `docs/domande/B513.txt`, riga in «0. Aspetta Mario»): far uscire fermate e misura dell'avvio. Togliere le due proposte superate.
+5. Voce C30 in `docs/DA-FARE.md`; richiesta «perché ti sei fermato.?» (27/12 18:52) = metà finché il kit non esce. A Mario nel messaggio finale: perché mi ero fermata, chiesto scusa una volta, cosa cambia.
+
+Nessun aiutante, nessun comando in sottofondo, nessuna sveglia. Rimandato da altri: niente.
+
 ## Diario
 - 27/12 19:03 · Fermate corrette nella copia (scratchpad/w-fermate): test-da-solo e test-fine-turno rossi prima, verdi dopo.
 
