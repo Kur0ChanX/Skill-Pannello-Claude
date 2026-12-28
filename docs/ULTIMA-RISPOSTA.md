@@ -1,6 +1,7 @@
-# Ultima risposta di Claude (28/12/2026 06:49 ora italiana)
+# Ultima risposta di Claude (28/12/2026 13:38 ora italiana)
 
-───
-🔁 B520 · il Kit è l'insieme di regole e controlli che ogni chat dei tuoi progetti legge da sola
+✅ Nota inviata: ora su GitHub c'è tutto il lavoro di questa chat (salvataggio 8bc9b355).
 
-Per rispondere basta il numero: vale per la B519. Un'altra la leggi scrivendo il suo nome, per esempio «B520».
+## Domande a Mario
+
+❓ Resta solo la B520, con le scelte che hai già letto: facciamo uscire il Kit 143, 1 o 2?
