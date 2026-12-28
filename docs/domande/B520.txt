@@ -10,7 +10,7 @@ Cosa cambia per te:
 • **Sveglie fallite:** se una sveglia doveva suonare e non è arrivata, la chat controlla il perché e te lo scrive.
 • **Link alle domande:** se una chat è stata riaperta, il link porta a quella nuova, non più alla vecchia chiusa.
 
-1 · **Sì, fai uscire il Kit 143.** 👍 Arriva da solo a Pronti in Tavola e SPA, senza installare niente. 👎 È un'altra uscita, dopo quella di stanotte.
+1 · **Sì, fai uscire il Kit 143.** 👍 Arriva da solo a Pronti in Tavola, SPA, Stato Avanzamento e RVC, senza installare niente. 👎 È un'altra uscita, dopo quella di stanotte.
 2 · **Aspetta e mettile nel prossimo kit grande.** 👍 Un'uscita in meno. 👎 Fino ad allora una sveglia può fallire senza che nessuno te lo dica.
 
 💡 Consiglio la 1: la sveglia di RVC è fallita due giorni in silenzio, e con questa correzione la chat te lo dice.

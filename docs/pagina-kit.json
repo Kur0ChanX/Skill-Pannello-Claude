@@ -30,7 +30,7 @@
   },
   {
    "t": "Guarda se il pannello è sparito",
-   "r": "Dopo il tuo sì in RVC. Domanda B506.",
+   "r": "Dal portatile, quando vuoi. Domanda B506.",
    "s": "te",
    "d": [
     [
@@ -39,7 +39,7 @@
     ],
     [
      "Come si fa",
-     "Dopo il sì in RVC apri una chat di RVC, poi scrivi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt) «506 sparita» o «506 c'è»."
+     "Apri una chat di RVC dal portatile, poi scrivi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt) «506 sparita» o «506 c'è»."
     ]
    ],
    "voci": [
@@ -63,24 +63,6 @@
    ],
    "voci": [
     "C26"
-   ]
-  },
-  {
-   "t": "Incolla un testo in RVC Main",
-   "r": "Le porta il kit nuovo e le tue risposte ferme.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "RVC è ferma al Kit 129. Col kit nuovo legge da sola le risposte che dai in altre chat, e spariscono il pannello Sessioni e la riga «Motore»."
-    ],
-    [
-     "Come si fa",
-     "Il testo è nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt). Se non lo trovi scrivi lì «testo B506»."
-    ]
-   ],
-   "voci": [
-    "B506"
    ]
   },
   {
@@ -158,10 +140,10 @@
   ],
   [
    "RVC",
-   "129",
-   "te",
-   "Aspetta il tuo sì",
-   "26/12"
+   "142",
+   "ok",
+   "Kit unico acceso: niente da installare",
+   "28/12"
   ],
   [
    "Jona Ordini",

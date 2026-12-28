@@ -20,3 +20,5 @@ Una chat che nessuno apre non se ne accorge. Quelle le può guardare il Postino 
 `tools/test-notifiche-lette.py`: 17 casi nuovi, con le risposte vere del servizio. Rossa sul codice di oggi («sveglia passata e mai arrivata → la fa controllare»), verde con la correzione (31 controlli). Sul registro vero di questa chat: 4 sveglie messe e arrivate, nessun falso allarme, 0,05 s.
 
 Rossa (codice del kit): aspetta il sì di Mario, B520. Pronta, non applicata: `archivio/C34/5-sveglie-fallite.patch`.
+
+Giro intero in una copia con le patch 1, 3, 4, 5 e 6 insieme: 119 verdi su 119 (28/12 13:15).
