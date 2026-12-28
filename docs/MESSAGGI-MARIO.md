@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 23:27 · 01WTjqUtM4X1
-sì, fai uscire il kit 134
-
 ## 2026-12-25 23:29 · 01WTjqUtM4X1
 sì, metti il kit nello script d'avvio se è la miglior cosa possibile
 
@@ -137,3 +134,6 @@ sì, apro la chat nuova, dammi i passi
 
 ## 2026-12-28 02:35 · 01WTjqUtM4X1
 Però questo problema che è successo, mi raccomando che non ricapiti mai più.
+
+## 2026-12-28 02:55 · 01WTjqUtM4X1
+Scrivere nella nuova chat.
