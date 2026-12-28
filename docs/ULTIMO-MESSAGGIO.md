@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (28/12/2026 14:10 ora italiana)
+# Ultimo messaggio di Mario (28/12/2026 15:51 ora italiana)
 
-aggiungerei 3 domande se per te va bene come prima ma sempre con le tisposte 2 2 3 4 i numeri delle domande partono con b non sò perché e poi non sò se è stato risolto il problema di domande con lo stesso numero di riconoscimento
+Io metterei la D e poi metterei sempre i numeri diversi, almeno così quando devo rispondere o cercare una cosa so già che mi devo ricordare solo del numero, non anche del progetto, ecco. Basta che siano numeri diversi. Correggiamo i numeri doppi in qualche modo, quelli di errori che sono stati già fatti. Magari quelli doppi si può cambiare la lettera davanti. O cambiare un numero.
