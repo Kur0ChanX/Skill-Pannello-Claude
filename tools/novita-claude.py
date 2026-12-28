@@ -43,7 +43,20 @@ DEL_KIT = ["hook", "skill", "claude.md", "compact", "permission", "auto mode", "
 NON_NOSTRE = re.compile(r"agent-sdk|self-hosted|llm-gateway|hipaa|bedrock|vertex|foundry")  # solo se una parola del tema le nomina
 MESI = "January February March April May June July August September October November December".split()
 UTC = datetime.timezone.utc
-OGGI = datetime.datetime.now(UTC)
+
+
+def adesso():
+    """L'ora italiana: dopo mezzanotte a Greenwich è ancora il giorno prima (C32). `NOVITA_CLAUDE_ORA`: solo per la prova."""
+    finta = os.environ.get("NOVITA_CLAUDE_ORA")
+    ora = datetime.datetime.fromisoformat(finta) if finta else datetime.datetime.now(UTC)
+    try:
+        from zoneinfo import ZoneInfo
+        return ora.astimezone(ZoneInfo("Europe/Rome"))
+    except Exception:  # noqa: BLE001  (senza la banca dei fusi, es. Windows: l'ora del computer)
+        return ora.astimezone()
+
+
+OGGI = adesso()
 VOTI = ("la usiamo", "da provare", "non serve")
 VECCHIO = 10    # giorni: oltre, il giro del lunedì è saltato e il comando lo dice
 SCADUTA = 90    # giorni: poi una riga «non serve» esce dalla lista da sola
@@ -240,7 +253,7 @@ def tema(parole, giorni, tutto):
         giro = x[1]
         vicine = [(-in_tema(f"{r[1]} {r[4]}", parole), n, r) for n, r in enumerate(x[0])]
         valutate = [r for quante, _, r in sorted(vicine) if -quante >= (len(parole) + 1) // 2]
-        quanti = (OGGI - giro).days
+        quanti = (OGGI.date() - giro.date()).days
         stampa(f"0 · Già valutate dalla Casa del Kit (ultimo giro {giro:%d/%m/%Y})" + (f" ⚠️ {quanti} giorni fa: può essere indietro" if quanti > VECCHIO else ""),
                [f"  {r[0]} · {r[2].upper()} · {r[1]} · {r[3]} · {r[5]}" for r in valutate], 8, "" if valutate else f"  tema mai valutato: guardo gli ultimi {giorni} giorni")
     if valutate and not tutto and giro > dal:

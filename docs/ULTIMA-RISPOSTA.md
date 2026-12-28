@@ -1,7 +1,22 @@
-# Ultima risposta di Claude (28/12/2026 02:10 ora italiana)
+# Ultima risposta di Claude (28/12/2026 04:08 ora italiana)
 
-Le prove del prossimo kit sono finite: 119 su 119 verdi, tutto salvato su GitHub. Non ho più niente in corso: se alla B514 rispondi 1, ti do subito i passi.
+───
+B488: controllata, resta aperta. Non c'è una prova che la chiave vecchia sia stata tolta, e dal mio ambiente non la posso vedere.
 
-⚠️ **ATTENZIONE:** nel turno di prima ho scritto 63 mila token, tanti per una spiegazione. Il motivo: insieme ho preparato e provato il controllo nuovo sui permessi.
+I 32 file restano fuori dal commit (cancello del progetto, li copre la scorta su GitHub).
 
-📮 Domande aperte: 4 · per leggerle scrivi «aperte»: B506, B488, B470, B463
+👉 DA FARE TU
+🔁 Te la ripropongo · B488 · Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
+
+## Domande a Mario
+
+❓ DOMANDE
+DOMANDA B518 · 🔁 te la ripropongo
+📌 Di cosa parliamo: il Kit 142 è pronto ma non uscito. Mancano: pagina online, giro di prove, commit, push. Il riassunto della chat è già fatto (28/12 03:59).
+Come finisco l'uscita del Kit 142?
+1 · **Riassunto, poi «via»** (consiglio): il riassunto è già partito da solo: basta «via». Costa meno ed è più sicuro.
+2 · **«via» subito**: ora è uguale alla 1, il riassunto c'è già.
+3 · **Fermo finché me lo dici tu**: tutto resta salvato.
+💡 Consiglio: la 1, perché ogni passo dopo costa circa 10 volte meno (stima).
+
+Vuoi che finisca adesso l'uscita del Kit …

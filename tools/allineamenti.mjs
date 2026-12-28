@@ -22,7 +22,7 @@
 //   node tools/allineamenti.mjs <url|file.html> [--larghezze 390,1366] [--zona <selettore>] [--foto <cartella>]
 //   uscita 0 = a posto, 1 = problemi (uno per riga), 2 = errore d'uso. `--foto`: foto coi problemi cerchiati di rosso.
 // Ogni misura lascia il segno in `.git/allineamenti.json` (ora, dove, quanti problemi): lo legge l'hook
-// `allineamenti.py` prima che una foto dell'app parta verso Mario.
+// `foto-check.py` prima che una foto dell'app parta verso Mario.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
