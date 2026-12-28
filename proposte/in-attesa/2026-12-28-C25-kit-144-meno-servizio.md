@@ -26,7 +26,10 @@ Chiesto da Mario il 28/12 alle 14:08 («deve sempre automigliorarsi senza confli
 - L'ordine delle forme ora vale come numero: non si cambia più, le nuove vanno in fondo (lo tiene `test-titoli`).
 
 ## Prove
-ESITO-GIRO
+Le prove toccate (13 file, fra cui numero-scheda, domanda, aperte, domande-chiare, titolo-giallo, ponte-riassunto) sono verdi, e la rinumerazione è provata sulle cinque domande vere di oggi in una copia usa e getta. Giro intero con la D: NON finito, fermato due volte (42 prove finite su 119, nessuna rossa stampata) perché il codice cambiava. Le scene con la D non sono ancora provate.
+
+## Aspetta Mario: B522
+Il 28/12 la chat Stato Avanzamento Progetti ha riportato parole di Mario più nuove: una lettera per progetto (R RVC, RC Concierge, S SPA, P Pronti in Tavola). Tre strade nella domanda: lettera e numero unico (R1520), solo lettera (R520), solo D (D1520). Il pacchetto di adesso è la terza.
 
 Dopo il sì: patch sul ramo, pagina «Il kit» rifatta e pubblicata, giro intero sul ramo, uscita.
 
