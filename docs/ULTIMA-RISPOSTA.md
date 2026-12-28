@@ -1,13 +1,23 @@
-# Ultima risposta di Claude (28/12/2026 14:12 ora italiana)
+# Ultima risposta di Claude (28/12/2026 15:06 ora italiana)
 
-Ho capito: vuoi che il kit migliori da solo, senza conflitti, spendendo meno token e restando lucido. Suppongo che valga come «riprendi» per il «Kit leggero», fermo dal 25/12. Se non è così, dimmelo.
+**Il Kit 144 è pronto e aspetta il tuo sì.** Nei progetti non è ancora cambiato niente.
 
-✅ **Le tre barre rosse: due sono finte**
+✅ FATTO
+- **Pagina «Il kit» corretta e online:** le barre «Peggio» della tua foto erano sbagliate. Confrontava due periodi quasi uguali e giudicava anche le differenze minime. Ora giudica solo quelle vere: https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT
+- **Tre domande:** pronte nel Kit 144, ognuna con 1, 2, 3 e 4. Quando sono più di una rispondi con numero e scelta, per esempio «521 1».
+- **Meno attese:** se cambio solo dei testi, le prove durano un paio di minuti invece di un quarto d'ora (stima).
+- …
 
-| Barra | Cosa c'è sotto | Vero? |
-|---|---|---|
-| Falsi allarmi | 2 prima, 2 adesso | Finto |
-| Testo da rileggere | +2%, dentro l'errore di misura | Finto, ma resta alto |
-| Cose ritoccate | 93 prima, 91 adesso | Non peggiora, ma è troppo: metà dei cambi |
+## Domande a Mario
 
-Sbagliava la mia pagina: confrontava il 26 e il 28 dicembre come se fosse passata una …
+❓ DOMANDE
+DOMANDA B521: faccio uscire il Kit 144?
+📌 Di cosa parliamo: il prossimo aggiornamento del kit, quello che hai chiesto oggi. Mi fa lavorare di più e tenere in ordine di meno.
+
+**Cosa cambia:** fino a **tre domande** per messaggio, ognuna con 1, 2, 3 e 4. E **prove corte** quando ho cambiato solo dei testi.
+
+1 · **Sì, e poi la sigla:** esce adesso. Nel kit dopo, il nome del progetto prende il posto della «B»: «RVC 527», «CASA 521».
+2 · **Sì, ma resta la B:** esce adesso, i numeri non cambiano.
+3 · **No, aspetta:** resta tutto nella copia.
+
+💡 Consiglio: la 1, perché con la sigla due …
