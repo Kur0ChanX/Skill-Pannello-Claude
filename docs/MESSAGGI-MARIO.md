@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-26 13:02 · 01WTjqUtM4X1
-b503 Sì, toglili tutti da tutti i computer e dal negozio e potenziamo al massimo l'artefatto che fa le domande, quindi stato, avanzamento progetti. Potenziamolo quello e rendiamolo veramente utile per il mio aiuto. In modo molto chiaro, che si veda bene sia da smartphone in modo chiaro e sia da computer. Userò sempre quello. Sempre se me lo fai fatto molto molto bene, con cura, con massima cura e attenzione.
-
 ## 2026-12-26 15:33 · 01WTjqUtM4X1
 504 1
 
@@ -143,3 +140,6 @@ miglioriamo il kit deve sempre automigliorarsi senza conflitti o problemi stando
 
 ## 2026-12-28 14:10 · 01WTjqUxA9Z1
 aggiungerei 3 domande se per te va bene come prima ma sempre con le tisposte 2 2 3 4 i numeri delle domande partono con b non sò perché e poi non sò se è stato risolto il problema di domande con lo stesso numero di riconoscimento
+
+## 2026-12-28 15:51 · 01WTjqUxA9Z1
+Io metterei la D e poi metterei sempre i numeri diversi, almeno così quando devo rispondere o cercare una cosa so già che mi devo ricordare solo del numero, non anche del progetto, ecco. Basta che siano numeri diversi. Correggiamo i numeri doppi in qualche modo, quelli di errori che sono stati già fatti. Magari quelli doppi si può cambiare la lettera davanti. O cambiare un numero.
