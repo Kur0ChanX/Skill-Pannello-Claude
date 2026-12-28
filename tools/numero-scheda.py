@@ -240,6 +240,6 @@ if __name__ == "__main__":
             print(f"numero-scheda: conto non scritto ({e}): il numero {nuovo} può tornare", file=sys.stderr)
         cambiate = rinomina(radice)
         if cambiate:
-            print(f"numero-scheda: domande aperte, dalla «B» alla lettera del progetto: {', '.join(cambiate)}. Dillo a Mario in una riga; dove si usa la "
-                  "pagina «Stato Avanzamento Progetti» le schede le sposta la sua chat: mandale questo elenco con send_message", file=sys.stderr)
+            print(f"numero-scheda: domande aperte, dalla «B» alla lettera del progetto: {', '.join(cambiate)}. Dillo a Mario in una riga e cambia ADESSO "
+                  "anche le loro schede nella pagina «Stato Avanzamento Progetti»: skill `domande`, «Scheda che cambia nome» (campo `nome_vecchio`)", file=sys.stderr)
     print(f"{titoli.lettera(radice, CHAT)}{nuovo}")
