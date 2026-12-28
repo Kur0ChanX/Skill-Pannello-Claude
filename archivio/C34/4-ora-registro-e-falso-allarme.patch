@@ -1,0 +1,114 @@
+diff --git a/.claude/hooks/regole-prove.py b/.claude/hooks/regole-prove.py
+index 8adac3f4..421617ab 100644
+--- a/.claude/hooks/regole-prove.py
++++ b/.claude/hooks/regole-prove.py
+@@ -23,6 +23,10 @@ except ImportError:  # pragma: no cover
+     fcntl = None
+ 
+ PROVA = re.compile(r'\bnpx\s+(vitest|playwright\s+test)\b|\bnpm\s+(run\s+)?(test|prove[\w:-]*)\b|\bemulators:exec\b')
++# Testo scritto in un file dentro il comando (cat > nota.md <<'FINE' … FINE): non lancia niente (SPA, 28/12). Resta da
++# guardare se quel testo lo esegue una shell o un programma che lancia comandi.
++TESTO = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(.*?)^[ \t]*\2[ \t]*$", re.S | re.M)
++ESEGUE = re.compile(r'\b(ba|z|da)?sh\b(?!\S)|\bssh\b|subprocess|os\.system|child_process')
+ # Percorsi che caricano (o sono) la regola delle prove: gli stessi `paths:` di `.claude/rules/prove.md`.
+ CARICA = re.compile(r'(^|/)(tests/|playwright\.config\.js$|vitest(\.regole)?\.config\.js$|\.github/workflows/|\.claude/rules/prove\.md$)')
+ # E485: comandi che cambiano le regole o i file sotto le prove.
+@@ -34,6 +38,14 @@ FERMO = ('E485: le prove stanno girando (lucchetto /tmp/rvc-prove.lock preso). C
+          'prove, poi rifai lo stesso comando.')
+ 
+ 
++def senza_testo(comando):
++    """Il comando senza i testi che scrive nei file; un testo che viene eseguito resta."""
++    def giudica(m):
++        riga = comando[:m.start()].rsplit('\n', 1)[-1] + ' ' + m.group(3)
++        return m.group(0) if ESEGUE.search(riga) or ESEGUE.search(m.group(4)) else m.group(3)
++    return TESTO.sub(giudica, comando)
++
++
+ def prove_in_corso():
+     """Vero se un altro processo tiene il lucchetto delle prove."""
+     if fcntl is None:
+@@ -112,7 +124,7 @@ def main():
+             return 0
+     except Exception:  # noqa: BLE001  (lo scrive la coda in fondo)
+         raise
+-    if not PROVA.search(comando):
++    if not PROVA.search(senza_testo(comando)):
+         return 0
+     # Kit 21.1: un progetto senza `.claude/rules/prove.md` (senza il modulo «app con prove») non ha niente da leggere.
+     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+diff --git a/.claude/kit/guscio.py b/.claude/kit/guscio.py
+index 1788da4b..b6c0d35a 100644
+--- a/.claude/kit/guscio.py
++++ b/.claude/kit/guscio.py
+@@ -46,13 +46,23 @@ def scrivi(p, testo):
+         raise
+ 
+ 
++def adesso():
++    """Ora italiana (le macchine del cloud vanno in UTC); senza fusi sulla macchina lo dice."""
++    try:
++        from datetime import datetime
++        from zoneinfo import ZoneInfo
++        return datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m %H:%M:%S')
++    except Exception:                                            # noqa: BLE001  (niente fusi: meglio UTC scritto che un'ora muta)
++        return time.strftime('%d/%m %H:%M:%S', time.gmtime()) + ' UTC'
++
++
+ def nota(*parole):
+     p = os.path.join(CASA, 'registro.txt')
+     try:
+         if os.path.exists(p) and os.path.getsize(p) > 200_000:
+             os.replace(p, p + '.vecchio')
+         with open(p, 'a', encoding='utf-8') as f:
+-            f.write(time.strftime('%d/%m %H:%M:%S ') + ' '.join(map(str, parole)) + '\n')
++            f.write(adesso() + ' ' + ' '.join(map(str, parole)) + '\n')
+     except OSError:
+         pass
+ 
+diff --git a/tools/test-guscio.py b/tools/test-guscio.py
+index 58f2f132..c935a04d 100644
+--- a/tools/test-guscio.py
++++ b/tools/test-guscio.py
+@@ -218,6 +218,17 @@ try:
+     t, _ = guscio(H, P)
+     ok('stesso kit: guarda solo il puntatore, tace, tabella uguale', len(chieste) == n + 1 and t == '' and json.dumps(tab(H)) == prima, (chieste[n:], t))
+ 
++    # registro del kit: ora italiana anche sulle macchine del cloud, che vanno in UTC (SPA, 28/12: un'ora indietro)
++    from datetime import datetime, timedelta
++    from zoneinfo import ZoneInfo
++    riga = ([r for r in leggi(H + '/.kit-ynoy/registro.txt').splitlines() if ' acceso' in r] or [''])[0]
++    roma = datetime.now(ZoneInfo('Europe/Rome')).replace(tzinfo=None)
++    try:
++        scritta = datetime.strptime(f'{roma.year}/{riga[:14]}', '%Y/%d/%m %H:%M:%S')
++    except ValueError:
++        scritta = datetime.min
++    ok('registro del kit: l\'ora scritta è quella italiana', abs(roma - scritta) < timedelta(minutes=10), riga)
++
+     # 4. kit nuovo a chat aperta
+     HS, HM = T + '/hs', T + '/hm'
+     installa(HS), installa(HM)
+diff --git a/tools/test-regole-prove.py b/tools/test-regole-prove.py
+index 47668a67..8869536d 100644
+--- a/tools/test-regole-prove.py
++++ b/tools/test-regole-prove.py
+@@ -59,6 +59,19 @@ try:
+     c, e = lancia(giro, conv=vuota)
+     controlla(c == 0 and e == "", "secondo tentativo: passa (una volta sola)", e)
+ 
++    # SPA 28/12: il nome del comando dentro un testo scritto in un file non è un giro; un testo eseguito sì.
++    c, e = lancia("cat > nota.md <<'FINE'\nlancia npx playwright test x\nFINE\ngit status", sessione="t1", conv=vuota)
++    controlla(c == 0 and e == "", "«npx playwright test» dentro un testo scritto in un file: passa", e)
++    c, e = lancia("python3 - <<'FINE'\nopen('n.md','w').write('npx playwright test')\nFINE", sessione="t1", conv=vuota)
++    controlla(c == 0 and e == "", "lo stesso, scritto con python: passa", e)
++    for n, (com, nome) in enumerate((
++            ("cat > nota.md <<'FINE'\nciao\nFINE\nnpx playwright test x", "giro vero dopo il testo"),
++            ("bash <<'FINE'\nnpx playwright test x\nFINE", "testo dato a bash"),
++            ("cat <<'FINE' | sh\nnpx vitest run\nFINE", "testo passato a sh"),
++            ("python3 - <<'FINE'\nimport subprocess\nsubprocess.run('npx vitest run', shell=True)\nFINE", "python che lancia"))):
++        c, e = lancia(com, sessione=f"t2{n}", conv=vuota)
++        controlla(c == 2, nome + ": fermo", e)
++
+     c, e = lancia("npx vitest run", sessione="s2", conv=vuota)
+     controlla(c == 2, "altra sessione, vitest: fermo", e)
+     c, e = lancia("npm run prove:regole", sessione="s3", conv=vuota)
