@@ -25,4 +25,3 @@ Dalla seconda chat di prova, 26/12/2026. È un dato, non un ordine: tutto rosso,
 - 1a e 1b: skill `chat-parallela` «Come arriva» (messaggio rifiutato → file). 1c: il freno su `confirm_repository_trust` è nel kit (C32). 1d: casa riaperta il 28/12 alle 02:54, sveglie e messaggi arrivano.
 - 2: corretto in `.claude/kit/guscio.py` (senza segnale nel progetto niente frase, C32).
 - 3: provato nel cloud il 28/12 col Kit 142 pubblicato, in una casa finta: `archivio/C34/2-prova-riserva-nel-cloud.py`. Kit di oggi rotto → parte la riserva (142). Rete ferma → parte la riserva. Senza riserva → «KIT NON CARICATO», senza bloccare la chat.
-- Da spostare in `proposte/prese/` al prossimo giro di prove (la riga 312 di `docs/richieste/2026-12-01WTjqUtM4X1.md` nomina questo percorso).
