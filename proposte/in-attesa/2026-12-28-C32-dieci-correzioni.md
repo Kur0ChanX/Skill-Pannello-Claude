@@ -20,7 +20,7 @@ Da dove vengono: `2026-12-27-magic-richieste-cancello-fondo.md` (punti 1-3), `20
 `.claude/hooks/`: `cancello-fatto.py`, `chiave-ambiente.py`, `nastro-check.py`, `nota-turno.py`, `promesse.py` · `.claude/kit/guscio.py` · `.claude/settings.json` e il suo modello · skill `chat-parallela` e `foto` · `tools/`: `allineamenti.mjs`, `lavoro.py`, `novita-claude.py`, `passa-al-kit-unico.py`, `pulisci-scorte.py`, `richieste.py` · e sette prove.
 
 ## Prove
-Le prime sette: giro completo 119 su 119 verde (28/12 00:49, 757 s) e poi le 10 prove dei file cambiati dopo. La 8, la 9 e la 10: rossa senza e verde con (8 e 10), prove dei file toccati verdi (guscio, richieste, nastro-check, promesse, pulisci-scorte, allineamenti, kit-pulito, rimandi-regole). Manca: il giro completo con tutte e dieci, prima dell'uscita.
+Giro completo con tutte e dieci: 119 prove su 119 verdi (28/12 02:09, 857 s), sulla copia identica alla patch 3. Ogni correzione di codice ha la prova rossa senza e verde con; la 4 è provata anche sul rifiuto vero del 25/12. Manca solo il sì di Mario.
 
 ## Rischi guardati
 - La 3 da sola creava un falso nuovo (una riga già detta più una domanda nuova = «ripetuto»): trovato rileggendo, prova rossa, corretto.
