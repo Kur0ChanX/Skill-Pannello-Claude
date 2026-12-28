@@ -17,6 +17,7 @@ Il 26/12, davanti a passi quasi uguali: «Questo non lo so fare e non lo voglio 
 
 ## Cosa aspetta chi
 - Mario: B506 (in RVC Main «487 1, e accendi il kit unico quando te lo dice Casa del Kit»), B488, B470, B463; in SPA la B70; in JONA la B67 (consiglio: 2, passa al kit unico).
+- RVC Main HA LO STESSO BLOCCO (scheda `rvc--B490`, 27/12 19:35: «accetta messaggi solo da un tuo dispositivo fidato»; fra 745 schede è l'unica chat). Le risposte di Mario B490 (rifiutata), B491 e B494 (date il 28/12 01:01, non ancora consegnate) non le sono arrivate. Detto a Mario il 28/12. Appena il punto 3 dei «Primi passi» prova che la cura funziona: domanda a Mario, riaprire anche RVC Main nello stesso modo; le tre risposte vanno nel messaggio pronto della C29.
 - C26: SPA al lavoro sugli sconti, kit unico non ancora acceso lì. Acceso → `archivio/C26/rapporti/messaggio-altri-progetti.txt` (con la frase della correzione 8: la guardia cambia solo col sì di Mario) e `archivio/C29/messaggio-rvc-dopo-il-kit.txt`. Prima agli altri quattro (Stato Avanzamento, BDS, Parigi, Disneyland) non si scrive. EdilCannas in pausa per scelta di Mario.
 - Dal 31/12 (C25): «prova del senza» (primo candidato `kit-sentinella.py`), una settimana, poi la pagella del 04/01. C25-b solo se Mario scrive «riprendi».
 - Il lunedì: `python3 -I tools/registro.py pagella` e `python3 -I tools/novita-claude.py --giro`, poi `--segna` (prima il giro, poi il segno). La chat nuova può mettersi una sveglia per questo.
@@ -43,4 +44,7 @@ DIARIO
 - 28/12 02:39 · Mario a turno aperto: «mi raccomando che non ricapiti mai più». Causa vera scritta nella E119; il controllo è nella C32 (B517). Voci accorciate, versione corretta in r153.
 - 28/12 02:45 · PROVATO con una chat finta in una copia (GitHub finto, niente uscito fuori): nata su un ramo suo, `avvio-check.py` la porta da sola su `claude/kit-ramo-definitivo`; `erede "Casa del Kit"` le dà r153, le code di C34 e C32 e gli ultimi messaggi di Mario; avvio 6 s. La scorta `01Rwcxc6MXzC` che l'avvio segnala è la postina di Magic Cross: la sua proposta è già in `proposte/in-attesa/` e nella C32, non va unita.
 
-PUNTO ESATTO (28/12 02:45): la chat vecchia dà i passi a Mario e si ferma. PROSSIMO PASSO: la chat nuova fa i «Primi passi» qui sopra, dal numero 1. In sottofondo: niente. Sveglie: nessuna.
+## Diario
+- 28/12 02:50 · B506 ricontrollata, vale ancora: la B487 di RVC è aperta nella pagina. Trovato alla fonte che anche RVC Main ha lo stesso blocco: scritto in «Cosa aspetta chi» e detto a Mario.
+
+PUNTO ESATTO (28/12 02:50): la chat vecchia ha dato i passi a Mario (B516) e si ferma. PROSSIMO PASSO: la chat nuova fa i «Primi passi» qui sopra, dal numero 1; se Mario scrive «aprila tu», la apre la chat vecchia (sezione «Se Mario si blocca sui passi»). In sottofondo: niente. Sveglie: nessuna.
