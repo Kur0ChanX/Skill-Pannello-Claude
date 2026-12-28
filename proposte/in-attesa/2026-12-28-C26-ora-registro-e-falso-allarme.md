@@ -19,3 +19,5 @@ In una copia: due prove nuove, rosse sul codice di oggi («28/12 05:02:49», «d
 Rossa (codice del kit): aspetta il sì di Mario.
 
 PRONTA dal 28/12 (C34), non applicata: `archivio/C34/4-ora-registro-e-falso-allarme.patch`.
+
+Giro intero in una copia con le patch 1, 3 e 4 insieme, sopra bfb0f635: 119 verdi su 119 (28/12 06:48). Domanda a Mario: B520.

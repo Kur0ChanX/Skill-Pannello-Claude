@@ -17,3 +17,5 @@ Consiglio: la 1, con un caso nella prova dell'hook.
 Rossa (codice di hook): aspetta il sì di Mario.
 
 PRONTA dal 28/12 (C34), non applicata: `archivio/C34/1-titolo-conto-domande.patch` (strada 1). Provata in una copia: la prova nuova è rossa sul codice di oggi (titolo «❓3602» al posto di «❓3») e verde con la correzione, 141 controlli. Entra nel prossimo kit col sì di Mario.
+
+Giro intero in una copia con le patch 1, 3 e 4 insieme, sopra bfb0f635: 119 verdi su 119 (28/12 06:48). Domanda a Mario: B520.
