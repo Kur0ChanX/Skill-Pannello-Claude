@@ -10,8 +10,8 @@
  },
  "aspetta": [
   {
-   "t": "Riapri Casa del Kit in una chat nuova?",
-   "r": "Un sì o un no. Domanda B514.",
+   "t": "Apri Casa del Kit in una chat nuova",
+   "r": "I passi sono nella chat. Domanda B516.",
    "s": "te",
    "d": [
     [
@@ -20,11 +20,12 @@
     ],
     [
      "Come si fa",
-     "Rispondi «514 1» o «514 2» nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG), o tocca la scelta nella pagina [Stato Avanzamento Progetti](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy)."
+     "Segui i passi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG). Il lavoro è tutto su GitHub: la chat nuova riprende da lì."
     ]
    ],
    "voci": [
-    "B514",
+    "B516",
+    "C34",
     "C30"
    ]
   },
@@ -240,7 +241,7 @@
     ],
     [
      "A che punto",
-     "Riaprire Casa del Kit in una chat nuova ne toglie circa 9 mila (stima): è la domanda B514. Il resto è il «Kit leggero», qui sotto, fermo per tua scelta."
+     "Una chat nuova di Casa del Kit ne toglie circa 9 mila (stima): la apri tu, coi passi della B516. Il resto è il «Kit leggero», qui sotto, fermo per tua scelta."
     ]
    ],
    "voci": [
