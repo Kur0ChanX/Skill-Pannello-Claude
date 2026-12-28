@@ -1,0 +1,920 @@
+diff --git a/.claude/hooks/aperte.py b/.claude/hooks/aperte.py
+index 06059f6d..9e6692bc 100644
+--- a/.claude/hooks/aperte.py
++++ b/.claude/hooks/aperte.py
+@@ -102,7 +102,7 @@ def risposte_di_mario(progetto):
+         sue = set(re.findall(r'\bb\s?(\d+)\b', parole, re.I))
+         sue |= {m[1] for riga in parole.split('\n') if (m := SENZA_B.match(riga)) and os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{m[1]}.txt'))}
+         sopra = '\n'.join(r for r in righe if r.lstrip().startswith('>'))
+-        # quella con le scelte ha il titolo «DOMANDA B<n>»; le altre del messaggio sono solo nominate (Mario 25/12)
++        # quelle intere hanno il titolo «DOMANDA B<n>»: con più d'una un «1» da solo non si attribuisce qui, lo scrive Claude («B<n> = 1»)
+         citate = set(re.findall(r'\bDOMANDA B(\d+)\b', sopra) or re.findall(r'\bB(\d+)\b', sopra))
+         # «421 1» senza la B (Mario 23/12, «421 1, 420 2»): vale solo per una domanda che esiste, citata o scritta in docs/domande
+         sue |= {n for n in re.findall(r'(?:^|[,;·]|\be\b)\s*(?:la\s+)?(\d{3,4})\s*[:·=]?\s*\b[1-4]\b', parole, re.M | re.I)
+diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
+index d06a7ccd..fe92153b 100644
+--- a/.claude/hooks/avvio-check.py
++++ b/.claude/hooks/avvio-check.py
+@@ -1085,7 +1085,7 @@ def aspetta_mario(riavvio=False):
+              + (f"; 🔎 Da provare: {controlli}, controlli e non domande: li faccio io, mai in chat, neanche il conto (B363)"
+                 if controlli else "") + "): titolo VERDE della tua catena, « ❓N» = tutte le righe aperte della tua catena, "
+              "anche appena aperta (B363); il blocco «⚠️ Aspettano te: N» una volta per ogni messaggio di Mario, come lo dà `python3 -I tools/fine-turno.py` (skill `domande`) "
+-             "(C347, E179, C469); quando ti fermi una domanda intera, con foto e video (E240, E247), le altre solo nominate: "
++             "(C347, E179, C469); quando ti fermi al massimo 3 domande, con foto e video (E240, E247), come le dà lui: "
+              + " | ".join(r.strip()[2:][:160] for r in righe[:8]) + ". " if righe else
+              "ASPETTA MARIO (C369): nessuna riga in «## 0. Aspetta Mario» di docs/DA-FARE.md: titolo verde della tua catena. ")
+     stop = [r.strip()[2:][:120] for r in righe if "🛑" in r]
+@@ -1240,7 +1240,7 @@ def da_ripetere(voci):
+         return ""
+     chiave, nome, numero, titolo, _ = min(vecchie, key=lambda v: v[0][1:])
+     peso = {0: ", decisiva", 1: ", importante"}.get(chiave[1], "")
+-    riga = (f"📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): {' '.join(x for x in (nome, numero) if x)} · "
++    riga = (f"📣 Da ripetere oggi a Mario (se vale ancora: intera): {' '.join(x for x in (nome, numero) if x)} · "
+             f"{titolo.replace('🛑', '').strip()} (dal {chiave[2]:%d/%m}{peso})")
+     try:
+         with open(os.path.join(cartella, RIPETUTA), "w", encoding="utf-8") as f:
+@@ -1303,7 +1303,7 @@ def ripeti_avvio():
+     if not prima.startswith("📣"):
+         return ""
+     return (prima + ". Prima controlla che valga ancora (skill `domande` «Domande scadute»): vale → rifalla in chat, intera, "
+-            "una sola, con la scelta «non serve più»; superata → toglila. Oggi non torna più.")
++            "con la scelta «non serve più»; superata → toglila. Oggi non torna più.")
+ 
+ 
+ def segni_conflitto():
+diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
+index c2b0a072..00eaf67e 100644
+--- a/.claude/hooks/domande-chiare.py
++++ b/.claude/hooks/domande-chiare.py
+@@ -230,11 +230,12 @@ def ripetuta(prima, ora):
+ UNA_RIGA = re.compile(r' · 1 = .+ · 2 = ')  # la domanda già letta oggi, in una riga (`una_riga` di tools/riproponi.py)
+ # le scelte scritte accanto al nome, sulla stessa riga: «la B494, il link fisso: 1 sì, 2 no» (foto di Mario, 25/12 22:54)
+ SCELTE_ACCANTO = re.compile(r'\bB(\d+)\b[^\n]*?[:,;(·]\s*\**1\**\s*[·=:]?\s*[^\W\d][^\n]*?[^\w\n]\**2\**\s*[·=:]?\s*[^\W\d]')
++COME_RISPONDE = re.compile(r'«B?\d{1,4} [1-4]»')  # la riga che scrive tools/riproponi.py
+ CINQUE = re.compile(r'(?:^|·)[\s*>-]*5\**\s*·', re.M)
+ 
+ 
+ def con_le_scelte(b):
+-    """→ i numeri delle domande che nel blocco hanno le scelte: deve essere una sola (Mario 25/12, «inventati qualcosa per evitare»)."""
++    """→ i numeri delle domande che nel blocco hanno le scelte: al massimo 3, e con più d'una si dice come rispondere (Mario 28/12)."""
+     return list(dict.fromkeys([n or 'senza numero' for n, _, x in pezzi(b) if con_scelte(x)] + [m[1] for m in SCELTE_ACCANTO.finditer(b)]))
+ 
+ 
+@@ -244,8 +245,12 @@ def difetti(testo):
+     if b is None:
+         return []
+     insieme = con_le_scelte(b)
+-    out = [f'{len(insieme)} domande con le scelte ({", ".join("B" + n if n.isdigit() else n for n in insieme)}): un «1» non dice a quale risponde. Le '
+-           'scelte le ha UNA, le altre solo il nome («🔁 B<n> · di cosa parla»); se Mario scrive solo un numero, chiedigli quale'] if len(insieme) > 1 else []
++    out = []
++    if len(insieme) > 3:
++        out.append(f'{len(insieme)} domande con le scelte: al massimo 3 per messaggio, le altre restano in «Aspetta Mario»')
++    elif len(insieme) > 1 and not COME_RISPONDE.search(testo):
++        out.append(f'{len(insieme)} domande e manca come si risponde: ultima riga «Per rispondere: numero e scelta, per esempio «{insieme[0]} 1» (con la scelta consigliata). '
++                   'Un «1» da solo vale per la prima.»')
+     b = parte_nuova(b)  # C16: una domanda riproposta («🔁») è già stata controllata quando è nata
+     if b is None or promemoria(b):
+         return out
+diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
+index 017af5fd..c036a2e1 100644
+--- a/.claude/skills/domande/SKILL.md
++++ b/.claude/skills/domande/SKILL.md
+@@ -10,7 +10,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
+ ## Come la scrivo
+ - **Avviso di un hook dopo il messaggio** (E255, E393; Mario 11/11 «cerca di non dare risposte uguali una dietro l'altra … se non è un allerts importante»): mai la domanda o il messaggio interi di nuovo; in chat UNA riga con la sola correzione (es. «P4 = far ripartire il PC da solo») e la riga corretta in `docs/DA-FARE.md`. Tutto di nuovo solo per un allarme importante (dati veri, soldi, sicurezza).
+ - **Prima di scrivere** un messaggio con ❓ o 👉 (E244, C469 M13; sennò gli hook fanno riscrivere e Mario legge due volte): una domanda ❓ la preparo con `python3 -I tools/domanda.py <file del blocco> [--decisiva]` (controlla la forma coi controlli dello Stop, prende il `B<n>`, scrive la riga di oggi in «## 0. Aspetta Mario», dà titolo e blocco con «DOMANDA B<n>»; `--guarda` = solo il controllo; non fa scheda, commit né push); un messaggio con 👉 o 🔎 lo provo prima con `python3 -I tools/prevolo.py <file della bozza>` (ogni riga che stampa è una fermata dello Stop). A mano restano: scheda nella pagina «Stato Avanzamento Progetti» (dove c'è: sezione «Scheda della pagina»), riga di oggi in «## 0. Aspetta Mario» col suo «📮 B<n>» (🛑 se decisiva), promessa in Da fare, commit e push, titolo da `python3 -I tools/titolo.py "<segno>" "<cosa fa>"` (il « ❓N» lo conta lui), notifica; poi scrivo, ogni domanda col suo «📌 Di cosa parliamo». Le domande senza risposta si ricordano, mai in loop.
+-- **Una sola domanda con le scelte per messaggio** (Mario 25/12: «attenzione a domande con lo stesso numero … solo 123 e 4»): un «1» o un «sì» dice da solo a quale risponde. Scelte 1, 2, 3 e 4, mai altri numeri. Altre 2 al massimo, solo col nome («🔁 B421 · di cosa parla»), mai «1 sì, 2 no» accanto, neanche in «⚠️ Aspettano te» (B358). Con le scelte va la nuova; sennò, fra la più recente, la più importante (🛑, poi ❗) e una vecchia a giro, la prima che oggi non ha letto: intera, con le sue foto. Lette tutte = la prima in una riga («1 = … · 2 = …»), intera il giorno dopo (B483 = 1). Le scrive `tools/fine-turno.py`, mai a mano; prima ricontrollo che le vecchie valgano ancora («CONTROLLO»). Più domande nuove: tutte subito come schede nella pagina «Stato Avanzamento Progetti», in chat le scelte della prima (una 🛑 se c'è).
++- **Al massimo 3 domande per messaggio, ognuna con le sue scelte** 1, 2, 3 e 4 (Mario 28/12: «aggiungerei 3 domande … sempre con le risposte 1 2 3 4»; 25/12: «solo 123 e 4», mai 11, 21, 31). Sotto, con più d'una, come si risponde: numero e scelta, «521 1». Un «1» o un «sì» da solo vale per la prima: dico quale ho capito, e per una 🛑 lo richiedo prima di farla. Intere le nuove; se non ce ne sono, fra la più recente, la più importante (🛑, poi ❗) e una vecchia a giro, la prima che oggi non ha letto, con le sue foto. Le altre e le già lette in una riga («🔁 … · 1 = … · 2 = …»), di nuovo intere il giorno dopo (B483 = 1). Le vecchie e la riga «Per rispondere» le scrive `tools/fine-turno.py`, mai a mano; prima ricontrollo che valgano ancora («CONTROLLO»). Dalla quarta nuova in poi: scheda nella pagina, in chat al prossimo messaggio.
+ - **Un numero, una domanda**: se Mario ha già letto la B<n>, le sue scelte non cambiano più: domanda diversa = numero nuovo (B361, 20/12; lo ferma `tools/domanda.py`).
+ - **Anche un permesso è una domanda** (Mario 25/12, foto di JONA: «sono corte e senza numero»): «posso inviare, cancellare, scrivere a…?» passa da `tools/domanda.py`, con codice, 📌 e scelte. La piattaforma chiede solo che stia in fondo, in un paragrafo suo: il nostro blocco lo è.
+ - **Forma**: nel blocco `❓ DOMANDE`, «DOMANDA B<n>» (il numero della sua scheda), il suo «📌 Di cosa parliamo», scelte numerate «1 · … · 2 · …» e il mio consiglio. **Divisa bene** (Mario 25/12: «scritte molto molto chiaro, anche visivamente … sottolineandomi le parti più importanti»): una idea per riga, mai un paragrafo lungo, in **grassetto** solo le parole che decidono; ogni scelta 1-2 righe, la spiegazione lunga sta sopra; ogni foto con la didascalia «B<n> · scelta N»; in fondo il link della pagina. Niente strumento delle domande a tocco (salta o sparisce). Mario risponde col numero («1», «B249: 1»), a parole o col tocco nella pagina.
+@@ -32,7 +32,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
+ ## Conferme e risposte
+ - Conferma solo per cose rischiose o irreversibili (dati veri, soldi, cancellazioni): «Confermi? 1 · Sì · 2 · No».
+ - Risposta dubbia: rispondo al dubbio; la domanda la rimette intera il FONDO di `tools/fine-turno.py`, non la riscrivo a parte. Un numero da solo vale per l'unica domanda con le scelte (la riga «Per rispondere» lo dice); se quella scelta lì non c'è, lo chiedo; un «sì» che non dice a cosa non vale.
+-- Domanda aperta e Mario scrive d'altro: in fondo la riga «⚠️ Aspettano te» e la **riproposta** (C16, Mario 20/12: «me le deve riproporre in fondo alla chat … un sistema per non perderle mi serve»): `tools/fine-turno.py` (dentro: `tools/riproponi.py`) dà le domande aperte («🔁», riga «Una sola domanda con le scelte» sopra; col modo «da solo» acceso tornano alla fine del lavoro, con la prima domanda nuova) e, senza domanda nuova, UNA cosa da fare; mai i controlli 🔎 (non durante i passi a mano); intanto solo ciò che non dipende dalla risposta. **Domande intere una volta sola, nel messaggio in cui mi fermo** (Mario 24/12, B457 = 1): fermo = nessuna sveglia e nessun lavoro in sottofondo che mi fa ripartire. Mentre lavoro, e se riparto senza che lui abbia scritto, in fondo solo la riga «📮 Domande aperte: N» (la dà `fine-turno.py`, con l'ora del messaggio dove sono intere). Dopo un riavvio la rifaccio. Prima di incollare il blocco leggo il «CONTROLLO» che lo strumento scrive a parte (commit sul lavoro dopo la data della riga): superata, con prova → tolgo la riga e lo dico; in conflitto col codice → la riscrivo col fatto nuovo; nel dubbio resta (Mario 20/12).
++- Domanda aperta e Mario scrive d'altro: in fondo la riga «⚠️ Aspettano te» e la **riproposta** (C16, Mario 20/12: «me le deve riproporre in fondo alla chat … un sistema per non perderle mi serve»): `tools/fine-turno.py` (dentro: `tools/riproponi.py`) dà le domande aperte («🔁», riga «Al massimo 3 domande» sopra; col modo «da solo» acceso tornano alla fine del lavoro, con la prima domanda nuova) e, senza domanda nuova, UNA cosa da fare; mai i controlli 🔎 (non durante i passi a mano); intanto solo ciò che non dipende dalla risposta. **Domande intere una volta sola, nel messaggio in cui mi fermo** (Mario 24/12, B457 = 1): fermo = nessuna sveglia e nessun lavoro in sottofondo che mi fa ripartire. Mentre lavoro, e se riparto senza che lui abbia scritto, in fondo solo la riga «📮 Domande aperte: N» (la dà `fine-turno.py`, con l'ora del messaggio dove sono intere). Dopo un riavvio la rifaccio. Prima di incollare il blocco leggo il «CONTROLLO» che lo strumento scrive a parte (commit sul lavoro dopo la data della riga): superata, con prova → tolgo la riga e lo dico; in conflitto col codice → la riscrivo col fatto nuovo; nel dubbio resta (Mario 20/12).
+ - Domanda ripetuta che aveva foto o video: si RIMANDANO ogni volta che torna intera (con la riga sola «🔁» no; anche nei promemoria della propria catena, E247), nello stesso messaggio, con la didascalia «DOMANDA N · scelta N»; mai «le foto di ieri» (Mario 31/10 19:0x «rimandami le foto»). Nessuna domanda si perde mai: resta nella sua riga di «Aspetta Mario», col percorso delle sue foto, finché Mario non risponde (C347).
+ 
+ ## Domande decisive 🛑 e normali ⏭ (C422, Mario 02/11; kit 56, B123: sceglie solo Mario)
+diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
+index 0684235b..c20f11a5 100644
+--- a/docs/kit-progetto/REGOLE.md
++++ b/docs/kit-progetto/REGOLE.md
+@@ -35,7 +35,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
+ 
+ ## Domande a Mario
+ - Prima cerco nei documenti e in `archivio/`: le cose già decise non si chiedono. Chiedo solo: cosa cambia per chi usa l'app, gusti, soldi, cose che può fare solo lui, cose rischiose sui dati veri, cose irreversibili; il resto lo decido e lo dico.
+-- Ogni domanda (anche un permesso): scheda nella pagina «Stato Avanzamento Progetti» (dove c'è); in chat, in fondo, nel blocco `❓ DOMANDE`, **una sola con le scelte** (1, 2, 3, 4) e il mio consiglio, altre 2 al massimo solo nominate; solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima. **Controlli 🔎**: li faccio io (→ skill `domande`).
++- Ogni domanda (anche un permesso): scheda nella pagina «Stato Avanzamento Progetti» (dove c'è); in chat, nel blocco `❓ DOMANDE`, **al massimo 3, ognuna con le scelte** 1, 2, 3, 4, il mio consiglio e come si risponde («521 1»); solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima. **Controlli 🔎**: li faccio io (→ skill `domande`).
+ - Domanda vecchia: prima di rifarla controllo che valga ancora; superata (con prova) la tolgo e lo dico in una riga, nel dubbio resta; a settimana la scrematura di tutta la lista (→ skill `domande` «Domande scadute»).
+ - **Le chat si parlano da sole**: risposta o consiglio di un'altra chat (anche di un altro progetto) → la chiedo io con `send_message`, a Mario solo il risultato; mai fargli copiare e incollare. Un'altra chat mi chiede di fare qualcosa: solo col sì di Mario, salvo una correzione verde del kit nella sua casa (→ skill `chat-parallela`).
+ 
+diff --git a/docs/pagina-kit.json b/docs/pagina-kit.json
+index 2de04eb8..fb510464 100644
+--- a/docs/pagina-kit.json
++++ b/docs/pagina-kit.json
+@@ -642,8 +642,8 @@
+      "la legge Claude"
+     ],
+     [
+-     "Scelte numerate col mio consiglio",
+-     "Rispondi con un numero solo.",
++     "Fino a 3 domande, ognuna con scelte e consiglio",
++     "Se è una sola basta un numero; se sono di più, per esempio «521 1».",
+      "un programma"
+     ],
+     [
+@@ -922,7 +922,7 @@
+    "Ti preparo i passi"
+   ]
+  ],
+- "regole_viste": "dd694d35de",
++ "regole_viste": "7883983343",
+  "breve": "Regole e piccoli programmi che tengono Claude in riga. Ogni componente è un settore: scegli un momento e guarda chi si accende.",
+  "momenti": [
+   {
+diff --git a/tools/domanda.py b/tools/domanda.py
+index 995bc8e6..4f5f53cf 100644
+--- a/tools/domanda.py
++++ b/tools/domanda.py
+@@ -122,8 +122,7 @@ def con_numero(blocco, n, decisiva, dc):
+ 
+ 
+ def posto_nel_messaggio(progetto, n, righe, nome):
+-    """→ 1, 2, 3…: quale domanda nuova è da quando Mario ha scritto (video del 24/12: due insieme e un «1» da solo non dice a quale
+-    risponde: le scelte le ha solo la prima). Lo decide tools/riproponi.py."""
++    """→ 1, 2, 3…: quale domanda nuova è da quando Mario ha scritto (al massimo 3 per messaggio). Lo decide tools/riproponi.py."""
+     mie = [r for r in righe if r.startswith('- ') and f' {nome} ' in r.split('📮', 1)[0]]
+     return modulo('riproponi', os.path.join(QUI, 'riproponi.py')).nate_adesso(progetto, mie).get(str(n), 1)
+ 
+@@ -326,8 +325,8 @@ def main():
+           f'col titolo e notifica sul telefono, commit e push di {DA_FARE}, docs/misure/numeri-scheda/ e docs/domande/; poi il messaggio col blocco.')
+     posto = posto_nel_messaggio(progetto, n, righe[inizio + 1:], nome)
+     if posto > 1:
+-        print(f'Domanda nuova n. {posto} da quando Mario ha scritto: le scelte le porta UNA per messaggio. Se la prima va nello stesso messaggio, questo blocco '
+-              f'NON si incolla: la B{n} esce solo col nome, nel fondo di tools/fine-turno.py.')
++        print(f'Domanda nuova n. {posto} da quando Mario ha scritto: ' + ('si incolla sotto le altre; la riga «Per rispondere» la dà tools/fine-turno.py.' if posto < 4 else
++              f'NON si incolla, al massimo 3 per messaggio: la B{n} esce al prossimo.'))
+     print('--- blocco da incollare ---')
+     print(con_numero(blocco, n, decisiva, dc), end='')
+     return 0 if r.returncode == 0 and nuovo else 1
+diff --git a/tools/fine-turno.py b/tools/fine-turno.py
+index 8040e79e..6ca88338 100644
+--- a/tools/fine-turno.py
++++ b/tools/fine-turno.py
+@@ -18,7 +18,7 @@ Stampa, saltando le parti vuote:
+   Dove la piattaforma rifiuta la sveglia e nel piano c'è lavoro libero dice di continuare nello stesso turno, senza titolo né fondo (C30);
+ - «TITOLO»: il titolo da dare con set_session_title, se quello di adesso non va (giallo se il messaggio chiede a Mario);
+ - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
+-- «FONDO»: le ultime righe del messaggio, da copiare così: la domanda riproposta con le scelte e il nome di altre 2 (con `--domanda` solo i nomi), «📋 Piano di
++- «FONDO»: le ultime righe del messaggio, da copiare così: le domande riproposte, fino a 3 con le nuove, ognuna con le scelte, e come si risponde, «📋 Piano di
+   lavoro» (le sue richieste aperte, in ordine di coda, con le sue parole) e «⚠️
+   Aspettano te», una volta sola per ogni suo messaggio; lista uguale all'ultima mostrata: niente (C24-yd; torna intera una volta al giorno). Rilanciato nello stesso turno dà le stesse domande, finché le righe di Da fare non cambiano.
+ Una domanda nuova si prepara prima con tools/domanda.py (forma, numero, riga). La forma del testo (link, sigle, promesse)
+diff --git a/tools/giro-momento-domande.py b/tools/giro-momento-domande.py
+index ee373cf4..ff2efb08 100644
+--- a/tools/giro-momento-domande.py
++++ b/tools/giro-momento-domande.py
+@@ -284,7 +284,7 @@ def nata_dopo(d):
+ 
+ 
+ def piu_di_tre(d):
+-    """Cinque domande aperte: ne escono tre, una intera e due solo nominate, e la riga dopo dice quali sono e come leggere le altre (scena 4)."""
++    """Cinque domande aperte: ne escono tre, una intera e due in una riga con le scelte, e la riga dopo dice quali sono e come leggere le altre (scena 4)."""
+     d.togli('9001')
+     tutte = [d.chiede(c, f'❓ DOMANDE\nDOMANDA\n📌 Di cosa parliamo: {c}. {p}\n\n1 · {a}.\n2 · {b}.\n\n💡 Consiglio: la 1, perché {q}.\n')[0] for c, p, a, b, q in (
+         ('il colore del bottone', 'Quello in alto nella pagina.', 'Verde come il marchio', 'Blu scuro', 'si legge al sole'),
+@@ -297,7 +297,7 @@ def piu_di_tre(d):
+     intere = [n for n in tutte if re.search(rf'DOMANDA B{n}\b', fondo)]
+     dette = intere + [n for n in tutte if re.search(rf'(?m)^🔁 B{n} · ', fondo)]
+     if (len(intere), len(dette)) != (1, 3):
+-        d.guasto(f'alla fermata le domande intere sono {len(intere)} e le nominate {len(dette) - len(intere)}, non 1 e 2')
++        d.guasto(f'alla fermata le domande intere sono {len(intere)} e quelle in una riga {len(dette) - len(intere)}, non 1 e 2')
+     d.finisce(f'Ho messo la foto.\n\n{fondo}', titolo)
+     d.macchina()
+     d.una_riga('più di tre', d.fondo()[0], 'Domande aperte: 5', *(f'B{n}' for n in tutte))
+@@ -368,18 +368,18 @@ def sveglia_tolta(d):
+ 
+ 
+ def col_nome(d):
+-    """La prima domanda nata mentre la chat lavora, la seconda alla fermata: le scelte 1 e 2 le ha una sola, l'altra è nominata, e la riga in
+-    fondo dice per quale vale il numero (Mario 25/12). Risposta la prima, l'altra torna intera."""
++    """La prima domanda nata mentre la chat lavora, la seconda alla fermata: escono intere tutte e due, ognuna con le sue 1 e 2, e la riga
++    in fondo dice come si risponde (Mario 28/12). Risposta una, l'altra torna."""
+     prima, _ = d.chiede('il colore del bottone')
+     d.passa('il lavoro va avanti', d.finisce('Ho lanciato un aiutante.', d.nuovo_titolo, aiutante='toolu_giro3'))
+     d.macchina(finito='toolu_giro3')
+     seconda, blocco = d.chiede('la barra di sotto', BARRA)
+     fondo = d.strumento('fine-turno', '--domanda', f'B{seconda}').split('FONDO', 1)[-1].split('\n', 1)[-1].strip()
+-    d.intera('la rimasta indietro', fondo, no=[prima, seconda])
++    d.intera('la rimasta indietro', fondo, [prima], [seconda])
+     numeri = re.findall(r'(?m)^(\d+) · ', blocco + '\n' + fondo)
+-    if numeri != ['1', '2']:
+-        d.guasto(f'due domande nello stesso messaggio: le scelte 1 e 2 sono di una sola, qui {numeri}')
+-    d.vuole('come si risponde', fondo, f'🔁 B{prima} · ', f'vale per la B{seconda}.', f'«B{prima}»')
++    if numeri != ['1', '2'] * 2:
++        d.guasto(f'due domande nello stesso messaggio: ognuna le sue scelte 1 e 2, qui {numeri}')
++    d.vuole('come si risponde', fondo, f'«{prima} 1»', 'vale per la prima')
+     d.passa('due domande insieme', d.finisce(f'Mi fermo.\n\n───\n{blocco}\n\n{fondo}', d.nuovo_titolo))
+     d.senza_note('due domande insieme', d.macchina())
+     d.mario('1')
+diff --git a/tools/giro-notte.py b/tools/giro-notte.py
+index a54ae28d..d53ab5f8 100644
+--- a/tools/giro-notte.py
++++ b/tools/giro-notte.py
+@@ -66,7 +66,7 @@ NUMERI = (
+     ('riassunto a tot mila', TESTI[1], r'si riassume da sola a ~(\d+)k', '.claude/riassunto.json', r'"riassunto_a": *(\d+)000\b', 0),
+     ('riassunto a tot mila, nella skill', SKILL('compattazione'), r'si riassume da sola a ~(\d+)k', '.claude/riassunto.json', r'"riassunto_a": *(\d+)000\b', 0),
+     ('giorni di una scorta', TESTI[1], r'quelle di oltre (\d+) giorni', 'tools/pulisci-scorte.py', r'^GIORNI = (\d+)', 0),
+-    ('domande solo nominate', TESTI[1], r'altre (\d+) al massimo solo nominate', 'tools/riproponi.py', r'^def scegli\(.*posti=(\d+)', 1),
++    ('domande per messaggio', TESTI[1], r'al massimo (\d+), ognuna con le scelte', 'tools/riproponi.py', r'^def scegli\(.*posti=(\d+)', 0),
+     ('minuti di un turno', SKILL('domande'), r'Oltre (\d+) minuti lo ricorda', '.claude/hooks/turno-breve.py', r'^SOGLIA = (\d+)', 0),
+     ('ore di «ferma»', SKILL('domande'), r'«ferma» \((\d+) ore', '.claude/hooks/da-solo.py', r'^ORE_BASE = (\d+)', 0),
+     ('ore da solo', SKILL('domande'), r'a (\d+) ore o \d+ ripartenze', '.claude/hooks/da-solo.py', r'^ORE_MAX = (\d+)', 0),
+diff --git a/tools/lavoro.py b/tools/lavoro.py
+index aec6cfb7..d458a9f8 100644
+--- a/tools/lavoro.py
++++ b/tools/lavoro.py
+@@ -43,6 +43,10 @@ PONTE = 850  # il ponte mostra ~900 caratteri di coda per file (1800 diviso due
+ # E44 (C19 T5): file che le prove NON guardano (diari e misure che cambiano a ogni turno). Tutto il resto, cambiato
+ # dopo l'ultimo giro di prove, ferma la firma. Una prova che legge uno di questi file veri è l'errore E43.
+ FUORI_PROVE = ('docs/lavori-in-corso/', 'docs/misure/', 'archivio/', 'proposte/', '.claude/riassunti/')
++# Kit 144 (Mario 28/12 «stando attento a token»; quel giorno 12 giri interi da 15 minuti, almeno 4 solo per una riga di Da fare): carte del lavoro, che
++# le prove leggono ma che non cambiano nessun programma. Se dal giro intero verde sono cambiate solo loro, bastano le prove che le leggono davvero.
++CARTE = ('docs/DA-FARE.md', 'docs/DA-FARE-FATTE.md', 'docs/richieste/', 'docs/domande/', 'docs/CHI-FA-COSA.md', 'docs/MESSAGGI-MARIO', 'docs/ULTIMA-RISPOSTA.md',
++         'docs/ULTIMO-MESSAGGIO.md')
+ ESITO_PROVE = 'lavoro-prove.json'  # dentro .git/: lo scrive tutte-le-prove.py a giro finito, lo legge la firma
+ # Copia di guardia.py (la prova controlla che siano uguali): col messaggio in un file la guardia non lo vede più.
+ SALTA_CI = r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true"
+@@ -203,14 +207,14 @@ def scrivi(percorso, testo):
+         raise
+ 
+ 
+-def impronta():
+-    """Impronta dei file che le prove guardano, com'è ORA sul disco: non cambia con `git add` né col commit.
++def impronta(senza=()):
++    """Impronta dei file che le prove guardano (meno quelli in `senza`), com'è ORA sul disco: non cambia con `git add` né col commit.
+     '' = qui non c'è un repo."""
+     codice, uscita, _ = git('ls-files', '-c', '-o', '--exclude-standard', '-z')
+     if codice:
+         return ''
+     h = hashlib.sha256()
+-    for p in sorted({x for x in uscita.split('\0') if x and not x.startswith(FUORI_PROVE)}):
++    for p in sorted({x for x in uscita.split('\0') if x and not x.startswith(FUORI_PROVE + tuple(senza))}):
+         h.update(p.encode('utf-8', 'replace') + b'\0')
+         try:
+             with open(p, 'rb') as f:
+@@ -233,13 +237,30 @@ def file_esito():
+     return git('rev-parse', '--git-path', ESITO_PROVE)[1]
+ 
+ 
+-def segna_prove(imp, quante, rosse):
+-    """Lo chiama tutte-le-prove.py a giro finito: l'impronta è quella presa PRIMA di lanciare le prove."""
++def stato_prove():
++    try:
++        with open(file_esito(), encoding='utf-8') as f:
++            stato = json.load(f)
++        return stato if isinstance(stato, dict) else {}
++    except (OSError, ValueError):
++        return {}
++
++
++def solo_carte():
++    """True = dall'ultimo giro INTERO verde i programmi sono gli stessi: al massimo sono cambiate le CARTE."""
++    codice = stato_prove().get('codice')
++    return bool(codice) and codice == impronta(CARTE)
++
++
++def segna_prove(imp, quante, rosse, corto=''):
++    """Lo chiama tutte-le-prove.py a giro finito: l'impronta è quella presa PRIMA di lanciare le prove. `codice` è l'impronta senza le carte
++    dell'ultimo giro intero verde: un giro corto la tiene, un file cambiato mentre le prove girano la toglie."""
+     p = file_esito()
+     if not re.fullmatch(r'[0-9a-f]{64}', imp) or not quante.isdigit() or not rosse.isdigit() or not p:
+         esci('prove <impronta> <quante> <rosse>: impronta di 64 cifre e due numeri, dentro un repo')
++    codice = stato_prove().get('codice', '') if corto else impronta(CARTE) if rosse == '0' and imp == impronta() else ''
+     with open(p, 'w', encoding='utf-8') as f:
+-        json.dump({'impronta': imp, 'prove': int(quante), 'rosse': int(rosse)}, f)
++        json.dump(dict({'impronta': imp, 'prove': int(quante), 'rosse': int(rosse), 'codice': codice}, **({'corto': True} if corto else {})), f)
+ 
+ 
+ def prove_a_posto(senza):
+@@ -265,7 +286,7 @@ def prove_a_posto(senza):
+              'prova rossa (E44)')
+     if imp != impronta():
+         esci(f'file cambiati DOPO l\'ultimo giro di prove{primo}: {rilancia} (E43)')
+-    return f'Prove: {quante} verdi su {quante} (giro intero, sui file di questo commit)'
++    return f'Prove: {quante} verdi su {quante} (' + ('giro corto: dal giro intero verde sono cambiate solo le carte del lavoro' if stato.get('corto') else 'giro intero') + ', sui file di questo commit)'
+ 
+ 
+ def firma(titolo, coda, senza=None):
+@@ -355,13 +376,15 @@ def main(a):
+         firma(a[1], opzioni.get('--coda'), opzioni.get('--senza-prove'))
+     elif a == ['impronta']:
+         print(impronta())
+-    elif a[:1] == ['prove'] and len(a) == 4:
++    elif a == ['solo-carte']:
++        print('si' if solo_carte() else '')
++    elif a[:1] == ['prove'] and (len(a) == 4 or len(a) == 5 and a[4] == 'corto'):
+         segna_prove(*a[1:])
+     elif a == ['salvato']:
+         return salvato()
+     else:
+         esci('uso: riga <C> <testo|-> [--punto <testo>] · punto <C> <testo|-> · firma <titolo> [--coda <righe>] '
+-             '[--senza-prove <perché>] · salvato · impronta · prove <impronta> <quante> <rosse>')
++             '[--senza-prove <perché>] · salvato · impronta · solo-carte · prove <impronta> <quante> <rosse> [corto]')
+     return 0
+ 
+ 
+diff --git a/tools/passa-al-kit-unico.py b/tools/passa-al-kit-unico.py
+index 8e520945..111837d8 100644
+--- a/tools/passa-al-kit-unico.py
++++ b/tools/passa-al-kit-unico.py
+@@ -90,17 +90,19 @@ def scorte(corrente, segnale):
+     """Le cose che servono quando il contenitore unico non c'è: il pacco di riserva (una chat nuova senza rete parte da lì), la riga
+     di CLAUDE.md per le chat dove i controlli del progetto non partono, e i modelli visti oggi (il guscio avvisa quando cambiano)."""
+     shutil.copyfile(os.path.join(corrente, 'pacco.tgz'), RISERVA)
++    if os.path.isfile(os.path.join(corrente, 'unico/guscio.py')):  # una chat senza rete parte da questi due: dello stesso kit (RVC 28/12)
++        shutil.copyfile(os.path.join(corrente, 'unico/guscio.py'), GUSCIO)
+     regole = leggi('CLAUDE.md')
+     if regole and RIGA not in regole:
+         capo = '@docs/kit-progetto/REGOLE.md\n'
+         metti('CLAUDE.md', regole.replace(capo, capo + RIGA + '\n', 1) if capo in regole else RIGA + '\n' + regole)
+     segnale['visti'] = json.loads(leggi(os.path.join(corrente, 'unico/propri.json')) or '{}')
+     metti(SEGNALE, json.dumps(segnale, ensure_ascii=False, indent=2) + '\n')
+-    git('add', '-f', '--', RISERVA, SEGNALE, *(['CLAUDE.md'] if regole else []))
++    git('add', '-f', '--', RISERVA, GUSCIO, SEGNALE, *(['CLAUDE.md'] if regole else []))
+ 
+ 
+ def aggiorna():
+-    """Nel progetto già passato: riserva e modelli di oggi, lezioni ereditate al loro posto."""
++    """Nel progetto già passato: riserva, guscio e modelli di oggi, lezioni ereditate al loro posto."""
+     corrente = os.path.join(os.path.expanduser('~'), '.kit-ynoy', 'corrente')
+     if not os.path.exists(SEGNALE) or not os.path.isfile(os.path.join(corrente, 'pacco.tgz')):
+         fermo('qui il kit unico non è acceso')
+diff --git a/tools/registro.py b/tools/registro.py
+index df81229f..5eef35c6 100644
+--- a/tools/registro.py
++++ b/tools/registro.py
+@@ -1301,6 +1301,32 @@ def allegati(reg, dentro):
+     return fisso, skill
+ 
+ 
++# Kit 144 (Mario 28/12 «stando attento a token»): quante chiamate su 100 servono solo a tenere in ordine (diario, titoli, salvataggi, fine turno).
++# È una STIMA per eccesso: un comando che lavora e salva insieme conta come servizio. Vale il confronto fra settimane, non la cifra da sola.
++SERVIZIO_STRUMENTI = re.compile(r'(?:^|__)(?:set_session_title|send_later|get_session|get_trigger|list_triggers|delete_trigger|ReadNotifications|WrapUp)$')
++SERVIZIO_COMANDI = re.compile(r'\b(?:lavoro|richieste|fine-turno|numero-scheda|titolo|prevolo|pagina-kit)\.py\b|\bgit (?:push|commit|fetch)\b')
++
++
++def servizio(reg, dentro):
++    """→ chiamate di servizio su 100 chiamate con strumenti, della chat; None = nessuna."""
++    viste = {}  # una risposta sta su più righe del registro, una per pezzo: conta una volta, e di servizio solo se lo sono tutti i pezzi
++    with open(reg, encoding='utf-8', errors='replace') as f:
++        for riga in f:
++            if '"tool_use"' not in riga or '"assistant"' not in riga:
++                continue
++            try:
++                r = json.loads(riga)
++                if r.get('type') != 'assistant' or r.get('isSidechain') or not dentro(r.get('timestamp')):
++                    continue
++                for x in r['message']['content']:
++                    if x.get('type') == 'tool_use':
++                        e = SERVIZIO_STRUMENTI.search(x['name']) or x['name'] == 'Bash' and SERVIZIO_COMANDI.search(str(x['input'].get('command')))
++                        viste[r['message']['id']] = bool(e) and viste.get(r['message']['id'], True)
++            except (ValueError, KeyError, TypeError, AttributeError):
++                continue
++    return round(100 * sum(viste.values()) / len(viste), 1) if viste else None
++
++
+ def consumi(G, reg, da, a):
+     """I numeri che dicono se la chat costa più o meno di prima, e per quale causa. None = nessuna risposta nella finestra."""
+     dentro = lambda t: bool(t) and da <= t < a
+@@ -1322,7 +1348,7 @@ def consumi(G, reg, da, a):
+     return {'riassunti': len(basi), 'ripartenza': round(statistics.median(basi)) if basi else None,
+             'strumenti_caratteri': lungo(fisso['tools']) if fisso else None, 'istruzioni_caratteri': lungo(fisso.get('systemPrompt')) if fisso else None,
+             'mai_usati': [n for _, n in fermi], 'mai_usati_caratteri': sum(k for k, _ in fermi) if fisso else None,
+-            'skill_rimesse': dict(skill.most_common()), 'usd': {k: round(v, 4) for k, v in usd.items()}}
++            'skill_rimesse': dict(skill.most_common()), 'servizio_pct': servizio(reg, dentro), 'usd': {k: round(v, 4) for k, v in usd.items()}}
+ 
+ 
+ def righe_consumi(E, prima):
+@@ -1340,7 +1366,7 @@ def righe_consumi(E, prima):
+     return [f"consumi della chat · ripartenza dopo un riassunto {con(mila(U['ripartenza']), mila(PU.get('ripartenza')), 'k token')}, {U['riassunti']} riassunti · "
+             f"sempre caricati, in migliaia di caratteri: strumenti {con(mila(U['strumenti_caratteri']), mila(PU.get('strumenti_caratteri')))}, "
+             f"istruzioni {con(mila(U['istruzioni_caratteri']), mila(PU.get('istruzioni_caratteri')))}",
+-            f"  mai usati {con(len(nomi), len(PU['mai_usati']) if 'mai_usati' in PU else None)}"
++            f"  di servizio {con(U.get('servizio_pct'), PU.get('servizio_pct'), ' chiamate su 100')} · mai usati {con(len(nomi), len(PU['mai_usati']) if 'mai_usati' in PU else None)}"
+             + (f", {mila(U['mai_usati_caratteri'])} mila caratteri: {', '.join(nomi[:PRIMI])}" if nomi else '')
+             + (' · skill rimesse dopo i riassunti: ' + ', '.join(f'{n} {v}' for n, v in list(U['skill_rimesse'].items())[:5]) if U['skill_rimesse'] else ''),
+             '  spesa ' + ('al giorno' if g else 'in tutto') + ': ' + ' · '.join(
+diff --git a/tools/riproponi.py b/tools/riproponi.py
+index 0462f40b..9480efbb 100644
+--- a/tools/riproponi.py
++++ b/tools/riproponi.py
+@@ -9,10 +9,10 @@ le più recenti, poi la seconda in ordine di priorità e la terza una vecchia do
+ valida»; supera «una alla volta» del 04/12):
+ 1. la più recente; 2. la più importante fra le altre: 🛑, poi ❗, poi la più recente (a giro fra le 🛑 e fra le ❗); 3. una vecchia,
+    a giro dalla più vecchia: una che Mario salta non blocca le altre.
+-Le scelte 1 · 2 · 3 · 4 le porta UNA sola domanda per messaggio, le altre escono col nome e basta (Mario 25/12 22:56: sotto la B496 con 1
+-e 2 c'era la B494 con 1 e 2, e un «1» non diceva a quale). Con `--nuove` è la domanda nuova già nel messaggio; sennò la prima nata
+-adesso, poi la prima che oggi non ha letto: intera (docs/domande/B<n>.txt, scritto da tools/domanda.py; sennò rifatta dalla riga di Da
+-fare). Tutte già lette oggi (`lette_oggi` di domande-chiare.py): la prima in una riga con le sue scelte (C24-yd, B483 = 1).
++Ognuna con le sue scelte 1 · 2 · 3 · 4 (Mario 28/12: «aggiungerei 3 domande … sempre con le risposte 1 2 3 4»), e sotto come si risponde:
++numero e scelta, «521 1» (il 25/12 un «1» solo non diceva a quale). Intere le nate adesso; se non ce ne sono (`--nuove` = già intere nel
++messaggio) la prima che oggi non ha letto (docs/domande/B<n>.txt, scritto da tools/domanda.py; sennò rifatta dalla riga di Da fare). Le
++altre e le già lette oggi (`lette_oggi` di domande-chiare.py) in una riga con le scelte (C24-yd, B483 = 1).
+ Una vecchia ha in più «non serve più (la tolgo)». Senza domanda nuova esce anche «👉 DA FARE TU» con UNA cosa da fare aperta (la sua riga, col link), a giro. Il giro sta in .git/riproposta-<sessione>.json. Mai i controlli 🔎.
+ Su stderr, per Claude: «CONTROLLO B<n>» per ogni domanda non di oggi: vale ancora? (commit e risposte di Mario dopo la sua
+ data). Superata: via la riga, e si rilancia. `--guarda`: stampa senza far avanzare il giro.
+@@ -110,7 +110,7 @@ def taglia(testo, lettere):
+ 
+ 
+ def nome(riga, progetto):
+-    """La domanda solo nominata: numero e di cosa parla, MAI le scelte (Mario 25/12: due domande con «1» e «2» nello stesso messaggio)."""
++    """La domanda solo nominata: numero e di cosa parla."""
+     testo = blocco_domanda(riga, progetto).replace('**', '')  # tagliata, il grassetto resterebbe aperto
+     contesto = re.search(r'📌[ *]*(?:Di cosa parliamo:)?\s*(.+)', testo)
+     contesto = re.split(r'(?<=[.?!]) |[ :]+1 [·=] ', contesto[1])[0] if contesto else ''
+@@ -118,7 +118,7 @@ def nome(riga, progetto):
+ 
+ 
+ def una_riga(riga, progetto):
+-    """La domanda che Mario oggi ha già letto: di cosa parla e le scelte, su una riga; '' se non ha due scelte da ricordare."""
++    """La domanda in breve: di cosa parla e le scelte, su una riga; '' se non ha due scelte da ricordare."""
+     testo = blocco_domanda(riga, progetto).replace('**', '')
+     c = CONSIGLIO.search(testo)
+     scelte = [f'{m[1]} = {taglia(re.split(r"\s*(?:👍|👎|Pro:)|(?<=[a-zàèéìòù]{3})[.:] ", m[2])[0], 60)}' + (' (consiglio)' if c and c[1] == m[1] and 'consiglio' not in m[2].lower() else '')
+@@ -128,7 +128,7 @@ def una_riga(riga, progetto):
+ 
+ def nate_adesso(progetto, righe):
+     """→ {numero: posto} delle domande nate da quando Mario ha scritto: la prima 1, la seconda 2… UN posto solo che lo decide, anche per
+-    tools/domanda.py (24/12: ognuno contava a modo suo). La 1 esce intera e per prima, le altre solo nominate."""
++    tools/domanda.py (24/12: ognuno contava a modo suo). Escono tutte intere, fino a 3 per messaggio."""
+     try:
+         da = os.path.getmtime(os.path.join(progetto, '.git', 'scorta-msg.md'))
+     except OSError:
+@@ -320,30 +320,31 @@ def main():
+     except (OSError, ValueError):
+         stato = {}
+     fuori, nuovo = [], dict(stato)
+-    # più nuove insieme: le scelte le ha la prima, le altre si nominano
+-    scelte = [('recente', r) for n in nuove[1:] for r in domande if numero(r) == n] + scegli(domande, stato, nuove)
+     nate, lette = nate_adesso(arg.progetto, mie), dc.lette_oggi(os.path.join(arg.progetto, '.git'))
+-    if not nuove:
+-        scelte.sort(key=lambda x: (nate.get(numero(x[1]), 99), numero(x[1]) in lette))
++    prime = sorted((r for r in domande if numero(r) in nate and numero(r) not in nuove), key=lambda r: nate[numero(r)])[:max(0, 3 - len(nuove))]
++    scelte = [('recente', r) for r in prime] + sorted(scegli(domande, stato, nuove + [numero(r) for r in prime]), key=lambda x: not nuove and numero(x[1]) in lette)
+     testi = []
+     for i, (ruolo, r) in enumerate(scelte):
+         n, prima = numero(r), not i and not nuove
+         letta = n in lette and n not in nate
+-        gia = una_riga(r, arg.progetto) if prima and letta else ''
+-        testi.append('❓ DOMANDE\n' + gia if gia else intera(r, arg.progetto) if prima else nome(r, arg.progetto))
++        corta = una_riga(r, arg.progetto) if letta or not (prima or n in nate) else ''
++        piena = not corta and (prima or n in nate)
++        testo = intera(r, arg.progetto) if piena else corta or nome(r, arg.progetto)
++        testi.append(testo if piena and prima else '❓ DOMANDE\n' + testo if prima else re.sub(r'^❓ DOMANDE\n', '\n', testo) + ('\n' if piena else ''))
+         nuovo[ruolo] = n
+-        if letta and (gia or not prima):
++        if letta and not piena:
+             continue
+-        foto = foto_da_rimandare(r, arg.progetto, arg.registro) if prima and arg.registro else ''
++        foto = foto_da_rimandare(r, arg.progetto, arg.registro) if piena and arg.registro else ''
+         vale = da_controllare(r, arg.progetto) if giorno(r) != datetime.date.today() or ruolo != 'recente' else ''
+         for avviso in filter(None, (foto, mai_chiesta(r, arg.progetto), vale)):
+             print(avviso, file=sys.stderr)
+-    nomi = nuove[:1] + [numero(r) for _, r in scelte]
++    nomi = nuove + [numero(r) for _, r in scelte]  # 0 = scritta senza numero (domande-chiare.py)
++    if testi:
++        testi = ['\n'.join(testi).strip()] if nuove or len(testi) == 1 else [testi[0], '\n'.join(testi[1:]).strip()]
+     if len(nomi) > 1:
+-        chi = f'la B{nomi[0]}' if nomi[0] != '0' else 'la domanda nuova'  # 0 = scritta senza numero (domande-chiare.py)
+-        coda = f'Per rispondere basta il numero: vale per {chi}. Un\'altra la leggi scrivendo il suo nome, per esempio «B{nomi[1]}».'
+-        capo = [] if nuove else testi[:1]
+-        testi = capo + ['\n'.join(testi[len(capo):]), coda]
++        # l'esempio porta la scelta consigliata: chi lo copia com'è non sceglie per sbaglio l'altra
++        c = next((m for r in domande if numero(r) == nomi[1] and (m := re.search(r'([1-4]) = [^·]*\(consiglio\)', una_riga(r, arg.progetto)))), None)
++        testi.append(f'Per rispondere: numero e scelta, per esempio «{nomi[1]} {c[1] if c else 1}». Un «1» da solo vale per la prima.')
+     if testi:
+         fuori.append('\n\n'.join(testi))
+     if cose and not nuove:
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index bdc59201..5c67851f 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -482,7 +482,7 @@ with tempfile.TemporaryDirectory() as tmp:
+               "F38: il conto delle ❗ nascoste: " + repr(tre))
+     subprocess.run(["git", "init", "-q", tmp], check=True)
+     primo = blocco38("Principale")
+-    controlla(primo[0] == "📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Giri 32 · Foto della scatola da mandare (dal 12/11, decisiva)"
++    controlla(primo[0] == "📣 Da ripetere oggi a Mario (se vale ancora: intera): Giri 32 · Foto della scatola da mandare (dal 12/11, decisiva)"
+               and primo[1] == "⚠️ Aspettano te: 5", "F38: primo giro del giorno → in testa la più importante non di oggi, senza «🛑»: " + repr(primo))
+     controlla(blocco38("Principale")[0] == "⚠️ Aspettano te: 5", "F38: stesso giorno → non si ripete")
+     stato = [n for n in os.listdir(os.path.join(tmp, ".git")) if "ripet" in n]
+@@ -491,7 +491,7 @@ with tempfile.TemporaryDirectory() as tmp:
+     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+         f.write(righe38.replace("- 12/11 · 🛑 · 📒 Giri 32 · Foto della scatola da mandare\n", ""))
+     dopo = blocco38("Giri", oggi="2026-12-20")
+-    controlla(dopo[0].startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Principale 590 · B7 · Colori del menu")
++    controlla(dopo[0].startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera): Principale 590 · B7 · Colori del menu")
+               and dopo[0].endswith("(dal 09/11, importante)"),
+               "F38: giorno nuovo → la ❗ più vecchia (Mario ha risposto alla 🛑): " + repr(dopo[0]))
+     controlla(blocco38("Giri", oggi="2026-12-20")[0].startswith("⚠️"), "F38: giorno nuovo, secondo giro → niente")
+@@ -520,7 +520,7 @@ with tempfile.TemporaryDirectory() as tmp:
+     vecchio, os.environ["AVVIO_OGGI"] = av.CWD, "2026-12-19"
+     av.CWD = tmp
+     r = rip() if rip else ""
+-    controlla(r.startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Principale 590 · Colori del menu")
++    controlla(r.startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera): Principale 590 · Colori del menu")
+               and "Domande scadute" in r and "🛑" not in r, "F38: avvio → riga «📣» col rimando: " + repr(r))
+     controlla((rip() if rip else "x") == "", "F38: avvio e --aspettano: una volta sola al giorno")
+     av.CWD = vecchio
+diff --git a/tools/test-domanda.py b/tools/test-domanda.py
+index 897fd1f2..6d155773 100644
+--- a/tools/test-domanda.py
++++ b/tools/test-domanda.py
+@@ -266,7 +266,7 @@ for nome, scelte_, atteso in (
+     controlla(all("consiglio" not in dom.pulito(dom.CONSIGLIO_TRA.sub("", x)) for _, x in elenco_), f"«← consiglio» {nome}: tolto dal testo", str(elenco_))
+ 
+ # Video di Mario del 24/12 (RVC, B452 e B453): due domande nuove nello stesso messaggio con le stesse scelte «1 · 2 ·»: i numeri restano (B433 = 1),
+-# le scelte le ha solo la prima (Mario 25/12)
++# al massimo 3 per messaggio, ognuna con le sue (Mario 28/12)
+ D2 = progetto("due")
+ RD = registro("regd", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
+ DUE = ["--progetto", D2, "--registro", RD]
+@@ -278,8 +278,8 @@ controlla(c == 0 and "\n1 · Sì" in uno and "Domanda nuova n." not in uno, "la
+ SECONDA = GIUSTA.replace("il testo delle regole del kit", "il nome della pagina delle regole")
+ c, due, err = lancia(file_blocco("due-2", SECONDA), *DUE)
+ blocco2 = due.split("--- blocco da incollare ---")[-1]
+-controlla(c == 0 and all(f"\n{x} · " in blocco2 for x in "123") and not re.search(r"(?m)^\d\d · ", blocco2) and "Domanda nuova n. 2" in due and "NON si incolla" in due,
+-          "la seconda da quando Mario ha scritto: 1 · 2 · 3 anche lei, e dice che nel messaggio va solo il nome", due + err)
++controlla(c == 0 and all(f"\n{x} · " in blocco2 for x in "123") and not re.search(r"(?m)^\d\d · ", blocco2) and "Domanda nuova n. 2" in due and "si incolla sotto" in due,
++          "la seconda da quando Mario ha scritto: 1 · 2 · 3 anche lei, e si incolla sotto la prima", due + err)
+ prima_riga, (c, ancora, err) = righe_zero(D2), lancia(file_blocco("due-2b", blocco2), *DUE)
+ controlla(c == 0 and "già preso" in ancora and righe_zero(D2) == prima_riga and ancora.split("--- blocco da incollare ---")[-1] == blocco2,
+           "il blocco pronto ridato a domanda.py: stesso numero, stessa riga, stesso blocco", ancora + err)
+diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
+index 9fe75a28..48a25d42 100644
+--- a/tools/test-domande-chiare.py
++++ b/tools/test-domande-chiare.py
+@@ -83,13 +83,16 @@ passa("❓ DOMANDE\nDOMANDA B77\n📌 Di cosa parliamo: cancellare le prove vecc
+ PRIMA_D, SECONDA_D = "DOMANDA B70\n📌 Di cosa parliamo: il bottone in alto.\n1 · Verde\n2 · Blu\n", "DOMANDA B71\n📌 Di cosa parliamo: la barra di sotto.\n1 · Si nasconde\n2 · Resta\n"
+ passa("❓ DOMANDE\n" + SECONDA_D, "la seconda domanda, sola nel suo messaggio")
+ # Mario 25/12 22:56 (foto: sotto la B496, con 1 e 2, «Resta aperta anche la B494 … 1 sì, 2 no»): un «1» deve dire a quale risponde
+-DUE_INSIEME = "un «1» non dice a quale risponde"
++DUE_INSIEME, COME = "manca come si risponde", "\n\nPer rispondere: numero e scelta, per esempio «71 1». Un «1» da solo vale per la prima."
+ FOTO = ("❓ DOMANDA B496 · Faccio uscire il Kit 133?\n📌 Di cosa parliamo: il prossimo aggiornamento del kit.\n1 · **Sì, fallo uscire** (consiglio): vale come sì alla B495. "
+         "Esce dalle 05:23, 12 ore dopo il 132.\n2 · **No, aspetta:** resta tutto nella copia.\n💡 Consiglio: 1, perché l'avviso si perde.\n\n")
+-blocca(FOTO + "Resta aperta anche la B494, il link fisso per la pagina: 1 sì, 2 no.", "la foto di Mario: due domande, un «1» solo", "(B496, B494)")
+-passa(FOTO + "🔁 B494 · il link fisso per la pagina\n\nPer rispondere basta il numero: vale per la B496. Un'altra la leggi scrivendo il suo nome, per esempio «B494».",
+-      "la stessa, con l'altra solo nominata")
+-blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D, "due domande nuove intere nello stesso messaggio", DUE_INSIEME)
++blocca(FOTO + "Resta aperta anche la B494, il link fisso per la pagina: 1 sì, 2 no.", "la foto di Mario: due domande, e non si dice come rispondere", "«496 1»")
++passa(FOTO + "🔁 B494 · il link fisso per la pagina · 1 = Sì · 2 = No" + COME, "Mario 28/12: la stessa, con l'altra in una riga e come si risponde")
++blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D, "due domande nuove intere, senza dire come si risponde", DUE_INSIEME)
++passa("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D + COME, "Mario 28/12: due domande nuove intere, e come si risponde")
++TERZA_D, QUARTA_D = SECONDA_D.replace("B71", "B73").replace("barra", "riga"), SECONDA_D.replace("B71", "B74").replace("barra", "foto")
++passa("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D + "\n" + TERZA_D + COME, "tre domande nuove intere: va bene")
++blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D + "\n" + TERZA_D + "\n" + QUARTA_D + COME, "quattro domande: troppe", "al massimo 3")
+ blocca("❓ DOMANDE\n" + SECONDA_D + "\n🔁 DOMANDA B72 · una rimasta indietro\n📌 Il logo.\n1 · Sì\n2 · No", "una nuova accanto a una riproposta con le scelte", DUE_INSIEME)
+ blocca("❓ DOMANDE\n" + SECONDA_D + "\n🔁 B72 · il logo · 1 = Sì (consiglio) · 2 = No", "… anche con le scelte in una riga", DUE_INSIEME)
+ blocca("❓ DOMANDE\n🔁 B72 · il logo · 1 = Sì · 2 = No\n🔁 B73 · il bordo · 1 = Sì · 2 = No", "due già lette, tutte e due con le scelte", DUE_INSIEME)
+@@ -566,8 +569,8 @@ os.remove(SOLO)
+ # una domanda NUOVA e altre aperte: tornano anche le altre, corte; supera la trappola 7 di C16
+ mario_riscrive()
+ c, err = stop_rip(BUONA)
+-controlla(c == 2 and "🔁 B90 · " in err and "1 · Verde" not in err and "vale per la B77" in err and "CONTROLLO B90" in err,
+-          "C17: domanda nuova: con lei torna il nome della più importante fra le altre, con CONTROLLO", f"{c} {err}")
++controlla(c == 2 and "🔁 B90 · " in err and "1 = Verde" in err and "«90 1»" in err and "CONTROLLO B90" in err,
++          "C17: domanda nuova: con lei torna la più importante fra le altre, in una riga con le scelte, con CONTROLLO", f"{c} {err}")
+ c, err = stop_rip(BUONA.replace("\n───", "\n\n🔁 B90 · che colore\n\n───", 1))
+ controlla(c == 0 and not err, "nuova con le scelte e l'altra nominata: passa al primo colpo", f"{c} {err}")
+ c, err = stop_rip(FATTO)
+diff --git a/tools/test-fine-turno.py b/tools/test-fine-turno.py
+index 3367dd23..e6628164 100644
+--- a/tools/test-fine-turno.py
++++ b/tools/test-fine-turno.py
+@@ -98,8 +98,8 @@ c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto")
+ controlla(c == 1 and "TITOLO (set" not in out and "al massimo 3 parole" in out, "«cosa fa» troppo lungo: lo dice qui, non propone un titolo che titolo-forma.py rifiuta (23/12)", out + err)
+ c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
+ controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
+-controlla("🔁 B5 · la vecchia\n" in out and "1 · Sì" not in out.split("FONDO")[1] and "vale per la B9." in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
+-          "con la nuova torna il nome della vecchia, senza le sue scelte (Mario 25/12), da ricontrollare; la nuova non due volte", out + err)
++controlla("🔁 B5 · la vecchia · 1 = Sì" in out and "1 · Sì" not in out.split("FONDO")[1] and "«5 1»" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
++          "con la nuova torna la vecchia in una riga con le scelte (Mario 28/12), da ricontrollare; la nuova non due volte", out + err)
+ controlla(out.index("Aspettano te") < out.index("🔁 B5 · "), "C24-zg: prima le liste, le domande per ultime (Mario 23/12: «in fondo, sennò così me le perdo»)", out)
+ controlla("⚠️ Aspettano te: 2, comprese le domande qui sotto" in out and not [x for x in out.split("Aspettano te")[1].split("───")[0].split("\n") if "B5" in x or "B9" in x],
+           "C24-zg: una domanda già intera sotto non sta anche nella lista", out)
+diff --git a/tools/test-giro-domande.py b/tools/test-giro-domande.py
+index baa76636..fd713a70 100644
+--- a/tools/test-giro-domande.py
++++ b/tools/test-giro-domande.py
+@@ -44,7 +44,7 @@ CASI = [
+     (DOMANDE, 'cronaca libera', storto('nota-turno.py', '    if troppo:\n', '    if False:\n'), 'la cronaca mentre lavora', ('lavora e poi si ferma',)),
+     (DOMANDE, 'messaggio di lavoro preso per fermata', storto('domande-chiare.py', '        if impronta(testo) in lavoro:\n', '        if False:\n'), 'alla fermata la domanda intera', ('lavora e poi si ferma',)),
+     (DOMANDE, 'non legge i messaggi visti', storto('domande-chiare.py', '    return nt.finali_con_ora(registro) if registro else []\n', '    return []\n'), 'svegliata dopo la fermata', ('lavora e poi si ferma',)),
+-    (DOMANDE, 'le scelte di due domande', in_file('tools/riproponi.py', 'if prima else nome(r, arg.progetto)', 'if prima else blocco_domanda(r, arg.progetto)'), 'le scelte 1 e 2 sono di una sola', ('due, col nome',)),
++    (DOMANDE, 'le scelte di due domande', in_file('tools/riproponi.py', 'if piena else corta or nome(r, arg.progetto)', 'if piena and prima else nome(r, arg.progetto)'), 'ognuna le sue scelte 1 e 2', ('due, col nome',)),
+     (DOMANDE, 'non dice come rispondere', in_file('tools/riproponi.py', '    if len(nomi) > 1:', '    if False:'), 'come si risponde', ('due, col nome',)),
+     (DOMANDE, 'le nuove non tornano', storto('domande-chiare.py', '    return [n for n in aperte if n not in gia and nata(n)]\n', '    return []\n'), 'alla fermata dopo', ('nata dopo la fermata',)),
+     (DOMANDE, 'un comando vale come un aiutante', storto('da-solo.py', '                        if nome in AIUTANTI:\n', '                        if True:\n'), 'con un server acceso', ('non finisce mai',)),
+diff --git a/tools/test-guscio.py b/tools/test-guscio.py
+index c935a04d..6e7f5420 100644
+--- a/tools/test-guscio.py
++++ b/tools/test-guscio.py
+@@ -635,7 +635,11 @@ try:
+         scrivi(V + '/.claude/kit-unico.json', json.dumps(dict(segnale, visti=dict(segnale['visti'], **{'.mcp.json': 'altra', 'docs/ERRORI.md': 'altra'}))))
+         scrivi(V + '/docs/ERRORI.md', diario.replace('## Lezioni ereditate', '## Lezioni ereditate\n- lezione vecchia', 1))
+         t, _ = guscio(HV, V, 'SessionStart')
++        with open(os.path.join(V, '.claude/kit/guscio.py'), 'a', encoding='utf-8') as f:
++            f.write('# quello di un kit fa\n')
+         r = passa('aggiorna')
++        ok('«aggiorna» rinfresca anche il guscio di partenza (RVC 28/12: restava quello di un kit fa)',
++           open(os.path.join(V, '.claude/kit/guscio.py'), encoding='utf-8').read() == open(os.path.join(HV, '.kit-ynoy/corrente/unico/guscio.py'), encoding='utf-8').read())
+         t2, _ = guscio(HV, V, 'SessionStart')
+         ok('modelli del kit cambiati: l\'avvio lo dice, «aggiorna» rimette le lezioni e poi tace', '.mcp.json, docs/ERRORI.md' in t and r.returncode == 0
+            and 'sono cambiati i modelli' not in t2 and leggi(V + '/docs/ERRORI.md') == diario and json.loads(leggi(V + '/.claude/kit-unico.json')) == segnale,
+diff --git a/tools/test-lavoro.py b/tools/test-lavoro.py
+index c34bbf33..7964ee30 100644
+--- a/tools/test-lavoro.py
++++ b/tools/test-lavoro.py
+@@ -315,6 +315,29 @@ with tempfile.TemporaryDirectory() as base:
+     controlla(lancia(prog, 'firma', 'codice nuovo', '--senza-prove', 'boh', env=S)[0] == 1, 'firma --senza-prove senza un perché vero → uscita 1')
+     u = lancia(prog, 'firma', 'y', '--senza-prove', 'qui manca il programma delle prove', '--coda', 'Co-Authored-By: Data <d@e>', env=S)
+     controlla(u[0] == 0 and open(u[1], encoding='utf-8').read().endswith('\n\nCo-Authored-By: Data <d@e>\n'), 'firma: --coda e --senza-prove insieme')
++    # Kit 144: dal giro intero verde cambiano solo le carte del lavoro → basta il giro corto; un programma cambiato, o un giro rosso, vuole quello intero
++    corte = lambda: lancia(prog, 'solo-carte')[1]
++    segna = lambda *x: lancia(prog, 'prove', lancia(prog, 'impronta')[1], *x)
++    os.remove(esito)
++    controlla(corte() == '', 'solo-carte: nessun giro ancora → no')
++    segna('5', '0')
++    scrivi_file(prog, 'docs/DA-FARE.md', '# Da fare\n- una riga nuova\n')
++    controlla(corte() == 'si' and lancia(prog, 'firma', 'carte', env=S)[0] == 1, 'solo-carte: cambiata una riga di Da fare → sì, ma senza giro non si firma')
++    segna('2', '0', 'corto')
++    u = lancia(prog, 'firma', 'carte', env=S)
++    controlla(u[0] == 0 and 'Prove: 2 verdi su 2 (giro corto: ' in open(u[1], encoding='utf-8').read(), 'giro corto verde → firma, e il commit dice che è corto')
++    scrivi_file(prog, 'docs/DA-FARE.md', '# Da fare\n- un\'altra\n')
++    controlla(corte() == 'si', 'solo-carte: dopo un giro corto un\'altra carta → ancora corto')
++    segna('2', '1', 'corto')
++    controlla(corte() == 'si' and lancia(prog, 'firma', 'carte', env=S)[0] == 1, 'giro corto rosso → niente firma; corretta la carta, di nuovo corto')
++    scrivi_file(prog, 'tools/x.py', 'a = 4\n')
++    controlla(corte() == '', 'solo-carte: cambiato un programma → giro intero')
++    segna('5', '1')
++    controlla(corte() == '', 'solo-carte: ultimo giro intero rosso → giro intero')
++    vecchia = lancia(prog, 'impronta')[1]
++    scrivi_file(prog, 'tools/x.py', 'a = 5\n')
++    lancia(prog, 'prove', vecchia, '5', '0')
++    controlla(corte() == '', 'solo-carte: programma cambiato mentre le prove giravano → giro intero')
+     controlla(lancia(prog, 'prove', '', '5', '0')[0] == 1 and lancia(prog, 'prove', i1[1], 'x', '0')[0] == 1, 'prove: impronta vuota o numeri sbagliati → uscita 1')
+     u = lancia(base, 'impronta')
+     controlla(u[0] == 0 and u[1] == '', 'impronta: fuori da un repo → niente, uscita 0')
+diff --git a/tools/test-registro.py b/tools/test-registro.py
+index 3b71d2ca..16d45ad7 100644
+--- a/tools/test-registro.py
++++ b/tools/test-registro.py
+@@ -868,14 +868,20 @@ with open(REG_C, "w", encoding="utf-8") as f:
+     f.write(pezzo("2026-12-20T12:00:00Z", type="invoked_skills", skills=[{"name": "pr"}, {"name": "projectSettings:domande"}]))
+     f.write(pezzo("2026-12-20T13:00:00Z", type="invoked_skills", skills=[{"name": "pr"}]) + '{"prompt_snapshot": rotta\n')
+     f.write(pezzo("2026-12-30T10:00:00Z", type="prompt_snapshot", tools=[{"name": "Dopo"}]))
++    # Kit 144: due di servizio (diario, titolo) su quattro; quella che scrive il diario E legge un file non lo è; fuori dalla settimana e aiutanti no
++    for ora, chi, nome, comando in (("2026-12-20T10:00:00Z", "m1", "Bash", "python3 -I tools/lavoro.py riga C1 ok"), ("2026-12-20T10:01:00Z", "m2", "Bash", "git push -u origin ramo"),
++                                    ("2026-12-20T10:01:01Z", "m2", "Read", ""), ("2026-12-20T10:02:00Z", "m3", "Edit", ""), ("2026-12-20T10:03:00Z", "m4", "mcp__claude-code-remote__set_session_title", ""),
++                                    ("2026-12-28T10:00:00Z", "m5", "WrapUp", ""), ("2026-12-20T10:04:00Z", "lato", "WrapUp", "")):
++        f.write(json.dumps({"type": "assistant", "isSidechain": chi == "lato", "timestamp": ora, "message": {"id": chi, "content": [{"type": "tool_use", "name": nome, "input": {"command": comando}}]}}) + "\n")
+ u = rg.consumi(GC, REG_C, "2026-12-18T00:00", "2026-12-25T00:00")
+ controlla([u["usd"][k] for k in rg.CAUSE] == [round(x, 4) for x in (PZ[1], PZ[4], PZ[2], PZ[3], PZ[3])], "C25-f: ogni dollaro sotto la sua causa; fuori finestra e senza prezzo non contano", u["usd"])
+ controlla((u["ripartenza"], u["riassunti"]) == (100_000, 2), "C25-f: ripartenza = mediana dei riassunti della finestra", u)
+ controlla(u["mai_usati"] == ["Lungo", "mcp__a__corto"] and u["mai_usati_caratteri"] < u["strumenti_caratteri"], "C25-f: strumenti sempre caricati e mai usati, dal più pesante", u)
+ controlla(u["skill_rimesse"] == {"pr": 2, "domande": 1}, "C25-f: skill rimesse dopo i riassunti", u)
++controlla(u["servizio_pct"] == 50.0 and rg.servizio(REG_C, lambda o: False) is None, "Kit 144: chiamate di servizio su 100", u.get("servizio_pct"))
+ controlla(rg.consumi(GC, REG_C, "2027-01-01T00:00", "2027-01-02T00:00") is None and "nessun dato" in rg.righe_consumi({}, None)[0], "C25-f: settimana senza risposte → «nessun dato»")
+ sera = "\n".join(rg.righe_consumi({"consumi": u, "giorni_veri": 7}, {"giorni_veri": 1, "consumi": dict(u, ripartenza=120_000, mai_usati=[], usd=dict(u["usd"], risposte=PZ[1]))}))
+-controlla("100k token ▼ (120)" in sera and "mai usati 2 ▲ (0)" in sera and f"risposte {round(PZ[1] / 7, 2)} $ ▼ ({round(PZ[1], 2)})" in sera and "corto" in sera and "mcp__" not in sera,
++controlla("100k token ▼ (120)" in sera and "mai usati 2 ▲ (0)" in sera and "di servizio 50.0 chiamate su 100 = (50.0)" in sera and f"risposte {round(PZ[1] / 7, 2)} $ ▼ ({round(PZ[1], 2)})" in sera and "corto" in sera and "mcp__" not in sera,
+           "C25-f: a schermo con la settimana prima fra parentesi, la spesa al giorno", sera)
+ testo_c = pagella_b()
+ controlla("consumi della chat · " in testo_c and '"consumi": {' in open(F_STORIA, encoding="utf-8").read(), "C25-f: nella pagella e nella sua storia", testo_c[-900:])
+diff --git a/tools/test-riproponi.py b/tools/test-riproponi.py
+index c4c8c808..57308e50 100644
+--- a/tools/test-riproponi.py
++++ b/tools/test-riproponi.py
+@@ -79,9 +79,9 @@ for scritta, attesa in (("C17, quale nome?", "quale nome?"), ("C24-xa, quale nom
+                         ("C24-zg2, quale nome?", "quale nome?"), ("A4-orizzontale: va bene?", "A4-orizzontale: va bene?"), ("Quale nome, C17?", "Quale nome, C17?")):
+     controlla(MR.LAVORO.sub("", scritta) == attesa, f"sigla del lavoro in testa: «{scritta}» diventa «{attesa}»", MR.LAVORO.sub("", scritta))
+ SCELTE = lambda x: re.findall(r"(?:^|· )(\d+) (?:·|=) ", x, re.M)  # noqa: E731
+-controlla(SCELTE(out) == ["1", "2"] and "Blu" not in out and "🔁 B14 · quale colore per il bottone\n🔁 B11 · la più vecchia\n" in out,
+-          "Mario 25/12: le scelte di UNA domanda sola, le altre solo nominate: un «1» non si confonde", out)
+-controlla("Per rispondere basta il numero: vale per la B20. Un'altra la leggi scrivendo il suo nome, per esempio «B14»." in out, "a quale vale il numero", out)
++controlla(SCELTE(out) == ["1", "2"] * 3 and "🔁 B14 · quale colore per il bottone · 1 = Blu (consiglio) · 2 = Rosso\n🔁 B11 · la più vecchia · 1 = Sì · 2 = No\n" in out,
++          "Mario 28/12: tre domande, ognuna con le sue risposte 1 2 3 4; intera solo la prima", out)
++controlla("Per rispondere: numero e scelta, per esempio «14 1». Un «1» da solo vale per la prima." in out, "come si risponde: numero e scelta", out)
+ controlla("👉 DA FARE TU\n🔁 Te la ripropongo · B13 · abilitare la chiave sul sito: https://esempio.test/chiavi" in out,
+           "una cosa da fare, col suo link", out)
+ controlla(out.index("👉 DA FARE TU") < out.index("❓ DOMANDE"), "C24-zg: le domande per ultime, come i blocchi fissi di REGOLE", out)
+@@ -89,21 +89,37 @@ controlla("B15" not in out and "B16" not in out, "mai il controllo 🔎 né la r
+ controlla("CONTROLLO B14" in err and "CONTROLLO B11" in err and "CONTROLLO B20" not in err and "CONTROLLO" not in out,
+           "da ricontrollare: le vecchie sì, quella di oggi no (Mario: «non c'è bisogno nell'ultima»); mai nel testo per lui", err)
+ c, out, err = lancia()
+-controlla("🔁 B12 · la domanda vecchia, intera\n" in out and "B11" not in out, "2° messaggio: la terza gira (B12)", out + err)
++controlla("🔁 B12 · la domanda vecchia, intera · 1 = A, la prima · 2 = B (consiglio)\n" in out and "B11" not in out, "2° messaggio: la terza gira (B12)", out + err)
+ c, out, err = lancia("--guarda")
+ c, out2, err = lancia("--guarda")
+ controlla("🔁 B11 · " in out and out2 == out, "--guarda non fa avanzare il giro", out + out2)
+ c, out, err = lancia("--nuove", "B20", "--guarda")
+-controlla(out.startswith("🔁 B14 · ") and out.count("🔁 B") == 2 and not SCELTE(out) and "vale per la B20. " in out and "«B14»" in out and "👉" not in out,
+-          "domanda nuova già nel messaggio: i nomi delle altre due senza scelte, niente cosa da fare, e il numero vale per la nuova", out + err)
++controlla(out.startswith("🔁 B14 · ") and out.count("🔁 B") == 2 and SCELTE(out) == ["1", "2"] * 2 and "«14 1»" in out and "👉" not in out,
++          "domanda nuova già nel messaggio: le altre due in una riga con le scelte, niente cosa da fare", out + err)
++c, out, err = lancia("--nuove", "B20,B12", "--guarda")
++controlla("«12 2»" in out, "l'esempio porta la scelta consigliata: copiato com'è non fa mai la cosa sbagliata", out + err)
+ c, out, err = lancia("--nuove", "0", "--guarda")
+-controlla("B0" not in out and "vale per la domanda nuova" in out, "nuova scritta senza numero: nessuna «B0»", out + err)
++controlla("B0" not in out and "«0 " not in out and "vale per la prima" in out, "nuova scritta senza numero: nessuna «B0»", out + err)
+ c, out, err = lancia("--solo", "B14", "--guarda")
+ controlla(c == 0 and re.findall(r"DOMANDA (B\d+)", out) == ["B14"], "C24-y: --solo B14: soltanto lei", out + err)
+ c, out, err = lancia("--nuove", "B20,B14", "--guarda")
+-controlla(out.startswith("🔁 B14 · ") and out.count("🔁 B") == 2 and not SCELTE(out) and "vale per la B20. " in out, "due nuove: la seconda si nomina, più una vecchia: tre in tutto", out + err)
++controlla(re.findall(r"🔁 B(\d+)", out) == ["11"] and "«14 1»" in out, "due nuove già intere nel messaggio: qui solo la terza, vecchia", out + err)
+ c, out, err = lancia("--nuove", "B20,B14,B12", "--guarda")
+-controlla(c == 0 and re.findall(r"🔁 B(\d+)", out) == ["14", "12"], "tre nuove: la seconda e la terza nominate, niente altro", out + err)
++controlla(c == 0 and "🔁" not in out and out.strip() == "Per rispondere: numero e scelta, per esempio «14 1». Un «1» da solo vale per la prima.", "tre nuove già intere: solo come si risponde", out + err)
++c, out, err = lancia("--nuove", "B20,B14,B12,B11", "--guarda")
++controlla(c == 0 and "🔁" not in out, "quattro nuove: qui niente altro (la quarta la ferma domande-chiare.py)", out + err)
++with open(os.path.join(P, ".git", "scorta-msg.md"), "w", encoding="utf-8") as f:
++    f.write("vai")
++os.utime(os.path.join(P, ".git", "scorta-msg.md"), (time.time() - 60,) * 2)
++os.utime(os.path.join(P, "docs", "domande", "B12.txt"), (time.time() - 3600,) * 2)  # quella è di prima
++for n in ("14", "20"):
++    with open(os.path.join(P, "docs", "domande", f"B{n}.txt"), "w", encoding="utf-8") as f:
++        f.write(f"❓ DOMANDE\nDOMANDA B{n}\n📌 Di cosa parliamo: la numero {n}.\n1 · Sì\n2 · No\n💡 Consiglio: la 1.\n")
++c, out, err = lancia("--guarda")
++controlla(re.findall(r"DOMANDA B(\d+)", out) == ["14", "20"] and out.count("❓ DOMANDE") == 1 and out.count("📌") == 2, "due nate adesso: tutte e due intere, un titolo solo", out + err)
++for n in ("14", "20"):
++    os.remove(os.path.join(P, "docs", "domande", f"B{n}.txt"))
++os.remove(os.path.join(P, ".git", "scorta-msg.md"))
+ giro_da_capo()
+ righe(R20.replace(" · 📒", " · ❗ · 📒", 1), R14.replace("🛑", "❗"), R12.replace(" · 📒", " · ❗ · 📒", 1), R11)
+ visti = [lancia()[1].split("🔁 B")[1][:2] for _ in range(3)]
+@@ -218,19 +234,19 @@ giro_da_capo()
+ lette(_iso(0), B20="intera", B14="corta")
+ c, out, err = lancia("--guarda")
+ controlla(out.startswith("❓ DOMANDE\nDOMANDA B12 · 🔁") and "CONTROLLO B14" not in err, "C24-yd: quella che oggi non ha letto esce per esteso, e si ricontrolla solo lei", out + err)
+-controlla("🔁 B20 · quale nome per la chat\n🔁 B14 · quale colore per il bottone\n" in out and "Main" not in out, "le già lette: solo il nome", out + err)
++controlla("🔁 B20 · quale nome per la chat · 1 = Main (consiglio) · 2 = Capo\n🔁 B14 · quale colore per il bottone · 1 = Blu" in out, "le già lette: una riga con le scelte", out + err)
+ controlla(out.index("DOMANDA B12") < out.index("🔁 B20") and out.count("📌") == 1, "C24-yd: prima quella da leggere", out)
+ lette(_iso(0), B20="intera", B14="intera", B12="intera")
+ c, out, err = lancia("--guarda")
+-controlla(out.startswith("❓ DOMANDE\n🔁 B20 · quale nome per la chat · 1 = Main (consiglio) · 2 = Capo\n") and "📌" not in out and SCELTE(out) == ["1", "2"] and out.count("🔁 B") == 3,
+-          "C24-yd: tutte lette oggi: la prima in una riga con le scelte, le altre il nome", out + err)
++controlla(out.startswith("❓ DOMANDE\n🔁 B20 · quale nome per la chat · 1 = Main (consiglio) · 2 = Capo\n") and "📌" not in out and SCELTE(out)[:2] == ["1", "2"] and out.count("🔁 B") == 3,
++          "C24-yd: tutte lette oggi: ognuna in una riga con le scelte", out + err)
+ # nessuna resta nascosta: Mario scrive d'altro, a ogni messaggio ne legge una, e in pochi messaggi le ha lette tutte
+ giro_da_capo()
+ righe(R20, R14, R12, R11, R11.replace("B11", "B10"))
+ viste = []
+ for _ in range(6):
+     c, out, err = lancia()
+-    controlla(SCELTE(out)[:1] == ["1"] and SCELTE(out).count("1") == 1, "a ogni messaggio le scelte di una sola", out)
++    controlla(SCELTE(out).count("1") <= 3 and out.count("📌") <= 1, "a ogni messaggio al massimo tre con le scelte, una sola intera", out)
+     viste += re.findall(r"DOMANDA B(\d+)", out)
+     lette(_iso(0), **{f"B{n}": "intera" for n in viste})
+ controlla(sorted(viste) == ["10", "11", "12", "14", "20"], "cinque aperte: in sei messaggi lette tutte per intero", str(viste))
+diff --git a/tools/test-testi-veri.py b/tools/test-testi-veri.py
+index 88436ddd..2676395a 100644
+--- a/tools/test-testi-veri.py
++++ b/tools/test-testi-veri.py
+@@ -52,6 +52,8 @@ passi-sonnet.py · studio vecchio da cui viene il conto, in archivio
+ tools/test-x.py · esempio di nome di una prova
+ tools/test-pacchetto-nuovo.py · solo nella casa: prova lenta, col suo tempo
+ tools/test-prove-nel-finto.py · solo nella casa: prova lenta, col suo tempo
++tools/test-memoria-controlli.py · solo nella casa: è nel giro corto, che altrove non scatta
++tools/test-pagina-kit.py · solo nella casa: è nel giro corto, che altrove non scatta
+ """
+ errori = 0
+ 
+diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
+index 6eb614b7..492d7550 100644
+--- a/tools/test-tutte-le-prove.py
++++ b/tools/test-tutte-le-prove.py
+@@ -234,10 +234,10 @@ with tempfile.TemporaryDirectory() as base:
+     subprocess.run(G + ["commit", "-q", "-m", "primo"], cwd=prog, capture_output=True, timeout=20)
+     copia, stato = os.path.join(d, "tutte-le-prove.py"), os.path.join(prog, ".git", "lavoro-prove.json")
+ 
+-    def giro_vero(*opz):
++    def giro_vero(*opz, robot=""):
+         # la cartella temporanea è della prova: un giro vero pulisce quelle vecchie (B451), e qui non deve toccare quelle vere
+         r = subprocess.run([sys.executable, "-I", copia, *opz], stdin=subprocess.DEVNULL, capture_output=True, text=True,
+-                           timeout=90, cwd=base, env=dict(os.environ, TMPDIR=base))
++                           timeout=90, cwd=base, env=dict(os.environ, TMPDIR=base, CI=robot))
+         return r.returncode, r.stdout + r.stderr
+ 
+     c, u = giro_vero()
+@@ -246,6 +246,48 @@ with tempfile.TemporaryDirectory() as base:
+                          text=True, timeout=30).stdout.strip()
+     controlla(c == 0 and letto.get("prove") == 1 and letto.get("rosse") == 0 and letto.get("impronta") == imp and len(imp) == 64,
+               "11 giro vero verde → esito in .git/ con l'impronta dei file", (u, letto))
++    if os.path.isfile(os.path.join(QUI, "test-giro-notte.py")):  # solo nella casa: un nome cambiato spegnerebbe il giro corto in silenzio
++        with open(os.path.join(QUI, "tutte-le-prove.py"), encoding="utf-8") as f:
++            elenco = json.loads("[" + f.read().split("PROVE_CARTE = (", 1)[1].split(")", 1)[0] + "]")
++        perse = [x for x in elenco if not os.path.isfile(os.path.join(QUI, x))]
++        controlla(elenco and not perse, "11 giro corto: le prove dell'elenco PROVE_CARTE ci sono tutte", perse)
++    # Kit 144: dal giro intero verde è cambiata solo una carta del lavoro → girano le sole PROVE_CARTE, e l'esito lo dice; --tutte le fa tutte
++    import re
++    with open(copia, encoding="utf-8") as f:
++        intero = f.read()
++    with open(copia, "w", encoding="utf-8") as f:
++        f.write(re.sub(r"(?ms)^PROVE_CARTE = \(.*?\)$", 'PROVE_CARTE = ("test-uno.py",)', intero, count=1))
++    with open(os.path.join(d, "test-zero.py"), "w", encoding="utf-8") as f:
++        f.write(VERDE)
++    c, u = giro_vero()
++    controlla(c == 0 and "giro corto" not in u and "2 prove" in u, "11 cambiato un programma: giro intero", u)
++    os.makedirs(os.path.join(prog, "docs"), exist_ok=True)
++    with open(os.path.join(prog, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write("# Da fare\n")
++    c, u = giro_vero()
++    controlla(c == 0 and "giro corto: 1 prove su 2" in u and json.load(open(stato, encoding="utf-8")).get("corto") is True, "11 cambiata solo una carta: giro corto, segnato come corto", u)
++    with open(copia, encoding="utf-8") as f:
++        due = f.read()
++    with open(copia, "w", encoding="utf-8") as f:
++        f.write(due.replace('PROVE_CARTE = ("test-uno.py",)', 'PROVE_CARTE = ("test-uno.py", "test-solo-della-casa.py")'))
++    giro_vero()
++    with open(os.path.join(prog, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
++        f.write("# Da fare\n- riga\n")
++    c, u = giro_vero()
++    controlla(c == 0 and "giro corto" not in u and "2 prove" in u, "11 progetto senza le prove misurate nella casa: sempre giro intero", u)
++    with open(copia, "w", encoding="utf-8") as f:
++        f.write(due)
++    giro_vero()
++    c, u = giro_vero(robot="true")
++    controlla(c == 0 and "giro corto" not in u and "2 prove" in u, "11 sul robot di GitHub (prima di un'uscita): sempre giro intero", u)
++    c, u = giro_vero("--tutte")
++    controlla(c == 0 and "giro corto" not in u and "corto" not in json.load(open(stato, encoding="utf-8")), "11 --tutte: giro intero lo stesso", u)
++    os.remove(os.path.join(d, "test-zero.py"))
++    os.remove(os.path.join(prog, "docs", "DA-FARE.md"))
++    with open(copia, "w", encoding="utf-8") as f:
++        f.write(intero)
++    c, u = giro_vero()
++    letto = json.load(open(stato, encoding="utf-8"))
+     altra = nuova(base, "esito/altra", due=ROTTA)
+     c, u = giro_vero("--cartella", altra)
+     controlla(c == 1 and json.load(open(stato, encoding="utf-8")) == letto, "11 --cartella non tocca l'esito del giro vero", u)
+diff --git a/tools/tutte-le-prove.py b/tools/tutte-le-prove.py
+index 42883a8c..df595c1c 100644
+--- a/tools/tutte-le-prove.py
++++ b/tools/tutte-le-prove.py
+@@ -1,6 +1,8 @@
+ #!/usr/bin/env python3
+ # Lancia le prove del kit (tools/test-*.py) quattro alla volta (C10 B3), le «test-giro-*» una alla volta. Stampa solo le rosse e il totale.
+-# Uso: python3 -I tools/tutte-le-prove.py [--insieme 4] [--tempo 240] [--tetto 1800] [--cartella tools] [--tempi] [--pulisci]
++# Giro corto, da solo (Kit 144): se dall'ultimo giro intero verde sono cambiate solo le carte del lavoro (CARTE di tools/lavoro.py), girano le
++# prove di PROVE_CARTE, quelle che le leggono; `--tutte` le fa girare tutte lo stesso. Negli altri progetti e sul robot di GitHub il giro è sempre intero.
++# Uso: python3 -I tools/tutte-le-prove.py [--tutte] [--insieme 4] [--tempo 240] [--tetto 1800] [--cartella tools] [--tempi] [--pulisci]
+ # Esce 0 = tutte verdi · 1 = almeno una rossa (codice diverso da 0 o tempo scaduto) · 2 = uso sbagliato o nessuna
+ # prova trovata · 130 = interrotto. Ogni prova parte come a mano dalla radice (`python3 -I tools/test-x.py`),
+ # senza tastiera e in un gruppo di processi suo: a tempo scaduto si ferma tutto il gruppo, figli compresi (E27).
+@@ -38,6 +40,11 @@ _basta = threading.Event()
+ # nuovo e ne lancia tutte le prove (~270 s da sola, di più con 3 accanto). 18/12: scaduta a 240 s, verde a parte.
+ # test-prove-nel-finto rilancia nel progetto finto ogni prova cambiata: con un pacchetto grande (78 prove, 24/12) 258 s da sola.
+ LUNGHE = {"test-pacchetto-nuovo.py": 900, "test-prove-nel-finto.py": 900}
++# Kit 144: le prove che aprono le carte vere del lavoro (Da fare, richieste, domande…), misurate il 28/12 guardando chi le apre mentre 101 prove
++# girano. Le scene (test-giro-*) no: provano i programmi, che qui sono gli stessi dell'ultimo giro intero verde, e fanno quasi tutto il tempo.
++# Una prova nuova che le legge si aggiunge qui; se manca, la prende il giro intero, sempre fatto prima di un'uscita.
++PROVE_CARTE = ("test-archivio-messaggi.py", "test-guardia.py", "test-memoria-controlli.py", "test-pagina-kit.py",
++               "test-promesse.py", "test-titolo-giallo.py")
+ # B451 (Mario 24/12): le prove lasciavano in giro le loro cartelle temporanee (29.811 in /tmp, disco al 98 %).
+ # C24-d (24/12): col computer occupato da altro 7 prove su 118 rosse solo perché lente. Tre tetti di tempo provati, nessuno basta: con
+ # l'orologio una prova lenta e una bloccata sono uguali. Il lavoro del processore invece le distingue.
+@@ -339,6 +346,7 @@ def main():
+     ap.add_argument("--tempo", type=int, default=240, help="secondi per prova (240); dopo, va avanti solo se lavora")
+     ap.add_argument("--tetto", type=int, default=1800, help="secondi al massimo per prova, anche se lavora (1800)")
+     ap.add_argument("--cartella", default=QUI, help="dove stanno le test-*.py (tools/)")
++    ap.add_argument("--tutte", action="store_true", help="tutte, anche se sono cambiate solo le carte del lavoro")
+     ap.add_argument("--tempi", action="store_true", help="in fondo, le 3 prove più lente")
+     ap.add_argument("--pulisci", action="store_true", help="solo la pulizia delle cartelle temporanee vecchie, senza limite di tempo")
+     a = ap.parse_args()
+@@ -356,11 +364,15 @@ def main():
+     if not prove:
+         print(f"nessuna prova (test-*.py) in {cartella}")
+         return 2
+-    coda, grandi, esiti = sorted(prove, key=lambda p: not grande(p)), [], {}  # prima le grandi: la loro fila è la più lunga
+     # Solo il giro VERO (le prove accanto a questo file) lascia l'esito; l'impronta si prende PRIMA: un file cambiato
+     # mentre le prove girano fa valere il giro per i file di prima, non per quelli nuovi (E43).
+     vero = os.path.realpath(cartella) == os.path.realpath(QUI)
+     impronta = strumento(os.path.dirname(cartella), "impronta") if vero else ""
++    poche = [p for p in prove if os.path.basename(p) in PROVE_CARTE] if vero and not a.tutte and not os.environ.get("CI") and strumento(os.path.dirname(cartella), "solo-carte") == "si" else []
++    if poche and len(poche) == len(PROVE_CARTE):  # ne manca una = altro progetto, con prove sue mai misurate: giro intero
++        print(f"giro corto: {len(poche)} prove su {len(prove)}, dal giro intero verde sono cambiate solo le carte del lavoro (--tutte per farle tutte)", flush=True)
++        prove = poche
++    coda, grandi, esiti = sorted(prove, key=lambda p: not grande(p)), [], {}  # prima le grandi: la loro fila è la più lunga
+     if vero:
+         riga = dice_pulizia(*pulisci(cartella, TETTO_PULIZIA))
+         if riga:
+@@ -386,7 +398,7 @@ def main():
+         return 130
+     rosse = [(n, e) for n, e in sorted(esiti.items()) if e["rossa"]]
+     if impronta:
+-        strumento(os.path.dirname(cartella), "prove", impronta, str(len(prove)), str(len(prove) - len(esiti) + len(rosse)))
++        strumento(os.path.dirname(cartella), "prove", impronta, str(len(prove)), str(len(prove) - len(esiti) + len(rosse)), *(["corto"] if prove is poche else []))
+     for nome, e in rosse:
+         # C29 (26/12): il robot che pubblica il kit manda alla casa solo questa riga: ci va anche il perché
+         detta = next((r.strip() for r in e["coda"] if r.strip().startswith(("FALLITA", "ROSSA"))), e["coda"][-1].strip() if e["coda"] else "")

@@ -9,6 +9,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json, lancia python3 -I tools/pagina-kit.py e metti la pagina online (C33) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 28/12 · ❗ · 📒 Casa del Kit r161 · 📮 B521 · ❓ C25, faccio uscire il Kit 144? 1 · Sì, e poi la sigla: esce adesso. Nel kit dopo, il nome del progetto prende il posto della  (consiglio) · 2 · Sì, ma resta la B: esce adesso, i numeri non cambiano · 3 · No, aspetta: resta tutto nella copia
 - 26/12 · 📒 Casa del Kit r144 · 📮 B506 · 👉 C29: dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita (il kit nuovo in RVC c'è dal 28/12)
 - 25/12 · 📒 Casa del Kit r113 · 📮 B488 · 👉 C26, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 B470 · 👉 [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): aggiungere «richiesta di modifica obbligatoria» (tuo sì del 25/12 01:15, passi nella scheda) · 27/12: c'è solo il blocco di cancellazione e riscrittura

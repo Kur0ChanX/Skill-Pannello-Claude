@@ -15,4 +15,7 @@ Chiesto da Mario il 28/12 alle 14:08 («deve sempre automigliorarsi senza confli
 ## Aspetta la scelta di Mario
 La sigla del progetto al posto della «B» («CASA 521»). Non è costruita: progetto nella riga del 28/12 di `docs/lavori-in-corso/C25-kit-che-si-esamina.md`.
 
+## Prove
+Giro intero nella copia (28/12, 14:44-15:00): 117 verdi e 2 rosse su 119. Le due rosse sono corrette e riprovate: `test-testi-veri` verde; `test-pagina-kit` resta con un solo punto, «online c'è questa pagina», che diventa verde pubblicandola dopo il sì. Dopo il sì: patch, pagina rifatta e pubblicata, giro intero sul ramo, uscita.
+
 Regole e programmi del kit: vuole il sì di Mario.
