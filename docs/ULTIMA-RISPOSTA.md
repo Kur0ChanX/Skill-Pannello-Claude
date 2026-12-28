@@ -1,20 +1,14 @@
-# Ultima risposta di Claude (28/12/2026 01:17 ora italiana)
+# Ultima risposta di Claude (28/12/2026 01:58 ora italiana)
 
-Ho capito: vuoi una pagina semplice per capire tutto il kit, a gruppi e sempre aggiornata, e un parere sulla domanda di Jona.
+Ho capito: non ti torna che un tuo sì non si possa annullare, né che sia un male se le altre chat le scrivono.
 
-✅ FATTO
-- **La pagina è rifatta da capo:** [Il kit](https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT), stesso link di prima. Si apre con una scheda madre, dove ogni componente è un settore. Tocchi un momento («Scrivi», «Claude lavora») e si accende chi parte.
-
-| Tasto | Cosa ci trovi |
-|---|---|
-| Adesso | Cosa sta succedendo e cosa aspetta te |
-| Funzioni | Tutte e 85, in 9 settori, con la ricerca |
-| Migliorie | Prima e adesso, i numeri della settimana, le …
+**Si torna indietro: basta aprire una chat nuova.** Il blocco sta solo su questa chat, non sul tuo account né sul lavoro. E le altre chat devono poterle scrivere: il guaio è che adesso quelle nel cloud non ci riescono.
 
 ## Domande a Mario
 
 ❓ DOMANDE
 🛑 DOMANDA B514 · Riapriamo «Casa del Kit» in una chat nuova, così torna a ripartire da sola?
-📌 Di cosa parliamo: «Casa del Kit» è questa chat, che lavora alle regole di tutte le altre. Quando si ferma, **nessuna sveglia la fa ripartire**: devi scriverle tu. La causa è il permesso che le hai dato il 25/12 alle 12:06 per scrivere alle chat del tuo PC. Da lì Claude la lega ai tuoi dispositivi, per sempre. Una chat nuova non ha quel legame e riprende il lavoro da GitHub. Questa resta leggibile.
-
-1 · **Sì, apro la chat nuova.** 👍 Riparte da sola e riceve i messaggi delle altre chat. 👎 …
+📌 Di cosa parliamo:
+- **Cosa è successo:** il 25/12 volevi che scrivessi io alla chat del tuo PC. È comparsa una scheda e hai detto sì.
+- **Cosa fa quel sì:** ora questa chat può dare ordini al tuo PC, quindi Claude la protegge. Entra solo ciò che arriva dai tuoi dispositivi. Restano fuori le sveglie e i messaggi delle chat nel cloud.
+- **L'errore è mio:** ti avevo avvisato solo del rischio col telefono nuovo. Ho pronto un controllo che ferma la chat finché non ti ha spiegato tutto. Esce …
