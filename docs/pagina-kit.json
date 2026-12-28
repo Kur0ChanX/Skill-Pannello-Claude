@@ -326,6 +326,38 @@
    "r": "Un progetto alla volta.",
    "v": [
     {
+     "t": "Kit 144: meno lavoro di servizio",
+     "r": "Lo preparo in una copia, poi ti chiedo il sì.",
+     "s": "",
+     "d": [
+      [
+       "Cosa cambia per te",
+       "Fino a tre domande intere per messaggio, ognuna con le risposte 1, 2, 3 e 4. Accanto al numero, il nome del progetto al posto della «B»."
+      ],
+      [
+       "Cosa cambia per Claude",
+       "Prove corte quando cambiano solo dei testi, un comando solo per salvare. Prima di un'uscita, sempre tutte le prove."
+      ]
+     ],
+     "voci": [
+      "C25-c"
+     ]
+    },
+    {
+     "t": "Kit leggero",
+     "r": "Ripreso il 28 dicembre.",
+     "s": "",
+     "d": [
+      [
+       "A che punto",
+       "Tre pezzi fatti, tre da fare. Prima il Kit 144, che toglie lavoro di servizio."
+      ]
+     ],
+     "voci": [
+      "C25-b"
+     ]
+    },
+    {
      "t": "I quattro guasti visti da RVC",
      "r": "Corretti. Mancano le sue risposte.",
      "s": "",
@@ -478,31 +510,6 @@
      ],
      "voci": [
       "C21-b"
-     ]
-    }
-   ]
-  },
-  {
-   "g": "Fermo per tua scelta",
-   "n": "",
-   "r": "Riparte solo se lo dici tu.",
-   "v": [
-    {
-     "t": "Kit leggero",
-     "r": "Tenere solo ciò che Claude non fa già da sé.",
-     "s": "",
-     "d": [
-      [
-       "A che punto",
-       "Tre pezzi fatti, tre da fare."
-      ],
-      [
-       "Per ripartire",
-       "Scrivi «riprendi» nella chat Casa del Kit."
-      ]
-     ],
-     "voci": [
-      "C25-b"
      ]
     }
    ]
