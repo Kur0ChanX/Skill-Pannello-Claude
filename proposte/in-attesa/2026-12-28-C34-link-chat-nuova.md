@@ -1,7 +1,7 @@
 # Le domande di prima portano ancora alla chat vecchia, chiusa (C34)
 
 ## Cosa è successo
-Riaperta «Casa del Kit» in una chat nuova (28/12), il blocco «⚠️ Aspettano te» dava per B463, B488, B470 e B506 il link della chat vecchia, chiusa. Succederebbe uguale a RVC Main appena riaperta.
+Riaperta «Casa del Kit» in una chat nuova (28/12), il blocco «⚠️ Aspettano te» dava per B463, B488, B470 e B506 il link della chat vecchia, chiusa. Succede a ogni chat riaperta.
 
 ## Causa (provata)
 `link_chat` in `.claude/hooks/avvio-check.py` cerca la chat che aveva la versione scritta nella riga («r94»). Giusto finché la chat è la stessa; se una chat nuova ha ereditato le domande, quella vecchia non risponde più. Il contatore delle versioni lo sa già (`erede`), ma `link_chat` non lo guardava.

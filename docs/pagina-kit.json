@@ -66,21 +66,20 @@
    ]
   },
   {
-   "t": "Riapri RVC Main in una chat nuova",
-   "r": "Quella di adesso non riceve più messaggi né sveglie.",
+   "t": "Incolla un testo in RVC Main",
+   "r": "Le porta il kit nuovo e le tue risposte ferme.",
    "s": "te",
    "d": [
     [
      "A cosa serve",
-     "RVC Main torna a ricevere le tue risposte e le sveglie. Poi, nella chat nuova, un tuo sì porta il kit nuovo: via il pannello Sessioni e la riga «Motore»."
+     "RVC è ferma al Kit 129. Col kit nuovo legge da sola le risposte che dai in altre chat, e spariscono il pannello Sessioni e la riga «Motore»."
     ],
     [
      "Come si fa",
-     "I passi sono nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt). Se non li trovi scrivi lì «passi B521»."
+     "Il testo è nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt). Se non lo trovi scrivi lì «testo B506»."
     ]
    ],
    "voci": [
-    "B521",
     "B506"
    ]
   },
@@ -152,10 +151,10 @@
   ],
   [
    "Stato Avanzamento",
-   "130",
+   "142",
    "ok",
-   "Il kit nuovo arriva da solo",
-   "25/12"
+   "Kit unico acceso: niente da installare",
+   "28/12"
   ],
   [
    "RVC",
@@ -194,10 +193,10 @@
   ],
   [
    "SPA Sensorial",
-   "131",
+   "142",
    "ok",
-   "Ha i passi per il kit unico",
-   "27/12"
+   "Kit unico acceso: niente da installare",
+   "28/12"
   ],
   [
    "BDS",

@@ -1,5 +1,5 @@
 diff --git a/.claude/hooks/notifiche-lette.py b/.claude/hooks/notifiche-lette.py
-index 36617435..0a182ae4 100644
+index 36617435..b50f01a8 100644
 --- a/.claude/hooks/notifiche-lette.py
 +++ b/.claude/hooks/notifiche-lette.py
 @@ -9,6 +9,11 @@ Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se nella trasc
@@ -22,8 +22,8 @@ index 36617435..0a182ae4 100644
 +LEGGE = ("get_trigger", "list_triggers")
 +ARRIVATA = re.compile(r"\(trigger_id: (trig_\w+)\)")
 +MARGINE, INDIETRO, VOLTE = datetime.timedelta(minutes=10), datetime.timedelta(days=3), 4
-+PERCHE = {"ACCESS_DENIED": "la chat accetta solo i dispositivi fidati di Mario, sveglie e messaggi non la raggiungono: va riaperta in "
-+                           "una chat nuova (skill chat-parallela, «Mai legare una chat di lavoro»)"}
++PERCHE = {"ACCESS_DENIED": "la chat accetta solo i dispositivi fidati di Mario, nessuna sveglia la raggiunge: quel lavoro si fa al suo "
++                           "primo messaggio, o lo prende un'altra chat del progetto; una chat nuova solo se la sceglie lui"}
 +
 +
 +def data(iso):
@@ -179,7 +179,7 @@ index 36617435..0a182ae4 100644
      if not coda or coda <= letta:
          return 0
 diff --git a/tools/test-notifiche-lette.py b/tools/test-notifiche-lette.py
-index 02e5e131..0bc97fb4 100644
+index 02e5e131..a316103b 100644
 --- a/tools/test-notifiche-lette.py
 +++ b/tools/test-notifiche-lette.py
 @@ -97,4 +97,96 @@ with tempfile.TemporaryDirectory() as tmp:
@@ -243,7 +243,7 @@ index 02e5e131..0bc97fb4 100644
 +c, err = fine(MESSA)
 +controlla(c == 2 and "SVEGLIA MANCATA" in err and "get_trigger" in err and TRIG in err, "sveglia passata e mai arrivata → la fa controllare", f"{c} {err}")
 +c, err = fine(FALLITA, "✅ FATTO: giri letti.")
-+controlla(c == 2 and "SVEGLIA FALLITA" in err and "ACCESS_DENIED" in err and "ATTENZIONE" in err and "chat nuova" in err,
++controlla(c == 2 and "SVEGLIA FALLITA" in err and "ACCESS_DENIED" in err and "ATTENZIONE" in err and "primo messaggio" in err,
 +          "sveglia respinta (caso vero di RVC Main) → vuole la riga a Mario, col motivo e il rimedio", f"{c} {err}")
 +c, err = fine(FALLITA, "⚠️ ATTENZIONE: la sveglia delle 07:13 è stata respinta.")
 +controlla(c == 0 and err == "", "il messaggio a Mario ne parla → passa", f"{c} {err}")
