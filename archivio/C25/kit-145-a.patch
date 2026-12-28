@@ -1,0 +1,358 @@
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 288c511f..b71f1342 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -103,12 +103,10 @@ RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:[A-Z]{1,2}\d+\s*[:.]?\s*)?\d+\b|^
+ SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si|no|va bene|perfetto|bene)\W*$", I)
+ SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod |Permission granted for this exact command)")
+ 
+-# Blocco che chiede a Mario, solo come intestazione a inizio riga (C9, difetto C). Riga uguale in spreco-token.py
+-# (prova B4 di tools/test-spreco-token.py). da-solo non lo usa per fermare: dal 21/12 ferma solo il blocco ❓ DOMANDE
+-# dell'ultimo messaggio (DOMANDA_FINE, aspetta_mario); 👉 DA FARE TU resta in sospeso e il modo va avanti.
+-DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*DOMANDE")
++# Dal 21/12 ferma solo il blocco ❓ DOMANDE dell'ultimo messaggio, intestazione a inizio riga (aspetta_mario); 👉 DA FARE TU resta in
++# sospeso e il modo va avanti.
++DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*(?:DOMANDE|(?=DOMANDA\s))")  # anche «❓ DOMANDA B9» (Kit 145); il «🔁» si cerca anche lì
+ TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+(?:[A-Z]{1,2})?\d")
+-ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
+ # 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata; o «🛑 Ora metti Opus»: Fable ha finito e si ferma del tutto (Mario 25/12).
+ DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)]|[\s>*_#]*🛑[\s*_]*Ora metti Opus)")
+ ORA_OPUS = re.compile(r"(?m)^[\s>*_#]*🛑[\s*_]*Ora metti Opus")  # ferma anche con lavoro libero nel piano: quel lavoro tocca a Opus
+diff --git a/.claude/hooks/kit-check.py b/.claude/hooks/kit-check.py
+index bb375713..75f685eb 100644
+--- a/.claude/hooks/kit-check.py
++++ b/.claude/hooks/kit-check.py
+@@ -186,6 +186,7 @@ def controlla(base):
+     claude = leggi(base, "CLAUDE.md")
+     if claude is not None and IMPORTA not in (riga.strip() for riga in claude.splitlines()):
+         avvisi.append(f"ATTENZIONE kit: CLAUDE.md non ha la riga «{IMPORTA}»: le regole del kit non arrivano a Claude. Aggiungila.")
++    casa, attesa = os.path.isfile(os.path.join(base, "casa", "elenco.txt")), pref
+     for rel in PREFERENZE:
+         testo = leggi(base, rel)
+         if testo is None:
+@@ -193,11 +194,11 @@ def controlla(base):
+                 avvisi.append(f"ATTENZIONE kit: manca {rel} (testo delle Preferenze per la chat).")
+             continue
+         p = RE_PREF.search(testo)
+-        if not p or p.group(1) != pref:
++        if casa and p and rel.startswith(KIT):
++            attesa = p.group(1)  # VERSIONE la riscrive il robot da qui (pubblica-kit.py): niente da fare a mano
++        if not p or p.group(1) != attesa:
+             avvisi.append(f"ATTENZIONE kit: {rel} è {'v' + p.group(1) if p else 'senza riga «vNN · gg/mm/aaaa»'}, "
+-                          f"VERSIONE dice Preferenze v{pref}: "
+-                          + ("la riallinea il robot alla prossima uscita del kit, tu niente." if os.path.isfile(os.path.join(base, "casa", "elenco.txt"))
+-                             else "riallinea."))
++                          f"serve Preferenze v{attesa}: riallinea.")
+     for rel, tetto in TETTI:
+         testo = leggi(base, rel)
+         if testo is not None and round(len(testo) / CARATTERI_PER_TOKEN) > tetto:
+@@ -208,7 +209,6 @@ def controlla(base):
+     avvisi.append(controlla_casa(base, numero(m), impronta_di(versione)))
+     # C19 (Mario 22/12, conflitti): il testo da incollare lo dà UNA chat sola, quella della casa del kit; sennò ogni progetto
+     # dava a Mario lo stesso testo la stessa sera
+-    casa = os.path.isfile(os.path.join(base, "casa", "elenco.txt"))
+     avvisi.append(f"Kit {kit} ({data}), Preferenze v{pref}. Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
+                   "vecchie o senza riga → " + (f"NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
+                   "nuova-regola §5)" if casa else "niente: il testo nuovo glielo dà solo la casa del kit")
+@@ -246,7 +246,7 @@ def guardia_ambiente():
+     return ("ATTENZIONE guardia dell'ambiente (C569, E607): manca " + "; ".join(mancano) + ". Lo script d'avvio di "
+             "questo ambiente non ha le righe della guardia: se gli hook del progetto si spengono (es. add_repo) nessun "
+             "divieto ferma i comandi pericolosi. Dillo a Mario nel blocco «⚠️» (una riga, col nome dell'ambiente da "
+-            "get_session); si ripara dalla chat che cura gli ambienti con update_environment e una chat-sonda, mai con "
++            "get_session); si ripara dalla chat che cura gli ambienti, con una chat-sonda, mai con "
+             "righe da incollare a mano (E607).")
+ 
+ 
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index b37a758d..3928b271 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -87,11 +87,11 @@ def ferma(nome, testo, sessione=''):
+ 
+ CODA = 3_000_000  # byte del registro da leggere, dalla fine
+ MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
+-                      r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
++                      r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded|Permission granted for this exact command)')
+ FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n\s*[-•*][ \t].*$)*', re.M)
+ # C32: le domande in fondo le fa riscrivere tools/fine-turno.py (una uscita mentre la chat lavorava Mario non l'ha vista): se una è di troppo
+ # lo dice domande-chiare.py, un posto solo
+-DOMANDE = re.compile(r'^[\s>*_#]*❓[\s*_]*DOMANDE\b.*?(?=^\s*───|\Z)', re.M | re.S)
++DOMANDE = re.compile(r'^[\s>*_#]*❓[\s*_]*DOMAND[AE]\b.*?(?=^\s*───|\Z)', re.M | re.S)
+ 
+ 
+ def finali(registro):
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index 037add1e..a3228c63 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -54,7 +54,7 @@ CODICE_RIPETUTI = 'Mod Claude 12/12'
+ MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
+ SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
+ TELEFONO = 400            # C10 B4: caratteri prima di ❓ DOMANDE o 👉 DA FARE TU oltre cui il richiamo (una volta al giorno)
+-# Il blocco che aspetta Mario, solo come intestazione a inizio riga. Scritto uguale in da-solo.py: lo controlla la prova.
++# Il blocco che aspetta Mario, solo come intestazione a inizio riga.
+ ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
+ 
+ 
+diff --git a/.claude/skills/pr/SKILL.md b/.claude/skills/pr/SKILL.md
+index 32c37efd..ffe0b1c4 100644
+--- a/.claude/skills/pr/SKILL.md
++++ b/.claude/skills/pr/SKILL.md
+@@ -43,7 +43,7 @@ Urgenza di sicurezza = dati visti da chi non deve, permessi sbagliati, dati pers
+ 3. Nessuna PR → versione con la sola urgenza, subito: ramo-copia da `origin/main` + `git cherry-pick` della correzione.
+ 
+ ## Push
+-- Prima di ogni push: `git fetch` e merge normale (il lavoro di un'altra chat si unisce così); prima guardo l'esito delle prove, poi commit e push in un comando a parte, mai insieme alle prove (li ferma la guardia: il 19/12 un push è partito con la prova rossa).
++- Prima di ogni push: `git fetch` e merge normale (il lavoro di un'altra chat si unisce così); prima guardo l'esito delle prove, poi il commit; il push da solo nel suo comando (mai con le prove: il 19/12 è partito con la prova rossa) e la verifica in quello dopo.
+ - **Fa quello che ha chiesto Mario?** (Mod Claude 13/12, da Northstar crosscheck, MIT, senza aiutanti): prima del push di codice rileggo le sue parole in `docs/lavori-in-corso/<C>.md` e segno cosa manca, cosa non era chiesto, cosa è fatto male, con la sua frase accanto.
+ - Push di soli documenti: ok, se il workflow delle prove non ha `synchronize` (punto 2 di «Minuti»): allora non fa partire niente. Se ce l'ha, con `cancel-in-progress: true` annulla il giro in corso (successo 3 volte in un progetto, 25/12): si toglie `synchronize`; finché c'è, a giro in corso niente push sul ramo della PR.
+ - Rami a parte, mai cancellati a mano (solo «Pulisci le scorte», ogni notte con `--unite` (all'avvio no: `avvio-check.py`, C469 L5), toglie le `scorta-*` già nel ramo o di sessioni chiuse col solo commit automatico, C352, C469): scorte per sessione `scorta-<ruolo>-<AAAAMMGG>-<id>/<ramo>` (C352; le vecchie `scorta-<ruolo>/<ramo>` e `scorta/<ramo>` non si scrivono più, si leggono ancora), rami-copia `versione-vNN`, copie `vecchio-…` dell'hook di avvio.
+diff --git a/tools/fine-turno.py b/tools/fine-turno.py
+index 0acd2677..1475c6ab 100644
+--- a/tools/fine-turno.py
++++ b/tools/fine-turno.py
+@@ -276,7 +276,7 @@ def main():
+         nel_turno = tg.titoli_del_turno(registro) if registro else []
+         if giusto == titolo and (nel_turno or not chiede):
+             giusto = ''
+-        lungo = modulo('titolo_forma', '.claude', 'hooks', 'titolo-forma.py').controlla(giusto) if giusto and arg.cosa else ''
++        lungo = (tf := modulo('titolo_forma', '.claude', 'hooks', 'titolo-forma.py')).controlla(giusto or titolo, tf.linee(progetto))
+         if lungo.startswith('cosa fa'):  # sennò il titolo proposto qui lo rifiuta titolo-forma.py (due volte il 23/12)
+             da_fare.append(f'titolo: {lungo}: rilancia con --cosa più corto')
+             giusto = ''
+diff --git a/tools/lavoro.py b/tools/lavoro.py
+index d458a9f8..fdd6a6c6 100644
+--- a/tools/lavoro.py
++++ b/tools/lavoro.py
+@@ -273,13 +273,15 @@ def prove_a_posto(senza):
+     diversi = cambiati()
+     if diversi == []:
+         return ''
++    indice = git('diff', '--cached', '--name-only', '--no-renames', '-z', 'HEAD')[1]
++    if indice and not [p for p in indice.split('\0') if p and not p.startswith(FUORI_PROVE)]:  # il diario si salva subito (Kit 145); indice vuoto = `commit -a`
++        return 'Prove: non servono, nel commit solo file che le prove non guardano (gli altri cambiati restano fuori)'
+     primo = f' (primo: {diversi[0]})' if diversi else ''
+     rilancia = 'lancia `python3 -I tools/tutte-le-prove.py` e leggi l\'esito in una variabile'
++    stato = stato_prove()
+     try:
+-        with open(file_esito(), encoding='utf-8') as f:
+-            stato = json.load(f)
+         quante, rosse, imp = int(stato['prove']), int(stato['rosse']), str(stato['impronta'])
+-    except (OSError, ValueError, KeyError, TypeError):
++    except (ValueError, KeyError, TypeError):
+         esci(f'file cambiati{primo} e nessun giro di prove in questo contenitore: {rilancia} (E44)')
+     if rosse or not quante:
+         esci(f'l\'ultimo giro di prove è ROSSO ({rosse} su {quante}): correggi, poi {rilancia}; mai un commit con una '
+diff --git a/tools/prevolo.py b/tools/prevolo.py
+index de8e36b6..78a88146 100644
+--- a/tools/prevolo.py
++++ b/tools/prevolo.py
+@@ -67,7 +67,7 @@ FUORI = {
+ }
+ HOOK = re.compile(r'\.claude/hooks/([\w.-]+)\.py')
+ # C16 trappola 7 (21/12): anche la riproposta (vista e giro): senza, il pre-volo la chiedeva quando lo Stop vero passava
+-MEMORIA_GIT = ('scorta-msg.md', 'promesse-viste.json', 'riproposta-*.json')
++MEMORIA_GIT = ('scorta-msg.md', 'promesse-viste.json', 'riproposta-*.json', 'da-solo/*.json')  # Kit 145: riparte da sola?
+ 
+ 
+ class Scaduto(BaseException):
+@@ -130,7 +130,7 @@ def prepara(progetto, finta, registro, bozza):
+                 os.path.join('.claude', 'progetto.json')):
+         copia(os.path.join(progetto, rel), os.path.join(finta, rel))
+     # C17 (21/12): senza i numeri delle schede il pre-volo diceva «tutto bene» e lo Stop vero fermava («scheda mancante»)
+-    for rel in (os.path.join('docs', 'misure', 'numeri-scheda'), os.path.join('docs', 'domande')):
++    for rel in (os.path.join('docs', 'misure', 'numeri-scheda'), os.path.join('docs', 'domande'), os.path.join('docs', 'richieste')):
+         if os.path.isdir(os.path.join(progetto, rel)):
+             shutil.copytree(os.path.join(progetto, rel), os.path.join(finta, rel))
+     riassunti = os.path.join(progetto, '.claude', 'riassunti')
+@@ -142,7 +142,7 @@ def prepara(progetto, finta, registro, bozza):
+     vera = cartella_git(progetto)
+     for nome in MEMORIA_GIT if vera else ():
+         for da in glob.glob(os.path.join(vera, nome)):
+-            copia(da, os.path.join(finta, '.git', os.path.basename(da)))
++            copia(da, os.path.join(finta, '.git', os.path.relpath(da, vera)))
+     os.makedirs(os.path.join(finta, 'tmp'))
+     trascrizione = os.path.join(finta, 'registro.jsonl')
+     with open(trascrizione, 'wb') as f:
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index 64413772..77573852 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -601,6 +601,11 @@ conta(G10, "❓ DOMANDE normale a fine turno: niente sveglia (Mario 21/12)", cas
+       "❓ DOMANDE\n**DOMANDA B20** · a cosa serve: scegliere il colore\n1. blu (consiglio)\n2. verde") is False)
+ conta(G10, "❓ **DOMANDE** in grassetto a fine turno: niente sveglia", caso([M(ON)], fine="✅ FATTO\nx" + C +
+       "❓ **DOMANDE**\n**B20** · colore?\n1 · blu\n2 · verde") is False)
++conta(G10, "Kit 145: «❓ DOMANDA B20» al singolare a fine turno: niente sveglia", caso([M(ON)], fine="✅ FATTO\nx" + C +
++      "❓ **DOMANDA B20** · colore?\n1 · blu\n2 · verde") is False)
++conta(G10, "Kit 145: al singolare ma riproposta «🔁»: il modo va avanti", caso([M(ON)], fine="✅ FATTO\nx" + C +
++      "❓ **DOMANDA B20 · 🔁 te la ripropongo**\n1 · blu\n2 · verde") is True)
++conta(G10, "Kit 145: «❓ DOMANDA» citata dentro una frase: il modo va avanti", caso([M(ON)], fine="✅ FATTO\nLa testata «❓ DOMANDA B20» adesso si legge.") is True)
+ conta(G10, "👉 DA FARE TU a fine turno: chiede la sveglia",
+       caso([M(ON)], fine="✅ FATTO\nx" + C + "👉 DA FARE TU\nApri il link e premi Salva.") is True)
+ conta(G10, "domanda nelle ultime righe: chiede la sveglia",
+diff --git a/tools/test-fine-turno.py b/tools/test-fine-turno.py
+index e6628164..d019f96a 100644
+--- a/tools/test-fine-turno.py
++++ b/tools/test-fine-turno.py
+@@ -96,6 +96,15 @@ aspetta(NUOVA, VECCHIA)
+ salva()
+ c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto")
+ controlla(c == 1 and "TITOLO (set" not in out and "al massimo 3 parole" in out, "«cosa fa» troppo lungo: lo dice qui, non propone un titolo che titolo-forma.py rifiuta (23/12)", out + err)
++c, out, err = lancia("--domanda", "B9", titolo="📒 🧩 Prova r1 ❓2 · scegli il colore del tasto")
++controlla("al massimo 3 parole" in out and "TITOLO (set" not in out, "Kit 145: titolo già dato e troppo lungo, senza --cosa: lo dice qui, non lo nega l'hook dopo (28/12)", out + err)
++CATENE = os.path.join(P, "docs", "CHI-FA-COSA.md")
++open(CATENE, "w").write("## Catene\n| Catena | Forma |\n|---|---|\n| Casa del Kit | libri |\n")
++c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto", titolo="📗 🧩 Casa del Kit r1 · lavoro")
++controlla("al massimo 3 parole" in out and "TITOLO (set" not in out, "Kit 145: anche con una catena di più parole", out + err)
++c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore", titolo="📗 🧩 Casa del Kit r1 · lavoro")
++controlla("TITOLO (set_session_title):" in out and "Casa del Kit r1 · scegli colore" in out, "… e col «cosa fa» corto lo propone", out + err)
++os.remove(CATENE)
+ c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
+ controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
+ controlla("🔁 B5 · la vecchia · 1 = Sì" in out and "1 · Sì" not in out.split("FONDO")[1] and "«5 1»" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
+diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
+index ff057d2d..b6023583 100644
+--- a/tools/test-kit-check.py
++++ b/tools/test-kit-check.py
+@@ -118,7 +118,7 @@ try:
+     controlla(g == u, "C569: sul PC (fuori dal cloud) silenzio anche senza guardia", g)
+     g = riga(cartella, **nube)
+     controlla(g.startswith("ATTENZIONE guardia dell'ambiente (C569") and g.endswith(u)
+-              and all(x in g for x in ("~/.claude/guardia-sempre.sh", "git reset --hard", "PreToolUse", "update_environment")),
++              and all(x in g for x in ("~/.claude/guardia-sempre.sh", "git reset --hard", "PreToolUse")) and "update_environment" not in g and "chat che cura gli ambienti" in g,
+               "C569: cloud senza niente → in testa, tutti e tre i pezzi e come si ripara, poi la riga del kit", g)
+     open(marca, "w").close()
+     r_ = riga(cartella, **nube)
+@@ -315,7 +315,13 @@ try:
+         controlla("CASA:" not in riga(nella), "K11 caso 8b: messo in un elenco → silenzio", riga(nella))
+         scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(22, "22/10/2026"))
+         u = riga(nella)
+-        controlla("PREFERENZE-CHAT.txt è v22" in u and "la riallinea il robot" in u, "C24-y: nella casa la riallinea il robot", u)
++        controlla("ATTENZIONE" not in u, "Kit 145: nella casa la versione di VERSIONE la riscrive il robot dalle Preferenze: niente avviso «tu niente»", u)
++        scrivi(nella, "docs/PREFERENZE-CLAUDE.md", "# Preferenze\n\n```\n" + pref(23) + "```\n")
++        u = riga(nella)
++        controlla("docs/PREFERENZE-CLAUDE.md è v23" in u and "v22: riallinea." in u, "Kit 145: nella casa i due testi delle Preferenze diversi fra loro: il robot non lo fa, avviso", u)
++        os.remove(os.path.join(nella, "docs/PREFERENZE-CLAUDE.md"))
++        scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", "Preferenze senza versione\n")
++        controlla("PREFERENZE-CHAT.txt è senza riga" in riga(nella), "Kit 145: nella casa, Preferenze senza versione: avviso", riga(nella))
+         scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(23))
+         scrivi(nella, "casa/elenco.txt", "uguale  docs/kit-progetto/VERSIONE\nuguale  tools/manca.py\n")
+         u = riga(nella)
+diff --git a/tools/test-lavoro.py b/tools/test-lavoro.py
+index 7964ee30..6ef408e9 100644
+--- a/tools/test-lavoro.py
++++ b/tools/test-lavoro.py
+@@ -318,6 +318,22 @@ with tempfile.TemporaryDirectory() as base:
+     # Kit 144: dal giro intero verde cambiano solo le carte del lavoro → basta il giro corto; un programma cambiato, o un giro rosso, vuole quello intero
+     corte = lambda: lancia(prog, 'solo-carte')[1]
+     segna = lambda *x: lancia(prog, 'prove', lancia(prog, 'impronta')[1], *x)
++    # Kit 145: il diario si salva subito (REGOLE), anche con un programma a metà FUORI dal commit; con codice nell'indice, o indice vuoto (`commit -a`), come prima
++    git(prog, 'reset', '-q')
++    os.remove(esito)
++    controlla(lancia(prog, 'firma', 'diario', env=S)[0] == 1, 'Kit 145: indice vuoto e codice cambiato → rifiuta come prima')
++    git(prog, 'add', CARTELLA)
++    u = lancia(prog, 'firma', 'diario', env=S)
++    controlla(u[0] == 0 and 'Prove: non servono' in open(u[1], encoding='utf-8').read(), 'Kit 145: nell\'indice solo il diario, codice cambiato fuori → passa e lo dice: ' + u[2])
++    git(prog, 'add', 'tools/x.py')
++    controlla(lancia(prog, 'firma', 'diario', env=S)[0] == 1, 'Kit 145: diario e codice nell\'indice → rifiuta come prima')
++    git(prog, 'reset', '-q', '--', 'tools/x.py')
++    os.makedirs(os.path.join(prog, 'archivio'))
++    git(prog, 'mv', 'tools/x.py', 'archivio/x.py')
++    controlla(lancia(prog, 'firma', 'diario', env=S)[0] == 1, 'Kit 145: un programma SPOSTATO in archivio è codice tolto → rifiuta')
++    git(prog, 'mv', 'archivio/x.py', 'tools/x.py')
++    git(prog, 'reset', '-q')
++    segna('5', '0')
+     os.remove(esito)
+     controlla(corte() == '', 'solo-carte: nessun giro ancora → no')
+     segna('5', '0')
+diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
+index 41342557..c60c34c2 100644
+--- a/tools/test-nota-turno.py
++++ b/tools/test-nota-turno.py
+@@ -111,6 +111,14 @@ CHIEDE = ("\n\n───\n❓ DOMANDE\nDOMANDA B9 · Di che colore facciamo il p
+ lavoro = [{"type": "assistant", "message": {"content": [{"type": "text", "text": "Ho finito il primo pezzo." + CHIEDE}]}}]
+ c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri." + CHIEDE, "stop", extra=[*lavoro, SVEGLIA])
+ controlla(c == 0 and not os.path.exists(NOTE), "C32: la domanda riscritta dal fondo non è un doppione", os.path.exists(NOTE) and open(NOTE).read())
++# Kit 145: la testata scritta al singolare («❓ DOMANDA B520», 28/12 13:38) è la stessa cosa; e fuori dalla domanda il doppione si vede ancora
++UNA = CHIEDE.replace("❓ DOMANDE\nDOMANDA B9", "❓ **DOMANDA B9**")
++sola = [{"type": "assistant", "message": {"content": [{"type": "text", "text": "Ho finito il primo pezzo." + UNA}]}}]
++c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri." + UNA, "stop", extra=[*sola, SVEGLIA])
++controlla(c == 0 and not os.path.exists(NOTE), "Kit 145: «❓ DOMANDA» al singolare, riscritta: non è un doppione", os.path.exists(NOTE) and open(NOTE).read())
++c, out, err = lancia("nota-turno", UNO + UNA, "stop", extra=[*detto, SVEGLIA])
++controlla(os.path.exists(NOTE) and "doppione" in open(NOTE).read(), "Kit 145: righe ripetute fuori dalla domanda al singolare: doppione come prima", err)
++os.remove(NOTE)
+ c, out, err = lancia("nota-turno", UNO + CHIEDE, "stop", extra=[*detto, SVEGLIA])
+ controlla(os.path.exists(NOTE) and "doppione" in open(NOTE).read(), "C32: righe ripetute FUORI dalla domanda: doppione come prima", err)
+ os.remove(NOTE)
+diff --git a/tools/test-prevolo.py b/tools/test-prevolo.py
+index b42bcabb..7b6bd864 100644
+--- a/tools/test-prevolo.py
++++ b/tools/test-prevolo.py
+@@ -248,6 +248,30 @@ c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--progetto", P, "--regi
+ controlla(c == 1 and "domande-chiare:" in out, "messaggio nuovo dopo il blocco: di nuovo primo giro", out + err)
+ controlla(impronta(P) == PRIMA, "stato del progetto identico anche dopo le prove della trappola 7")
+ 
++# Kit 145: la chat riparte da sola → niente domande intere né titolo giallo, come lo Stop vero (28/12: «2 fermano» su un messaggio poi passato tre volte)
++SOLO = progetto("da-solo", [OGGI + " · 📒 Casa del Kit r9 · 📮 B5 · ❓ il colore: 1 · Blu · 2 · Rosso"])
++MIO = titolo("📗 🧩 Casa del Kit r9 ❓1 · regole unite")
++MIO["message"]["content"][0]["input"]["session_id"] = "session_PROVA"
++REG_S = registro("REGSOLO", [utente("vai avanti da solo"), MIO])
++LAVORO = "✅ **FATTO**\nIl primo pezzo è provato e salvato.\n\n📮 Domande aperte: 1 · quando mi fermo: B5"
++c, out, err, s = lancia(file_bozza("lavoro", LAVORO), "--progetto", SOLO, "--registro", REG_S)
++controlla(c == 1 and "titolo-giallo:" in out, "chat che si ferma: il titolo giallo serve ancora", out + err)
++MODO = {"attivo": True, "fino": "2099-01-01T00:00:00+00:00", "ultimo_mario": "2098-12-31T23:00:00+00:00", "giri": 0}
++os.makedirs(os.path.join(SOLO, ".git", "da-solo"))
++for che, stato, voce in (("modo acceso", MODO, ""), ("cercato, ma nel piano c'è una voce libera", dict(MODO, cercato=True), "coda")):
++    with open(os.path.join(SOLO, ".git", "da-solo", "REGSOLO.json"), "w", encoding="utf-8") as f:
++        json.dump(stato, f)
++    if voce:
++        os.makedirs(os.path.join(SOLO, "docs", "richieste"))
++        shutil.copytree(os.path.join(RADICE, "tools"), os.path.join(SOLO, "tools"), ignore=shutil.ignore_patterns("__pycache__", "test-*", "giro-*"))
++        with open(os.path.join(SOLO, "docs", "richieste", "2026-12-PROVA.md"), "w", encoding="utf-8") as f:
++            f.write("2026-12-13 09:10 · PROVA · 1/1 · coda · «metti il logo nuovo» · p1\n")
++    veri = lambda: [impronta(os.path.join(SOLO, x)) for x in (".git", "docs")]
++    prima = veri()
++    c, out, err, s = lancia(file_bozza("lavoro", LAVORO), "--progetto", SOLO, "--registro", REG_S)
++    controlla(c == 0, "da solo, " + che + ": nessun falso fermo", out + err)
++    controlla(veri() == prima, "da solo, " + che + ": la memoria vera non cambia")
++
+ # C24 F3: progetto in una cartella col nome non UTF-8: la memoria di git non si trovava, in silenzio
+ _s = importlib.util.spec_from_file_location("prevolo_f3", ATTREZZO)
+ _m = importlib.util.module_from_spec(_s)
+diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
+index f66a0ef5..ee86706a 100644
+--- a/tools/test-spreco-token.py
++++ b/tools/test-spreco-token.py
+@@ -667,11 +667,6 @@ def telefono(sess, testo, giorno="2026-11-03", prima=()):
+     return lancia("inizio", [utente("fai")] + list(prima) + [dice(testo)], sessione=sess, oggi=giorno)[1]
+ 
+ 
+-def riga_aspetta(percorso):
+-    with open(percorso, encoding="utf-8") as f:
+-        return next((r.strip() for r in f if r.startswith("ASPETTA = ")), None)
+-
+-
+ FATTO900 = "✅ FATTO\n" + "a" * 892  # 900 caratteri giusti prima del blocco
+ DOMANDA = "\n\n❓ DOMANDE\n1. Sì\n2. No\n"
+ controlla(len(FATTO900) == 900, "B4: il finto FATTO è di 900 caratteri", len(FATTO900))
+@@ -695,8 +690,6 @@ controlla(telefono("b4e", FATTO900 + " con ❓ DOMANDE niente sveglia, lo dice l
+           "B4: il blocco citato in una frase → niente")
+ prima = [dice("b" * 1500, mid="p1"), claude("p2", 61_000, strumento="Bash", ingresso={"command": "ls"}), esito()]
+ controlla(telefono("b4f", "Fatto." + DOMANDA, prima=prima) == "", "B4: il testo fra gli strumenti non conta")
+-controlla(riga_aspetta(HOOK) and riga_aspetta(HOOK) == riga_aspetta(os.path.join(QUI, "..", ".claude", "hooks", "da-solo.py")),
+-          "B4: «blocco che aspetta Mario» scritto uguale in spreco-token.py e in da-solo.py", riga_aspetta(HOOK))
+ with open(PJ, "w", encoding="utf-8") as f:
+     json.dump({"avviso_meccanica": True}, f)
+ controlla(telefono("b4g", FATTO900 + DOMANDA) == "", "B4 caso 4: interruttore assente → niente")
+diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
+index bbd50a5b..a01329f2 100644
+--- a/tools/test-titolo-giallo.py
++++ b/tools/test-titolo-giallo.py
+@@ -470,6 +470,7 @@ out, fuori = inizio_auto("<task-notification>\n<status>completed</status>")
+ controlla(out == "", "G2-13: notifica col verde già messo dall'hook: silenzio", out)
+ for che, p, suo in (("notifica", "<task-notification>\n<status>completed</status>", False), ("avviso del sistema", "<system-reminder>\n[SYSTEM NOTIFICATION", False),
+                     ("rapporto di un aiutante", "Another Claude session sent a message:\n<agent-message from=\"a\">", False),
++                    ("tasto «consenti» (Kit 145)", "Permission granted for this exact command only, as one whole string: \"x\"", False),
+                     ("testo incollato da Mario", "<pasted_content id=\"1\">ciao</pasted_content>", True), ("Mario", "la 1", True)):
+     os.remove(os.path.join(STATO, "titolo-verde-prova-auto.json")) if os.path.exists(os.path.join(STATO, "titolo-verde-prova-auto.json")) else None
+     out, fuori = inizio_auto(p)
