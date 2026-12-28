@@ -10,12 +10,12 @@ A fine turno due controlli dicono il contrario:
 - quello della PIATTAFORMA (`~/.claude/stop-hook-git-check.sh`, non è nostro): «There are uncommitted changes… If your last message asked the user a question, ask it again in full»;
 - il nostro: «NON riscrivere il messaggio: Mario l'ha già letto».
 Quello della piattaforma parla solo se ci sono file non salvati. Tutte e due le volte c'erano: il giro di prove era rosso, il cancello rifiutava il commit, e ho chiuso il turno lo stesso. `fine-turno.py` lo aveva scritto («lavoro non salvato: 32 file»), senza dire come uscirne.
-Alla B518 si è aggiunto il promemoria nostro (C16), che rimette i blocchi delle domande.
+Alla B518 c'è una seconda causa, mia: alle 03:56 l'ho scritta a mano, senza passare da `tools/domanda.py`, quindi senza numero. Il kit segna «già letta oggi» solo le domande col numero: preso il numero due minuti dopo, per lui era nuova, e alle 04:07 l'ha rimessa intera.
 
 ## Correzione proposta
 Una regola c'era («mai chiudere con un commit non spedito»): manca la via d'uscita quando il cancello è chiuso.
 1. `tools/fine-turno.py`: con una domanda e file non salvati, scrive anche i passi: copia delle modifiche in `archivio/<C>/` (`git diff --binary`), commit di quella e dei diari (non guardati dalle prove), poi `git stash` delle modifiche. L'albero è pulito, il lavoro è su GitHub, la piattaforma tace.
-2. Il promemoria C16 non rimette per intero una domanda già uscita nella stessa ora: solo la riga «🔁».
+2. `tools/domanda.py`: se il testo della domanda è già nell'ultimo messaggio letto da Mario, dà il numero e la segna «già letta oggi» (`.git/domande-lette.json`): dopo esce solo la riga «🔁». La regola «prima `domanda.py`, poi il messaggio» resta.
 Scartati: spegnere il controllo della piattaforma (non è nostro, e serve); commit con le prove rosse.
 
 ## Prova
@@ -26,4 +26,4 @@ Strada provata il 28/12 in un repo finto col controllo vero della piattaforma: f
 
 Rossa (codice del kit): aspetta il sì di Mario.
 
-PRONTA dal 28/12 (C34), non applicata: `archivio/C34/3-domanda-due-volte.patch` (punto 1). Provata in una copia: la prova nuova è rossa sul codice di oggi e verde con la correzione, 68 controlli; i passi che scrive, rifatti uno per uno in un repo finto, lasciano muta la piattaforma. Il punto 2 non è scritto.
+PRONTA dal 28/12 (C34), non applicata: `archivio/C34/3-domanda-due-volte.patch` (punto 1). Provata in una copia: la prova nuova è rossa sul codice di oggi e verde con la correzione, 68 controlli; i passi che scrive, rifatti uno per uno in un repo finto, lasciano muta la piattaforma. Il punto 2 è solo disegnato: il codice non è scritto.
