@@ -2,16 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-26 16:05 · 01WTjqUtM4X1
-in coda  Da RVC Main, per ordine di Mario: vede ancora il pannello Sessioni, il plugin e la riga del motore a fine chat, e non va bene.
-1. RVC era al Kit 129 col 135 già uscito: l'installatore si ferma su guardia.py e settings.json e aspetta il sì di Mario. Nessuno se n'è accorto per 6 versioni: serve un avviso a Mario quando un progetto resta indietro.
-2. Il pannello ha 4 copie e il 135 ne toglie una sola (quella del contenitore, via_pannello). Restano: la cartella .claude/skills/sessioni nel progetto (non è fra i «tolti» del manifesto); il plugin «sessioni» 0.7.1 dell'account, negozio strumenti-claude, che arriva in tutte le chat; lo script di avvio degli ambienti che lo rimette nelle chat nuove.
-3. In RVC ho tolto io cartella, programma e riga del motore. Controllate gli altri progetti: chi è sotto il 130 lo riscarica a ogni fine turno.
-4. Difetto misurato il 25/12: a fine turno 5 controlli caricano in memoria tutto il registro della chat (639 MB): fino a 6 GB l'uno, 11 processi uccisi dal sistema. Cura: leggere solo la coda del file.
-
-## 2026-12-26 16:11 · 01WTjqUtM4X1
-Mi raccomando, una cosa importantissima che sto riscontrando, e ho sempre la paura, che quando tu stai facendo un lavoro o ti dico un lavoro da fare, questa cosa parlo del kit, cosa succede? Che ho paura che interrompi il lavoro precedente e non giudichi, non metti un piano lavoro con le priorità. Tralasci qualcosa, magari ho paura che interrompi il lavoro che stavi facendo per fare una cosa che ritieni più importante, quella che ti sto dicendo, e il vecchio rimane nel dimenticatoio, quello che stavi facendo prima rimane fermo, non si sveglia mai, non si attiva mai, non c'è un controllo, non c'è un file che vai a controllare sulle cose lasciate in sospeso, come è già successo. Mi sembra che il file dei piani lavoro, le cose da fare o tralasciate, insomma, delle priorità, c'è già il file, ma sicuramente hai qualche problema in fase di lettura. Non so, ti devi studiare veramente un modo ottimizzato, stabile, molto funzionale, che funzioni veramente e che mi aiuti, ecco, a non dimenticare nulla.
-
 ## 2026-12-26 16:28 · 01WTjqUtM4X1
 sì, accendi il kit unico
 
@@ -143,3 +133,9 @@ Aggiungi un agente e toglilo solo quando te lo dico io. Continua il lavoro da so
 
 ## 2026-12-28 17:37 · 01WTjqUxA9Z1
 Vai tranquillo da solo, te lo dico io quando toglierlo.
+
+## 2026-12-28 17:48 · 01WTjqUxA9Z1
+Fai un lavoro accurato, non dar per scontato nulla, ragiona anche in modo un po' fuori dagli schemi, come non hai mai fatto, per cercare problemi nuovi, che siano problemi veri, e che una correzione non porti degli altri, porti più malus, ecco. Sempre controllo della massima lucidità, non spreco token, che mi aiuti a lavorare, ecco. Tu con queste cose le sai già.
+
+## 2026-12-28 17:49 · 01WTjqUxA9Z1
+Aggiungiti un agente e vai avanti da solo.
