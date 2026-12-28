@@ -18,6 +18,10 @@ IMPOSTAZIONI = '.claude/settings.json'
 RISERVA = '.claude/kit/riserva.tgz'
 RIGA = ('Se `docs/kit-progetto/REGOLE.md` manca (chat dei Projects o con più progetti): `python3 -I .claude/kit/guscio.py SessionStart </dev/null` '
         'dalla cartella di questo progetto, poi leggila.')
+# Detto a ogni passaggio (C32): una chat lo sconsigliava a Mario credendo che la guardia potesse cambiare senza di lui. Lo ferma
+# `classe-cambio.py`: guardia o controlli cambiati senza il file del suo sì = il robot non pubblica il kit.
+CHI_DECIDE = ('Controlli e guardia non cambiano da soli: un kit che li tocca esce solo col sì di Mario, dato una volta sola nella Casa del Kit. '
+              'Da qui in poi quel sì vale anche per questo progetto.')
 DEL_KIT = re.compile(r'\.claude/hooks/([\w-]+\.py)')
 
 
@@ -176,6 +180,7 @@ def main(prova):
         print(f'Restano {len(suoi)} file con righe del progetto (vincono loro, non si aggiornano più da soli): ' + ', '.join(suoi))
     if notte:
         print(f'Restano veri {len(notte)} file usati su GitHub o dal codice del progetto (il guscio li tiene pari al kit): ' + ', '.join(notte))
+    print(CHI_DECIDE)
     if prova:
         print('Prova: non ho toccato niente.')
         return 0
