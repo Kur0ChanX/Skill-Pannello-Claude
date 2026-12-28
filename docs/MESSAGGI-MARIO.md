@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-26 11:33 · 01WTjqUtM4X1
-b501 1
-
 ## 2026-12-26 12:07 · 01WTjqUtM4X1
 Ancora ci sono vecchi problemi, guarda il pannello.
 
@@ -143,3 +140,6 @@ Poi questi punti: li ho controllati sul Kit 142 e mancano ancora. Se uno è già
 
 ## 2026-12-28 13:38 · 01WTjqUxA9Z1
 1
+
+## 2026-12-28 14:08 · 01WTjqUxA9Z1
+miglioriamo il kit deve sempre automigliorarsi senza conflitti o problemi stando attento a token e luccidità di penseriero e ragionamento
