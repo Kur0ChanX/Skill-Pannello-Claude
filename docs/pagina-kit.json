@@ -10,23 +10,23 @@
  },
  "aspetta": [
   {
-   "t": "Apri Casa del Kit in una chat nuova",
-   "r": "I passi sono nella chat. Domanda B516.",
+   "t": "Fai uscire il Kit 142?",
+   "r": "Dieci correzioni piccole, col controllo del «mai più». Domanda B517.",
    "s": "te",
    "d": [
     [
      "A cosa serve",
-     "Questa chat, una volta ferma, riparte solo se le scrivi tu. Una chat nuova riparte da sola."
+     "Un permesso che non si toglie più te lo spiego prima di chiedertelo. Finché il Kit 142 non esce, un'altra chat può rifare lo stesso guaio."
     ],
     [
      "Come si fa",
-     "Segui i passi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG). Il lavoro è tutto su GitHub: la chat nuova riprende da lì."
+     "Rispondi «517 1» (sì, è il consiglio) o «517 2» (aspetta) nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt)."
     ]
    ],
    "voci": [
-    "B516",
-    "C34",
-    "C30"
+    "B517",
+    "C32",
+    "C34"
    ]
   },
   {
@@ -58,7 +58,7 @@
     ],
     [
      "Come si fa",
-     "Dopo il sì in RVC apri una chat di RVC, poi scrivi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) «506 sparita» o «506 c'è»."
+     "Dopo il sì in RVC apri una chat di RVC, poi scrivi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt) «506 sparita» o «506 c'è»."
     ]
    ],
    "voci": [
@@ -241,7 +241,7 @@
     ],
     [
      "A che punto",
-     "Una chat nuova di Casa del Kit ne toglie circa 9 mila (stima): la apri tu, coi passi della B516. Il resto è il «Kit leggero», qui sotto, fermo per tua scelta."
+     "Una chat nuova di Casa del Kit ne toglie circa 9 mila (stima): aperta il 28/12. Il resto è il «Kit leggero», qui sotto, fermo per tua scelta."
     ]
    ],
    "voci": [
