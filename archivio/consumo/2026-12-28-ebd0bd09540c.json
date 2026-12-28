@@ -1,0 +1,55 @@
+{
+"account": "108763",
+"sessione": "ebd0bd09540c",
+"giorno": "2026-12-28",
+"turni": 1,
+"peso": 1738989,
+"uscita": 74342,
+"contesto_max": 282030,
+"anomalie": [
+"avvio pesante: 144k token dopo le letture d'avvio (tetto 130k)",
+"74k token scritti in un turno"
+],
+"remota": "01WTjqUxA9Z1",
+"aiutanti": 0,
+"strumenti": 73,
+"motori": {
+"fable": 1738989
+},
+"bilancia": 2,
+"grezzi": {
+"fable": [
+100,
+10886614,
+222814,
+0,
+74342
+]
+},
+"costo": 8.7168,
+"avvio": {
+"peso": 1738989,
+"costo": 8.716826800000002,
+"chiamate": 54,
+"contesto": 144476,
+"grezzi": [
+100,
+10886614,
+222814,
+0,
+74342
+]
+},
+"blocchi": {
+"Stop 16 · There are uncommitted changes in": 1,
+"Stop 7 · Il turno finisce con una": 1
+},
+"esempi_blocchi": {
+"Stop 16 · There are uncommitted changes in": [
+"03:30 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 7 · Il turno finisce con una": [
+"03:30 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🧩 📒 Casa del Kit r153 ❓5 · rispondi B517»): il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «## 0. As"
+]
+}
+}
