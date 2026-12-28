@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (28/12/2026 18:29 ora italiana)
+# Ultimo messaggio di Mario (28/12/2026 18:32 ora italiana)
 
-Dopo che gli agenti finiscono il loro lavoro, solo quando hanno finito li interrompi e vai solo con quello principale, solo però senza lasciare lavoro a metà.
+Usa per 20 minuti massimo studia per 20m le cose più difficili solo che può fare fable max ultracode e poi fermati a lavoro finito max 20minuti
