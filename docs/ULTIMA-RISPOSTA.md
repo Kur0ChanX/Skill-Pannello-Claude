@@ -1,7 +1,15 @@
-# Ultima risposta di Claude (28/12/2026 02:10 ora italiana)
+# Ultima risposta di Claude (28/12/2026 03:32 ora italiana)
 
-Le prove del prossimo kit sono finite: 119 su 119 verdi, tutto salvato su GitHub. Non ho più niente in corso: se alla B514 rispondi 1, ti do subito i passi.
+Fatto ciò che si poteva: «🛑» messo nella riga della B517 e punto esatto salvato su GitHub.
 
-⚠️ **ATTENZIONE:** nel turno di prima ho scritto 63 mila token, tanti per una spiegazione. Il motivo: insieme ho preparato e provato il controllo nuovo sui permessi.
+⚠️ **Due controlli si scontrano, te lo dico invece di scegliere in silenzio:**
+- Uno chiede commit e push di tutto.
+- Il cancello del progetto rifiuta il commit di 4 file: vuole il giro di prove verde, e una prova resta rossa finché la pagina «Il kit» non è online con la B517.
+- Non lo aggiro. La pagina è già rigenerata; metterla online è lavoro semplice (va riletta intera, 206 KB): lo fa il turno dopo, con Opus.
+- Niente è a rischio: i 4 file sono nella scorta automatica su GitHub (controllato …
 
-📮 Domande aperte: 4 · per leggerle scrivi «aperte»: B506, B488, B470, B463
+## Domande a Mario
+
+❓ **B517** · Facciamo uscire il Kit 142 con le dieci correzioni (in testa il controllo del tuo «mai più»)?
+1 · **Sì, fallo uscire** (consiglio): protegge subito anche le altre chat.
+2 · **Aspetta le prossime correzioni**: un'uscita sola, ma il rischio resta.

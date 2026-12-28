@@ -1,0 +1,25 @@
+# Dieci correzioni piccole del Kit 142, quasi tutte segnalate dalle altre chat (B517, C32).
+Sì di Mario 28/12/2026 03:34: «sì, fai uscire il Kit 142»
+- .claude/hooks/cancello-fatto.py
+- .claude/hooks/chiave-ambiente.py
+- .claude/hooks/nastro-check.py
+- .claude/hooks/nota-turno.py
+- .claude/hooks/promesse.py
+- .claude/kit/guscio.py
+- .claude/settings.json
+- .claude/skills/chat-parallela/SKILL.md
+- .claude/skills/foto/SKILL.md
+- casa/modelli/.claude/settings.json.modello
+- tools/allineamenti.mjs
+- tools/lavoro.py
+- tools/novita-claude.py
+- tools/passa-al-kit-unico.py
+- tools/pulisci-scorte.py
+- tools/richieste.py
+- tools/test-cancello-fatto.py
+- tools/test-chiave-ambiente.py
+- tools/test-guscio.py
+- tools/test-lavoro.py
+- tools/test-nota-turno.py
+- tools/test-novita-claude.py
+- tools/test-richieste.py
