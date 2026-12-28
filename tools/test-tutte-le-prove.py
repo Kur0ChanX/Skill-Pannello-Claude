@@ -234,10 +234,10 @@ with tempfile.TemporaryDirectory() as base:
     subprocess.run(G + ["commit", "-q", "-m", "primo"], cwd=prog, capture_output=True, timeout=20)
     copia, stato = os.path.join(d, "tutte-le-prove.py"), os.path.join(prog, ".git", "lavoro-prove.json")
 
-    def giro_vero(*opz):
+    def giro_vero(*opz, robot=""):
         # la cartella temporanea è della prova: un giro vero pulisce quelle vecchie (B451), e qui non deve toccare quelle vere
         r = subprocess.run([sys.executable, "-I", copia, *opz], stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                           timeout=90, cwd=base, env=dict(os.environ, TMPDIR=base))
+                           timeout=90, cwd=base, env=dict(os.environ, TMPDIR=base, CI=robot))
         return r.returncode, r.stdout + r.stderr
 
     c, u = giro_vero()
@@ -246,6 +246,48 @@ with tempfile.TemporaryDirectory() as base:
                          text=True, timeout=30).stdout.strip()
     controlla(c == 0 and letto.get("prove") == 1 and letto.get("rosse") == 0 and letto.get("impronta") == imp and len(imp) == 64,
               "11 giro vero verde → esito in .git/ con l'impronta dei file", (u, letto))
+    if os.path.isfile(os.path.join(QUI, "test-giro-notte.py")):  # solo nella casa: un nome cambiato spegnerebbe il giro corto in silenzio
+        with open(os.path.join(QUI, "tutte-le-prove.py"), encoding="utf-8") as f:
+            elenco = json.loads("[" + f.read().split("PROVE_CARTE = (", 1)[1].split(")", 1)[0] + "]")
+        perse = [x for x in elenco if not os.path.isfile(os.path.join(QUI, x))]
+        controlla(elenco and not perse, "11 giro corto: le prove dell'elenco PROVE_CARTE ci sono tutte", perse)
+    # Kit 144: dal giro intero verde è cambiata solo una carta del lavoro → girano le sole PROVE_CARTE, e l'esito lo dice; --tutte le fa tutte
+    import re
+    with open(copia, encoding="utf-8") as f:
+        intero = f.read()
+    with open(copia, "w", encoding="utf-8") as f:
+        f.write(re.sub(r"(?ms)^PROVE_CARTE = \(.*?\)$", 'PROVE_CARTE = ("test-uno.py",)', intero, count=1))
+    with open(os.path.join(d, "test-zero.py"), "w", encoding="utf-8") as f:
+        f.write(VERDE)
+    c, u = giro_vero()
+    controlla(c == 0 and "giro corto" not in u and "2 prove" in u, "11 cambiato un programma: giro intero", u)
+    os.makedirs(os.path.join(prog, "docs"), exist_ok=True)
+    with open(os.path.join(prog, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n")
+    c, u = giro_vero()
+    controlla(c == 0 and "giro corto: 1 prove su 2" in u and json.load(open(stato, encoding="utf-8")).get("corto") is True, "11 cambiata solo una carta: giro corto, segnato come corto", u)
+    with open(copia, encoding="utf-8") as f:
+        due = f.read()
+    with open(copia, "w", encoding="utf-8") as f:
+        f.write(due.replace('PROVE_CARTE = ("test-uno.py",)', 'PROVE_CARTE = ("test-uno.py", "test-solo-della-casa.py")'))
+    giro_vero()
+    with open(os.path.join(prog, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
+        f.write("# Da fare\n- riga\n")
+    c, u = giro_vero()
+    controlla(c == 0 and "giro corto" not in u and "2 prove" in u, "11 progetto senza le prove misurate nella casa: sempre giro intero", u)
+    with open(copia, "w", encoding="utf-8") as f:
+        f.write(due)
+    giro_vero()
+    c, u = giro_vero(robot="true")
+    controlla(c == 0 and "giro corto" not in u and "2 prove" in u, "11 sul robot di GitHub (prima di un'uscita): sempre giro intero", u)
+    c, u = giro_vero("--tutte")
+    controlla(c == 0 and "giro corto" not in u and "corto" not in json.load(open(stato, encoding="utf-8")), "11 --tutte: giro intero lo stesso", u)
+    os.remove(os.path.join(d, "test-zero.py"))
+    os.remove(os.path.join(prog, "docs", "DA-FARE.md"))
+    with open(copia, "w", encoding="utf-8") as f:
+        f.write(intero)
+    c, u = giro_vero()
+    letto = json.load(open(stato, encoding="utf-8"))
     altra = nuova(base, "esito/altra", due=ROTTA)
     c, u = giro_vero("--cartella", altra)
     controlla(c == 1 and json.load(open(stato, encoding="utf-8")) == letto, "11 --cartella non tocca l'esito del giro vero", u)

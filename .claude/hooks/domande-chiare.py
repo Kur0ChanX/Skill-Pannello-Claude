@@ -27,9 +27,9 @@ Scelta al posto di Mario (kit 56, B123; Mario 27/11 01:10 «se non rispondo sceg
 «togli la regola che scegli tu»): una riga che dice che senza risposta la chat sceglie («⏭ vado col 1 (consiglio)
 finché…», «se non rispondi, vado col 2», «senza risposta scelgo io») blocca UNA volta. Non contano: blocchi ```,
 righe citate (>), testo fra «…» (la regola tolta, citata), il blocco «Aspettano te».
-Scheda della pagina (E53; Mario 20/12 «trovare un modo che non vengano scordate», B358 = 1): «DOMANDA B<n>» nel blocco
+Scheda della pagina (E53; Mario 20/12 «trovare un modo che non vengano scordate», B358 = 1): «DOMANDA <lettera><numero>» nel blocco
 con un numero preso da QUESTA chat (`docs/misure/numeri-scheda/<sessione>.txt` di tools/numero-scheda.py) e nel registro
-nessuna chiamata allo strumento della pagina «Stato Avanzamento Progetti» con «B<n>»: blocca UNA volta, salvo lo strumento cercato e
+nessuna chiamata allo strumento della pagina «Stato Avanzamento Progetti» con «<lettera><numero>»: blocca UNA volta, salvo lo strumento cercato e
 non trovato (ToolSearch vuoto) o «rispondi qui» nel messaggio. Le domande vecchie rifatte (numero di un'altra chat) non contano.
 Il turno parte dall'ultimo messaggio che non è del sistema (transcript_path).
 Secondo giro (`stop_hook_active`), niente blocco delle domande, qualunque errore: silenzio, uscita 0.
@@ -46,10 +46,14 @@ import subprocess
 import sys
 import zoneinfo
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import titoli as titoli_kit  # noqa: E402
+
 BLOCCHI_CODICE = re.compile(r'```.*?```', re.S)
 INIZIO = re.compile(r'^[\s>*#_]*❓', re.M)
 FINE = re.compile(r'^\s*─{3,}', re.M)
-SIGLE = re.compile(r'(?<![\w/.#-])(?:[CEPM]\d{1,3}|#\d{2,3})(?![\w])')
+LETTERE = titoli_kit.sigle()  # le lettere delle domande in questo progetto
+SIGLE = re.compile(r'(?<![\w/.#-])(?!' + LETTERE + r'\d{3})(?:[CEPM]\d{1,3}|#\d{2,3})(?![\w])')
 SCELTA = lambda n: re.compile(rf'(?<![\d.]){n}\**\s*·')  # anche in grassetto: «**1** · Sì» (C24-yj, 25/12)
 MOVIMENTO = re.compile(r'animazion|animat|\bonda\b|sfum|transizion|scorriment|si muove|movimento|effetto wow',
                        re.I)
@@ -165,16 +169,16 @@ def promemoria(b):
 
 
 # davanti al titolo solo segni («**», «🛑», «- »): una parola prima vuol dire che è citato dentro una frase
-TESTA_INTERA = re.compile(r'^[^\w\n🔁]*(🔁[^\w\n]*)?DOMANDA\W{0,4}B(\d+)\b')
+TESTA_INTERA = re.compile(r'^[^\w\n🔁]*(🔁[^\w\n]*)?DOMANDA\W{0,4}[A-Z]{1,2}(\d+)\b')
 TESTA_BREVE = re.compile(r'^[^\w\n🔁]*🔁')
-NUMERO_B = re.compile(r'\bB(\d+)\b')
+NUMERO_B = re.compile(r'\b' + LETTERE + r'(\d+)\b')
 
 
 def pezzi(b):
     """C24 F1e (23/12, dai fatti veri del 21/12): il blocco diviso nelle sue domande → [(numero o '', forma, testo)].
-    Forme: 'nuova' (anche senza titolo), 'riproposta' («DOMANDA B<n> · 🔁 te la ripropongo», intera), 'corta' («🔁 DOMANDA
-    B<n> · …», tools/riproponi.py), 'breve' («🔁 … B<n>», senza la parola DOMANDA). Una domanda comincia alla
-    riga che APRE con uno di questi titoli: un «🔁» o un «DOMANDA B<n>» citati dentro una frase non contano (E414)."""
+    Forme: 'nuova' (anche senza titolo), 'riproposta' («DOMANDA <lettera><numero> · 🔁 te la ripropongo», intera), 'corta' («🔁 DOMANDA
+    <lettera><numero> · …», tools/riproponi.py), 'breve' («🔁 … <lettera><numero>», senza la parola DOMANDA). Una domanda comincia alla
+    riga che APRE con uno di questi titoli: un «🔁» o un «DOMANDA <lettera><numero>» citati dentro una frase non contano (E414)."""
     out, testa = [], []
     for r in (b or '').splitlines():
         m = TESTA_INTERA.match(r)
@@ -229,12 +233,13 @@ def ripetuta(prima, ora):
 
 UNA_RIGA = re.compile(r' · 1 = .+ · 2 = ')  # la domanda già letta oggi, in una riga (`una_riga` di tools/riproponi.py)
 # le scelte scritte accanto al nome, sulla stessa riga: «la B494, il link fisso: 1 sì, 2 no» (foto di Mario, 25/12 22:54)
-SCELTE_ACCANTO = re.compile(r'\bB(\d+)\b[^\n]*?[:,;(·]\s*\**1\**\s*[·=:]?\s*[^\W\d][^\n]*?[^\w\n]\**2\**\s*[·=:]?\s*[^\W\d]')
+SCELTE_ACCANTO = re.compile(r'\b' + LETTERE + r'(\d+)\b[^\n]*?[:,;(·]\s*\**1\**\s*[·=:]?\s*[^\W\d][^\n]*?[^\w\n]\**2\**\s*[·=:]?\s*[^\W\d]')
+COME_RISPONDE = re.compile(r'«(?:[A-Z]{1,2})?\d{1,4} [1-4]»')  # la riga che scrive tools/riproponi.py
 CINQUE = re.compile(r'(?:^|·)[\s*>-]*5\**\s*·', re.M)
 
 
 def con_le_scelte(b):
-    """→ i numeri delle domande che nel blocco hanno le scelte: deve essere una sola (Mario 25/12, «inventati qualcosa per evitare»)."""
+    """→ i numeri delle domande che nel blocco hanno le scelte: al massimo 3, e con più d'una si dice come rispondere (Mario 28/12)."""
     return list(dict.fromkeys([n or 'senza numero' for n, _, x in pezzi(b) if con_scelte(x)] + [m[1] for m in SCELTE_ACCANTO.finditer(b)]))
 
 
@@ -244,8 +249,12 @@ def difetti(testo):
     if b is None:
         return []
     insieme = con_le_scelte(b)
-    out = [f'{len(insieme)} domande con le scelte ({", ".join("B" + n if n.isdigit() else n for n in insieme)}): un «1» non dice a quale risponde. Le '
-           'scelte le ha UNA, le altre solo il nome («🔁 B<n> · di cosa parla»); se Mario scrive solo un numero, chiedigli quale'] if len(insieme) > 1 else []
+    out = []
+    if len(insieme) > 3:
+        out.append(f'{len(insieme)} domande con le scelte: al massimo 3 per messaggio, le altre restano in «Aspetta Mario»')
+    elif len(insieme) > 1 and not COME_RISPONDE.search(testo):
+        out.append(f'{len(insieme)} domande e manca come si risponde: ultima riga «Per rispondere: numero e scelta, per esempio «{insieme[0]} 1» (con la scelta consigliata). '
+                   'Un «1» da solo vale per la prima.»')
     b = parte_nuova(b)  # C16: una domanda riproposta («🔁») è già stata controllata quando è nata
     if b is None or promemoria(b):
         return out
@@ -256,7 +265,7 @@ def difetti(testo):
     if not all(map(con_scelte, [x for n, _, x in pezzi(b) if n] or [b])):  # ognuna le sue: quelle dell'altra non bastano
         out.append('mancano le scelte numerate «1 · … · 2 · …»')
     if os.environ.get('DOMANDA_SOLA') != '1' and not NUMERO_DOMANDA.search(b):  # Mario 25/12, foto di JONA
-        out.append('manca il codice «DOMANDA B<n>» (anche per un permesso: la prepara tools/domanda.py)')
+        out.append('manca il codice «DOMANDA <lettera><numero>» (anche per un permesso: la prepara tools/domanda.py)')
     sigle = sorted(set(SIGLE.findall(b)))
     if sigle:
         out.append('sigle da dire a parole: ' + ', '.join(sigle[:6]))
@@ -340,11 +349,11 @@ def dette(registro, gitdir=None):
 
 
 def numeri_scritti(testo):
-    """→ i numeri delle domande e delle cose da fare che il messaggio porta: quella con le scelte e, accanto a lei, le nominate («🔁 B<n> · …»).
+    """→ i numeri delle domande e delle cose da fare che il messaggio porta: quella con le scelte e, accanto a lei, le nominate («🔁 <lettera><numero> · …»).
     Un nome senza nessuna scelta nel messaggio non basta: Mario non ha niente a cui rispondere."""
     scritte = [n for n, forma, x in pezzi(testo) if n and (UNA_RIGA.search(x) if forma == 'breve' else re.search(r'\b[1-4]\** · ', x.split(n, 1)[1]))]
     return scritte + ([n for n, forma, _ in pezzi(testo) if n and forma == 'breve'] if scritte else []) \
-        + re.findall(r'\bB(\d+)\b', blocco_da_fare(testo))
+        + re.findall(r'\b' + LETTERE + r'(\d+)\b', blocco_da_fare(testo))
 
 
 def lette_oggi(gitdir, testo=''):
@@ -374,19 +383,19 @@ def da_dire(aperte, gia, progetto, gitdir):
 
     def nata(n):
         try:
-            return os.path.getmtime(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt')) >= segno_mario(gitdir)
+            return os.path.getmtime(os.path.join(progetto, 'docs', 'domande', f'{titoli_kit.codice(n, progetto)}.txt')) >= segno_mario(gitdir)
         except OSError:
             return False
     return [n for n in aperte if n not in gia and nata(n)]
 
 
-def conta_aperte(numeri, gia, lavora):
+def conta_aperte(numeri, gia, lavora, progetto=None):
     """→ la riga sola del fondo quando le domande non si riscrivono: quante sono e dove leggerle; '' senza domande."""
     if not numeri:
         return ''
-    pezzi_riga = [f'nel messaggio delle {ora}: ' + ', '.join('B' + n for n in numeri if gia.get(n) == ora)
+    pezzi_riga = [f'nel messaggio delle {ora}: ' + ', '.join(titoli_kit.codice(n, progetto) for n in numeri if gia.get(n) == ora)
                   for ora in sorted({gia[n] for n in numeri if n in gia})]
-    resto = ', '.join('B' + n for n in numeri if n not in gia)
+    resto = ', '.join(titoli_kit.codice(n, progetto) for n in numeri if n not in gia)
     if resto:
         pezzi_riga.append(f'quando mi fermo: {resto}' if lavora else f'per leggerle scrivi «aperte»: {resto}')
     return f'📮 Domande aperte: {len(numeri)} · ' + ' · '.join(pezzi_riga)
@@ -409,13 +418,13 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
     sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
     if not titoli or (sid and (not bersagli or bersagli[0].split('_', 1)[-1] != sid)):
         return '', ''  # titolo di un'altra chat: le sue righe non sono mie
-    aperte = [m[1] for x in tg.righe_mie(titoli[-1], tg.righe_aspetta(progetto) or [], progetto) for m in [re.search(r'📮 B(\d+) · [❓👉]', x)] if m]
+    aperte = [m[1] for x in tg.righe_mie(titoli[-1], tg.righe_aspetta(progetto) or [], progetto) for m in [re.search(r'📮 [A-Z]{1,2}(\d+) · [❓👉]', x)] if m]
     solo = da_dire(aperte, dette(percorso, gitdir), progetto, gitdir)
     if solo is not None and not set(solo) - set(nuove) - set(numeri_scritti(finale)):
         return '', ''
     r = subprocess.run([sys.executable, '-I', os.path.join(qui, '..', '..', 'tools', 'riproponi.py'), '--titolo', titoli[-1],
                         '--progetto', progetto, '--nuove', ','.join(nuove), '--registro', percorso,
-                        '--mostrate', ','.join(re.findall(r'\bB(\d+)\b', blocco_da_fare(finale))), *(['--solo', ','.join(solo)] if solo is not None else [])],
+                        '--mostrate', ','.join(re.findall(r'\b' + LETTERE + r'(\d+)\b', blocco_da_fare(finale))), *(['--solo', ','.join(solo)] if solo is not None else [])],
                        capture_output=True, text=True, timeout=30)
     return (r.stdout.strip(), r.stderr.strip()) if r.returncode == 0 else ('', '')
 
@@ -506,7 +515,7 @@ def media_mancanti(finale, mandati, progetto, sessione=''):
 
 PAGINA = re.compile(r'"name"\s*:\s*"(?:ArtifactData|mcp__claude-artifacts__\w+)"')
 CERCA_PAGINA = re.compile(r'"id"\s*:\s*"(\w+)"[^{}]*"name"\s*:\s*"ToolSearch"[^{}]*\{[^{}]*artifact', re.I)
-NUMERO_DOMANDA = re.compile(r'DOMANDA\W{0,4}B(\d+)\b')
+NUMERO_DOMANDA = re.compile(r'DOMANDA\W{0,4}[A-Z]{1,2}(\d+)\b')
 
 
 def numeri_della_chat(progetto):
@@ -531,8 +540,8 @@ def pagina_qui(progetto):
 
 
 def schede_mancanti(finale, percorso, progetto):
-    """E53: → numeri delle domande NUOVE di questa chat («DOMANDA B<n>» nel blocco, numero preso da questa chat) senza
-    una chiamata allo strumento della pagina con «B<n>» nel registro; vuoto = va bene (anche con «rispondi qui», o con lo strumento
+    """E53: → numeri delle domande NUOVE di questa chat («DOMANDA <lettera><numero>» nel blocco, numero preso da questa chat) senza
+    una chiamata allo strumento della pagina con «<lettera><numero>» nel registro; vuoto = va bene (anche con «rispondi qui», o con lo strumento
     cercato e non trovato: a Mario non serve saperlo, C24-yd)."""
     b = blocco(finale)
     # C16 trappola 5 (21/12): una domanda riproposta («🔁») ha avuto la sua scheda, o la nota, quando è nata
@@ -555,7 +564,7 @@ def schede_mancanti(finale, percorso, progetto):
                     return []  # lo strumento della pagina qui non c'è: la domanda in chat basta
     except OSError:
         pass
-    return [n for n in nuovi if not any(re.search(r'B' + n + r'\b', r) for r in chiamate)]
+    return [n for n in nuovi if not any(re.search(r'\b[A-Z]{1,2}' + n + r'\b', r) for r in chiamate)]
 
 
 def di_forma(testo, dati):
@@ -645,7 +654,7 @@ def main():
         if blocchi:
             print('Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose '
                   'da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata; '
-                  'superata con prova → togli la riga da docs/DA-FARE.md e al posto del suo blocco UNA riga «B<n> '
+                  'superata con prova → togli la riga da docs/DA-FARE.md e al posto del suo blocco UNA riga «<lettera><numero> '
                   'superata: <prova>»; nel dubbio resta. Poi chiudi con solo una riga `───` e i blocchi così '
                   'come sono: il messaggio di prima Mario lo vede ancora, non ripeterlo.' + ('\n\n' + controlli if controlli else '')
                   + '\n\n' + blocchi, file=sys.stderr)

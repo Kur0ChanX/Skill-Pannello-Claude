@@ -143,6 +143,23 @@ with tempfile.TemporaryDirectory() as d:
     controlla('B423' in b and 'B999' not in b, 'numero nominato senza una scelta, o senza una domanda: non è una risposta')
     for n in (420, 421, 423):
         os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
+    # Kit 144: la lettera del progetto, scritta da Mario come viene; «D44» in un documento è una decisione
+    scrivi(d, '.claude/progetto.json', '{"titoli": {"lettera": "R", "lettere": {"Concierge": "RC"}}}')
+    messe_via = os.path.join(d, 'domande-di-prima')  # la frase ne mostra al massimo otto
+    os.rename(os.path.join(d, 'docs/domande'), messe_via)
+    for n in ('R430', 'RC431', 'R432', 'R433'):
+        scrivi(d, f'docs/domande/{n}.txt', f'DOMANDA {n}')
+    scrivi(d, 'docs/domande/B44.txt', 'DOMANDA B44')
+    scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nLa decisione D44 = sì\n')
+    scrivi(d, '.git/scorta-archivio.md', prima_arch + '\n## 2026-12-28 16:00 · x\n430 1, RC431 2\n\n## 2026-12-28 16:01 · x\nr432 1\n\n## 2026-12-28 16:02 · x\nS433 1\n')
+    b = buchi()
+    controlla(not re.search('R430|RC431|R432', b), '«430 1, RC431 2» e «r432 1»: tre risposte, con la lettera o senza')
+    controlla('R433' in b, '«S433 1» è la domanda di un altro progetto: la R433 resta aperta')
+    controlla('B44' in b, '«la decisione D44 = sì» non chiude la domanda B44')
+    shutil.rmtree(os.path.join(d, 'docs/domande'))
+    os.rename(messe_via, os.path.join(d, 'docs/domande'))
+    for x in ('.claude/progetto.json', 'docs/lavori-in-corso/C6-pannello.md'):
+        os.remove(os.path.join(d, x))
     scrivi(d, '.git/scorta-archivio.md', prima_arch)
     for n in (141, 144):
         os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))

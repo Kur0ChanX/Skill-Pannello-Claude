@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # Lancia le prove del kit (tools/test-*.py) quattro alla volta (C10 B3), le «test-giro-*» una alla volta. Stampa solo le rosse e il totale.
-# Uso: python3 -I tools/tutte-le-prove.py [--insieme 4] [--tempo 240] [--tetto 1800] [--cartella tools] [--tempi] [--pulisci]
+# Giro corto, da solo (Kit 144): se dall'ultimo giro intero verde sono cambiate solo le carte del lavoro (CARTE di tools/lavoro.py), girano le
+# prove di PROVE_CARTE, quelle che le leggono; `--tutte` le fa girare tutte lo stesso. Negli altri progetti e sul robot di GitHub il giro è sempre intero.
+# Uso: python3 -I tools/tutte-le-prove.py [--tutte] [--insieme 4] [--tempo 240] [--tetto 1800] [--cartella tools] [--tempi] [--pulisci]
 # Esce 0 = tutte verdi · 1 = almeno una rossa (codice diverso da 0 o tempo scaduto) · 2 = uso sbagliato o nessuna
 # prova trovata · 130 = interrotto. Ogni prova parte come a mano dalla radice (`python3 -I tools/test-x.py`),
 # senza tastiera e in un gruppo di processi suo: a tempo scaduto si ferma tutto il gruppo, figli compresi (E27).
@@ -38,6 +40,11 @@ _basta = threading.Event()
 # nuovo e ne lancia tutte le prove (~270 s da sola, di più con 3 accanto). 18/12: scaduta a 240 s, verde a parte.
 # test-prove-nel-finto rilancia nel progetto finto ogni prova cambiata: con un pacchetto grande (78 prove, 24/12) 258 s da sola.
 LUNGHE = {"test-pacchetto-nuovo.py": 900, "test-prove-nel-finto.py": 900}
+# Kit 144: le prove che aprono le carte vere del lavoro (Da fare, richieste, domande…), misurate il 28/12 guardando chi le apre mentre 101 prove
+# girano. Le scene (test-giro-*) no: provano i programmi, che qui sono gli stessi dell'ultimo giro intero verde, e fanno quasi tutto il tempo.
+# Una prova nuova che le legge si aggiunge qui; se manca, la prende il giro intero, sempre fatto prima di un'uscita.
+PROVE_CARTE = ("test-archivio-messaggi.py", "test-guardia.py", "test-memoria-controlli.py", "test-pagina-kit.py",
+               "test-promesse.py", "test-titolo-giallo.py")
 # B451 (Mario 24/12): le prove lasciavano in giro le loro cartelle temporanee (29.811 in /tmp, disco al 98 %).
 # C24-d (24/12): col computer occupato da altro 7 prove su 118 rosse solo perché lente. Tre tetti di tempo provati, nessuno basta: con
 # l'orologio una prova lenta e una bloccata sono uguali. Il lavoro del processore invece le distingue.
@@ -339,6 +346,7 @@ def main():
     ap.add_argument("--tempo", type=int, default=240, help="secondi per prova (240); dopo, va avanti solo se lavora")
     ap.add_argument("--tetto", type=int, default=1800, help="secondi al massimo per prova, anche se lavora (1800)")
     ap.add_argument("--cartella", default=QUI, help="dove stanno le test-*.py (tools/)")
+    ap.add_argument("--tutte", action="store_true", help="tutte, anche se sono cambiate solo le carte del lavoro")
     ap.add_argument("--tempi", action="store_true", help="in fondo, le 3 prove più lente")
     ap.add_argument("--pulisci", action="store_true", help="solo la pulizia delle cartelle temporanee vecchie, senza limite di tempo")
     a = ap.parse_args()
@@ -356,11 +364,15 @@ def main():
     if not prove:
         print(f"nessuna prova (test-*.py) in {cartella}")
         return 2
-    coda, grandi, esiti = sorted(prove, key=lambda p: not grande(p)), [], {}  # prima le grandi: la loro fila è la più lunga
     # Solo il giro VERO (le prove accanto a questo file) lascia l'esito; l'impronta si prende PRIMA: un file cambiato
     # mentre le prove girano fa valere il giro per i file di prima, non per quelli nuovi (E43).
     vero = os.path.realpath(cartella) == os.path.realpath(QUI)
     impronta = strumento(os.path.dirname(cartella), "impronta") if vero else ""
+    poche = [p for p in prove if os.path.basename(p) in PROVE_CARTE] if vero and not a.tutte and not os.environ.get("CI") and strumento(os.path.dirname(cartella), "solo-carte") == "si" else []
+    if poche and len(poche) == len(PROVE_CARTE):  # ne manca una = altro progetto, con prove sue mai misurate: giro intero
+        print(f"giro corto: {len(poche)} prove su {len(prove)}, dal giro intero verde sono cambiate solo le carte del lavoro (--tutte per farle tutte)", flush=True)
+        prove = poche
+    coda, grandi, esiti = sorted(prove, key=lambda p: not grande(p)), [], {}  # prima le grandi: la loro fila è la più lunga
     if vero:
         riga = dice_pulizia(*pulisci(cartella, TETTO_PULIZIA))
         if riga:
@@ -386,7 +398,7 @@ def main():
         return 130
     rosse = [(n, e) for n, e in sorted(esiti.items()) if e["rossa"]]
     if impronta:
-        strumento(os.path.dirname(cartella), "prove", impronta, str(len(prove)), str(len(prove) - len(esiti) + len(rosse)))
+        strumento(os.path.dirname(cartella), "prove", impronta, str(len(prove)), str(len(prove) - len(esiti) + len(rosse)), *(["corto"] if prove is poche else []))
     for nome, e in rosse:
         # C29 (26/12): il robot che pubblica il kit manda alla casa solo questa riga: ci va anche il perché
         detta = next((r.strip() for r in e["coda"] if r.strip().startswith(("FALLITA", "ROSSA"))), e["coda"][-1].strip() if e["coda"] else "")

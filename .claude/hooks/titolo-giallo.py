@@ -11,7 +11,7 @@ Se il messaggio finale ha il blocco «❓» (domande) o «👉 DA FARE TU» (pas
 - in questo turno la sessione è stata rinominata (`set_session_title`): col giallo se dopo il messaggio si ferma ad
   aspettare Mario («<icona> <giallo> <Nome> r<N> · <cosa fa>», più la notifica sul telefono, se lo strumento c'è),
   col verde se continua a lavorare da sola (giro di prove, sveglia, altro lavoro);
-- `docs/DA-FARE.md` ha la sezione «## 0. Aspetta Mario» con almeno una riga con la data di oggi (ora italiana, «gg/mm») o col numero B del messaggio.
+- `docs/DA-FARE.md` ha la sezione «## 0. Aspetta Mario» con almeno una riga con la data di oggi (ora italiana, «gg/mm») o col numero del messaggio.
   Progetto senza `docs/DA-FARE.md`: questo controllo si salta.
 Anche senza domande nel messaggio: un titolo giallo dato in questo turno vuole almeno una riga aperta nella sezione 0.
 Il turno comincia all'ultimo messaggio «utente» che non è un esito di strumento (Mario, un avviso o una sveglia).
@@ -80,6 +80,7 @@ TOCCA_A_MARIO = re.compile(r'^[\s>*#_]*(?:❓|👉\s*DA FARE TU|🔎\s*DA PROVAR
 CONTROLLO = re.compile(r'^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎')
 TITOLO = re.compile(r'(?:^|__)set_session_title$')
 GIALLI = forma_titoli.GIALLI
+LETTERE = forma_titoli.sigle()  # le lettere delle domande in questo progetto
 ROSSI = forma_titoli.ROSSI
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
 SEZIONE_0 = '## 0. Aspetta Mario'
@@ -370,15 +371,15 @@ def parte_nuova(finale):
 
 def numerata(finale):
     """Il messaggio fa una domanda nuova col suo numero («DOMANDA B78»)?"""
-    return bool(re.search(r'DOMANDA\W{0,4}B\d', parte_nuova(finale)))
+    return bool(re.search(r'DOMANDA\W{0,4}[A-Z]{1,2}\d', parte_nuova(finale)))
 
 
-TESTA_DOMANDA = re.compile(r'(?m)^[^\w\n🔁]*DOMANDA\W{0,4}B(\d+)\b(.*)$')
+TESTA_DOMANDA = re.compile(r'(?m)^[^\w\n🔁]*DOMANDA\W{0,4}[A-Z]{1,2}(\d+)\b(.*)$')
 
 
 def chieste(finale):
     """C24 F1g (23/12, dai fatti veri): → i numeri delle domande NUOVE che il messaggio fa: le righe che APRONO con «DOMANDA
-    B<n>» (davanti solo segni: «**», «🛑»), senza «🔁» nel titolo (una riproposta ha già la sua riga). Un «DOMANDA B7»
+    <lettera><numero>» (davanti solo segni: «**», «🛑»), senza «🔁» nel titolo (una riproposta ha già la sua riga). Un «DOMANDA B7»
     citato dentro una frase non è una domanda (22/12 11:37: fermata ingiusta, la riga della domanda vera c'era; E414), e
     dove sta nel messaggio non conta: una domanda nuova scritta sotto una riproposta è nuova lo stesso (prima sfuggiva).
     Stessa regola di `pezzi()` in domande-chiare.py."""
@@ -386,20 +387,20 @@ def chieste(finale):
 
 
 def righe_sue(finale, righe):
-    """→ le righe di «Aspetta Mario» di ciò che il messaggio chiede, riconosciute dal numero B (G2-12); [] se la domanda nuova
+    """→ le righe di «Aspetta Mario» di ciò che il messaggio chiede, riconosciute dal numero (G2-12); [] se la domanda nuova
     non ha la sua. Un numero vecchio nel fondo «⚠️ Aspettano te», sotto «🔁» o nominato nel testo non vale per la nuova (G2-13)."""
     nuovo = parte_nuova(finale)
-    di = lambda n: [r for r in righe if re.search(rf'\bB{n}\b', r)]  # noqa: E731
+    di = lambda n: [r for r in righe if re.search(rf'\b{LETTERE}{n}\b', r)]  # noqa: E731
     numeri = chieste(finale)
     if numeri:
         return [r for n in numeri for r in di(n)] if all(di(n) for n in numeri) else []
-    citate = [r for n in re.findall(r'DOMANDA\W{0,4}B(\d+)\b', nuovo) for r in di(n)]  # solo un richiamo nel testo
+    citate = [r for n in re.findall(r'DOMANDA\W{0,4}[A-Z]{1,2}(\d+)\b', nuovo) for r in di(n)]  # solo un richiamo nel testo
     if citate:
         return citate
     if re.search(r'📌|\bDOMANDA\b|^\W*1\s*·', nuovo, re.M):
         return []
     m = re.search(r'👉|🔎', nuovo)
-    return [r for n in re.findall(r'\bB(\d+)\b', nuovo[m.start():] if m else senza_fondo(finale)) for r in di(n)]
+    return [r for n in re.findall(r'\b' + LETTERE + r'(\d+)\b', nuovo[m.start():] if m else senza_fondo(finale)) for r in di(n)]
 
 
 def di_macchina(testo):
@@ -498,7 +499,7 @@ def main():
         return 0
     giorno = oggi()
     manca_titolo = domanda and not titoli
-    # La riga si riconosce dal numero B del messaggio, non dalla data: una cosa di ieri ancora aperta non si ridata (G2-12).
+    # La riga si riconosce dal numero del messaggio, non dalla data: una cosa di ieri ancora aperta non si ridata (G2-12).
     # La data di oggi serve solo a una domanda senza numero (fino al 23/12 bastava la riga di oggi di un'ALTRA domanda, giro del
     # kit); senza domanda (giallo e basta) basta che ci sia una riga
     sue = righe_sue(finale, righe or [])
@@ -521,7 +522,7 @@ def main():
     if manca_riga:
         cosa.append(f'scrivi in docs/DA-FARE.md, sezione «{SEZIONE_0}» in cima, una riga per ogni cosa che aspetta Mario '
                     f'(«- {giorno} · <segno giallo> <Nome> r<N> · <cosa deve fare Mario>», es. «🟡 Dov\'è r8»; domanda rifatta: '
-                    'il suo numero B nel messaggio, la data resta quella di quando è nata), poi commit e push')
+                    'il suo numero nel messaggio, la data resta quella di quando è nata), poi commit e push')
     if manca_stop:
         cosa.append(f'il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «{SEZIONE_0}» '
                     '(«- gg/mm · 🛑 · <segno giallo> <Nome> <numero> · …»), poi commit e push (C422)')

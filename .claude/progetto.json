@@ -11,6 +11,7 @@
   "avviso_telefono": true,
   "titoli": {
     "forma": "libri",
+    "lettera": "MC",
     "capo": "Casa del Kit"
   }
 }

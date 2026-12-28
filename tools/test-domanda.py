@@ -266,7 +266,24 @@ for nome, scelte_, atteso in (
     controlla(all("consiglio" not in dom.pulito(dom.CONSIGLIO_TRA.sub("", x)) for _, x in elenco_), f"«← consiglio» {nome}: tolto dal testo", str(elenco_))
 
 # Video di Mario del 24/12 (RVC, B452 e B453): due domande nuove nello stesso messaggio con le stesse scelte «1 · 2 ·»: i numeri restano (B433 = 1),
-# le scelte le ha solo la prima (Mario 25/12)
+# al massimo 3 per messaggio, ognuna con le sue (Mario 28/12)
+# Kit 144 (Mario 28/12): la lettera del progetto, e quella della chat che ne ha una sua (Concierge nel repo di RVC), con lo stesso conto
+DL = progetto("lettere")
+os.makedirs(os.path.join(DL, ".claude"), exist_ok=True)
+with open(os.path.join(DL, ".claude", "progetto.json"), "w", encoding="utf-8") as f:
+    f.write('{"titoli": {"lettera": "R", "lettere": {"Concierge": "RC"}}}')
+codici = []
+for nome in ("RVC", "Concierge"):
+    with open(os.path.join(DL, ".git", "scorta-msg.md"), "w", encoding="utf-8") as f:
+        f.write("vai")
+    os.utime(os.path.join(DL, ".git", "scorta-msg.md"), (time.time() - 60,) * 2)
+    testo = GIUSTA.replace("il testo delle regole del kit", f"la pagina di {nome}")
+    c, uscita, err = lancia(file_blocco(f"lettere-{nome}", testo), "--progetto", DL, "--registro", registro(f"regl-{nome}", [utente("vai"), titolo(f"📗 🧩 {nome} r9 · regole unite")]))
+    m = re.search(r"(?m)^(R|RC)(\d+) preso", uscita)
+    codici.append(m[0][:-6] if m else "")
+    controlla(c == 0 and m and f"DOMANDA {codici[-1]}" in uscita.split("--- blocco da incollare ---")[-1] and f"📮 {codici[-1]} ·" in open(os.path.join(DL, "docs", "DA-FARE.md"), encoding="utf-8").read()
+              and os.path.isfile(os.path.join(DL, "docs", "domande", codici[-1] + ".txt")), f"{nome}: lettera sua nel numero, nella riga, nel testo salvato e nel blocco", uscita + err)
+controlla(codici[0].startswith("R") and codici[1].startswith("RC") and codici[1][2:].isdigit() and int(codici[1][2:]) == int(codici[0][1:]) + 1, f"R e RC: un conto solo · {codici}")
 D2 = progetto("due")
 RD = registro("regd", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
 DUE = ["--progetto", D2, "--registro", RD]
@@ -278,8 +295,8 @@ controlla(c == 0 and "\n1 · Sì" in uno and "Domanda nuova n." not in uno, "la 
 SECONDA = GIUSTA.replace("il testo delle regole del kit", "il nome della pagina delle regole")
 c, due, err = lancia(file_blocco("due-2", SECONDA), *DUE)
 blocco2 = due.split("--- blocco da incollare ---")[-1]
-controlla(c == 0 and all(f"\n{x} · " in blocco2 for x in "123") and not re.search(r"(?m)^\d\d · ", blocco2) and "Domanda nuova n. 2" in due and "NON si incolla" in due,
-          "la seconda da quando Mario ha scritto: 1 · 2 · 3 anche lei, e dice che nel messaggio va solo il nome", due + err)
+controlla(c == 0 and all(f"\n{x} · " in blocco2 for x in "123") and not re.search(r"(?m)^\d\d · ", blocco2) and "Domanda nuova n. 2" in due and "si incolla sotto" in due,
+          "la seconda da quando Mario ha scritto: 1 · 2 · 3 anche lei, e si incolla sotto la prima", due + err)
 prima_riga, (c, ancora, err) = righe_zero(D2), lancia(file_blocco("due-2b", blocco2), *DUE)
 controlla(c == 0 and "già preso" in ancora and righe_zero(D2) == prima_riga and ancora.split("--- blocco da incollare ---")[-1] == blocco2,
           "il blocco pronto ridato a domanda.py: stesso numero, stessa riga, stesso blocco", ancora + err)
