@@ -58,3 +58,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E116** (27/12) Giro rosso senza cambi: le prove leggono i messaggi veri. «Progetto finto» era già regola (E399). Difesa: copie senza dati veri (`senza_vita_vera`, `tools/giro-notte.py`).
 - **E117** (27/12) Ferma con 9 lavori in coda e «scrivi vai avanti»: dove la sveglia è rifiutata il programma diceva «ferma» e taceva. Difesa: si continua nello stesso turno (C30).
 - **E118** (28/12) Lavoro già fatto rimesso in programma: diario nuovo, «punto esatto» di 4 giorni prima (4 file su 18). Difesa: `tools/lavoro.py` lo dice (C32, 7).
+- **E119** (25/12, capito il 28/12) Permesso senza ritorno chiesto a Mario dicendogli solo metà: questa chat ha perso sveglie e messaggi delle altre. «Per sempre» era già nei miei appunti. Difesa: `chiave-ambiente.py` lo ferma finché non risponde sapendolo (C32, 4).
