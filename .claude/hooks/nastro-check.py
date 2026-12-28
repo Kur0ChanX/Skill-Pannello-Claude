@@ -2,8 +2,8 @@
 """Nastro delle versioni aggiornato a ogni pubblicazione (hook Stop, C371 kit 30.6; Mario 31/10 23:50 punto 6:
 «A ogni pubblicazione, notifica sul telefono … nastro aggiornato a ogni pubblicazione»).
 
-Se in questo turno c'è stata un'unione di PR (strumento `merge_pull_request` o `gh api … /merge`), blocca la fine del turno UNA volta
-(uscita 2, una riga su stderr) quando manca anche una sola di queste due cose:
+Se in questo turno c'è stata un'unione di PR (strumento `merge_pull_request` o `gh api … /merge`), lo dice UNA volta
+(una nota per il messaggio dopo, `nota-turno.py`: dal 21/12 non ferma più il turno) quando manca anche una sola di queste due cose:
 - `docs/DA-FARE.md`, sezione «## Nastro delle versioni», riga «🚀 Online:» con la data di oggi (ora italiana, «gg/mm»):
   «🚀 Online: v<N> · <segno e catena> · <gg/mm hh:mm> · <3 parole>» (e le righe «🧪 In prova» e «⏳ Dopo» spostate);
 - una notifica sul telefono nel turno (PushNotification) con «🚀»: «🚀 v<N> online · <segno e catena> · <3 parole>».

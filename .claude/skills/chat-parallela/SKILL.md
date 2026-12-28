@@ -65,6 +65,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
 - Leggere un altro progetto di Mario (es. per copiare una soluzione): solo con l'ok scritto di Mario in chat. `add_repo` con `access: "read"` (con `push` la guardia lo nega), clone sparso in `/home/user/ponte/<repo>` (`git clone --filter=blob:none --sparse`, poi `git sparse-checkout set <cartelle>`), mai dentro il progetto.
 - Niente push, niente commit, niente file scritti là: si legge e basta. Quello che serve si riscrive qui, nel proprio progetto.
 - Con 2 o più repo nella sessione gli hook non partono (guardia compresa): finito il ponte lo dico a Mario, e il lavoro vero lo fa una sessione col SOLO repo del progetto.
+- **Mai legare una chat di lavoro ai computer di Mario** (C32): se un rifiuto dice che questa chat non può raggiungere le altre sessioni o un computer, il permesso che chiede (`confirm_repository_trust`) vale per sempre, e dopo la chat non riceve più i messaggi delle altre e nessuna sveglia la fa ripartire (la casa del kit, dal 25/12). Lo chiede solo una chat «ponte» aperta apposta, che poi si butta: parla col PC e lascia il risultato su GitHub. Il controllo `chiave-ambiente.py` lo ferma finché Mario non ha risposto sapendo cosa comporta.
 
 ## Proposta per il kit (C17: il kit vive nella sua casa)
 - Il kit si cambia solo in una chat della casa del kit (il repo con `casa/elenco.txt`). In un progetto non tocco i file del kit: scrivo la proposta.
