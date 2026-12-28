@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-26 11:33 · 01WTjqUtM4X1
-b501 1
-
-## 2026-12-26 12:07 · 01WTjqUtM4X1
-Ancora ci sono vecchi problemi, guarda il pannello.
-
 ## 2026-12-26 13:02 · 01WTjqUtM4X1
 b503 Sì, toglili tutti da tutti i computer e dal negozio e potenziamo al massimo l'artefatto che fa le domande, quindi stato, avanzamento progetti. Potenziamolo quello e rendiamolo veramente utile per il mio aiuto. In modo molto chiaro, che si veda bene sia da smartphone in modo chiaro e sia da computer. Userò sempre quello. Sempre se me lo fai fatto molto molto bene, con cura, con massima cura e attenzione.
 
@@ -143,3 +137,9 @@ Poi questi punti: li ho controllati sul Kit 142 e mancano ancora. Se uno è già
 
 ## 2026-12-28 13:38 · 01WTjqUxA9Z1
 1
+
+## 2026-12-28 14:08 · 01WTjqUxA9Z1
+miglioriamo il kit deve sempre automigliorarsi senza conflitti o problemi stando attento a token e luccidità di penseriero e ragionamento
+
+## 2026-12-28 14:10 · 01WTjqUxA9Z1
+aggiungerei 3 domande se per te va bene come prima ma sempre con le tisposte 2 2 3 4 i numeri delle domande partono con b non sò perché e poi non sò se è stato risolto il problema di domande con lo stesso numero di riconoscimento
