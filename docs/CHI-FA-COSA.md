@@ -8,10 +8,13 @@ La catena «Casa del Kit» (nome di Mario del 18/12, con gli spazi anche nei tit
 
 - **K30 (parte di RVC del trasloco del kit)**: la fa la catena **Principale** di RVC (21/12: r40; si ritrova dal NOME della catena). L'Officina di RVC ha chiuso il 21/12 dopo O6: Kit 82 ultimo uscito da RVC (commit f182d4c19b), in RVC `docs/KIT-FONTE.md` dice che la fonte è la casa.
 
+## Progetti in pausa
+- **EdilCannas** 🏗️: Mario 28/12 «in pausa finché non lo riapro io: niente avvisi né richieste di aggiornare il kit a quella chat». Prima di scrivere a un progetto per il kit si guarda qui.
+
 ## Catene
 | Catena | Forma | Segni | Numero | Sessione | Chiusa il |
 |---|---|---|---|---|---|
-| Casa del Kit | libri | 📗 📒 📕 📓 | r157 | session_01WTjqUxA9Z1yqgvFDZo6wYt (dal 28/12, chat nuova aperta da Mario, C34; prima session_01WTjqUtM4X1RoX7BBfMgPnG, fino a r152) | — |
+| Casa del Kit | libri | 📗 📒 📕 📓 | r158 | session_01WTjqUxA9Z1yqgvFDZo6wYt (dal 28/12, chat nuova aperta da Mario, C34; prima session_01WTjqUtM4X1RoX7BBfMgPnG, fino a r152) | — |
 
 ## Lavori in corso
 | Codice | Chat | Cosa | File principali | Dal |
