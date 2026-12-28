@@ -1,0 +1,12 @@
+❓ DOMANDE
+DOMANDA B519 · Riapriamo anche RVC Main in una chat nuova, così torna a ricevere i messaggi?
+📌 Di cosa parliamo: **RVC Main** è la chat che lavora all'app RVC. Ha lo stesso blocco che aveva Casa del Kit: accetta messaggi **solo dai tuoi dispositivi**. Alle 05:24 le ho scritto e la piattaforma ha rifiutato.
+
+Cosa vuol dire per te: le tue risposte date in altre chat **non le arrivano**. Stanotte ne risultano ferme tre (B490, B491 e B494). Anche il kit nuovo in RVC aspetta te.
+
+La cura l'abbiamo provata qui: la chat nuova di Casa del Kit **riparte da sola**. Lo stato di RVC è su GitHub, quindi riprenderebbe da lì. Te lo chiedo perché la tua regola bloccata 🔒 dice che la chat resta sempre la stessa.
+
+1 · **Sì, apro la chat nuova di RVC.** Ti do i passi, dal telefono. 👍 Riceve messaggi e risposte, e riparte da sola. 👎 Un passo tuo, quando RVC Main ha finito il lavoro di adesso.
+2 · **No, resta questa.** 👍 Niente da fare. 👎 Ogni risposta per RVC devi scriverla tu, dentro RVC Main.
+
+💡 Consiglio la 1: è la stessa cura che ha già funzionato qui.
