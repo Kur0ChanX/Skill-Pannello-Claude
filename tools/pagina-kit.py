@@ -551,9 +551,29 @@ def ritocchi(prima, dopo):
     return lista
 
 
+def copia_online(radice):
+    """La copia della pagina messa online, tenuta da `online V`: serve se la si aggiorna di nuovo prima di un commit."""
+    return os.path.join(radice, '.git', 'pagina-kit-online.html')
+
+
+def segna_online(radice, versione):
+    ora, fatta = datetime.datetime.now(ZoneInfo('Europe/Rome')), leggi(radice, 'docs/pagina-kit.html')
+    with open(os.path.join(radice, 'docs/pagina-kit-online.json'), 'w', encoding='utf-8') as f:
+        json.dump({'versione': versione, 'quando': f'{ora:%d/%m/%Y %H:%M}', 'impronta': impronta_pagina(fatta), 'sha256': sha(fatta)}, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+    if os.path.isdir(os.path.join(radice, '.git')):
+        with open(copia_online(radice), 'w', encoding='utf-8') as f:
+            f.write(fatta)
+
+
 def com_e_online(radice):
-    """La pagina com'è online, ripresa da git: l'ultimo salvataggio con lo sha256 segnato."""
+    """La pagina com'è online: la copia tenuta da `online V`, o l'ultimo salvataggio in git; vale solo con lo sha256 segnato."""
     segno = segno_online(radice)
+    if os.path.exists(copia_online(radice)):
+        with open(copia_online(radice), encoding='utf-8') as f:
+            vista = f.read()
+        if sha(vista) == segno.get('sha256'):
+            return vista
     git = lambda *a: subprocess.run(['git', '-C', radice, *a], capture_output=True, text=True, timeout=30).stdout
     for commit in git('log', '--format=%H', '-40', '--', 'docs/pagina-kit.html').split():
         vista = git('show', f'{commit}:docs/pagina-kit.html')
@@ -568,10 +588,7 @@ def sha(t):
 
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == 'online':
-        ora, fatta = datetime.datetime.now(ZoneInfo('Europe/Rome')), leggi(RADICE, 'docs/pagina-kit.html')
-        with open(os.path.join(RADICE, 'docs/pagina-kit-online.json'), 'w', encoding='utf-8') as f:
-            json.dump({'versione': sys.argv[2], 'quando': f'{ora:%d/%m/%Y %H:%M}', 'impronta': impronta_pagina(fatta), 'sha256': sha(fatta)}, f, ensure_ascii=False, indent=1)
-            f.write('\n')
+        segna_online(RADICE, sys.argv[2])
         print(f'segnata online la versione {sys.argv[2]}')
         return 0
     if len(sys.argv) == 3 and sys.argv[1] == 'ritocchi':
