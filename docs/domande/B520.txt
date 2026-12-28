@@ -1,14 +1,15 @@
 ❓ DOMANDE
-DOMANDA B520 · Facciamo uscire il Kit 143, con quattro correzioni piccole?
-📌 Di cosa parliamo: il **Kit** è l'insieme di regole e controlli che ogni chat dei tuoi progetti legge da sola. Fra ieri e stanotte le chat hanno trovato **quattro difetti**. Ho preparato le correzioni in una copia a parte, già provate. Nel kit vero non c'è ancora niente: cambiano dei controlli, quindi serve il tuo sì.
+DOMANDA B520 · Facciamo uscire il Kit 143, con cinque correzioni?
+📌 Di cosa parliamo: il **Kit** è l'insieme di regole e controlli che ogni chat dei tuoi progetti legge da sola. Le chat hanno trovato quattro difetti e tu il quinto, quello delle sveglie. Ho preparato le **cinque correzioni** in una copia a parte, già provate. Nel kit vero non c'è ancora niente: cambiano dei controlli, quindi serve il tuo sì.
 
 Cosa cambia per te:
 • **Titolo delle chat:** non conta più «3600 domande» quando quel numero è solo una notizia.
 • **Domande doppie:** la stessa domanda non ti arriva più due volte.
 • **Falso allarme:** un controllo non si ferma più quando «lancia le prove» è solo testo scritto in un file.
 • **Registro del kit:** segna l'ora italiana, non un'ora indietro.
+• **Sveglie fallite:** se una sveglia doveva suonare e non è arrivata, la chat controlla il perché e te lo scrive.
 
 1 · **Sì, fai uscire il Kit 143.** 👍 Arriva da solo a Pronti in Tavola e SPA, senza installare niente. 👎 È un'altra uscita, dopo quella di stanotte.
-2 · **Aspetta e mettile nel prossimo kit grande.** 👍 Un'uscita in meno. 👎 Fino ad allora puoi rileggere una domanda due volte.
+2 · **Aspetta e mettile nel prossimo kit grande.** 👍 Un'uscita in meno. 👎 Fino ad allora una sveglia può fallire senza che nessuno te lo dica.
 
-💡 Consiglio la 1: sono piccole, e le domande doppie danno fastidio proprio a te.
+💡 Consiglio la 1: la sveglia di RVC è fallita due giorni in silenzio, e con questa correzione la chat te lo dice.
