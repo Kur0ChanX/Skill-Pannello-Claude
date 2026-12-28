@@ -1,7 +1,7 @@
 {
  "_": "Testi della pagina «Il kit» (C33). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Le funzioni stanno in docs/pagina-kit-funzioni.json (una scheda per funzione: un file nuovo del kit senza scheda fa diventare rossa la prova), le versioni in docs/pagina-kit-versioni.json. Il programma dice cosa è rimasto indietro. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, get_artifact (versione), publish_files con slug e base_version, poi python3 -I tools/pagina-kit.py online <versione nuova>; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il kit in un posto solo è acceso in Pronti in Tavola. Adesso tocca a SPA. Casa del Kit lavora in una chat nuova, dal 28/12.",
+  "lavoro": "Il kit in un posto solo è acceso in quattro progetti: Pronti in Tavola, SPA, Stato Avanzamento e RVC.",
   "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
   "voci": [
    "C26",
@@ -327,16 +327,16 @@
    "v": [
     {
      "t": "I quattro guasti visti da RVC",
-     "r": "Tre corretti. Resta il kit vecchio in RVC.",
+     "r": "Corretti. Mancano le sue risposte.",
      "s": "",
      "d": [
       [
        "Corretti",
-       "Memoria a fine turno, progetto fermo in silenzio, pannello Sessioni rimasto in giro."
+       "Memoria a fine turno, progetto fermo in silenzio, pannello Sessioni rimasto in giro, kit vecchio."
       ],
       [
        "Da fare",
-       "RVC è al Kit 129 e aspetta il tuo sì. Disneyland e Parigi in tasca sono al 76."
+       "RVC ha il kit nuovo dal 28 dicembre. Mancano le sue risposte alle mie domande. Disneyland e Parigi in tasca sono al 76."
       ]
      ],
      "voci": [
@@ -363,12 +363,12 @@
     },
     {
      "t": "Via il pannello Sessioni",
-     "r": "Resta solo nelle chat di RVC.",
+     "r": "Manca un tuo sguardo dal portatile.",
      "s": "",
      "d": [
       [
        "A che punto",
-       "Tolto dal negozio, dal tuo account e dallo script d'avvio di RVC. Nelle chat di RVC lo toglie il kit nuovo, dopo il tuo sì."
+       "Tolto dal negozio, dal tuo account e dallo script d'avvio di RVC. RVC ha il kit nuovo: devi solo guardare se la colonna «Sessioni» è sparita. Domanda B506."
       ]
      ],
      "voci": [
@@ -377,12 +377,12 @@
     },
     {
      "t": "Il kit in un posto solo",
-     "r": "Acceso in Pronti in Tavola. Adesso SPA.",
+     "r": "Acceso in quattro progetti.",
      "s": "",
      "d": [
       [
        "A che punto",
-       "Acceso in Pronti in Tavola il 27 dicembre: 150 copie vecchie tolte. SPA ha i passi, poi gli altri."
+       "Acceso in Pronti in Tavola, SPA, Stato Avanzamento e RVC. Mancano Jona, Disneyland e Parigi in tasca."
       ],
       [
        "Se un kit è rotto",

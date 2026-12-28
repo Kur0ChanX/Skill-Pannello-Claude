@@ -23,6 +23,10 @@ except ImportError:  # pragma: no cover
     fcntl = None
 
 PROVA = re.compile(r'\bnpx\s+(vitest|playwright\s+test)\b|\bnpm\s+(run\s+)?(test|prove[\w:-]*)\b|\bemulators:exec\b')
+# Testo scritto in un file dentro il comando (cat > nota.md <<'FINE' … FINE): non lancia niente (SPA, 28/12). Resta da
+# guardare se quel testo lo esegue una shell o un programma che lancia comandi.
+TESTO = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(.*?)^[ \t]*\2[ \t]*$", re.S | re.M)
+ESEGUE = re.compile(r'\b(ba|z|da)?sh\b(?!\S)|\bssh\b|subprocess|os\.system|child_process')
 # Percorsi che caricano (o sono) la regola delle prove: gli stessi `paths:` di `.claude/rules/prove.md`.
 CARICA = re.compile(r'(^|/)(tests/|playwright\.config\.js$|vitest(\.regole)?\.config\.js$|\.github/workflows/|\.claude/rules/prove\.md$)')
 # E485: comandi che cambiano le regole o i file sotto le prove.
@@ -32,6 +36,14 @@ GIT_CAMBIA = re.compile(r'\bgit\s+(merge|pull|checkout|stash|switch|rebase|cherr
 FERMO = ('E485: le prove stanno girando (lucchetto /tmp/rvc-prove.lock preso). Cambiare `firestore.rules` o fare '
          'merge/checkout adesso rompe il giro (il simulatore ricarica le regole a metà, E477). Aspetta la fine delle '
          'prove, poi rifai lo stesso comando.')
+
+
+def senza_testo(comando):
+    """Il comando senza i testi che scrive nei file; un testo che viene eseguito resta."""
+    def giudica(m):
+        riga = comando[:m.start()].rsplit('\n', 1)[-1] + ' ' + m.group(3)
+        return m.group(0) if ESEGUE.search(riga) or ESEGUE.search(m.group(4)) else m.group(3)
+    return TESTO.sub(giudica, comando)
 
 
 def prove_in_corso():
@@ -112,7 +124,7 @@ def main():
             return 0
     except Exception:  # noqa: BLE001  (lo scrive la coda in fondo)
         raise
-    if not PROVA.search(comando):
+    if not PROVA.search(senza_testo(comando)):
         return 0
     # Kit 21.1: un progetto senza `.claude/rules/prove.md` (senza il modulo «app con prove») non ha niente da leggere.
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()

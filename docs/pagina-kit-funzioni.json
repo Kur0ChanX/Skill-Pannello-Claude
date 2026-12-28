@@ -1287,13 +1287,13 @@
     {
      "id": "messaggi-letti",
      "nome": "Legge i messaggi in arrivo",
-     "fa": "Prima di risponderti Claude deve leggere quello che gli hanno scritto le altre chat.",
+     "fa": "Prima di risponderti Claude deve leggere quello che gli hanno scritto le altre chat. Se una sveglia non è arrivata, controlla il perché e te lo scrive.",
      "quando": "finisce",
      "modo": "sola",
      "forza": "ferma",
      "esempio": "Il 10/11 ti ha rifatto una domanda a cui avevi già risposto: la risposta era in un messaggio non letto.",
-     "limite": "Le sveglie che si mette da solo non contano.",
-     "nata": "Nata il 10/11.",
+     "limite": "Una chat che nessuno apre non se ne accorge: le sveglie fallite di tutte le guarda il Postino, ogni mattina.",
+     "nata": "Nata il 10/11. Dal 28/12 guarda anche le sveglie: quella di RVC era fallita due giorni in silenzio.",
      "tu": "",
      "file": [
       ".claude/hooks/notifiche-lette.py"

@@ -1066,6 +1066,15 @@ with tempfile.TemporaryDirectory() as tmp:
     v = link_voci({"Vecchia": {"01CCC": {"r": 3}}}, "- 16/12 · 🟡 Vecchia r27 · 📮 B25 · 👉 C9: caricare il plugin di prova\n")
     controlla(v[1:] == ["- B25 · caricare il plugin di prova · [Vecchia](" + B + "01CCC)"],
               "C20: catena di prima, fuori dalla tabella: nome e link lo stesso: " + repr(v))
+    # C34 (28/12): riaperta la Casa del Kit in una chat nuova, le domande di prima portavano ancora alla chat vecchia, chiusa
+    nuova = {"Casa-del-Kit": {"01AAA": {"r": 2}, "01BBB": {"r": 9, "erede": True}}}
+    v = link_voci(nuova, riga)
+    controlla(v[1:] == ["- B41 · Scegli la strada [nuova] del kit · [Casa del Kit](" + B + "01BBB)"],
+              "C34: chat riaperta in una nuova che ha ereditato: il link porta alla nuova: " + repr(v))
+    v = link_voci({"Casa-del-Kit": {"01WTjqUaaa": {"r": 2}, "01WTjqUbbb": {"r": 9, "erede": True}}}, riga, "cse_01WTjqUbbb")
+    controlla(v[1:] == ["- B41 · Scegli la strada [nuova] del kit · è in questa chat"], "C34: aperta è la chat nuova: niente link: " + repr(v))
+    v = link_voci({"Casa-del-Kit": {"01AAA": {"r": 2, "erede": True}, "01BBB": {"r": 9}}}, riga)
+    controlla(v[1].endswith("](" + B + "01AAA)"), "C34: dopo di lei nessuna ha ereditato: resta la sua chat: " + repr(v))
     # E77 (video di Mario, 22/12): niente link dove il tocco non porta da nessuna parte
     due = {"Casa-del-Kit": {"01WTjqUaaa": {"r": 2}}, "Vecchia": {"01WTjqUbbb": {"r": 3}}}
     altra = "- 16/12 · 🟡 Vecchia r3 · 📮 B25 · 👉 C9: caricare il plugin di prova\n"
