@@ -148,9 +148,9 @@ def continua(d):
 def giallo(d):
     n = d.fatta('il colore del bottone')
     d.vuole('riparte col titolo giallo', d.macchina(), 'TITOLO GIALLO', 'set_session_title')
-    d.c.lui(f'B{n} 1')
+    d.c.lui(f'{domande.nome_domanda(n)} 1')
     r = subprocess.run(['python3', '-I', '.claude/hooks/titolo-giallo.py', 'inizio'], input=json.dumps(dict(
-        d.c.dati, hook_event_name='UserPromptSubmit', prompt=f'B{n} 1')), cwd=d.c.copia, env=d.c.ambiente, capture_output=True, text=True, timeout=60)
+        d.c.dati, hook_event_name='UserPromptSubmit', prompt=f'{domande.nome_domanda(n)} 1')), cwd=d.c.copia, env=d.c.ambiente, capture_output=True, text=True, timeout=60)
     if not re.search(r'"sessionTitle": "🧩 📗|TITOLO GIALLO', r.stdout):  # lo mette verde l'aggancio, o lo dice alla chat
         d.guasto(f'Mario risponde e il titolo resta giallo: {r.stdout[:200]}')
     d.togli(n)
@@ -175,8 +175,8 @@ def riassunto(d):
     d.vuole('titolo.py dopo il riassunto', da, f'🧩 📗 {nuova} ❓1 · bottone')
     d.passa_titolo(f'🧩 📗 {nuova} ❓1 · bottone')
     fondo, _ = d.fondo()
-    if f'B{n}' not in fondo:
-        d.guasto(f'dopo il riassunto la domanda B{n} non è più nel fondo')
+    if domande.nome_domanda(n) not in fondo:
+        d.guasto(f'dopo il riassunto la domanda {domande.nome_domanda(n)} non è più nel fondo')
 
 
 def chiusa(d):
@@ -190,10 +190,10 @@ def chiusa(d):
     if 'TITOLO GIALLO' in testi:
         d.guasto('chat chiusa: chiede ancora di cambiare il titolo')
     d.senza_note('chat chiusa', testi)
-    c.scrivi('docs/DA-FARE.md', ''.join(x + '\n' for x in d.g.leggi(c.copia, 'docs/DA-FARE.md').split('\n') if '📮' not in x or f'B{n} ' in x))
+    c.scrivi('docs/DA-FARE.md', ''.join(x + '\n' for x in d.g.leggi(c.copia, 'docs/DA-FARE.md').split('\n') if '📮' not in x or domande.nome_domanda(n) + ' ' in x))
     altra = subprocess.run(['python3', '-I', '.claude/hooks/avvio-check.py', '--aspettano'], cwd=c.copia, env=dict(
         c.ambiente, CLAUDE_CODE_REMOTE_SESSION_ID='cse_01Altra'), capture_output=True, text=True, timeout=90).stdout
-    d.vuole('la domanda di una chat chiusa si vede dalle altre', altra, f'B{n}')
+    d.vuole('la domanda di una chat chiusa si vede dalle altre', altra, domande.nome_domanda(n))
 
 
 def altre(d):

@@ -250,7 +250,7 @@ def sparita(d):
     d.c.salva('C900: pulizia di Da fare')
     r = subprocess.run([sys.executable, '-I', '.claude/hooks/aperte.py', 'buchi'], cwd=d.c.copia, env=d.c.ambiente, capture_output=True, text=True,
                        timeout=60)  # il controllo di chiusura: gira una volta al giorno nella chat capo
-    if not re.search(rf'\bB{n}\b', r.stdout):
+    if not re.search(rf'\b{nome_domanda(n)}\b', r.stdout):
         d.guasto(f'la riga della {nome_domanda(n)} è sparita senza una risposta di Mario e il controllo di chiusura non lo dice')
 
 
