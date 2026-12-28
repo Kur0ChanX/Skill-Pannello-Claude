@@ -1,34 +1,15 @@
 {
  "_": "Testi della pagina «Il kit» (C33). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Le funzioni stanno in docs/pagina-kit-funzioni.json (una scheda per funzione: un file nuovo del kit senza scheda fa diventare rossa la prova), le versioni in docs/pagina-kit-versioni.json. Il programma dice cosa è rimasto indietro. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, get_artifact (versione), publish_files con slug e base_version, poi python3 -I tools/pagina-kit.py online <versione nuova>; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
-  "lavoro": "Il kit in un posto solo è acceso in Pronti in Tavola. Adesso tocca a SPA.",
+  "lavoro": "Il kit in un posto solo è acceso in Pronti in Tavola. Adesso tocca a SPA. Casa del Kit lavora in una chat nuova, dal 28/12.",
   "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
   "voci": [
    "C26",
-   "C29"
+   "C29",
+   "C34"
   ]
  },
  "aspetta": [
-  {
-   "t": "Apri Casa del Kit in una chat nuova",
-   "r": "I passi sono nella chat. Domanda B516.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Questa chat, una volta ferma, riparte solo se le scrivi tu. Una chat nuova riparte da sola."
-    ],
-    [
-     "Come si fa",
-     "Segui i passi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG). Il lavoro è tutto su GitHub: la chat nuova riprende da lì."
-    ]
-   ],
-   "voci": [
-    "B516",
-    "C34",
-    "C30"
-   ]
-  },
   {
    "t": "Rispondi in SPA e in Jona",
    "r": "Una domanda sul kit in ogni chat.",
@@ -58,7 +39,7 @@
     ],
     [
      "Come si fa",
-     "Dopo il sì in RVC apri una chat di RVC, poi scrivi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUtM4X1RoX7BBfMgPnG) «506 sparita» o «506 c'è»."
+     "Dopo il sì in RVC apri una chat di RVC, poi scrivi nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt) «506 sparita» o «506 c'è»."
     ]
    ],
    "voci": [
@@ -241,7 +222,7 @@
     ],
     [
      "A che punto",
-     "Una chat nuova di Casa del Kit ne toglie circa 9 mila (stima): la apri tu, coi passi della B516. Il resto è il «Kit leggero», qui sotto, fermo per tua scelta."
+     "Una chat nuova di Casa del Kit ne toglie circa 9 mila (stima): aperta il 28/12. Il resto è il «Kit leggero», qui sotto, fermo per tua scelta."
     ]
    ],
    "voci": [
@@ -658,37 +639,7 @@
    ]
   ]
  },
- "arrivo": {
-  "n": 142,
-  "stato": "Pronto. Prima di uscire: tutte le prove, poi il tuo sì.",
-  "cambia": [
-   [
-    "Una richiesta fatta non torna «da rifare»",
-    "Succedeva se due chat scrivevano la stessa riga."
-   ],
-   [
-    "Le prove di ogni progetto contano",
-    "Una chat rifaceva un lavoro già provato."
-   ],
-   [
-    "Una domanda riscritta non è un doppione",
-    "Il controllo la segnava come ripetuta."
-   ],
-   [
-    "I permessi senza ritorno te li spiega prima",
-    "Un sì legava la chat per sempre ai tuoi dispositivi, e nessuno te lo diceva: è successo a Casa del Kit."
-   ],
-   [
-    "La guardia cambia solo col tuo sì",
-    "Una chat credeva di no e te lo sconsigliava: ora il kit lo scrive."
-   ],
-   [
-    "Meno avvisi sbagliati",
-    "Regole «cambiate» che non lo erano, un giorno scritto indietro, appunti e testi vecchi."
-   ]
-  ],
-  "dopo": null
- },
+ "arrivo": null,
  "regole": [
   {
    "g": "Come ti parlo",
