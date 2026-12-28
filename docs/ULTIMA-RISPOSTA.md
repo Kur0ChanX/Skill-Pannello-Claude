@@ -1,6 +1,6 @@
-# Ultima risposta di Claude (28/12/2026 05:15 ora italiana)
+# Ultima risposta di Claude (28/12/2026 06:49 ora italiana)
 
 ───
-Il file ancora fuori dal commit è il registro delle richieste: il cancello del progetto lo fa entrare solo a giro verde, e con una prova rossa non lo aggiro. Lo copre la scorta su GitHub.
+🔁 B520 · il Kit è l'insieme di regole e controlli che ogni chat dei tuoi progetti legge da sola
 
-Metti Opus e scrivimi «via» per chiudere la prova rossa?
+Per rispondere basta il numero: vale per la B519. Un'altra la leggi scrivendo il suo nome, per esempio «B520».
