@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-26 15:33 · 01WTjqUtM4X1
-504 1
-
 ## 2026-12-26 15:38 · 01WTjqUtM4X1
 fatto il lavoro che il kit è un ambiente dove leggono tutti, non c'è bisogno di aggiornare in ogni singola sessione, o l'hai lasciato a metà come tutte le cose che fai, che lasci a metà e non va assolutamente bene? Lasci a metà e prosegui con l'altro che ti detto e ti dico in chat, fai sempre così. Inizi una cosa, te ne dico un'altra e quella vecchia la lasci ferma. Non va assolutamente bene.
 
@@ -143,3 +140,6 @@ aggiungerei 3 domande se per te va bene come prima ma sempre con le tisposte 2 2
 
 ## 2026-12-28 15:51 · 01WTjqUxA9Z1
 Io metterei la D e poi metterei sempre i numeri diversi, almeno così quando devo rispondere o cercare una cosa so già che mi devo ricordare solo del numero, non anche del progetto, ecco. Basta che siano numeri diversi. Correggiamo i numeri doppi in qualche modo, quelli di errori che sono stati già fatti. Magari quelli doppi si può cambiare la lettera davanti. O cambiare un numero.
+
+## 2026-12-28 16:57 · 01WTjqUxA9Z1
+Non capisco perché hai aggiunto un numero. Cioè, nel senso, allora, rilevi la parola R e poi il suo numero. Concierge, visto che fa parte di sempre rilevi la parola, mettiamo tutte e due le iniziali. R e C e poi il numero, senza aggiungere un migliaio. Pronti in tavola, P è la sua domanda, eccetera, eccetera, eccetera, no? Non va bene?
