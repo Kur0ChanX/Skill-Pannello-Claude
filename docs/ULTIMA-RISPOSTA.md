@@ -1,9 +1,17 @@
-# Ultima risposta di Claude (28/12/2026 17:36 ora italiana)
+# Ultima risposta di Claude (28/12/2026 17:38 ora italiana)
 
-Ho capito: un aiutante fisso, che resta finché non mi dici tu di toglierlo. È già al lavoro. L'ordine è scritto nei documenti, quindi vale anche dopo un riassunto.
+Ho capito: vado avanti da solo e l'aiutante resta finché non lo togli tu.
 
-**Il suo primo lavoro:** cercare i **conflitti nel kit**, cioè i momenti in cui due regole automatiche danno ordini opposti, o un avviso dice una cosa sbagliata. È quello che mi hai chiesto oggi: un kit che migliora «senza conflitti».
+**Il Kit 144 non è ancora uscito.** Le prove complete stanno girando. L'aiutante sta ancora cercando i conflitti. Riparto da solo appena uno dei due finisce.
 
-- **Parte dai fatti:** guarda dove oggi sono stato fermato o ho rifatto una cosa due volte.
-- **Prova ogni conflitto** in una copia a parte. Senza prova resta un'ipotesi.
-- **Propone soprattutto di …
+✅ **FATTO**
+
+- **Domande ripetute:** dopo il Kit 143 le due domande nuove di questa chat ti sono arrivate una volta sola. Prima uscivano doppie. Due sono poche per dirlo risolto: ne controllo altre 3.
+- Tutto il lavoro fin qui è salvato su GitHub.
+
+**Cosa succede adesso**
+
+| Se | Faccio |
+|---|---|
+| Prove tutte verdi | Esce il Kit 144 in tutti i progetti |
+| …
