@@ -1,5 +1,5 @@
 {
- "_": "Testi della pagina «Il kit» (C24-yn). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Il programma dice se manca una voce rossa di Da fare o se una frase parla di voci chiuse. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, poi get_artifact (versione) e publish_files con slug e base_version; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
+ "_": "Testi della pagina «Il kit» (C33). Si cambia QUI, poi: python3 -I tools/pagina-kit.py. Le funzioni stanno in docs/pagina-kit-funzioni.json (una scheda per funzione: un file nuovo del kit senza scheda fa diventare rossa la prova), le versioni in docs/pagina-kit-versioni.json. Il programma dice cosa è rimasto indietro. Link fisso (B494): https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT, slug e0da3cca-ed67-4270-9b89-9e2a099205fe. A ogni cambio: python3 -I tools/pagina-kit.py, get_artifact (versione), publish_files con slug e base_version, poi python3 -I tools/pagina-kit.py online <versione nuova>; mai una pagina nuova. «regole_viste» = impronta di REGOLE.md quando «regole» è stata riletta (la dice il programma).",
  "adesso": {
   "lavoro": "Il kit in un posto solo è acceso in Pronti in Tavola. Adesso tocca a SPA.",
   "perche": "Così un kit nuovo arriva a tutte le chat senza installarlo.",
@@ -224,240 +224,10 @@
    "25/12"
   ]
  ],
- "fa": [
-  {
-   "g": "Memoria",
-   "r": "Non perde il lavoro né il filo.",
-   "v": [
-    {
-     "t": "Salva il lavoro",
-     "r": "Una copia su GitHub dopo ogni pezzo finito.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Anche durante il lavoro un controllo mette da parte una copia di scorta."
-      ],
-      [
-       "Limite",
-       "Un comando che gira in quel momento si perde e va rilanciato."
-      ]
-     ],
-     "voci": []
-    },
-    {
-     "t": "Continua sempre la stessa chat",
-     "r": "Quando è piena si riassume da sola.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Dopo il riassunto un programma le rimette accanto le tue ultime parole esatte e il punto preciso."
-      ],
-      [
-       "Limite",
-       "Un dettaglio piccolo può sparire: Claude deve cercarlo, non inventarlo."
-      ]
-     ],
-     "voci": []
-    },
-    {
-     "t": "Tiene il conto delle tue richieste",
-     "r": "Ogni messaggio ha un esito scritto.",
-     "s": "meta",
-     "d": [
-      [
-       "In pratica",
-       "Fatta, a metà, in coda o in attesa di te. Scrivi «aperte» in una chat e vedi l'elenco."
-      ],
-      [
-       "Cosa manca",
-       "Alcune righe vecchie dicono ancora «aspetta te» anche se sono risolte."
-      ]
-     ],
-     "voci": [
-      "C16-d"
-     ]
-    }
-   ]
-  },
-  {
-   "g": "Sicurezza",
-   "r": "Ferma gli errori prima che facciano danni.",
-   "v": [
-    {
-     "t": "Blocca i comandi pericolosi",
-     "r": "Niente cancellazioni in massa.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Una guardia legge ogni comando prima che parta, anche se è nascosto dentro uno più lungo."
-      ],
-      [
-       "Limite",
-       "Ferma quelli che conosce: le cose rischiose te le chiede comunque."
-      ]
-     ],
-     "voci": []
-    },
-    {
-     "t": "Protegge chiavi e password",
-     "r": "Le copre prima che finiscano su GitHub.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Controlla file, messaggi e salvataggi automatici."
-      ]
-     ],
-     "voci": []
-    },
-    {
-     "t": "Niente «fatto» senza prova",
-     "r": "Codice non provato: lo ferma.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Se Claude cambia il codice e non lancia una prova, non può scriverti «fatto»."
-      ],
-      [
-       "Limite",
-       "Un tipo di prova non lo riconosce ancora: vedi Problemi."
-      ]
-     ],
-     "voci": []
-    },
-    {
-     "t": "Pubblica solo col verde",
-     "r": "Una prova rossa e non esce niente.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Prima di ogni uscita gira tutto il gruppo delle prove. Il Kit 132 è uscito con 114 su 114."
-      ]
-     ],
-     "voci": []
-    }
-   ]
-  },
-  {
-   "g": "Con te",
-   "r": "Ti chiede solo quello che serve.",
-   "v": [
-    {
-     "t": "Domande con le scelte",
-     "r": "Numerate, col consiglio. Rispondi col numero.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Intera una volta al giorno, poi una riga sola."
-      ]
-     ],
-     "voci": [
-      "C24-yj"
-     ]
-    },
-    {
-     "t": "Scrivi quando vuoi",
-     "r": "Finisce il pezzo in mano, poi fa quello che hai scritto.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Visto dal vivo il 26 dicembre: due messaggi arrivati durante un lavoro, fatti subito dopo, in ordine."
-      ]
-     ],
-     "voci": []
-    },
-    {
-     "t": "Tiene d'occhio i consumi",
-     "r": "Avvisa se una chat spreca il tuo limite.",
-     "s": "ok",
-     "d": [
-      [
-       "In pratica",
-       "Ogni lunedì confronta la settimana con quella prima."
-      ],
-      [
-       "Da sapere",
-       "Ti dice i numeri: non risparmia da solo."
-      ]
-     ],
-     "voci": [
-      "C25-f"
-     ]
-    }
-   ]
-  },
-  {
-   "g": "Si cura da solo",
-   "r": "Si prova e si aggiorna.",
-   "v": [
-    {
-     "t": "Prova se stesso",
-     "r": "Una chat finta vive una giornata intera.",
-     "s": "meta",
-     "d": [
-      [
-       "In pratica",
-       "Riceve messaggi, fa domande, si riassume e pubblica in una copia del progetto. Si guarda cosa si rompe."
-      ],
-      [
-       "Cosa manca",
-       "Parte solo quando la lancio io: deve partire di notte sul tuo PC."
-      ]
-     ],
-     "voci": [
-      "C21"
-     ]
-    },
-    {
-     "t": "Si aggiorna in ogni progetto",
-     "r": "Installa il kit nuovo e lo prova.",
-     "s": "meta",
-     "d": [
-      [
-       "In pratica",
-       "Se una prova è rossa torna al kit di prima."
-      ],
-      [
-       "Cosa manca",
-       "Quattro progetti sono fermi su una tua risposta: li trovi in Adesso."
-      ]
-     ],
-     "voci": [
-      "C26"
-     ]
-    },
-    {
-     "t": "Cerca le novità di Claude",
-     "r": "Legge le guide ufficiali di oggi prima di toccare una regola.",
-     "s": "meta",
-     "d": [
-      [
-       "In pratica",
-       "Un comando legge tre fonti ufficiali: le novità con la data, le versioni di Claude Code e le guide."
-      ],
-      [
-       "Cosa manca",
-       "Adesso lo fa solo la chat Casa del Kit. Con la tua risposta alla B515 lo fanno tutte le sessioni."
-      ]
-     ],
-     "voci": [
-      "C31"
-     ]
-    }
-   ]
-  }
- ],
  "problemi": [
   {
    "t": "Ripartire dopo un riassunto costa",
-   "r": "Circa 104 mila token ogni volta.",
+   "r": "Costa {ripartenza} mila token ogni volta.",
    "s": "grave",
    "d": [
     [
@@ -470,7 +240,7 @@
     ],
     [
      "A che punto",
-     "Misurato il 25 dicembre. La cura è il «Kit leggero», in Piano."
+     "Riaprire Casa del Kit in una chat nuova ne toglie circa 9 mila (stima): è la domanda B514. Il resto è il «Kit leggero», qui sotto, fermo per tua scelta."
     ]
    ],
    "voci": [
@@ -661,7 +431,7 @@
     },
     {
      "t": "Il kit in un posto solo",
-     "r": "Prima Pronti in Tavola, poi gli altri.",
+     "r": "Acceso in Pronti in Tavola. Adesso SPA.",
      "s": "",
      "d": [
       [
@@ -686,16 +456,20 @@
   {
    "g": "Dopo",
    "n": "",
-   "r": "In quest'ordine.",
+   "r": "Finita una, parte la prossima.",
    "v": [
     {
-     "t": "Pagella dei consumi",
-     "r": "Lunedì 28 dicembre.",
+     "t": "Pagella della settimana",
+     "r": "La prossima lunedì 4 gennaio.",
      "s": "",
      "d": [
       [
        "Cosa cambia per te",
-       "Sai se il kit fa spendere di più o di meno rispetto alla settimana prima."
+       "Sai se il kit fa meglio o peggio della settimana prima."
+      ],
+      [
+       "L’ultima",
+       "28 dicembre: i numeri sono in Migliorie."
       ]
      ],
      "voci": [
@@ -788,102 +562,6 @@
    ]
   }
  ],
- "uscite": {
-  "25/12/2026 17:23": [
-   "Messaggi senza doppioni",
-   [
-    "Una domanda già letta torna in una riga",
-    "Se scrivi mentre lavoro, il messaggio va in coda",
-    "Domande divise meglio, parole chiave in grassetto",
-    "Via le ultime sei regole che si contraddicevano",
-    "Consumi confrontati ogni lunedì",
-    "Quiz di memoria solo quando serve",
-    "Meno falsi allarmi"
-   ]
-  ],
-  "25/12/2026 04:52": [
-   "Motore e pensiero li scegli tu",
-   [
-    "Il pensiero scelto nell'app vale davvero",
-    "Via la riga «Motore» in fondo ai messaggi",
-    "Aiutanti solo se li chiedi",
-    "Anche un permesso è una domanda col codice"
-   ]
-  ],
-  "25/12/2026 04:15": [
-   "Meno messaggi, chiavi più sicure",
-   [
-    "Via il pannello Sessioni",
-    "Le chat si scrivono meno fra loro",
-    "Una chiave salvata per sbaglio viene fermata",
-    "Le prove reggono anche a computer occupato"
-   ]
-  ],
-  "25/12/2026 01:36": [
-   "Il kit si riprende da solo",
-   [
-    "Un'installazione interrotta riprova da sola",
-    "I controlli vedono 23 guasti che prima passavano",
-    "In stagione si pubblica solo col tuo sì"
-   ]
-  ],
-  "24/12/2026 17:00": [
-   "Un messaggio finale solo",
-   [
-    "Due domande insieme hanno sempre numeri diversi",
-    "Una chat nuova parte dal ramo giusto",
-    "Un numero senza la B vale come risposta"
-   ]
-  ],
-  "24/12/2026 11:56": [
-   "Niente si perde di notte",
-   [
-    "Domande intere solo quando la chat si ferma",
-    "La pulizia notturna non perde messaggi",
-    "Un aggiornamento fallito non tocca il lavoro",
-    "Via 25 informazioni vecchie e 8 conflitti"
-   ]
-  ],
-  "24/12/2026 09:46": [
-   "Il riassunto riparte dal punto giusto",
-   [
-    "Le tue ultime parole arrivano intere",
-    "1 secondo invece di 24-27"
-   ]
-  ],
-  "23/12/2026 23:53": [
-   "RVC sbloccato",
-   [
-    "Il kit non si annulla più per un file del progetto",
-    "Foto controllate in ogni progetto",
-    "Due chat non prendono lo stesso numero di domanda",
-    "Il cambio di account ritrova il punto esatto"
-   ]
-  ],
-  "23/12/2026 10:55": [
-   "Le aggiunte vanno in coda",
-   [
-    "Una risposta o una correzione passano davanti",
-    "Accendere il kit in un progetto chiede un sì solo"
-   ]
-  ],
-  "23/12/2026 01:08": [
-   "Il titolo giallo ti aspetta",
-   [
-    "Resta giallo finché non rispondi",
-    "Il kit si installa anche dopo mezzanotte",
-    "Ciò che si può fare subito non aspetta domani"
-   ]
-  ],
-  "22/12/2026 23:57": [
-   "Scrivi «aperte» e vedi tutto",
-   [
-    "L'elenco di ciò che è rimasto aperto",
-    "Il kit esce a gruppi, non a ogni pezzo",
-    "Ogni problema si corregge dalla causa"
-   ]
-  ]
- },
  "non_arrivate": [
   "23/12/2026 09:41",
   "26/12/2026 16:10"
@@ -916,28 +594,6 @@
     "prove",
     "Prove",
     "Programmi che controllano il kit stesso. Se una è rossa, il kit non esce."
-   ]
-  ],
-  "giornata": [
-   [
-    "Apri la chat",
-    "Il kit carica le regole, guarda se c'è una versione nuova e ritrova il punto dove eravate."
-   ],
-   [
-    "Scrivi",
-    "La tua richiesta finisce in un registro. Resta aperta finché non c'è una prova che è fatta."
-   ],
-   [
-    "Claude lavora",
-    "Prima di ogni comando passa una guardia: quelli pericolosi non partono. Intanto una copia di scorta va su GitHub."
-   ],
-   [
-    "Claude finisce",
-    "Niente «fatto» senza prova. Un messaggio solo, con le domande in fondo. Il titolo diventa giallo se tocca a te."
-   ],
-   [
-    "La chat è piena",
-    "Si riassume da sola e continua. Non devi mai aprirne una nuova."
    ]
   ],
   "nasce": [
@@ -993,7 +649,7 @@
    ],
    [
     "Giro completo",
-    "Tutte le prove, una dopo l'altra. Per il kit durano circa 17 minuti."
+    "Tutte le prove, una dopo l'altra. Per il kit durano circa 13 minuti."
    ],
    [
     "Compattazione",
@@ -1001,7 +657,33 @@
    ]
   ]
  },
- "arrivo": null,
+ "arrivo": {
+  "n": 142,
+  "stato": "Pronto e provato. Esce col tuo sì.",
+  "cambia": [
+   [
+    "Una richiesta fatta non torna «da rifare»",
+    "Succedeva se due chat scrivevano la stessa riga."
+   ],
+   [
+    "Le prove di ogni progetto contano",
+    "Una chat rifaceva un lavoro già provato."
+   ],
+   [
+    "Una domanda riscritta non è un doppione",
+    "Il controllo la segnava come ripetuta."
+   ],
+   [
+    "Nessun'altra chat resta bloccata",
+    "Un permesso chiesto per sbaglio la legava ai tuoi dispositivi, come è successo a Casa del Kit."
+   ],
+   [
+    "Tre avvisi sbagliati in meno",
+    "Regole «cambiate» che non lo erano, un giorno scritto indietro, appunti vecchi."
+   ]
+  ],
+  "dopo": null
+ },
  "regole": [
   {
    "g": "Come ti parlo",
@@ -1303,7 +985,7 @@
   ],
   [
    "Alleggerire il kit",
-   "Ripartire dopo un riassunto costa circa 104 mila token. Togliere ciò che Claude ormai sa fare da solo.",
+   "Ripartire dopo un riassunto costa {ripartenza} mila token. Togliere ciò che Claude ormai sa fare da solo.",
    "Fermo: aspetta il tuo «riprendi»"
   ],
   [
@@ -1313,7 +995,7 @@
   ],
   [
    "Una settimana senza regole nuove",
-   "Serve a misurare se il kit aiuta davvero. La pagella del 28 dicembre dà i primi numeri.",
+   "Serve a misurare se il kit aiuta davvero. La pagella del 28 dicembre ha dato i primi numeri: sono in Migliorie.",
    "Da decidere insieme"
   ],
   [
@@ -1322,5 +1004,176 @@
    "Ti preparo i passi"
   ]
  ],
- "regole_viste": "dd694d35de"
+ "regole_viste": "dd694d35de",
+ "breve": "Regole e piccoli programmi che tengono Claude in riga. Ogni componente è un settore: scegli un momento e guarda chi si accende.",
+ "momenti": [
+  {
+   "id": "avvio",
+   "tasto": "Apri la chat",
+   "titolo": "Quando apri la chat",
+   "breve": "quando si apre la chat",
+   "frase": "Il kit carica le regole, guarda se c'è una versione nuova e ritrova il punto dove eravate."
+  },
+  {
+   "id": "scrivi",
+   "tasto": "Scrivi",
+   "titolo": "Quando scrivi",
+   "breve": "quando scrivi",
+   "frase": "La tua richiesta finisce in un registro. Resta aperta finché non c'è la prova che è fatta."
+  },
+  {
+   "id": "lavora",
+   "tasto": "Claude lavora",
+   "titolo": "Mentre Claude lavora",
+   "breve": "mentre Claude lavora",
+   "frase": "Prima di ogni comando passa una guardia. Intanto una copia di scorta va su GitHub."
+  },
+  {
+   "id": "finisce",
+   "tasto": "Claude finisce",
+   "titolo": "Quando Claude finisce",
+   "breve": "quando Claude finisce",
+   "frase": "Controlla le prove, mette in fila le domande e ti scrive un messaggio solo."
+  },
+  {
+   "id": "piena",
+   "tasto": "Chat piena",
+   "titolo": "Quando la chat è piena",
+   "breve": "quando la chat è piena",
+   "frase": "Si riassume da sola e riparte dallo stesso punto. Non devi aprirne una nuova."
+  },
+  {
+   "id": "pubblica",
+   "tasto": "Si pubblica",
+   "titolo": "Quando esce una versione",
+   "breve": "quando esce una versione",
+   "frase": "Girano le prove. Una rossa, e non esce niente."
+  },
+  {
+   "id": "notte",
+   "tasto": "Di notte",
+   "titolo": "Di notte",
+   "breve": "di notte",
+   "frase": "Lavori automatici, senza che nessuno ci pensi."
+  },
+  {
+   "id": "serve",
+   "tasto": "Quando serve",
+   "titolo": "Quando il lavoro lo chiede",
+   "breve": "quando il lavoro lo chiede",
+   "frase": "Manuali e strumenti che Claude prende in mano solo per quel lavoro."
+  }
+ ],
+ "settori": {
+  "sicurezza": {
+   "pezzo": "Il chip di sicurezza",
+   "come": "Nel PC custodisce le chiavi (TPM). Qui ferma i comandi pericolosi e tiene le password fuori da GitHub."
+  },
+  "memoria": {
+   "pezzo": "La RAM",
+   "come": "Nel PC si svuota quando spegni. Qui no: il lavoro è già su GitHub, e la chat ritrova il filo."
+  },
+  "richieste": {
+   "pezzo": "L'SSD",
+   "come": "Nel PC i file restano anche a computer spento. Qui restano le tue richieste, finché non sono fatte."
+  },
+  "parlare": {
+   "pezzo": "La scheda audio",
+   "come": "Nel PC decide come suona. Qui decide come Claude ti parla: corto, semplice, una domanda alla volta."
+  },
+  "qualita": {
+   "pezzo": "Il display di diagnosi",
+   "come": "Nel PC mostra il codice d'errore all'accensione. Qui conta le prove del kit: quelle che vedi accese sulla scheda."
+  },
+  "pubblicare": {
+   "pezzo": "Le porte dietro",
+   "come": "Nel PC tutto esce da lì. Qui esce la tua app, e solo con le prove verdi."
+  },
+  "risparmio": {
+   "pezzo": "L'alimentazione",
+   "come": "Nel PC dà la corrente che serve, non di più. Qui fa lo stesso coi token (i pezzetti di testo che consumano il tuo limite)."
+  },
+  "insieme": {
+   "pezzo": "Gli slot PCIe",
+   "come": "Nel PC più schede lavorano sulla stessa base. Qui più chat lavorano sullo stesso progetto senza pestarsi i piedi."
+  },
+  "aggiornarsi": {
+   "pezzo": "Il BIOS e la sua batteria",
+   "come": "Nel PC si aggiorna e tiene le impostazioni. Qui il kit si aggiorna e controlla la propria salute."
+  }
+ },
+ "primadopo": [
+  [
+   "memoria",
+   "La chat piena",
+   "Si apriva una chat nuova e si passavano le consegne.",
+   "La stessa chat si riassume da sola e continua."
+  ],
+  [
+   "richieste",
+   "Le tue richieste",
+   "Alcune restavano a metà senza dirlo: ne abbiamo ritrovate dodici.",
+   "Ognuna resta aperta finché c'è una prova. Scrivi «aperte» e le vedi."
+  ],
+  [
+   "parlare",
+   "Le domande",
+   "Fino a tre insieme, coi numeri 21, 22, 31.",
+   "Una sola: rispondi 1, 2, 3 o 4."
+  ],
+  [
+   "parlare",
+   "I messaggi",
+   "La stessa domanda tornava intera sotto ogni messaggio.",
+   "Intera una volta al giorno, poi una riga."
+  ],
+  [
+   "insieme",
+   "Il lavoro in coda",
+   "Finito un lavoro la chat si fermava ad aspettarti.",
+   "Prende da sola il lavoro dopo."
+  ],
+  [
+   "aggiornarsi",
+   "Il kit nuovo",
+   "Ogni progetto lo installava e lo provava da capo.",
+   "Col kit unico arriva da solo. Acceso in Pronti in Tavola, gli altri uno alla volta."
+  ],
+  [
+   "aggiornarsi",
+   "Le novità di Claude",
+   "Ogni chat le cercava da sola, o non le cercava.",
+   "Una chat le legge per tutte ogni lunedì, e dà un voto."
+  ],
+  [
+   "sicurezza",
+   "Una chiave salvata per sbaglio",
+   "Poteva finire su GitHub dentro un file.",
+   "Quel file non parte."
+  ],
+  [
+   "pubblicare",
+   "L'app in stagione",
+   "Con le prove verdi usciva da sola.",
+   "Aspetta il tuo sì. Le urgenze partono subito."
+  ],
+  [
+   "risparmio",
+   "Motore e pensiero",
+   "Il kit dava consigli e metteva una riga «Motore» sotto ogni messaggio.",
+   "Li scegli solo tu."
+  ],
+  [
+   "qualita",
+   "I controlli del kit",
+   "23 guasti passavano senza che una prova li vedesse.",
+   "Le prove li vedono tutti."
+  ],
+  [
+   "memoria",
+   "Ripartire dopo un riassunto",
+   "Il ponte che ridà le tue parole ci metteva 24-27 secondi.",
+   "Un secondo."
+  ]
+ ]
 }

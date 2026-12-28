@@ -2,7 +2,7 @@
 
 La Casa del Kit legge ogni lunedì tutto ciò che esce e dà un voto a ciò che ci riguarda; ogni progetto legge questa lista da solo, dal vivo, con `python3 -I tools/novita-claude.py <tema>`. Sei caselle per riga; voto: la usiamo · da provare · non serve; «Parole» in inglese (servono a trovarla). Una novità «da provare» si prova prima qui o in una chat di prova, mai per prima in un progetto.
 
-Ultimo giro: 27/12/2026 · Claude Code 2.1.358
+Ultimo giro: 28/12/2026 · Claude Code 2.1.358
 
 | Data | Novità | Voto | Perché | Parole | Fonte |
 |---|---|---|---|---|---|
