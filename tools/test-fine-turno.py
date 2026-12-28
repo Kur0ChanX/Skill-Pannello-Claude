@@ -98,8 +98,8 @@ c, out, err = lancia("--domanda", "B9", "--cosa", "scegli il colore del tasto")
 controlla(c == 1 and "TITOLO (set" not in out and "al massimo 3 parole" in out, "«cosa fa» troppo lungo: lo dice qui, non propone un titolo che titolo-forma.py rifiuta (23/12)", out + err)
 c, out, err = lancia("--domanda", "B9", "--cosa", "scegli colore")
 controlla(c == 1 and "TITOLO (set_session_title): 📒 🧩 Prova r1 ❓2 · scegli colore" in out, "domanda nuova: titolo giallo, col conto e il «cosa fa»", out + err)
-controlla("🔁 B5 · la vecchia\n" in out and "1 · Sì" not in out.split("FONDO")[1] and "vale per la B9." in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
-          "con la nuova torna il nome della vecchia, senza le sue scelte (Mario 25/12), da ricontrollare; la nuova non due volte", out + err)
+controlla("🔁 B5 · la vecchia · 1 = Sì" in out and "1 · Sì" not in out.split("FONDO")[1] and "«5 1»" in out and "DOMANDA B9 ·" not in out and "CONTROLLO B5" in out,
+          "con la nuova torna la vecchia in una riga con le scelte (Mario 28/12), da ricontrollare; la nuova non due volte", out + err)
 controlla(out.index("Aspettano te") < out.index("🔁 B5 · "), "C24-zg: prima le liste, le domande per ultime (Mario 23/12: «in fondo, sennò così me le perdo»)", out)
 controlla("⚠️ Aspettano te: 2, comprese le domande qui sotto" in out and not [x for x in out.split("Aspettano te")[1].split("───")[0].split("\n") if "B5" in x or "B9" in x],
           "C24-zg: una domanda già intera sotto non sta anche nella lista", out)

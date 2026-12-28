@@ -66,7 +66,7 @@ NUMERI = (
     ('riassunto a tot mila', TESTI[1], r'si riassume da sola a ~(\d+)k', '.claude/riassunto.json', r'"riassunto_a": *(\d+)000\b', 0),
     ('riassunto a tot mila, nella skill', SKILL('compattazione'), r'si riassume da sola a ~(\d+)k', '.claude/riassunto.json', r'"riassunto_a": *(\d+)000\b', 0),
     ('giorni di una scorta', TESTI[1], r'quelle di oltre (\d+) giorni', 'tools/pulisci-scorte.py', r'^GIORNI = (\d+)', 0),
-    ('domande solo nominate', TESTI[1], r'altre (\d+) al massimo solo nominate', 'tools/riproponi.py', r'^def scegli\(.*posti=(\d+)', 1),
+    ('domande per messaggio', TESTI[1], r'al massimo (\d+), ognuna con le scelte', 'tools/riproponi.py', r'^def scegli\(.*posti=(\d+)', 0),
     ('minuti di un turno', SKILL('domande'), r'Oltre (\d+) minuti lo ricorda', '.claude/hooks/turno-breve.py', r'^SOGLIA = (\d+)', 0),
     ('ore di «ferma»', SKILL('domande'), r'«ferma» \((\d+) ore', '.claude/hooks/da-solo.py', r'^ORE_BASE = (\d+)', 0),
     ('ore da solo', SKILL('domande'), r'a (\d+) ore o \d+ ripartenze', '.claude/hooks/da-solo.py', r'^ORE_MAX = (\d+)', 0),
@@ -171,7 +171,7 @@ def senza_vita_vera(copia, ambiente):
     e il giro era rosso senza un cambio di codice. Tutti e tre insieme: domande senza le loro risposte sembrano perse. Salvato anche
     nell'origine della copia."""
     for cartella, tiene in (('archivio/messaggi-mario', r'\.md$'), ('docs/richieste', r'^(?:giro-passato\.md|inizio-.*)$'),
-                            ('docs/domande', r'^(?!B\d+\.txt$)')):
+                            ('docs/domande', r'^(?![A-Z]{1,2}\d+\.txt$)')):
         piena = os.path.join(copia, cartella)
         for nome in sorted(os.listdir(piena)) if os.path.isdir(piena) else []:
             if not re.search(tiene, nome):

@@ -52,6 +52,8 @@ passi-sonnet.py · studio vecchio da cui viene il conto, in archivio
 tools/test-x.py · esempio di nome di una prova
 tools/test-pacchetto-nuovo.py · solo nella casa: prova lenta, col suo tempo
 tools/test-prove-nel-finto.py · solo nella casa: prova lenta, col suo tempo
+tools/test-memoria-controlli.py · solo nella casa: è nel giro corto, che altrove non scatta
+tools/test-pagina-kit.py · solo nella casa: è nel giro corto, che altrove non scatta
 """
 errori = 0
 

@@ -83,13 +83,16 @@ passa("❓ DOMANDE\nDOMANDA B77\n📌 Di cosa parliamo: cancellare le prove vecc
 PRIMA_D, SECONDA_D = "DOMANDA B70\n📌 Di cosa parliamo: il bottone in alto.\n1 · Verde\n2 · Blu\n", "DOMANDA B71\n📌 Di cosa parliamo: la barra di sotto.\n1 · Si nasconde\n2 · Resta\n"
 passa("❓ DOMANDE\n" + SECONDA_D, "la seconda domanda, sola nel suo messaggio")
 # Mario 25/12 22:56 (foto: sotto la B496, con 1 e 2, «Resta aperta anche la B494 … 1 sì, 2 no»): un «1» deve dire a quale risponde
-DUE_INSIEME = "un «1» non dice a quale risponde"
+DUE_INSIEME, COME = "manca come si risponde", "\n\nPer rispondere: numero e scelta, per esempio «71 1». Un «1» da solo vale per la prima."
 FOTO = ("❓ DOMANDA B496 · Faccio uscire il Kit 133?\n📌 Di cosa parliamo: il prossimo aggiornamento del kit.\n1 · **Sì, fallo uscire** (consiglio): vale come sì alla B495. "
         "Esce dalle 05:23, 12 ore dopo il 132.\n2 · **No, aspetta:** resta tutto nella copia.\n💡 Consiglio: 1, perché l'avviso si perde.\n\n")
-blocca(FOTO + "Resta aperta anche la B494, il link fisso per la pagina: 1 sì, 2 no.", "la foto di Mario: due domande, un «1» solo", "(B496, B494)")
-passa(FOTO + "🔁 B494 · il link fisso per la pagina\n\nPer rispondere basta il numero: vale per la B496. Un'altra la leggi scrivendo il suo nome, per esempio «B494».",
-      "la stessa, con l'altra solo nominata")
-blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D, "due domande nuove intere nello stesso messaggio", DUE_INSIEME)
+blocca(FOTO + "Resta aperta anche la B494, il link fisso per la pagina: 1 sì, 2 no.", "la foto di Mario: due domande, e non si dice come rispondere", "«496 1»")
+passa(FOTO + "🔁 B494 · il link fisso per la pagina · 1 = Sì · 2 = No" + COME, "Mario 28/12: la stessa, con l'altra in una riga e come si risponde")
+blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D, "due domande nuove intere, senza dire come si risponde", DUE_INSIEME)
+passa("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D + COME, "Mario 28/12: due domande nuove intere, e come si risponde")
+TERZA_D, QUARTA_D = SECONDA_D.replace("B71", "B73").replace("barra", "riga"), SECONDA_D.replace("B71", "B74").replace("barra", "foto")
+passa("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D + "\n" + TERZA_D + COME, "tre domande nuove intere: va bene")
+blocca("❓ DOMANDE\n" + PRIMA_D + "\n" + SECONDA_D + "\n" + TERZA_D + "\n" + QUARTA_D + COME, "quattro domande: troppe", "al massimo 3")
 blocca("❓ DOMANDE\n" + SECONDA_D + "\n🔁 DOMANDA B72 · una rimasta indietro\n📌 Il logo.\n1 · Sì\n2 · No", "una nuova accanto a una riproposta con le scelte", DUE_INSIEME)
 blocca("❓ DOMANDE\n" + SECONDA_D + "\n🔁 B72 · il logo · 1 = Sì (consiglio) · 2 = No", "… anche con le scelte in una riga", DUE_INSIEME)
 blocca("❓ DOMANDE\n🔁 B72 · il logo · 1 = Sì · 2 = No\n🔁 B73 · il bordo · 1 = Sì · 2 = No", "due già lette, tutte e due con le scelte", DUE_INSIEME)
@@ -566,8 +569,8 @@ os.remove(SOLO)
 # una domanda NUOVA e altre aperte: tornano anche le altre, corte; supera la trappola 7 di C16
 mario_riscrive()
 c, err = stop_rip(BUONA)
-controlla(c == 2 and "🔁 B90 · " in err and "1 · Verde" not in err and "vale per la B77" in err and "CONTROLLO B90" in err,
-          "C17: domanda nuova: con lei torna il nome della più importante fra le altre, con CONTROLLO", f"{c} {err}")
+controlla(c == 2 and "🔁 B90 · " in err and "1 = Verde" in err and "«90 1»" in err and "CONTROLLO B90" in err,
+          "C17: domanda nuova: con lei torna la più importante fra le altre, in una riga con le scelte, con CONTROLLO", f"{c} {err}")
 c, err = stop_rip(BUONA.replace("\n───", "\n\n🔁 B90 · che colore\n\n───", 1))
 controlla(c == 0 and not err, "nuova con le scelte e l'altra nominata: passa al primo colpo", f"{c} {err}")
 c, err = stop_rip(FATTO)

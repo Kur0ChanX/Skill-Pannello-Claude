@@ -1301,6 +1301,32 @@ def allegati(reg, dentro):
     return fisso, skill
 
 
+# Kit 144 (Mario 28/12 «stando attento a token»): quante chiamate su 100 servono solo a tenere in ordine (diario, titoli, salvataggi, fine turno).
+# È una STIMA per eccesso: un comando che lavora e salva insieme conta come servizio. Vale il confronto fra settimane, non la cifra da sola.
+SERVIZIO_STRUMENTI = re.compile(r'(?:^|__)(?:set_session_title|send_later|get_session|get_trigger|list_triggers|delete_trigger|ReadNotifications|WrapUp)$')
+SERVIZIO_COMANDI = re.compile(r'\b(?:lavoro|richieste|fine-turno|numero-scheda|titolo|prevolo|pagina-kit)\.py\b|\bgit (?:push|commit|fetch)\b')
+
+
+def servizio(reg, dentro):
+    """→ chiamate di servizio su 100 chiamate con strumenti, della chat; None = nessuna."""
+    viste = {}  # una risposta sta su più righe del registro, una per pezzo: conta una volta, e di servizio solo se lo sono tutti i pezzi
+    with open(reg, encoding='utf-8', errors='replace') as f:
+        for riga in f:
+            if '"tool_use"' not in riga or '"assistant"' not in riga:
+                continue
+            try:
+                r = json.loads(riga)
+                if r.get('type') != 'assistant' or r.get('isSidechain') or not dentro(r.get('timestamp')):
+                    continue
+                for x in r['message']['content']:
+                    if x.get('type') == 'tool_use':
+                        e = SERVIZIO_STRUMENTI.search(x['name']) or x['name'] == 'Bash' and SERVIZIO_COMANDI.search(str(x['input'].get('command')))
+                        viste[r['message']['id']] = bool(e) and viste.get(r['message']['id'], True)
+            except (ValueError, KeyError, TypeError, AttributeError):
+                continue
+    return round(100 * sum(viste.values()) / len(viste), 1) if viste else None
+
+
 def consumi(G, reg, da, a):
     """I numeri che dicono se la chat costa più o meno di prima, e per quale causa. None = nessuna risposta nella finestra."""
     dentro = lambda t: bool(t) and da <= t < a
@@ -1322,7 +1348,7 @@ def consumi(G, reg, da, a):
     return {'riassunti': len(basi), 'ripartenza': round(statistics.median(basi)) if basi else None,
             'strumenti_caratteri': lungo(fisso['tools']) if fisso else None, 'istruzioni_caratteri': lungo(fisso.get('systemPrompt')) if fisso else None,
             'mai_usati': [n for _, n in fermi], 'mai_usati_caratteri': sum(k for k, _ in fermi) if fisso else None,
-            'skill_rimesse': dict(skill.most_common()), 'usd': {k: round(v, 4) for k, v in usd.items()}}
+            'skill_rimesse': dict(skill.most_common()), 'servizio_pct': servizio(reg, dentro), 'usd': {k: round(v, 4) for k, v in usd.items()}}
 
 
 def righe_consumi(E, prima):
@@ -1340,7 +1366,7 @@ def righe_consumi(E, prima):
     return [f"consumi della chat · ripartenza dopo un riassunto {con(mila(U['ripartenza']), mila(PU.get('ripartenza')), 'k token')}, {U['riassunti']} riassunti · "
             f"sempre caricati, in migliaia di caratteri: strumenti {con(mila(U['strumenti_caratteri']), mila(PU.get('strumenti_caratteri')))}, "
             f"istruzioni {con(mila(U['istruzioni_caratteri']), mila(PU.get('istruzioni_caratteri')))}",
-            f"  mai usati {con(len(nomi), len(PU['mai_usati']) if 'mai_usati' in PU else None)}"
+            f"  di servizio {con(U.get('servizio_pct'), PU.get('servizio_pct'), ' chiamate su 100')} · mai usati {con(len(nomi), len(PU['mai_usati']) if 'mai_usati' in PU else None)}"
             + (f", {mila(U['mai_usati_caratteri'])} mila caratteri: {', '.join(nomi[:PRIMI])}" if nomi else '')
             + (' · skill rimesse dopo i riassunti: ' + ', '.join(f'{n} {v}' for n, v in list(U['skill_rimesse'].items())[:5]) if U['skill_rimesse'] else ''),
             '  spesa ' + ('al giorno' if g else 'in tutto') + ': ' + ' · '.join(
@@ -1600,7 +1626,8 @@ def riga_pagella(E):
 
 def storia_pagella(E, scrivi_riga):
     """→ (riga della settimana prima o None, 'nuova' | 'aggiornata' | None). La «prima» è l'ultima settimana più vecchia
-    di questa. Rilanciata nella stessa settimana ISO la riga si sostituisce. Righe illeggibili: restano come sono.
+    di questa. Rilanciata nella stessa settimana ISO la riga si sostituisce, salvo che la
+    vecchia copra almeno un giorno in più ('tenuta': dopo un riavvio il registro è corto). Righe illeggibili: restano come sono.
     Scrive in un file accanto e poi lo sostituisce (mai un file a metà). Non fa commit."""
     file = os.path.join(P, STORIA_PAGELLA)
     righe = []
@@ -1623,6 +1650,8 @@ def storia_pagella(E, scrivi_riga):
         return prima, None
     nuova = json.dumps(riga_pagella(E), ensure_ascii=False)
     pos = [i for i, v in enumerate(lette) if v and v.get('settimana') == E['settimana']]
+    if pos and (lette[pos[0]].get('giorni_veri') or 0) >= (E.get('giorni_veri') or 0) + 1:
+        return prima, 'tenuta'
     if pos:
         righe[pos[0]] = nuova
         righe = [x for i, x in enumerate(righe) if i not in pos[1:]]
@@ -1698,6 +1727,7 @@ def tabella_pagella(E, prima, stato):
     righe += righe_consumi(E, prima) if E['controlli'] is not None else []
     righe += righe_bilancio(E, prima)
     righe.append(f"storia: {STORIA_PAGELLA} · " + {'nuova': 'riga nuova', 'aggiornata': 'riga della settimana aggiornata',
+                                                   'tenuta': 'resta la riga di prima, più completa: questa copre meno giorni',
                                                    'errore': 'non scritta (errore di scrittura)'}.get(stato, 'non scritta (registro assente)'))
     return '\n'.join(righe)
 

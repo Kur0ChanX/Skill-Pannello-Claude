@@ -75,6 +75,20 @@ with tempfile.TemporaryDirectory() as d:
     manda('continua da solo')
     controlla('send_later' in nota(manda('B400')), 'modo «da solo» acceso: la domanda rifatta non ferma il lavoro')
     controlla(manda('B400', agent_id='a1') == {}, 'il messaggio a un aiutante non è di Mario')
+    # Kit 144 (Mario 28/12 «R e poi il suo numero»): la lettera del progetto, scritta come viene
+    os.makedirs(f'{d}/.claude', exist_ok=True)
+    scrivi(f'{d}/.claude/progetto.json', '{"titoli": {"lettera": "R", "lettere": {"Concierge": "RC"}}}')
+    scrivi(f'{d}/docs/domande/R506.txt', domanda('R506', 'Il numero nuovo'))
+    for p in ('R506', 'r506', 'r 506?', '506', 'B506', 'domanda R506'):
+        controlla('Il numero nuovo' in nota(manda(p)), f'«{p}»: torna la R506')
+    for p in ('B400', '400', 'R400'):
+        controlla('Che colore' in nota(manda(p)), f'«{p}»: la domanda chiusa prima delle lettere, rimasta B400')
+    prima_fare = open(f'{d}/docs/DA-FARE.md', encoding='utf-8').read()
+    scrivi(f'{d}/docs/DA-FARE.md', prima_fare + '\n- 26/12 · 🟡 Concierge r1 · 📮 RC507 · 👉 dal portatile aprire una chat\n')
+    for p in ('RC507', 'rc507', '507'):
+        controlla('RC507' in nota(manda(p)), f'«{p}»: una cosa da fare aperta, senza il testo salvato, si riconosce dalla sua riga')
+    scrivi(f'{d}/docs/DA-FARE.md', prima_fare)
+    controlla('Che colore' not in nota(manda('S400')), 'la S400 è di un altro progetto: mai la B400 di qui')
 
 print(f'Domanda a richiesta: {"TUTTO VERDE" if not rossi else str(len(rossi)) + " ROSSI"}')
 sys.exit(1 if rossi else 0)

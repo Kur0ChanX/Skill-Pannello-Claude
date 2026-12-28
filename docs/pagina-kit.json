@@ -649,8 +649,8 @@
      "la legge Claude"
     ],
     [
-     "Scelte numerate col mio consiglio",
-     "Rispondi con un numero solo.",
+     "Fino a 3 domande, ognuna con scelte e consiglio",
+     "Se è una sola basta un numero; se sono di più, per esempio «521 1».",
      "un programma"
     ],
     [
@@ -929,7 +929,7 @@
    "Ti preparo i passi"
   ]
  ],
- "regole_viste": "dd694d35de",
+ "regole_viste": "7883983343",
  "breve": "Regole e piccoli programmi che tengono Claude in riga. Ogni componente è un settore: scegli un momento e guarda chi si accende.",
  "momenti": [
   {
