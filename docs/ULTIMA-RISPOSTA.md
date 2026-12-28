@@ -1,7 +1,11 @@
-# Ultima risposta di Claude (28/12/2026 02:10 ora italiana)
+# Ultima risposta di Claude (28/12/2026 02:51 ora italiana)
 
-Le prove del prossimo kit sono finite: 119 su 119 verdi, tutto salvato su GitHub. Non ho più niente in corso: se alla B514 rispondi 1, ti do subito i passi.
+───
+👉 DA FARE TU
+🔁 Te la ripropongo · B506 · in [RVC Main](https://claude.ai/code/[segreto tolto dalla scorta]) scrivere «487 1, e accendi il kit unico quando te lo dice Casa del Kit» (risponde alla B487 di RVC, porta il kit nuovo); poi dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita
 
-⚠️ **ATTENZIONE:** nel turno di prima ho scritto 63 mila token, tanti per una spiegazione. Il motivo: insieme ho preparato e provato il controllo nuovo sui permessi.
-
-📮 Domande aperte: 4 · per leggerle scrivi «aperte»: B506, B488, B470, B463
+───
+⚠️ ATTENZIONE
+Anche RVC Main ha lo stesso blocco: l'avevo visto il 27/12 e non te l'avevo detto.
+- La tua risposta dalla pagina alla B490 è stata rifiutata. Quelle alla B491 e alla B494 rischiano la stessa fine.
+- Per il blocco adesso non devi fare niente: prima viene la chat …
