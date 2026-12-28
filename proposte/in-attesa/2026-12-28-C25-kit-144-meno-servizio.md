@@ -4,7 +4,7 @@ Chiesto da Mario il 28/12 alle 14:08 («deve sempre automigliorarsi senza confli
 
 ## Cosa cambia
 1. **Fino a tre domande per messaggio, ognuna con 1, 2, 3 e 4.** Intere le nuove, le altre in una riga con le scelte; sotto c'è scritto come si risponde («521 1»). Toglie il conflitto fra REGOLE («una sola») e Preferenze v51 («al massimo 3»).
-2. **Giro corto delle prove** quando dall'ultimo giro intero verde sono cambiate solo le carte del lavoro. Un programma cambiato, o un giro rosso, vuole sempre il giro intero.
+2. **Giro corto delle prove**, solo nella Casa del Kit, quando dall'ultimo giro intero verde sono cambiate solo le carte del lavoro: 6 prove (quelle che le aprono, misurate) invece di 119. Un programma cambiato, un giro rosso, un altro progetto o il robot di GitHub vogliono sempre il giro intero.
 3. **Conto del lavoro di servizio** nella pagella: quante chiamate su 100 servono solo a tenere in ordine. È una stima per eccesso: il 28/12 erano 43.
 4. **`aggiorna` rinfresca anche il guscio** (segnalato da RVC, `2026-12-28-C26-guscio-e-riserva-vecchi.md`).
 
