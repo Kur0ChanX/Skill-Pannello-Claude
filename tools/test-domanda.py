@@ -284,6 +284,11 @@ for nome in ("RVC", "Concierge"):
     controlla(c == 0 and m and f"DOMANDA {codici[-1]}" in uscita.split("--- blocco da incollare ---")[-1] and f"📮 {codici[-1]} ·" in open(os.path.join(DL, "docs", "DA-FARE.md"), encoding="utf-8").read()
               and os.path.isfile(os.path.join(DL, "docs", "domande", codici[-1] + ".txt")), f"{nome}: lettera sua nel numero, nella riga, nel testo salvato e nel blocco", uscita + err)
 controlla(codici[0].startswith("R") and codici[1].startswith("RC") and codici[1][2:].isdigit() and int(codici[1][2:]) == int(codici[0][1:]) + 1, f"R e RC: un conto solo · {codici}")
+# Aiutante 28/12: un blocco «DOMANDA P1204» in un progetto con la R copriva la R1204 di qui, testo compreso
+prima_p = open(os.path.join(DL, "docs", "DA-FARE.md"), encoding="utf-8").read()
+c, uscita, err = lancia(file_blocco("altrui", GIUSTA.replace("**DOMANDA**", f"**DOMANDA P{codici[0][1:]}**").replace("il testo delle regole del kit", "cosa mangiamo stasera")), "--progetto", DL,
+                        "--registro", registro("regp", [utente("vai"), titolo("📗 🧩 RVC r9 · regole unite")]))
+controlla(c == 2 and "P" in err and open(os.path.join(DL, "docs", "DA-FARE.md"), encoding="utf-8").read() == prima_p, "codice con la lettera di un altro progetto: si ferma e non copre la domanda di qui", uscita + err)
 D2 = progetto("due")
 RD = registro("regd", [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite")])
 DUE = ["--progetto", D2, "--registro", RD]

@@ -140,7 +140,7 @@ def su_github(radice):
     if not avviso:
         git(radice, "fetch", "--quiet", "origin", "+refs/heads/scorta-*:refs/remotes/origin/scorta-*")
     for scorta in (git(radice, "for-each-ref", "--format=%(refname:strip=3)", "refs/remotes/origin/") or "").splitlines():
-        m = re.fullmatch(r"scorta-[a-z]+-\d{8}-([A-Za-z0-9]{1,12})/" + re.escape(ramo) + r"(?:-ferma-.*)?", scorta)
+        m = re.fullmatch(r"scorta-[a-z]+-\d{8}-([A-Za-z0-9]{1,12})/.+", scorta)  # anche di una chat su un altro ramo (aiutante, 28/12: R151 due volte)
         if m:
             nome = m.group(1) + ".txt"
             altri[nome] = altri.get(nome, set()) | numeri(git(radice, "show", f"origin/{scorta}:{CONTO}/{nome}"))
@@ -175,10 +175,11 @@ def prendi(radice, numero):
         f.write(f"{numero}\n")
 
 
-def rinomina(radice, libero):
-    """Le domande APERTE con la B («📮 B520» in «## 0. Aspetta Mario») → la lettera del progetto, o della chat della riga, in Da fare, nelle richieste
-    che le aspettano e nel loro testo, che tiene la sua ora (è lei a dire se Mario l'ha già letta). Sotto 100 prende
-    un numero nuovo da `libero` in su: sempre 3 cifre (Mario 28/12). → ["B520 → R520", …]. Rifatta = niente da fare."""
+def rinomina(radice):
+    """Le domande APERTE con la B («📮 B520» in «## 0. Aspetta Mario») → la lettera del progetto, o della chat della riga, in Da fare e
+    nel loro testo, che tiene la sua ora (è lei a dire se Mario l'ha già letta). Il numero resta, anche sotto 100: cambiato, «B7» non portava più
+    a niente e due chat le davano due nomi (aiutante, 28/12). Le parole di Mario in docs/richieste non si toccano. → ["B520 → R520", …].
+    Da fare per ultimo: interrotta a metà, il rilancio finisce."""""
     fare = os.path.join(radice, DOCUMENTI[0])
     try:
         with open(fare, encoding="utf-8") as f:
@@ -187,20 +188,17 @@ def rinomina(radice, libero):
         return []
     nuovi = {}
     for riga, n in re.findall(r"(?m)^(- .*?)📮\s*B(\d{1,4})\b", zero[0] if zero else ""):
-        chat = re.search(r"· [^\w·]*([^·]*?) r\d+ · $", riga)
+        chat = re.search(r"· [^\w·]*([^·]*?)(?: r?\d+)? · $", riga)
         sua = titoli.lettera(radice, chat[1] if chat else "")
         if sua == "B" or n in nuovi:
             continue
-        nuovi[n] = sua + (n if int(n) > 99 else str(libero))
-        if int(n) < 100:
-            prendi(radice, libero)
-            libero += 1
+        nuovi[n] = sua + n
     if not nuovi:
         return []
     def cambia(testo):
         return re.sub(r"(?<![A-Za-z0-9])B(\d{1,4})(?![A-Za-z0-9])", lambda m: nuovi.get(m[1], m[0]), testo)
     testi = {os.path.join(radice, "docs", "domande", f"B{n}.txt"): os.path.join(radice, "docs", "domande", c + ".txt") for n, c in nuovi.items()}
-    for da in [fare, *glob.glob(os.path.join(glob.escape(radice), "docs", "richieste", "*.md")), *testi]:
+    for da in [*testi, fare]:
         try:
             ora = os.stat(da)
             with open(da, encoding="utf-8", newline="") as f:
@@ -226,7 +224,8 @@ if __name__ == "__main__":
         sys.exit(0 if set(argomenti) <= {"--help", "-h"} else 2)
     radice = argomenti[0] if argomenti else "."
     if titoli.lettera(radice, CHAT) == "B":
-        print('numero-scheda: la lettera delle domande di questo progetto non è scritta in .claude/progetto.json › "titoli" › "lettera" (es. "R"): la '
+        scritta = titoli.scritti(radice).get("lettera")
+        print('numero-scheda: la lettera delle domande di questo progetto ' + (f"«{scritta}» non vale (una o due maiuscole, da sole mai B, C, D, E, M)" if scritta else "non è scritta") + ' in .claude/progetto.json › "titoli" › "lettera" (es. "R"): la '
               "«B» può essere uguale a quella di un altro progetto. La sa la chat «Stato Avanzamento Progetti»: chiedigliela con send_message e scrivila", file=sys.stderr)
     lontano, altri, avviso = su_github(radice)
     for n, nome in doppi(radice, altri):
@@ -240,7 +239,7 @@ if __name__ == "__main__":
             prendi(radice, nuovo)
         except OSError as e:
             print(f"numero-scheda: conto non scritto ({e}): il numero {nuovo} può tornare", file=sys.stderr)
-        cambiate = rinomina(radice, nuovo + 1)
+        cambiate = rinomina(radice)
         if cambiate:
             print(f"numero-scheda: domande aperte, dalla «B» alla lettera del progetto: {', '.join(cambiate)}. Dillo a Mario in una riga; dove si usa la "
                   "pagina «Stato Avanzamento Progetti» le schede le sposta la sua chat: mandale questo elenco con send_message", file=sys.stderr)

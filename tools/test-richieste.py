@@ -208,6 +208,8 @@ CHAT = "session_01CCCCCCCCCC"
 shutil.rmtree(os.path.join(P, "docs", "richieste"))
 scrivi("docs/DA-FARE.md", AF % "- 20/12 · 📮 B12 · la scelta (era con la B13)\n")
 controlla(r("riga", "20/12 09:04", "aspetta", "la scelta", "p1 B12, poi il resto")[0] == 0 and r("prossima") == (0, ""), "domanda aperta: la voce dorme", r("prossima"))
+scrivi("docs/DA-FARE.md", AF % "- 20/12 · 📮 RC12 · la scelta (era con la B13)\n")
+controlla(r("prossima") == (0, ""), "Kit 144: la B12 aperta adesso si chiama RC12: chi l'aspettava dorme ancora", r("prossima"))
 scrivi("docs/DA-FARE.md", AF % "- 21/12 · 📮 B14 · un'altra cosa, nata dalla B12\n")
 controlla(r("prossima") == (0, "20/12 · «la scelta» · a metà: B12 ha già la risposta"), "Mario ha risposto (via la riga 📮): il lavoro si sveglia da solo", r("prossima"))
 controlla("1. 20/12 · «la scelta» · a metà: B12 ha già la risposta · urgente" in r("conto")[1] and "in attesa di te" not in r("conto")[1], "… e a Mario non risulta più in attesa di lui", r("conto")[1])
