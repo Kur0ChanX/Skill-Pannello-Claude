@@ -12,13 +12,16 @@ Perché: il permesso del 25/12 12:06 lega la chat vecchia (session_01WTjqUtM4X1R
 6. SUBITO DOPO, prima di ogni altro lavoro: la domanda della C32 = B517 (Kit 142, dieci correzioni, giro completo verde 119 su 119). In testa la 4, il controllo del «mai più» di Mario: finché non esce, le chat degli altri progetti possono rifare lo stesso guaio. Il suo «mai più» è l'ordine di farlo, ma il sì alle dieci correzioni si chiede col numero. Testo pronto in fondo a `proposte/in-attesa/2026-12-28-C32-dieci-correzioni.md`; scheda nella pagina. Una domanda alla volta: dopo, K29.
 7. Chiudere la B516 (chat aperta) in `docs/DA-FARE.md`, con la prova del punto 3.
 
+## Se Mario si blocca sui passi
+Il 26/12, davanti a passi quasi uguali: «Questo non lo so fare e non lo voglio fare, ci impiego troppo tempo a capire, non lo voglio fare, cerchiamo un'altra soluzione.» Per questo ora sono tre, con un link già compilato (guida ufficiale «web-quickstart», 28/12: `prompt`, `repositories`, `environment`; il ramo non si può mettere nel link). Se scrive «aprila tu», la chat vecchia usa `create_session`: `source_revision` e `outcome_branch` = `claude/kit-ramo-definitivo`, motore e impegno di qui, titolo «🧩 📗 Casa del Kit r153 · avvio», primo messaggio «Casa del Kit, ramo claude/kit-ramo-definitivo» con le sue parole. NON SI SA se una chat aperta da qui nasce legata anche lei: la guida non lo dice; lo dice la prova del punto 3.
+
 ## Cosa aspetta chi
 - Mario: B506 (in RVC Main «487 1, e accendi il kit unico quando te lo dice Casa del Kit»), B488, B470, B463; in SPA la B70; in JONA la B67 (consiglio: 2, passa al kit unico).
 - C26: SPA al lavoro sugli sconti, kit unico non ancora acceso lì. Acceso → `archivio/C26/rapporti/messaggio-altri-progetti.txt` (con la frase della correzione 8: la guardia cambia solo col sì di Mario) e `archivio/C29/messaggio-rvc-dopo-il-kit.txt`. Prima agli altri quattro (Stato Avanzamento, BDS, Parigi, Disneyland) non si scrive. EdilCannas in pausa per scelta di Mario.
 - Dal 31/12 (C25): «prova del senza» (primo candidato `kit-sentinella.py`), una settimana, poi la pagella del 04/01. C25-b solo se Mario scrive «riprendi».
 - Il lunedì: `python3 -I tools/registro.py pagella` e `python3 -I tools/novita-claude.py --giro`, poi `--segna` (prima il giro, poi il segno). La chat nuova può mettersi una sveglia per questo.
 - Dopo: C17-e, `.github/workflows/svuota-negozio.yml`, C24-e (aspetta RVC).
-- Solo pensate, da chiedere: `tools/fine-turno.py` che lancia anche i controlli scritti dal progetto; segnale `Interrupt`; foto viste dai controlli; motore e memoria nel loro input.
+- Solo pensate, da chiedere: su GitHub far diventare `claude/kit-ramo-definitivo` il ramo predefinito, così ogni chat nuova nasce già giusta senza scegliere il ramo (prima guardare i lavori a orario, che partono solo dal ramo predefinito); `tools/fine-turno.py` che lancia anche i controlli scritti dal progetto; segnale `Interrupt`; foto viste dai controlli; motore e memoria nel loro input.
 
 ## La pagina «Il kit» (C33)
 Slug e0da3cca-ed67-4270-9b89-9e2a099205fe, link fisso https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT. Testi `docs/pagina-kit.json`, schede `docs/pagina-kit-funzioni.json`, aspetto `docs/pagina-kit.modello.html` → `python3 -I tools/pagina-kit.py` → `publish_files` (index.html, base_version) → `python3 -I tools/pagina-kit.py online <versione>` → `test-pagina-kit.py`. A ogni uscita e a ogni novità. Un commento di Mario lì sveglia la chat che l'ha messa online per ultima: rimetterla online una volta dalla chat nuova, coi 2 link alla chat vecchia in `docs/pagina-kit.json` cambiati e la B516 tolta da «Aspetta te». Mancano le versioni 1-81 e il parere di Mario.
@@ -38,5 +41,6 @@ Scene del giro di notte per il kit · differenza della sitemap · novità lette 
 DIARIO
 - 28/12 02:35 · File nato: tutto ciò che stava solo nel riassunto della chat vecchia. Ramo predefinito di GitHub = `main`, dove il kit non c'è: fra i passi per Mario c'è la scelta del ramo `claude/kit-ramo-definitivo`.
 - 28/12 02:39 · Mario a turno aperto: «mi raccomando che non ricapiti mai più». Causa vera scritta nella E119; il controllo è nella C32 (B517). Voci accorciate, versione corretta in r153.
+- 28/12 02:45 · PROVATO con una chat finta in una copia (GitHub finto, niente uscito fuori): nata su un ramo suo, `avvio-check.py` la porta da sola su `claude/kit-ramo-definitivo`; `erede "Casa del Kit"` le dà r153, le code di C34 e C32 e gli ultimi messaggi di Mario; avvio 6 s. La scorta `01Rwcxc6MXzC` che l'avvio segnala è la postina di Magic Cross: la sua proposta è già in `proposte/in-attesa/` e nella C32, non va unita.
 
-PUNTO ESATTO (28/12 02:39): la chat vecchia dà i passi a Mario e si ferma. PROSSIMO PASSO: la chat nuova fa i «Primi passi» qui sopra, dal numero 1. In sottofondo: niente. Sveglie: nessuna.
+PUNTO ESATTO (28/12 02:45): la chat vecchia dà i passi a Mario e si ferma. PROSSIMO PASSO: la chat nuova fa i «Primi passi» qui sopra, dal numero 1. In sottofondo: niente. Sveglie: nessuna.
