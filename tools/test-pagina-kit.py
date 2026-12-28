@@ -4,6 +4,7 @@ import datetime
 import importlib.util
 import json
 import os
+import re
 import sys
 import tempfile
 
@@ -52,6 +53,20 @@ for nome, cambi, cerca in (('voce rossa dimenticata', {'problemi': []}, 'C1'), (
     g = pk.vecchia(dati(**cambi)[0], FARE)
     prova(f'{nome}: lo dice', len(g) == 1 and cerca in g[0], g)
 prova('una voce gialla non obbliga', not any('C2-a' in r for r in pk.vecchia(base, FARE)))
+
+# C33-b: «Aspetta te» si aggiorna da sola; una domanda nuova non ferma il salvataggio, un'uscita chiesta sì
+NUOVA = FARE.replace('· 📮 B7 · 👉 cosa\n', '· 📮 B7 · 👉 cosa\n- 24/12 · 📒 Casa r9 · 📮 B8 · 👉 C24-b, secondo giro in [RVC <Main>](https://claude.ai/x) col `codice`, quando vuole lui e con tutta la calma\n')
+a_ = pk.aspetta_te(base, NUOVA)
+prova('una domanda nuova entra da sola, il testo a mano resta', [i['voci'] for i in a_] == [['B7'], ['B8']] and a_[0] is base['aspetta'][0], a_)
+prova('la sua frase: senza codici né apici, corta, col giorno e il link intero', a_[1]['t'] == 'Secondo giro in RVC <Main> col codice, quando vuole lui e…' and a_[1]['r'] == 'Aspetta dal 24 dicembre.'
+      and '[RVC <Main>](https://claude.ai/x)' in a_[1]['d'][0][1], a_[1])
+s_ = pk.aspetta_te(base, FARE.replace('👉 cosa\n', '👉 cosa\n- 25/12 · 📒 Casa r9 · 📮 B6 · ❓ Che colore? 1 · Rosso, perché si ve (consiglio) · 2 · Bl\n'))[1]
+prova('una domanda con le scelte: niente scelte tagliate, dice dove rispondere', s_['t'] == 'Che colore?' and s_['d'][0] == ['Cosa serve', 'Che colore?'] and 'in chat' in s_['d'][1][1] and 'Rosso' not in str(s_), s_)
+prova('una risposta data esce da sola', pk.aspetta_te(base, FARE.replace('📮 B7', '📮 B9'))[0]['voci'] == ['B9'])
+prova('scritta così, la pagina è in pari', pk.vecchia(dict(base, aspetta=a_), NUOVA) == [], pk.vecchia(dict(base, aspetta=a_), NUOVA))
+g = pk.manca_scritto(f'<b>{pk.testo(a_[0]["t"])}</b>', dict(base, aspetta=a_))
+prova('domanda non ancora nella pagina scritta: lo dice, anche coi segni', len(g) == 1 and 'Secondo giro' in g[0] and pk.manca_scritto(pk.righe(a_), dict(base, aspetta=a_)) == [], g)
+prova('uscita chiesta: solo dopo l\'ultima volta online', [pk.chiesta(USCITE, {'quando': q}) for q in ('03/01/2027 09:59', '03/01/2027 10:00', '04/01/2027 08:00')] == [True, False, False] and pk.chiesta(USCITE, {}))
 
 base['piano'] = [{'g': 'G', 'r': 'r', 'v': [dict(x('<b>furbo</b>'), s='ok')]}]
 FU = lambda i, q, **k: dict({'id': i, 'nome': 'Nome ' + i, 'fa': 'fa', 'quando': q, 'modo': 'sola', 'forza': 'ferma', 'esempio': '', 'limite': '', 'nata': '', 'tu': '', 'file': [i + '.py'], 'prove': []}, **k)
@@ -112,6 +127,30 @@ prova('il display conta le prove', pk.sette(119).count('#ff7455') == 10 and pk.s
 prova('progetti: chi non si sa non ha una barra inventata', 'non si sa' in h and 'Kit 122' in h)
 prova('ogni settore ha il suo disegno, la sua lente e un posto', set(pk.SCHEDA) == set(pk.VICINO) and all(f'id="p-{s}"' in pk.leggi(pk.RADICE, 'docs/pagina-kit.modello.html') and f'data-f="{s}"' in pk.leggi(pk.RADICE, 'docs/pagina-kit.modello.html') for s in pk.SCHEDA))
 uno, due = h.replace('aggiornata il 3 gennaio alle 09:05 (', 'aggiornata il 4 gennaio alle 10:00 ('), h.replace('Nome uno', 'Nome altro')
+def applica(doc, lista):
+    for r in lista:
+        if doc.count(r['old_text']) != 1:
+            return 'non unico'
+        doc = doc.replace(r['old_text'], r['new_text'])
+    return doc
+
+
+def rifiuta(prima, dopo):
+    try:
+        return pk.ritocchi(prima, dopo) and ''
+    except ValueError as err:
+        return str(err)
+
+
+LUNGA = '<!doctype html><meta charset="utf-8"><title>Kit</title>\n' + ''.join(f'<li>riga {n} uguale</li><li>uguale</li>\n' for n in range(300))
+for nome, dopo in (('un numero', LUNGA.replace('riga 7 ', 'riga sette ')), ('pezzi uguali tolti e aggiunti', LUNGA.replace('<li>riga 9 uguale</li>', '').replace('riga 200 uguale</li>', 'riga 200 uguale</li><li>uguale</li>')),
+                   ('in testa e in coda', 'Nuovo ' + LUNGA + 'fine'), ('niente', LUNGA), ('la pagina finta', h.replace('Nome uno', 'Nome altro'))):
+    prima = h if nome == 'la pagina finta' else LUNGA
+    l_ = pk.ritocchi(prima, dopo)
+    prova(f'ritocchi, {nome}: applicati uno per uno danno la pagina nuova', applica(prima, l_) == dopo and sum(len(r['old_text']) for r in l_) < len(prima) / 4, l_[:2])
+TANTE = ''.join(f'<p>riga {n}</p>{"x" * 80}\n' for n in range(70))
+no_ = [rifiuta(LUNGA, LUNGA.replace('Kit<', 'Casa<')), rifiuta(TANTE, TANTE.replace('riga', 'fila'))]
+prova('ritocchi: il titolo e i cambi oltre i limiti li rifiuta', 'title' in no_[0] and 'limiti' in no_[1], no_)
 prova('online: l\'ora sola non conta, un testo sì', pk.impronta_pagina(uno) == pk.impronta_pagina(h) != pk.impronta_pagina(due))
 
 with tempfile.TemporaryDirectory() as finta:
@@ -158,8 +197,15 @@ if os.environ.get('GITHUB_ACTIONS'):
 else:
     vera = json.loads(pk.leggi(pk.RADICE, 'docs/pagina-kit.json'))
     elenco = pk.uscite(pk.leggi(pk.RADICE, 'proposte/uscite.txt'), vera['non_arrivate'])
-    guai = pk.vecchia(vera, pk.leggi(pk.RADICE, 'docs/DA-FARE.md')) + pk.mancanti(json.loads(pk.leggi(pk.RADICE, 'docs/pagina-kit-versioni.json')), elenco, pk.RADICE, vera)
-    prova('la pagina vera è in pari con Da fare, versioni e regole', guai == [], '; '.join(guai) + ' → docs/pagina-kit.json, poi tools/pagina-kit.py')
+    guai = pk.mancanti(json.loads(pk.leggi(pk.RADICE, 'docs/pagina-kit-versioni.json')), elenco, pk.RADICE, vera)
+    prova('la pagina vera è in pari con versioni e regole', guai == [], '; '.join(guai) + ' → docs/pagina-kit.json, poi tools/pagina-kit.py')
+    da_fare = pk.leggi(pk.RADICE, 'docs/DA-FARE.md')
+    vera['aspetta'] = pk.aspetta_te(vera, da_fare)
+    guai = pk.vecchia(vera, da_fare) + pk.manca_scritto(pk.leggi(pk.RADICE, 'docs/pagina-kit.html'), vera)
+    if pk.chiesta(pk.leggi(pk.RADICE, 'proposte/uscite.txt'), pk.segno_online(pk.RADICE)):
+        prova('uscita chiesta: la pagina vera è in pari con Da fare', guai == [], '; '.join(guai) + ' → docs/pagina-kit.json, poi tools/pagina-kit.py')
+    elif guai:
+        print('AVVISO alla prossima uscita del kit la pagina va aggiornata: ' + '; '.join(guai))
     schede = json.loads(pk.leggi(pk.RADICE, 'docs/pagina-kit-funzioni.json'))
     guai = pk.scoperti(schede, pk.leggi(pk.RADICE, 'casa/elenco.txt'), pk.RADICE)
     prova('ogni file del kit ha la sua scheda nella pagina', guai == [], '; '.join(guai[:6]) + ' → docs/pagina-kit-funzioni.json, poi tools/pagina-kit.py')
