@@ -1,0 +1,1902 @@
+{
+ "settori": [
+  {
+   "id": "sicurezza",
+   "nome": "Sicurezza",
+   "frase": "Ferma i danni prima che succedano: cancellazioni, chiavi in giro, salvataggi sbagliati.",
+   "funzioni": [
+    {
+     "id": "comandi-pericolosi",
+     "nome": "Blocca i comandi pericolosi",
+     "fa": "Ferma un comando che cancella file, rami (copie del lavoro) o storia, prima che parta.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 13/12 una prova ha scritto i comandi vietati in 65 modi diversi: 45 passavano lo stesso. Da allora la guardia riconosce anche le forme nascoste.",
+     "limite": "Riconosce le forme che conosce. Se la guardia stessa si guasta, il lavoro passa.",
+     "nata": "Nata dagli errori già fatti, segnati nel diario.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/guardia.py"
+     ],
+     "prove": [
+      "tools/test-guardia.py"
+     ]
+    },
+    {
+     "id": "chiavi-fuori",
+     "nome": "Tiene le chiavi fuori da GitHub",
+     "fa": "Se in un file c’è una chiave o una password, quel file non viene salvato su GitHub.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "",
+     "limite": "Riconosce le chiavi dalla forma: una password scritta come parola qualunque può sfuggire.",
+     "nata": "Rinforzata il 25/12, nel Kit 130: ferma anche una chiave salvata per sbaglio in un file.",
+     "tu": "Non incollare mai password in chat: usa la finestra sicura che ti apre Claude.",
+     "file": [],
+     "prove": [
+      "tools/test-scorta-chiavi.py",
+      "tools/test-guardia.py"
+     ],
+     "anche": [
+      ".claude/hooks/scorta.py",
+      ".claude/hooks/guardia.py"
+     ]
+    },
+    {
+     "id": "chiave-chi-la-vede",
+     "nome": "Controlla chi vedrebbe la chiave",
+     "fa": "Prima di chiederti una chiave, Claude deve guardare quali altre chat la vedrebbero.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "",
+     "limite": "Ferma una volta per chat: al secondo tentativo passa.",
+     "nata": "Dal 29/11: una chiave messa nell’ambiente (la macchina della chat) la vedono tutte le sue chat.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/chiave-ambiente.py"
+     ],
+     "prove": [
+      "tools/test-chiave-ambiente.py"
+     ]
+    },
+    {
+     "id": "secondo-progetto",
+     "nome": "Chiede prima di aprire altro",
+     "fa": "Per aprire un secondo progetto nella stessa chat serve il tuo sì.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "",
+     "limite": "",
+     "nata": "Aprire un secondo progetto può spegnere i controlli di quello in cui lavori.",
+     "tu": "Rispondi alla richiesta di permesso che compare: sì o no.",
+     "file": [],
+     "prove": [
+      "tools/test-guardia.py"
+     ],
+     "anche": [
+      ".claude/hooks/guardia.py"
+     ]
+    },
+    {
+     "id": "prove-e-salvataggio",
+     "nome": "Prove e salvataggio separati",
+     "fa": "Claude legge l’esito delle prove prima di salvare o inviare: mai tutto in un comando solo.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 19/12 un invio è partito anche se una prova era rossa: era tutto nello stesso comando.",
+     "limite": "",
+     "nata": "",
+     "tu": "",
+     "file": [],
+     "prove": [
+      "tools/test-guardia.py",
+      "tools/test-push-nei-cicli.py"
+     ],
+     "anche": [
+      ".claude/hooks/guardia.py"
+     ]
+    },
+    {
+     "id": "divieti-su-misura",
+     "nome": "Divieti su misura per ogni app",
+     "fa": "Ogni progetto può avere i suoi divieti in più, oltre a quelli del kit.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "",
+     "limite": "Valgono per i comandi e per le pagine web che Claude apre, non per tutto.",
+     "nata": "",
+     "tu": "Di’ «in questa app non fare mai…»: Claude lo aggiunge ai divieti.",
+     "file": [],
+     "prove": [
+      "tools/test-guardia.py"
+     ],
+     "anche": [
+      ".claude/hooks/guardia.py"
+     ]
+    },
+    {
+     "id": "pagine-che-salvano",
+     "nome": "Pagine che non perdono risposte",
+     "fa": "Ferma una pagina che salva dati, finché non è chiaro se chi la usa ha l’account Claude.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "L’08/12 una pagina di domande è stata usata da chi non aveva l’account: le risposte sono rimaste sul suo telefono e il database era vuoto.",
+     "limite": "",
+     "nata": "Nata l’08/12, dopo quella figuraccia.",
+     "tu": "Di’ a Claude chi userà la pagina.",
+     "file": [
+      ".claude/hooks/artifact-salva.py"
+     ],
+     "prove": [
+      "tools/test-artifact-salva.py"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "memoria",
+   "nome": "Memoria",
+   "frase": "Niente si perde: copie di scorta, riassunto senza buchi, ricerca nelle chat vecchie.",
+   "funzioni": [
+    {
+     "id": "copia-di-scorta",
+     "nome": "Fa copie di scorta da sola",
+     "fa": "Mentre Claude lavora, il lavoro viene copiato su GitHub ogni 2 minuti e a fine risposta.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Serve internet. Se un invio non riesce, ci riprova al giro dopo.",
+     "nata": "L’hai autorizzata il 10/10/2026.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/scorta.py"
+     ],
+     "prove": [
+      "tools/test-scorta.py",
+      "tools/test-scorta-indice.py"
+     ]
+    },
+    {
+     "id": "archivio-messaggi",
+     "nome": "Conserva ogni tuo messaggio",
+     "fa": "Ogni cosa che scrivi finisce in un archivio per mese, che si può rileggere.",
+     "quando": "scrivi",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Conserva il testo, non le foto. Chiavi e password vengono coperte.",
+     "nata": "Il 04/11 hai scritto: «ho paura di perdere cose che ho scritto».",
+     "tu": "Chiedi «cosa ti avevo scritto su…».",
+     "file": [
+      "tools/archivio-messaggi.py"
+     ],
+     "prove": [
+      "tools/test-archivio-messaggi.py",
+      "tools/test-scorta-registro.py",
+      "tools/test-scorta-voce.py"
+     ],
+     "anche": [
+      ".claude/hooks/scorta.py"
+     ]
+    },
+    {
+     "id": "riassunto-automatico",
+     "nome": "Si riassume e continua",
+     "fa": "Quando la chat è troppo piena si riassume da sola e continua: non ne devi aprire un’altra.",
+     "quando": "piena",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "Il 22/12 si è scoperto che partiva a 345 mila token (pezzetti di testo) invece di 300 mila, da almeno 5 giorni. Corretto.",
+     "limite": "Claude riceve due avvisi prima, a 200 e 270 mila, per scrivere il punto del lavoro.",
+     "nata": "Prima si passava a una chat nuova con le consegne. Tolto il 21/12.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/soglia-riassunto.py",
+      ".claude/riassunto.json",
+      ".claude/skills/compattazione/SKILL.md"
+     ],
+     "prove": [
+      "tools/test-soglia-riassunto.py"
+     ]
+    },
+    {
+     "id": "ponte",
+     "nome": "Ponte dopo il riassunto",
+     "fa": "Ridà a Claude i tuoi messaggi, le decisioni e il punto del lavoro, che il riassunto può perdere.",
+     "quando": "piena",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "Il 24/12 è diventato molto più veloce: da 24-27 secondi a circa 1.",
+     "limite": "Un dettaglio piccolo può sparire: si ritrova cercando nella chat intera.",
+     "nata": "",
+     "tu": "",
+     "file": [
+      ".claude/hooks/ponte-riassunto.py"
+     ],
+     "prove": [
+      "tools/test-ponte-riassunto.py"
+     ]
+    },
+    {
+     "id": "cerca-nella-chat",
+     "nome": "Cerca nella chat intera",
+     "fa": "Ritrova una frase o un numero anche nella parte di chat già riassunta.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "In un controllo del 09/12, dopo il riassunto Claude ricordava 7 cose su 10: le 3 perse erano numeri usciti dai comandi.",
+     "limite": "Cerca solo in questa chat, sulla macchina di adesso.",
+     "nata": "",
+     "tu": "Chiedi «cerca nella chat quando abbiamo parlato di…».",
+     "file": [
+      "tools/cerca-chat.py"
+     ],
+     "prove": [
+      "tools/test-cerca-chat.py"
+     ]
+    },
+    {
+     "id": "ritrova-il-punto",
+     "nome": "Ritrova il punto all’avvio",
+     "fa": "A ogni avvio scarica l’ultima versione e recupera il lavoro rimasto nelle copie di scorta.",
+     "quando": "avvio",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Se GitHub non risponde in tempo lo dice, e Claude rifà il controllo.",
+     "nata": "",
+     "tu": "",
+     "file": [
+      ".claude/hooks/avvio-check.py"
+     ],
+     "prove": [
+      "tools/test-avvio-check.py"
+     ]
+    },
+    {
+     "id": "diario-lavoro",
+     "nome": "Tiene il diario del lavoro",
+     "fa": "Dopo ogni pezzo Claude scrive cosa ha fatto, l’ora vera e il prossimo passo.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Il 28/12 un controllo ha trovato 4 diari su 18 col punto vecchio di giorni.",
+     "limite": "Lo scrive Claude con un comando: se lo salta, il punto resta vecchio.",
+     "nata": "Prima l’ora era scritta a mano e spesso sbagliata.",
+     "tu": "Chiedi «a che punto siamo?».",
+     "file": [
+      "tools/lavoro.py"
+     ],
+     "prove": [
+      "tools/test-lavoro.py"
+     ]
+    },
+    {
+     "id": "cambio-account",
+     "nome": "Cambia account senza perdere",
+     "fa": "Salva tutto su GitHub e la chat riparte nell’altro account dallo stesso punto.",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Una cosa la fai tu: aprire la chat nuova. Una rubrica dice quale servizio sta in quale account.",
+     "nata": "Serve quando il limite della settimana sta per finire.",
+     "tu": "Scrivi «cambio account».",
+     "file": [
+      ".claude/skills/cambio-account/SKILL.md",
+      "docs/kit-progetto/CAMBIO-ACCOUNT.md",
+      "docs/ACCOUNT.md"
+     ],
+     "prove": []
+    },
+    {
+     "id": "pulizia-copie",
+     "nome": "Pulisce le copie vecchie",
+     "fa": "Ogni notte toglie le copie di scorta che sono già tutte dentro il lavoro.",
+     "quando": "notte",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "Le copie nascono al ritmo di circa 20 al giorno: in un mese sarebbero centinaia.",
+     "limite": "Una copia con lavoro che non è ancora nel ramo non viene mai tolta.",
+     "nata": "Hai detto sì il 30/10. Prima era una volta al mese.",
+     "tu": "",
+     "file": [
+      ".github/workflows/pulisci-scorte.yml",
+      "tools/pulisci-scorte.py"
+     ],
+     "prove": [
+      "tools/test-pulisci-scorte.py"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "richieste",
+   "nome": "Le tue richieste",
+   "frase": "Quello che chiedi non si perde: resta in lista finché non è fatto con una prova.",
+   "funzioni": [
+    {
+     "id": "registro-richieste",
+     "nome": "Segna ogni tua richiesta",
+     "fa": "Ogni tuo messaggio ha un esito scritto. Una richiesta si chiude solo con una prova.",
+     "quando": "finisce",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Il 26/12 hai scritto: «inizi una cosa, te ne dico un’altra e quella vecchia la lasci ferma».",
+     "limite": "Il registro lo tiene Claude con un comando: se salta un messaggio, riceve una nota.",
+     "nata": "Il 22/12 hai scritto: «io non lo sapevo che ti mancavano queste cose da fare».",
+     "tu": "Chiedi «cosa ti manca da fare?», o scrivi «prima la 3» per cambiare l’ordine.",
+     "file": [
+      "tools/richieste.py"
+     ],
+     "prove": [
+      "tools/test-richieste.py"
+     ]
+    },
+    {
+     "id": "lista-aperte",
+     "nome": "Mostra cosa è aperto",
+     "fa": "Con una parola hai la lista di domande, cose da fare e lavori aperti di quella chat.",
+     "quando": "scrivi",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "Il 22/12 si è visto che 8 cose stavano solo negli appunti di Claude, senza che tu le vedessi.",
+     "limite": "Funziona se la parola è da sola nel messaggio.",
+     "nata": "Nata il 22/12.",
+     "tu": "Scrivi «aperte».",
+     "file": [
+      ".claude/hooks/aperte.py"
+     ],
+     "prove": [
+      "tools/test-aperte.py"
+     ]
+    },
+    {
+     "id": "domanda-dal-codice",
+     "nome": "Ridà una domanda dal numero",
+     "fa": "Scrivi il numero di una domanda e la riavi intera, con le scelte e le immagini.",
+     "quando": "scrivi",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Fino a 3 numeri per messaggio. Il numero deve essere da solo nel messaggio.",
+     "nata": "",
+     "tu": "Scrivi «B400», col numero che ti serve.",
+     "file": [
+      ".claude/hooks/domanda_codice.py"
+     ],
+     "prove": [
+      "tools/test-domanda-codice.py"
+     ]
+    },
+    {
+     "id": "giro-del-passato",
+     "nome": "Recupera le richieste vecchie",
+     "fa": "Una volta per progetto Claude rilegge i tuoi messaggi vecchi e recupera quelli dimenticati.",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "Nella Casa del Kit 133 voci sparse sono diventate 18 richieste chiare.",
+     "limite": "Si fa una volta sola per progetto, quando il lavoro iniziato è chiuso.",
+     "nata": "L’hai chiesto il 22/12: «ti recuperi quelle che ancora non hai fatto».",
+     "tu": "",
+     "file": [
+      ".claude/skills/domande/GIRO-DEL-PASSATO.md"
+     ],
+     "prove": []
+    },
+    {
+     "id": "promesse",
+     "nome": "Ricorda promesse e rinvii",
+     "fa": "Se Claude scrive «poi lo faccio» o «domani», una nota gli chiede dove lo vedrai o perché.",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "Contato il 23/12: «domani» senza un perché 11 volte in 475 messaggi.",
+     "limite": "Non ferma: la nota arriva a Claude col messaggio dopo.",
+     "nata": "Nata il 29/10. Il 22/12 hai scritto: «quando un lavoro si può fare subito non si aspetta».",
+     "tu": "",
+     "file": [
+      ".claude/hooks/promesse.py"
+     ],
+     "prove": [
+      "tools/test-promesse.py",
+      "tools/test-lingua-check.py"
+     ],
+     "anche": [
+      ".claude/hooks/lingua-check.py"
+     ]
+    },
+    {
+     "id": "riproponi-domande",
+     "nome": "Ti ripropone le domande",
+     "fa": "In fondo al messaggio ritrovi fino a 3 domande: l’ultima, la più importante, una vecchia.",
+     "quando": "finisce",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Senza risposta a una domanda decisiva si ferma solo quel pezzo: il resto va avanti.",
+     "nata": "Il 20/12 hai chiesto «un sistema per non perderle».",
+     "tu": "Rispondi col numero della domanda e della scelta: «B249: 1».",
+     "file": [
+      "tools/riproponi.py"
+     ],
+     "prove": [
+      "tools/test-riproponi.py"
+     ]
+    },
+    {
+     "id": "aspettano-te",
+     "nome": "Tiene la lista «Aspettano te»",
+     "fa": "Domande e passi a mano stanno in un foglio solo, riletto a ogni avvio e rivisto ogni settimana.",
+     "quando": "avvio",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Le domande superate vengono tolte. Nel dubbio la domanda resta.",
+     "nata": "Il 26/11 hai chiesto di non rifarti domande che non valgono più.",
+     "tu": "Chiedi «cosa aspetta me?». Scrivi «non serve più» per toglierne una.",
+     "file": [
+      "docs/DA-FARE.md"
+     ],
+     "prove": [
+      "tools/test-avvio-check.py",
+      "tools/test-cambio-anno.py"
+     ],
+     "anche": [
+      ".claude/hooks/avvio-check.py",
+      ".claude/skills/domande/SKILL.md"
+     ]
+    },
+    {
+     "id": "foto-mai-chieste",
+     "nome": "Non dimentica foto da mostrarti",
+     "fa": "Una foto preparata per te e mai mandata ferma la fine del turno, finché non parte.",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "",
+     "limite": "",
+     "nata": "Nata il 18/11.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/foto-chieste.py"
+     ],
+     "prove": [
+      "tools/test-foto-chieste.py"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "parlare",
+   "nome": "Come ti parla",
+   "frase": "Messaggi in italiano, corti, uno solo per volta, con domande chiare e foto che si vedono.",
+   "funzioni": [
+    {
+     "id": "un-messaggio-solo",
+     "nome": "Un messaggio solo per volta",
+     "fa": "Claude controlla titolo, liste e bozza prima di scriverti: la risposta arriva una volta.",
+     "quando": "finisce",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Dal 18 al 21/12 la chat era stata fermata 119 volte a fine risposta, e tu rileggevi lo stesso messaggio due o tre volte.",
+     "limite": "Per un piccolo difetto di forma non riscrive più tutto: lo corregge dal prossimo messaggio.",
+     "nata": "Il 21/12 hai chiesto «un messaggio solo».",
+     "tu": "",
+     "file": [
+      "tools/fine-turno.py",
+      "tools/prevolo.py",
+      ".claude/hooks/nota-turno.py"
+     ],
+     "prove": [
+      "tools/test-fine-turno.py",
+      "tools/test-fondo-registro.py",
+      "tools/test-prevolo.py",
+      "tools/test-nota-turno.py"
+     ]
+    },
+    {
+     "id": "domande-chiare",
+     "nome": "Domande che si capiscono",
+     "fa": "Controlla che ogni domanda dica di cosa parla, con scelte numerate e senza sigle.",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "",
+     "limite": "Ferma davvero solo se manca la foto promessa o se restano indietro domande vecchie.",
+     "nata": "Nata il 22/10.",
+     "tu": "Rispondi con un numero: «1».",
+     "file": [
+      ".claude/hooks/domande-chiare.py",
+      ".claude/skills/domande/SKILL.md"
+     ],
+     "prove": [
+      "tools/test-domande-chiare.py"
+     ]
+    },
+    {
+     "id": "domanda-pronta",
+     "nome": "Domande col numero e la scheda",
+     "fa": "Ogni domanda ha un numero suo ed è uguale in chat, nella lista e nella pagina.",
+     "quando": "finisce",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Il 15/12 lo stesso numero era stato dato a due domande diverse: ora lo assegna un programma.",
+     "limite": "",
+     "nata": "",
+     "tu": "Rispondi «B400: 1», col numero della tua domanda.",
+     "file": [
+      "tools/domanda.py",
+      "tools/numero-scheda.py"
+     ],
+     "prove": [
+      "tools/test-domanda.py",
+      "tools/test-numero-scheda.py"
+     ]
+    },
+    {
+     "id": "solo-italiano",
+     "nome": "Scrive solo in italiano",
+     "fa": "Se il messaggio finale è in inglese, Claude deve riscriverlo prima di chiudere.",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "",
+     "limite": "Guarda solo il messaggio finale, non le frasi scritte mentre lavora.",
+     "nata": "Nata da un tuo messaggio: «perché in inglese?!?!».",
+     "tu": "",
+     "file": [
+      ".claude/hooks/lingua-check.py"
+     ],
+     "prove": [
+      "tools/test-lingua-check.py"
+     ]
+    },
+    {
+     "id": "titoli-ordinati",
+     "nome": "Titoli delle chat uguali",
+     "fa": "Icona, colore, nome, numero, cosa fa: se l’ordine è sbagliato si corregge da solo.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "",
+     "limite": "Ordine e colore li corregge da solo. Per il resto ferma il titolo e Claude lo rifà.",
+     "nata": "Il 1/11 hai chiesto «titoli definitivi». L’ordine di oggi è del 22/12.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/titolo-forma.py",
+      ".claude/hooks/titoli.py",
+      "tools/titolo.py"
+     ],
+     "prove": [
+      "tools/test-titolo-forma.py",
+      "tools/test-titoli.py",
+      "tools/test-titolo.py",
+      "tools/test-nome-main.py"
+     ]
+    },
+    {
+     "id": "giallo-tocca-a-te",
+     "nome": "Giallo quando tocca a te",
+     "fa": "Il colore del titolo dice se Claude lavora o ti aspetta. ❓3 vuol dire 3 cose per te.",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 23/12 si è scoperto che il titolo era rimasto verde con una domanda aperta 11 volte in 5 giorni. Corretto.",
+     "limite": "Ferma solo se la domanda non è nella tua lista. Per il solo colore lascia una nota.",
+     "nata": "",
+     "tu": "Guarda i titoli: verde lavora, giallo aspetta te, rosso chiusa.",
+     "file": [
+      ".claude/hooks/titolo-giallo.py"
+     ],
+     "prove": [
+      "tools/test-titolo-giallo.py"
+     ]
+    },
+    {
+     "id": "le-tue-preferenze",
+     "nome": "Conosce come vuoi il lavoro",
+     "fa": "Le tue preferenze (tono, lunghezza, sincerità) sono scritte e valgono in ogni progetto.",
+     "quando": "avvio",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "La versione di adesso è la 51, del 22/12.",
+     "limite": "La copia nelle impostazioni del tuo account la incolli tu quando cambia.",
+     "nata": "",
+     "tu": "Di’ «d’ora in poi…» e Claude ti propone come scriverlo.",
+     "file": [
+      "docs/PREFERENZE-CLAUDE.md",
+      "docs/kit-progetto/PREFERENZE-CHAT.txt"
+     ],
+     "prove": [
+      "tools/test-kit-check.py"
+     ]
+    },
+    {
+     "id": "foto-leggibili",
+     "nome": "Foto nitide e non lunghe",
+     "fa": "Ferma le foto sfocate o lunghe da scorrere: arrivano nitide e già tagliate.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 04/11 ti arrivavano foto lunghe da scorrere e a bassa risoluzione.",
+     "limite": "",
+     "nata": "Nata il 04/11.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/foto-check.py",
+      "tools/taglia-foto.py",
+      ".claude/skills/foto/SKILL.md"
+     ],
+     "prove": [
+      "tools/test-foto-check.py"
+     ]
+    },
+    {
+     "id": "prima-e-dopo",
+     "nome": "Prima e dopo insieme",
+     "fa": "Mette le due foto insieme, ingrandisce la parte cambiata e la cerchia di rosso.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Il 09/11 due foto ti sembravano uguali: era cambiato solo un tasto in fondo, il 6 % circa dello schermo.",
+     "limite": "",
+     "nata": "Nata il 09/11.",
+     "tu": "Chiedi «fammi vedere prima e dopo».",
+     "file": [
+      "tools/confronta-foto.py"
+     ],
+     "prove": [
+      "tools/test-confronta-foto.py"
+     ]
+    },
+    {
+     "id": "passi-a-mano",
+     "nome": "Passi a mano controllati",
+     "fa": "Quando devi toccare un sito tu, i passi vengono da una guida vista di recente, col link.",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "Il 20/12 una tua foto ha corretto i passi: il menu di GitHub era diverso da quello scritto.",
+     "limite": "I siti cambiano: se un tasto non c’è, la guida va rifatta.",
+     "nata": "",
+     "tu": "Manda la foto e scrivi «il tasto non c’è».",
+     "file": [
+      "docs/GUIDE-GIUSTE.md"
+     ],
+     "prove": [],
+     "anche": [
+      ".claude/skills/domande/SKILL.md"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "qualita",
+   "nome": "Lavoro fatto bene",
+   "frase": "Niente «fatto» senza una prova, niente doppioni, niente errori già visti.",
+   "funzioni": [
+    {
+     "id": "niente-fatto-senza-prova",
+     "nome": "Niente «fatto» senza prova",
+     "fa": "Se il codice è cambiato dopo l’ultima prova riuscita, Claude non può chiudere con «fatto».",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 25/12, nella Casa del Kit, è rimasto muto: era sparita dall’elenco la cartella da guardare. Corretto.",
+     "limite": "Ferma una volta sola. Guarda i file di codice, non i testi.",
+     "nata": "Nata il 21/10.",
+     "tu": "Chiedi «come l’hai provato?».",
+     "file": [
+      ".claude/hooks/cancello-fatto.py"
+     ],
+     "prove": [
+      "tools/test-cancello-fatto.py"
+     ]
+    },
+    {
+     "id": "errori-di-scrittura",
+     "nome": "Trova gli errori di scrittura",
+     "fa": "Appena un file di codice cambia, controlla se è scritto giusto e mostra subito l’errore.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "",
+     "limite": "Trova gli errori di scrittura, non quelli di ragionamento.",
+     "nata": "",
+     "tu": "",
+     "file": [
+      ".claude/hooks/controlla-js.py"
+     ],
+     "prove": [
+      "tools/test-controlla-js.py"
+     ]
+    },
+    {
+     "id": "lezioni-prima-delle-prove",
+     "nome": "Prove senza gli errori di prima",
+     "fa": "Fa leggere le lezioni prima delle prove, e ferma i cambi che le romperebbero a metà.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "",
+     "limite": "Per le lezioni ferma una volta per chat. I cambi li ferma finché le prove girano.",
+     "nata": "",
+     "tu": "",
+     "file": [
+      ".claude/hooks/regole-prove.py",
+      "moduli/app-con-prove.md"
+     ],
+     "prove": [
+      "tools/test-regole-prove.py"
+     ]
+    },
+    {
+     "id": "diario-errori",
+     "nome": "Impara dagli errori",
+     "fa": "Ogni errore diventa una riga con causa e rimedio, che Claude legge a ogni avvio.",
+     "quando": "avvio",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Al 28/12 gli errori segnati sono arrivati al numero 118.",
+     "limite": "Ricordare non basta: per gli errori che tornano si costruisce un controllo.",
+     "nata": "",
+     "tu": "Di’ «questo errore l’hai già fatto».",
+     "file": [
+      "docs/ERRORI.md"
+     ],
+     "prove": [
+      "tools/test-tetti.py"
+     ]
+    },
+    {
+     "id": "cerca-il-guasto",
+     "nome": "Cerca la causa del guasto",
+     "fa": "Prima una prova che fa vedere il guasto, poi le ipotesi una alla volta, poi la correzione.",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "",
+     "nata": "",
+     "tu": "Scrivi «non funziona» e cosa vedi.",
+     "file": [
+      ".claude/skills/debug/SKILL.md"
+     ],
+     "prove": [
+      "tools/test-skill-intestazioni.py"
+     ]
+    },
+    {
+     "id": "occhio-critico",
+     "nome": "Pensa a cosa manca",
+     "fa": "Per ogni funzione nuova guarda i casi strani: annulla, senza rete, due persone insieme.",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Dopo il salvataggio un avviso gli ricorda di riguardare il codice a mente fresca.",
+     "nata": "",
+     "tu": "Chiedi «cosa manca?».",
+     "file": [
+      ".claude/skills/nuova-funzione/SKILL.md"
+     ],
+     "prove": [
+      "tools/test-skill-intestazioni.py",
+      "tools/test-cancello-fatto.py"
+     ],
+     "anche": [
+      ".claude/hooks/cancello-fatto.py"
+     ]
+    },
+    {
+     "id": "allineamenti",
+     "nome": "Misura gli allineamenti",
+     "fa": "Misura se tasti e scritte sono dritti e uguali, e cerchia di rosso quelli storti.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Vede le misure, non il gusto: se è bello lo decidi tu.",
+     "nata": "Nata il 20/11.",
+     "tu": "Manda una foto e scrivi «è storto».",
+     "file": [
+      "tools/allineamenti.mjs"
+     ],
+     "prove": [
+      "tools/test-allineamenti.py"
+     ]
+    },
+    {
+     "id": "niente-doppioni",
+     "nome": "Niente file doppioni",
+     "fa": "Prima di un documento nuovo, Claude deve controllare se ce n’è già uno che fa quel lavoro.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 29/10 un registro nuovo delle promesse rifaceva una lista che c’era già.",
+     "limite": "Ferma una volta per file.",
+     "nata": "Il 29/10 hai chiesto: «è diverso o mezzo doppione?».",
+     "tu": "",
+     "file": [
+      ".claude/hooks/file-nuovi.py"
+     ],
+     "prove": [
+      "tools/test-file-nuovi.py",
+      "tools/test-quotepath.py"
+     ]
+    },
+    {
+     "id": "niente-file-vecchi",
+     "nome": "Non lavora su file vecchi",
+     "fa": "Ferma Claude se sta per cambiare un file che su GitHub è già più nuovo.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 09/11 hai scritto: «stai lavorando su un file vecchio… l’hai fatto molte volte».",
+     "limite": "Ferma una volta per caso. Su una copia fatta con git avvisa soltanto.",
+     "nata": "Nata il 09/11.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/file-vecchi.py"
+     ],
+     "prove": [
+      "tools/test-file-vecchi.py"
+     ]
+    },
+    {
+     "id": "file-snelli",
+     "nome": "Tiene i file leggeri",
+     "fa": "Avvisa quando un file di lavoro, letto spesso, diventa troppo grande.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "",
+     "limite": "Avvisa soltanto: a tagliare ci pensa Claude.",
+     "nata": "Il 21/10 hai chiesto file ottimizzati, non «pieni di spazzatura».",
+     "tu": "",
+     "file": [
+      ".claude/hooks/file-snelli.py"
+     ],
+     "prove": [
+      "tools/test-file-snelli.py"
+     ]
+    },
+    {
+     "id": "ore-vere",
+     "nome": "Scrive solo ore vere",
+     "fa": "Avvisa se in un documento c’è un’ora che non è ancora arrivata.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "Un documento diceva 23:30, ma erano le 23:13: l’ora era messa a stima.",
+     "limite": "",
+     "nata": "",
+     "tu": "",
+     "file": [
+      ".claude/hooks/ora-futura.py"
+     ],
+     "prove": [
+      "tools/test-ora-futura.py"
+     ]
+    },
+    {
+     "id": "informazioni-di-oggi",
+     "nome": "Cerca le informazioni di oggi",
+     "fa": "Prezzi, versioni e guide vengono cercati al momento, con la fonte e la data.",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "Il 21/12 la colpa di un guasto era stata data a Google senza una prova.",
+     "limite": "",
+     "nata": "",
+     "tu": "Chiedi «qual è la fonte?».",
+     "file": [
+      ".claude/skills/ricerca-aggiornata/SKILL.md",
+      ".mcp.json"
+     ],
+     "prove": [
+      "tools/test-skill-intestazioni.py"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pubblicare",
+   "nome": "Pubblicare",
+   "frase": "Dal codice pronto all’app vera: prove, numero di versione, minuti, novità.",
+   "funzioni": [
+    {
+     "id": "bozza-e-un-giro",
+     "nome": "Un solo giro di prove",
+     "fa": "Il lavoro sta in bozza finché è pronto: le prove complete partono una volta, non a ogni pezzo.",
+     "quando": "pubblica",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "",
+     "nata": "",
+     "tu": "",
+     "file": [
+      ".claude/skills/pr/SKILL.md"
+     ],
+     "prove": [
+      "tools/test-skill-intestazioni.py"
+     ]
+    },
+    {
+     "id": "unisce-col-verde",
+     "nome": "Unisce solo col verde",
+     "fa": "Il lavoro entra nell’app vera solo se tutte le prove sono verdi sull’ultima versione.",
+     "quando": "pubblica",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "È una regola che Claude segue, non un blocco automatico.",
+     "nata": "",
+     "tu": "",
+     "file": [
+      ".claude/skills/unione-pr/SKILL.md"
+     ],
+     "prove": [
+      "tools/test-skill-intestazioni.py"
+     ]
+    },
+    {
+     "id": "pubblicazione-che-parte",
+     "nome": "Evita pubblicazioni bloccate",
+     "fa": "Ferma l’unione se il suo testo farebbe saltare prove o pubblicazione.",
+     "quando": "pubblica",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "La versione 136 di un’app è rimasta ferma 50 minuti per due parole di troppo in un salvataggio.",
+     "limite": "",
+     "nata": "Dal 02/11.",
+     "tu": "",
+     "file": [],
+     "prove": [
+      "tools/test-guardia.py"
+     ],
+     "anche": [
+      ".claude/hooks/guardia.py"
+     ]
+    },
+    {
+     "id": "numero-versione",
+     "nome": "Dà il numero giusto",
+     "fa": "Ogni versione ha tre numeri (0.4.1): dicono se è una correzione, una novità o un passo grande.",
+     "quando": "pubblica",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "",
+     "nata": "Dal 21/12.",
+     "tu": "Guarda il numero nell’app: ti dice se hai l’ultima.",
+     "file": [
+      ".claude/skills/versioni/SKILL.md"
+     ],
+     "prove": [
+      "tools/test-skill-intestazioni.py"
+     ]
+    },
+    {
+     "id": "dove-girano-le-prove",
+     "nome": "Sceglie dove fare le prove",
+     "fa": "Prima il tuo PC, poi Blacksmith (computer in affitto), poi GitHub: conta i minuti rimasti.",
+     "quando": "pubblica",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Se il PC di casa è spento o occupato, passa al posto dopo.",
+     "nata": "L’11/11 hai scritto: «prima mio pc poi black poi github».",
+     "tu": "Lascia acceso il PC quando c’è da pubblicare.",
+     "file": [
+      "tools/scegli-giro.py"
+     ],
+     "prove": [
+      "tools/test-scegli-giro.py"
+     ]
+    },
+    {
+     "id": "conta-minuti",
+     "nome": "Conta i minuti di GitHub",
+     "fa": "Sa quanti minuti di prove hai usato questo mese e quanti ne restano.",
+     "quando": "pubblica",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Il 20/10 il suo conto diceva 1822 minuti, quello vero di GitHub 1825.",
+     "limite": "È un conto fatto da fuori: può sbagliare di poco.",
+     "nata": "",
+     "tu": "Chiedi «quanti minuti restano?».",
+     "file": [
+      ".claude/conta-minuti.py",
+      ".claude/skills/minuti-github/SKILL.md"
+     ],
+     "prove": [
+      "tools/test-skill-intestazioni.py"
+     ]
+    },
+    {
+     "id": "giri-fermi",
+     "nome": "Si accorge se le prove dormono",
+     "fa": "Se le prove chieste a GitHub non partono, Claude non può chiudere: deve rilanciarle.",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "L’11/11, per un guasto di GitHub, le prove sono rimaste in coda 45 minuti mentre Claude aspettava.",
+     "limite": "Guarda solo i giri chiesti nell’ultima ora da quella chat.",
+     "nata": "Nata l’11/11.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/giri-fermi.py",
+      "tools/giri-fermi.py"
+     ],
+     "prove": [
+      "tools/test-giri-fermi.py"
+     ]
+    },
+    {
+     "id": "racconta-le-novita",
+     "nome": "Ti racconta le novità",
+     "fa": "Dopo una pubblicazione ricorda a Claude di scriverti cosa è cambiato e dove vederlo.",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "",
+     "limite": "Se manca, la nota arriva col messaggio dopo.",
+     "nata": "Nata il 31/10.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/nastro-check.py"
+     ],
+     "prove": [
+      "tools/test-nastro-check.py"
+     ]
+    },
+    {
+     "id": "decidi-tu-quando",
+     "nome": "In stagione decidi tu quando",
+     "fa": "Una versione pronta e verde aspetta il tuo sì. Le urgenze (app rotta) partono subito.",
+     "quando": "pubblica",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Vale solo nelle app che hanno scritto i mesi di stagione. È una regola che Claude segue, non un blocco.",
+     "nata": "Dal 24/12.",
+     "tu": "Rispondi alla domanda col numero, quando vuoi pubblicare.",
+     "file": [],
+     "prove": [
+      "tools/test-skill-intestazioni.py"
+     ],
+     "anche": [
+      ".claude/skills/pr/SKILL.md"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "risparmio",
+   "nome": "Risparmio",
+   "frase": "Spende meno: meno testo inutile, il motore giusto per ogni lavoro, sprechi visti subito.",
+   "funzioni": [
+    {
+     "id": "vede-gli-sprechi",
+     "nome": "Ti dice se sta sprecando",
+     "fa": "Se un turno consuma troppo o ripete lo stesso comando, lo segnala in una riga.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "",
+     "limite": "Avvisa, non ferma. Finché va tutto bene non costa niente.",
+     "nata": "Il 03/11 hai chiesto una regola che controlli lo spreco senza sprecare lei stessa.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/spreco-token.py"
+     ],
+     "prove": [
+      "tools/test-spreco-token.py"
+     ]
+    },
+    {
+     "id": "risposte-accorciate",
+     "nome": "Accorcia le risposte inutili",
+     "fa": "La conferma di un cambio di titolo diventa cortissima, prima di riempire la chat.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "Il 09/12 18 cambi di titolo occupavano da soli il 9 % di tutto il testo arrivato dagli strumenti.",
+     "limite": "Oggi vale solo per i cambi di titolo.",
+     "nata": "Nata il 09/12.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/uscite-corte.py"
+     ],
+     "prove": [
+      "tools/test-uscite-corte.py"
+     ]
+    },
+    {
+     "id": "aiutanti-giusti",
+     "nome": "Aiutanti col motore giusto",
+     "fa": "Ferma un aiutante (Claude secondario) se il suo motore non è stato scelto apposta.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 13/12 28 aiutanti su 28 sono partiti col motore più caro, solo perché nessuno l’aveva scritto.",
+     "limite": "Vale per gli aiutanti singoli e per quelli dei copioni (tanti insieme).",
+     "nata": "Nata il 14/12. Dal 25/12 i due aiutanti del kit usano Opus.",
+     "tu": "Gli aiutanti partono se li chiedi: «metti un agente».",
+     "file": [
+      ".claude/hooks/aiutanti.py",
+      ".claude/hooks/workflow-motore.py",
+      ".claude/agents/analista.md",
+      ".claude/agents/cercatore.md"
+     ],
+     "prove": [
+      "tools/test-aiutanti.py",
+      "tools/test-workflow-motore.py"
+     ]
+    },
+    {
+     "id": "squadre-solo-se-vuoi",
+     "nome": "Squadre solo se lo scrivi tu",
+     "fa": "Ferma i copioni (tanti aiutanti insieme) se non li hai chiesti con le tue parole.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "",
+     "limite": "",
+     "nata": "Nata l’11/11.",
+     "tu": "Scrivi «ultracode» per accenderli, «niente ultracode» per spegnerli.",
+     "file": [
+      ".claude/hooks/workflow-mario.py"
+     ],
+     "prove": [
+      "tools/test-workflow-mario.py"
+     ]
+    },
+    {
+     "id": "fable-pensa-opus-fa",
+     "nome": "Fable pensa, Opus esegue",
+     "fa": "Fable fa solo i pezzi difficili, chiude il piano e ti dice «ora metti Opus».",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Il motore lo cambi tu. Un piano chiuso da Fable ha un sigillo che Opus non può mettere.",
+     "nata": "",
+     "tu": "Metti Opus e scrivi «via». Oppure «vai con Fable» se deve eseguire lui.",
+     "file": [
+      ".claude/skills/fable-opus/SKILL.md",
+      ".claude/hooks/piano.py",
+      ".claude/hooks/fermo-fable.py"
+     ],
+     "prove": [
+      "tools/test-piano.py",
+      "tools/test-fermo-fable.py",
+      "tools/test-skill-intestazioni.py"
+     ]
+    },
+    {
+     "id": "conto-del-consumo",
+     "nome": "Calcola quanto è costato",
+     "fa": "Rilegge le chat passate e dice quanto si sarebbe speso con una regola diversa.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "È una simulazione: dà una stima, non la bolletta vera.",
+     "nata": "",
+     "tu": "",
+     "file": [
+      "tools/gemello-token.py"
+     ],
+     "prove": [
+      "tools/test-gemello-token.py"
+     ]
+    },
+    {
+     "id": "turni-troppo-lunghi",
+     "nome": "Avvisa se il turno è lungo",
+     "fa": "Dopo 60 minuti di lavoro senza risposta, ricorda a Claude di chiudere e scriverti.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "",
+     "limite": "Avvisa soltanto, poi di nuovo ogni 10 minuti.",
+     "nata": "Prima erano 20 minuti: lasciava lavori a metà. Cambiato il 22/12.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/turno-breve.py"
+     ],
+     "prove": [
+      "tools/test-turno-breve.py"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "insieme",
+   "nome": "Più chat insieme",
+   "frase": "Più chat sullo stesso progetto senza pestarsi i piedi, anche mentre non ci sei.",
+   "funzioni": [
+    {
+     "id": "chi-fa-cosa",
+     "nome": "Sa chi fa cosa",
+     "fa": "Ogni chat scrive su un foglio comune cosa sta facendo, e lo legge prima di partire.",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Funziona se ogni chat scrive la sua riga.",
+     "nata": "",
+     "tu": "Chiedi «chi sta facendo cosa?».",
+     "file": [
+      "docs/CHI-FA-COSA.md",
+      ".claude/skills/chat-parallela/SKILL.md"
+     ],
+     "prove": [
+      "tools/test-skill-intestazioni.py"
+     ]
+    },
+    {
+     "id": "va-avanti-da-solo",
+     "nome": "Va avanti da solo",
+     "fa": "Finito un pezzo riparte dal lavoro dopo, senza aspettare il tuo «vai avanti».",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 27/12 si era fermato con 9 lavori ancora in coda. Corretto.",
+     "limite": "Al massimo 12 ore dal tuo ultimo messaggio, se non dici un’ora.",
+     "nata": "Nata il 14/12. Dal 22/12 parte anche senza ordine, se c’è lavoro in lista.",
+     "tu": "Scrivi «continua da solo fino alle 14», oppure «ferma».",
+     "file": [
+      ".claude/hooks/da-solo.py"
+     ],
+     "prove": [
+      "tools/test-da-solo.py"
+     ]
+    },
+    {
+     "id": "chat-nuova-giusta",
+     "nome": "Chat nuove nate giuste",
+     "fa": "Ferma una chat nuova aperta da Claude senza il progetto, il ramo o il motore giusto.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "",
+     "limite": "Vale per le chat che apre Claude, non per quelle che apri tu.",
+     "nata": "Nata il 04/11: una chat senza progetto nasceva vuota.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/controlla-nuova-sessione.py"
+     ],
+     "prove": [
+      "tools/test-controlla-nuova-sessione.py"
+     ]
+    },
+    {
+     "id": "messaggi-letti",
+     "nome": "Legge i messaggi in arrivo",
+     "fa": "Prima di risponderti Claude deve leggere quello che gli hanno scritto le altre chat.",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 10/11 ti ha rifatto una domanda a cui avevi già risposto: la risposta era in un messaggio non letto.",
+     "limite": "Le sveglie che si mette da solo non contano.",
+     "nata": "Nata il 10/11.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/notifiche-lette.py"
+     ],
+     "prove": [
+      "tools/test-notifiche-lette.py"
+     ]
+    },
+    {
+     "id": "chat-si-parlano",
+     "nome": "Le chat si parlano da sole",
+     "fa": "Claude scrive all’altra chat e le manda i file: tu non devi copiare e incollare.",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "Copiando un file a mano, un aiutante aveva sbagliato 2 pezzi su 18. Ora un programma controlla che arrivi identico.",
+     "limite": "",
+     "nata": "Dal 01/12.",
+     "tu": "Scrivi «dillo all’altra chat».",
+     "file": [
+      "tools/pacco.py"
+     ],
+     "prove": [
+      "tools/test-pacco.py"
+     ],
+     "anche": [
+      ".claude/skills/chat-parallela/SKILL.md"
+     ]
+    },
+    {
+     "id": "numeri-doppi",
+     "nome": "Niente numeri doppi",
+     "fa": "Ferma l’invio se due chat hanno dato lo stesso numero a due cose diverse.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "L’08/11 è successo 3 volte in un giorno: due chat avevano preso lo stesso numero.",
+     "limite": "",
+     "nata": "",
+     "tu": "",
+     "file": [
+      ".claude/hooks/numeri-doppi.py"
+     ],
+     "prove": [
+      "tools/test-numeri-doppi.py",
+      "tools/test-push-nei-cicli.py"
+     ]
+    },
+    {
+     "id": "unioni-senza-guasti",
+     "nome": "Unisce le impostazioni bene",
+     "fa": "Se due chat cambiano le impostazioni insieme, le unisce voce per voce senza romperle.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Il 10/11 un’unione andata male aveva rotto le impostazioni: i divieti sono rimasti spenti finché non è stata sistemata.",
+     "limite": "Vale per i file delle impostazioni, non per il codice.",
+     "nata": "Nata il 10/11.",
+     "tu": "",
+     "file": [
+      "tools/unisci-json.py",
+      ".gitattributes"
+     ],
+     "prove": [
+      "tools/test-unisci-json.py"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aggiornarsi",
+   "nome": "Si aggiorna e si cura",
+   "frase": "Il kit arriva nuovo da solo, si controlla e impara le regole che gli dai.",
+   "funzioni": [
+    {
+     "id": "kit-nuovo-da-solo",
+     "nome": "Si aggiorna da solo",
+     "fa": "Ogni 2 ore al massimo cerca un kit nuovo, lo installa, lo prova e se va male torna indietro.",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "Il 23/12 in RVC un kit si è annullato da solo: una prova era rossa. Era sbagliata la prova, ed è stata corretta.",
+     "limite": "Se un file è stato cambiato anche nel progetto, ti fa una domanda.",
+     "nata": "",
+     "tu": "Per bloccarlo in un progetto chiedi «ferma il kit qui».",
+     "file": [
+      ".claude/hooks/kit-aggiorna.py",
+      "tools/installa-kit.py",
+      "tools/scarica-kit.py",
+      "docs/kit-progetto/LEGGIMI-AGGIORNA.md"
+     ],
+     "prove": [
+      "tools/test-kit-aggiorna.py",
+      "tools/test-installa-kit.py",
+      "tools/test-scarica-kit.py"
+     ]
+    },
+    {
+     "id": "kit-in-un-posto-solo",
+     "nome": "Kit in un posto solo",
+     "fa": "Il progetto non tiene più una copia del kit: tutte le chat leggono la stessa.",
+     "quando": "avvio",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "Il 27/12 è passato il primo progetto: tolte 150 copie vecchie.",
+     "limite": "Il passaggio si fa progetto per progetto. Se la copia nuova si guasta torna quella di prima.",
+     "nata": "Il 25/12 hai chiesto «un contenitore dove tutti leggono».",
+     "tu": "",
+     "file": [
+      ".claude/kit/guscio.py",
+      "tools/passa-al-kit-unico.py"
+     ],
+     "prove": []
+    },
+    {
+     "id": "accendi-in-un-progetto",
+     "nome": "Accende il kit in un’app nuova",
+     "fa": "Un primo messaggio pronto da incollare: la chat installa tutto e ti dice cosa manca.",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "",
+     "nata": "",
+     "tu": "Incolla il primo messaggio nella chat nuova.",
+     "file": [
+      "docs/kit-progetto/PRIMO-MESSAGGIO.md"
+     ],
+     "prove": [
+      "tools/test-primo-messaggio.py"
+     ]
+    },
+    {
+     "id": "versione-e-salute",
+     "nome": "Dice versione e salute",
+     "fa": "All’avvio controlla che kit c’è, se manca un pezzo e se la macchina ha i divieti di base.",
+     "quando": "avvio",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "",
+     "limite": "Avvisa Claude: tu lo vedi solo se c’è qualcosa da sapere.",
+     "nata": "Nata il 23/10.",
+     "tu": "Chiedi «che kit hai?».",
+     "file": [
+      ".claude/hooks/kit-check.py",
+      "docs/kit-progetto/VERSIONE"
+     ],
+     "prove": [
+      "tools/test-kit-check.py"
+     ]
+    },
+    {
+     "id": "controlli-rotti",
+     "nome": "Scopre i controlli rotti",
+     "fa": "Un controllo che smette di funzionare viene segnalato, invece di stare zitto.",
+     "quando": "avvio",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "Il 22/12 si è visto che 40 controlli su 40, se si rompevano, non lo dicevano a nessuno.",
+     "limite": "",
+     "nata": "Nata il 22/12.",
+     "tu": "",
+     "file": [
+      "tools/controlli-rotti.py"
+     ],
+     "prove": [
+      "tools/test-controlli-rotti.py",
+      "tools/test-hook-mancante.py",
+      "tools/test-hook-vivi.py"
+     ],
+     "anche": [
+      ".claude/hooks/avvio-check.py"
+     ]
+    },
+    {
+     "id": "tutte-le-prove",
+     "nome": "Prova sé stesso",
+     "fa": "Quasi ogni pezzo del kit ha la sua prova. Un comando le lancia tutte e dice quali falliscono.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Il 24/12, prima del Kit 128, erano verdi 118 prove su 118.",
+     "limite": "",
+     "nata": "",
+     "tu": "",
+     "file": [
+      "tools/tutte-le-prove.py"
+     ],
+     "prove": [
+      "tools/test-tutte-le-prove.py"
+     ]
+    },
+    {
+     "id": "regole-in-un-foglio",
+     "nome": "Regole in un foglio solo",
+     "fa": "Le regole che valgono in tutti i tuoi progetti stanno in un foglio, letto a ogni avvio.",
+     "quando": "avvio",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Una regola scritta Claude può dimenticarla: le più importanti hanno anche un controllo.",
+     "nata": "",
+     "tu": "Chiedi «che regole hai su…?».",
+     "file": [
+      "docs/kit-progetto/REGOLE.md"
+     ],
+     "prove": [
+      "tools/test-rimandi-regole.py",
+      "tools/test-tetti.py"
+     ]
+    },
+    {
+     "id": "regola-nuova",
+     "nome": "Aggiunge regole senza conflitti",
+     "fa": "Prima di scrivere una regola nuova cerca se ce n’è già una simile o contraria, e te lo dice.",
+     "quando": "serve",
+     "modo": "manuale",
+     "forza": "aiuta",
+     "esempio": "Il 24/12 una rilettura ha tolto 25 informazioni vecchie e 8 regole in conflitto.",
+     "limite": "",
+     "nata": "",
+     "tu": "Di’ «nuova regola: …».",
+     "file": [
+      ".claude/skills/nuova-regola/SKILL.md",
+      "tools/cerca-regola.py"
+     ],
+     "prove": [
+      "tools/test-cerca-regola.py",
+      "tools/test-nuova-regola.py"
+     ]
+    },
+    {
+     "id": "file-inutili",
+     "nome": "Trova i file che non servono",
+     "fa": "Elenca i file doppi o che nessuno usa più, e propone cosa togliere.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "Non cancella niente: decidi tu.",
+     "nata": "Nata il 23/10.",
+     "tu": "Chiedi «che file possiamo togliere?».",
+     "file": [
+      "tools/pulizia-kit.py"
+     ],
+     "prove": [
+      "tools/test-nuova-regola.py"
+     ]
+    },
+    {
+     "id": "pagella",
+     "nome": "Pagella ogni settimana",
+     "fa": "Una volta a settimana ricorda a Claude di misurare fermate, riscritture e consumi.",
+     "quando": "avvio",
+     "modo": "sola",
+     "forza": "avvisa",
+     "esempio": "La pagella del 22/12 ha mostrato 4 fermate inutili su 12 per i file nuovi: quel controllo è stato corretto.",
+     "limite": "Conta i numeri; la decisione resta a te.",
+     "nata": "",
+     "tu": "Chiedi «fammi la pagella».",
+     "file": [
+      "tools/registro.py"
+     ],
+     "prove": [
+      "tools/test-pagella.py",
+      "tools/test-registro.py"
+     ],
+     "anche": [
+      ".claude/hooks/avvio-check.py"
+     ]
+    },
+    {
+     "id": "novita-di-claude",
+     "nome": "Segue le novità di Claude",
+     "fa": "Ogni lunedì la Casa del Kit legge le novità ufficiali di Claude e dà un voto a ognuna.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "L’ultimo giro è del 27/12.",
+     "limite": "Le altre chat leggono quella lista e cercano solo ciò che è uscito dopo.",
+     "nata": "L’hai chiesta il 27/12.",
+     "tu": "Chiedi «novità di Claude?».",
+     "file": [
+      "tools/novita-claude.py"
+     ],
+     "prove": [
+      "tools/test-novita-claude.py"
+     ]
+    },
+    {
+     "id": "serve-il-tuo-si",
+     "nome": "Cambia solo col tuo sì",
+     "fa": "Un giudice guarda ogni cambio del kit: senza il tuo sì l’invio si ferma.",
+     "quando": "lavora",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 23/12 un kit è rimasto fermo perché l’ora del tuo sì, scritta a mano, era sbagliata di 3 minuti.",
+     "limite": "Lavora solo nella Casa del Kit. Passano da soli pochissimi cambi, elencati in una lista chiusa.",
+     "nata": "",
+     "tu": "Rispondi sì o no alla domanda.",
+     "file": [
+      ".claude/hooks/kit-push.py",
+      "tools/classe-cambio.py"
+     ],
+     "prove": [
+      "tools/test-kit-push.py",
+      "tools/test-classe-cambio.py",
+      "tools/test-file-del-si.py",
+      "tools/test-ora-del-si.py"
+     ],
+     "casa": true
+    },
+    {
+     "id": "robot-che-pubblica",
+     "nome": "Un robot pubblica il kit",
+     "fa": "Dopo il tuo sì copia fuori solo i file del kit, dà il numero e lo rende scaricabile.",
+     "quando": "pubblica",
+     "modo": "sola",
+     "forza": "ferma",
+     "esempio": "Il 26/12 il robot ha fermato il Kit 136 perché una prova era rossa. Ora dice subito il motivo.",
+     "limite": "Si ferma se trova una parola della lista privata, per esempio un nome.",
+     "nata": "",
+     "tu": "",
+     "file": [
+      "tools/pubblica-kit.py",
+      "tools/copia-pubblico.py",
+      "tools/manifesto-kit.py",
+      ".github/workflows/pubblica-kit.yml",
+      ".github/workflows/manda-kit.yml"
+     ],
+     "prove": [
+      "tools/test-pubblica-kit.py",
+      "tools/test-copia-pubblico.py",
+      "tools/test-manifesto-kit.py",
+      "tools/test-robot-kit.py"
+     ],
+     "casa": true
+    },
+    {
+     "id": "esce-solo-se-serve",
+     "nome": "Kit nuovo solo se serve",
+     "fa": "I ritocchi piccoli aspettano: una versione esce quando porta una cosa utile per te.",
+     "quando": "pubblica",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Prima erano uscite 38 versioni in 2 giorni: 3 su 4 ritoccavano un file appena cambiato.",
+     "limite": "",
+     "nata": "Il 23/12 hai chiesto: «non a orario, metti un aggiornamento a funzione utile».",
+     "tu": "",
+     "file": [
+      "tools/uscita-kit.py"
+     ],
+     "prove": [
+      "tools/test-uscita-kit.py"
+     ],
+     "casa": true
+    },
+    {
+     "id": "giro-di-notte",
+     "nome": "Prova tutto il kit in copia",
+     "fa": "Rifà scene vere (avvio, titoli, foto, promesse) in una copia e conta i pezzi mai provati.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "Il giro intero del 26/12: 478 pezzi provati su 478, tutti verdi.",
+     "limite": "Le regole scritte solo a parole non si possono provare: le conta a parte.",
+     "nata": "Il 23/12 hai chiesto: «deve coprire proprio tutto il kit».",
+     "tu": "",
+     "file": [
+      "tools/giro-notte.py"
+     ],
+     "prove": [
+      "tools/test-giro-notte.py",
+      "tools/test-giro-momenti.py"
+     ],
+     "casa": true
+    },
+    {
+     "id": "pagina-il-kit",
+     "nome": "Questa pagina",
+     "fa": "Mette in una pagina da telefono funzioni, versioni, regole e problemi del kit.",
+     "quando": "serve",
+     "modo": "strumento",
+     "forza": "aiuta",
+     "esempio": "",
+     "limite": "I numeri li conta un programma; le frasi le scrive Claude.",
+     "nata": "L’hai chiesta tu per capire il kit senza leggere il codice.",
+     "tu": "Scrivi a Claude cosa non si capisce.",
+     "file": [
+      "tools/pagina-kit.py"
+     ],
+     "prove": [
+      "tools/test-pagina-kit.py"
+     ],
+     "casa": true
+    }
+   ]
+  }
+ ],
+ "parole": [
+  {
+   "scrivi": "aperte",
+   "succede": "Lista di domande, cose da fare e lavori aperti. Va bene anche «cosa c’è di aperto?».",
+   "dove": ".claude/hooks/aperte.py:21"
+  },
+  {
+   "scrivi": "B400",
+   "succede": "Ti ridà quella domanda intera, con scelte e immagini. Fino a 3 numeri insieme.",
+   "dove": ".claude/hooks/domanda_codice.py:15"
+  },
+  {
+   "scrivi": "400",
+   "succede": "Come «B400», se una domanda con quel numero esiste.",
+   "dove": ".claude/hooks/domanda_codice.py:16"
+  },
+  {
+   "scrivi": "B249: 1",
+   "succede": "Risponde alla domanda B249 con la scelta 1.",
+   "dove": ".claude/skills/domande/SKILL.md:75"
+  },
+  {
+   "scrivi": "non serve più",
+   "succede": "Claude toglie quella domanda dalla lista.",
+   "dove": ".claude/skills/domande/SKILL.md:86"
+  },
+  {
+   "scrivi": "prima la 3",
+   "succede": "La richiesta numero 3 passa in cima ai lavori.",
+   "dove": ".claude/skills/domande/SKILL.md:99"
+  },
+  {
+   "scrivi": "continua",
+   "succede": "Claude va avanti da solo, un pezzo dopo l’altro, per 12 ore al massimo.",
+   "dove": ".claude/hooks/da-solo.py:68"
+  },
+  {
+   "scrivi": "vai avanti",
+   "succede": "Come «continua».",
+   "dove": ".claude/hooks/da-solo.py:67"
+  },
+  {
+   "scrivi": "continua da solo",
+   "succede": "Come «continua». Vale anche «lavora da solo».",
+   "dove": ".claude/hooks/da-solo.py:69"
+  },
+  {
+   "scrivi": "fai un altro po’",
+   "succede": "Come «continua».",
+   "dove": ".claude/hooks/da-solo.py:70"
+  },
+  {
+   "scrivi": "non fermarti",
+   "succede": "Come «continua».",
+   "dove": ".claude/hooks/da-solo.py:71"
+  },
+  {
+   "scrivi": "vai tu",
+   "succede": "Come «continua».",
+   "dove": ".claude/hooks/da-solo.py:72"
+  },
+  {
+   "scrivi": "puoi andare avanti",
+   "succede": "Come «continua». Vale anche «devi andare avanti».",
+   "dove": ".claude/hooks/da-solo.py:75"
+  },
+  {
+   "scrivi": "ti fermi solo per le domande",
+   "succede": "Come «continua»: si ferma solo se ha bisogno di te.",
+   "dove": ".claude/hooks/da-solo.py:76"
+  },
+  {
+   "scrivi": "continua fino alle 14",
+   "succede": "Va avanti da solo e si ferma a quell’ora. Vale anche «entro le 14», insieme a un ordine.",
+   "dove": ".claude/hooks/da-solo.py:81"
+  },
+  {
+   "scrivi": "ferma",
+   "succede": "Claude si ferma e resta fermo.",
+   "dove": ".claude/hooks/da-solo.py:88"
+  },
+  {
+   "scrivi": "stop",
+   "succede": "Si ferma. Valgono anche «pausa», «alt», «fermati», «stai fermo».",
+   "dove": ".claude/hooks/da-solo.py:85"
+  },
+  {
+   "scrivi": "aspetta",
+   "succede": "Si ferma, se la frase è corta («aspetta un attimo»).",
+   "dove": ".claude/hooks/da-solo.py:88"
+  },
+  {
+   "scrivi": "basta",
+   "succede": "Si ferma, se scritto da solo («ok basta», «basta così»).",
+   "dove": ".claude/hooks/da-solo.py:90"
+  },
+  {
+   "scrivi": "non continuare",
+   "succede": "Si ferma. Vale anche «non andare avanti».",
+   "dove": ".claude/hooks/da-solo.py:94"
+  },
+  {
+   "scrivi": "cambio account",
+   "succede": "Salva tutto su GitHub e prepara la ripartenza nell’altro account.",
+   "dove": ".claude/skills/cambio-account/SKILL.md:12"
+  },
+  {
+   "scrivi": "vai con Fable",
+   "succede": "Fable esegue lui il piano, senza passare a Opus. Anche «resta Fable» o «eseguilo tu».",
+   "dove": ".claude/hooks/piano.py:39"
+  },
+  {
+   "scrivi": "via",
+   "succede": "Dopo «ora metti Opus»: Opus parte col lavoro.",
+   "dove": ".claude/skills/fable-opus/SKILL.md:18"
+  },
+  {
+   "scrivi": "ultracode",
+   "succede": "Accende i copioni (tanti aiutanti insieme). Vale anche «usa il workflow».",
+   "dove": ".claude/hooks/workflow-mario.py:25"
+  },
+  {
+   "scrivi": "niente ultracode",
+   "succede": "Spegne i copioni.",
+   "dove": ".claude/hooks/workflow-mario.py:26"
+  },
+  {
+   "scrivi": "Casa del Kit",
+   "succede": "In una chat nuova il nome di una chat vecchia la fa ripartire dal suo punto.",
+   "dove": ".claude/skills/compattazione/SKILL.md:18"
+  },
+  {
+   "scrivi": "procediamo",
+   "succede": "Claude smette di spiegare e fa il lavoro.",
+   "dove": "docs/kit-progetto/REGOLE.md:10"
+  },
+  {
+   "scrivi": "rapido",
+   "succede": "Solo il risultato e gli avvisi importanti.",
+   "dove": "docs/PREFERENZE-CLAUDE.md:18"
+  },
+  {
+   "scrivi": "piano",
+   "succede": "Prima ti mostra il piano, poi lavora.",
+   "dove": "docs/PREFERENZE-CLAUDE.md:18"
+  },
+  {
+   "scrivi": "spiegami",
+   "succede": "Spiega passo passo.",
+   "dove": "docs/PREFERENZE-CLAUDE.md:18"
+  },
+  {
+   "scrivi": "quanto",
+   "succede": "Dice a che punto è e quanto manca.",
+   "dove": "docs/PREFERENZE-CLAUDE.md:18"
+  },
+  {
+   "scrivi": "pulizia",
+   "succede": "Rilegge le tue regole e propone cosa togliere.",
+   "dove": "docs/PREFERENZE-CLAUDE.md:18"
+  },
+  {
+   "scrivi": "il tasto non c’è",
+   "succede": "Claude guarda la tua foto e rifà la guida di quel sito. Anche «mi sono bloccato», «dove vado?».",
+   "dove": ".claude/skills/domande/SKILL.md:30"
+  },
+  {
+   "scrivi": "non funziona",
+   "succede": "Cerca la causa con una prova, prima di toccare il codice. Anche «perché fa così?».",
+   "dove": ".claude/skills/debug/SKILL.md:3"
+  }
+ ],
+ "senza": [
+  {
+   "file": ".claude/hooks/fondo_registro.py",
+   "perche": "pezzo interno: serve ad altri"
+  },
+  {
+   "file": ".claude/settings.json",
+   "perche": "accende i controlli, non fa"
+  },
+  {
+   "file": "CLAUDE.md",
+   "perche": "foglio del progetto da riempire"
+  },
+  {
+   "file": "docs/STORIA-REGOLE.md",
+   "perche": "storia delle regole, solo lettura"
+  },
+  {
+   "file": "docs/kit-progetto/PROPOSTE.md",
+   "perche": "storia, oggi non si usa"
+  },
+  {
+   "file": "tools/copioni-workflow/audit-kit-wf_41b0b070-92f.js",
+   "perche": "copia di uno studio finito"
+  },
+  {
+   "file": "tools/copioni-workflow/c6-correzioni-wf_54c46d30-a7d.js",
+   "perche": "copia di uno studio finito"
+  },
+  {
+   "file": "tools/copioni-workflow/esperimento-riassunto-prep-wf_d15de7db-a9c.js",
+   "perche": "copia di uno studio finito"
+  }
+ ]
+}

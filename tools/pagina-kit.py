@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""La pagina «Il kit» da telefono (C24-yn): capire, versioni, regole, problemi, consigli. Solo di questa casa, non viaggia.
-Testi: docs/pagina-kit.json; storia di ogni versione: docs/pagina-kit-versioni.json (una nuova che manca lì arriva da
-proposte/uscite.txt, da sola, e il programma lo dice). I numeri li conta lui dai file. Uscita: docs/pagina-kit.html.
+"""La pagina «Il kit» da telefono (C33, prima C24-yn): il kit come una scheda madre, nove settori con tutte le funzioni, le migliorie,
+cosa succede adesso, i prossimi passi, le cose da leggere. Solo di questa casa, non viaggia.
+Da dove legge: docs/pagina-kit-funzioni.json (una scheda per funzione), docs/pagina-kit.json (testi), docs/pagina-kit-versioni.json (una
+versione nuova che manca lì arriva da proposte/uscite.txt, da sola, e il programma lo dice), docs/misure/pagella-storia.jsonl (prima e
+dopo), docs/novita-claude.md. I numeri li conta dai file. Uscita: docs/pagina-kit.html.
+Resta aggiornata così: un file del kit senza scheda, una versione senza riga, una voce rossa o una domanda dimenticata, la pagina online
+diversa da questa → lo dice, e la prova diventa rossa.
 Uso: python3 -I tools/pagina-kit.py            scrive la pagina e dice cosa è vecchio (uscita 1 se qualcosa manca)
-     python3 -I tools/pagina-kit.py controlla  controlla soltanto"""
+     python3 -I tools/pagina-kit.py controlla  controlla soltanto
+     python3 -I tools/pagina-kit.py online V   dopo averla messa online: segna la versione V che ha dato lo strumento"""
 import datetime
 import hashlib
 import html
@@ -12,6 +17,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from zoneinfo import ZoneInfo
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -54,10 +60,9 @@ def tutte(dati):
     for nome in ('aspetta', 'problemi', 'davedere'):
         for x in dati[nome]:
             yield nome, x['t'], x['voci']
-    for nome in ('fa', 'piano'):
-        for g in dati[nome]:
-            for x in g['v']:
-                yield nome, x['t'], x['voci']
+    for g in dati['piano']:
+        for x in g['v']:
+            yield 'piano', x['t'], x['voci']
 
 
 def vecchia(dati, da_fare):
@@ -86,36 +91,6 @@ def testo(t):
 def data(quando):
     g, m, resto = quando.split('/')
     return f'{int(g)} {MESI[int(m) - 1]}, {resto[5:]}'
-
-
-STATI = {'ok': 'Funziona', 'meta': 'A metà', 'grave': 'Grave', 'medio': 'Medio', 'piccolo': 'Piccolo', 'vedi': 'Da vedere', 'te': '', '': ''}
-
-
-def voce(x, etichetta=True):
-    s = STATI.get(x['s'], '')
-    segno = f'<span class="stato">{s}</span>' if s and etichetta else ''
-    corpo = ''.join(f'<dt>{testo(a)}</dt><dd>{testo(b)}</dd>' for a, b in x['d'])
-    return (f'<li class="{x["s"] or "neutro"}"><details><summary><i class="led"></i><span class="testa"><b>{testo(x["t"])}</b>'
-            f'<span class="riga">{testo(x["r"])}</span></span>{segno}<i class="freccia"></i></summary><dl>{corpo}</dl></details></li>')
-
-
-def lista(voci, etichetta=True):
-    return f'<ul class="voci">{"".join(voce(x, etichetta) for x in voci)}</ul>'
-
-
-def gruppo(titolo, sotto, dentro, conto=''):
-    n = f'<span class="conto">{conto}</span>' if conto != '' else ''
-    return f'<div class="gruppo"><h2>{testo(titolo)}{n}</h2><p class="sotto">{testo(sotto)}</p>{dentro}</div>'
-
-
-ICONE = {
-    'capire': '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.2"/>',
-    'versioni': '<path d="M7 4v16"/><circle cx="7" cy="7" r="2.4"/><circle cx="7" cy="16" r="2.4"/><path d="M12.5 7H20M12.5 16H20"/>',
-    'regole': '<path d="M6 4h12v16H6z"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5"/>',
-    'problemi': '<path d="M12 4 21 19.5H3z"/><path d="M12 10v4.5M12 17v.2"/>',
-    'consigli': '<path d="M9 17.5h6M10 20.5h4"/><path d="M8.6 14.5A6 6 0 1 1 15.4 14.5c-.6.6-.9 1.3-.9 3h-5c0-1.7-.3-2.4-.9-3z"/>',
-}
-TIPI = {'nuovo': 'Nuovo', 'corretto': 'Corretto', 'tolto': 'Tolto', 'regole': 'Regole', 'nonrisulta': 'Non risulta'}
 
 
 def regole_di(radice):
@@ -154,26 +129,88 @@ def mancanti(versioni, elenco, radice, dati):
     return guai
 
 
+TIPI = {'nuovo': 'Nuovo', 'corretto': 'Corretto', 'tolto': 'Tolto', 'regole': 'Regole', 'nonrisulta': 'Non risulta'}
+FORZA = {'ferma': 'Ferma', 'avvisa': 'Avvisa', 'aiuta': 'Aiuta'}
+MODO = {'sola': 'Parte da sola', 'manuale': 'È un manuale che Claude apre', 'strumento': 'La lancia Claude'}
+# I nove settori sulla scheda madre: componente (x, y, largo, alto) e scritta (testo, x, y). Il disegno di ognuno è un <symbol> del modello.
+SCHEDA = {
+    'pubblicare': ((-2, 14, 66, 154), ('Pubblicare', 34, 187)), 'memoria': ((250, 14, 76, 160), ('Memoria', 288, 193)),
+    'risparmio': ((346, 30, 34, 132), ('Risparmio', 358, 180)), 'sicurezza': ((10, 204, 56, 56), ('Sicurezza', 38, 278)),
+    'richieste': ((88, 212, 216, 44), ('Le tue richieste', 194, 276)), 'qualita': ((316, 206, 70, 50), ('Fatto bene', 349, 276)),
+    'parlare': ((8, 290, 60, 96), ('Come parla', 38, 405)), 'insieme': ((92, 292, 208, 98), ('Più chat insieme', 194, 409)),
+    'aggiornarsi': ((320, 288, 60, 100), ('Si aggiorna', 350, 407)),
+}
+SEGMENTI = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
+POSTI = {'a': (3, 0, 9, 3.4), 'b': (12, 3, 3.4, 10), 'c': (12, 16, 3.4, 10), 'd': (3, 25.6, 9, 3.4), 'e': (-.4, 16, 3.4, 10), 'f': (-.4, 3, 3.4, 10), 'g': (3, 12.8, 9, 3.4)}
+ICONE = {
+    'adesso': '<path d="M3 12h4l3-7 4 14 3-7h4"/>',
+    'funzioni': '<rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9.500 3.500V7M14.500 3.500V7M9.500 17v3.500M14.500 17v3.500M3.500 9.500H7M3.500 14.500H7M17 9.500h3.500M17 14.500h3.500"/>',
+    'migliorie': '<path d="M4 19V13M10 19V9.500M16 19V5M4 21h16"/><path d="M13 7.500 16 4l3 3.500"/>',
+    'prossime': '<circle cx="5.500" cy="6" r="2"/><circle cx="5.500" cy="18" r="2"/><path d="M5.500 8v8M11 6h9M11 18h9M11 12h6"/>',
+    'leggere': '<path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/>',
+}
+
+
+def sette(n):
+    """Il numero delle prove sul display di diagnosi, a sette segmenti."""
+    fuori = ''
+    for i, c in enumerate(str(n).rjust(3)[-3:]):
+        for s, (x, y, w, h) in POSTI.items():
+            fuori += f'<rect x="{7.4 + i * 18.6 + x:.1f}" y="{8 + y:.1f}" width="{w}" height="{h}" rx="1.2" fill="{"#ff7455" if s in SEGMENTI.get(c, "") else "#2c1814"}"/>'
+    return fuori
+
+
+def senza_accenti(t):
+    return ''.join(c for c in unicodedata.normalize('NFD', t.lower()) if not unicodedata.combining(c))
+
+
+def cercabile(*pezzi):
+    return html.escape(senza_accenti(re.sub(r'\]\([^)]*\)|[\[*]', '', ' '.join(pezzi))), quote=True)
+
+
 def testo_ricco(t):
     return re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', testo(t))
 
 
-def passi(righe, classe):
-    return f'<ol class="{classe}">' + ''.join(f'<li><b>{testo(a)}</b><span>{testo_ricco(b)}</span></li>' for a, b in righe) + '</ol>'
+# nell'elenco il componente è inquadrato da vicino: (x, y, lato) dentro il suo disegno
+VICINO = {'sicurezza': (0, 0, 56), 'memoria': (-2, -2, 80), 'richieste': (2, -13, 70), 'parlare': (-2, 0, 62), 'qualita': (-2, -12, 70), 'pubblicare': (-5, -3, 76),
+          'risparmio': (-14, -1, 62), 'insieme': (0, -2, 100), 'aggiornarsi': (-1, -1, 62)}
 
 
-def riga_versione(n, v):
-    giorno, tipo, titolo, frasi = v
-    cerca = html.escape(f'{n} {titolo} {" ".join(frasi)}'.lower(), quote=True)
-    dentro = ''.join(f'<li>{testo(x)}</li>' for x in frasi)
-    testa = (f'<span class="n">{n}</span><span class="testa"><b>{testo(titolo)}</b><span class="riga">{giorno}</span></span>'
-             f'<span class="tipo {tipo}">{TIPI[tipo]}</span>')
-    return f'<li data-t="{tipo}" data-c="{cerca}">' + (f'<details><summary>{testa}</summary><ul class="fatte">{dentro}</ul></details>' if frasi else f'<div class="sola">{testa}</div>') + '</li>'
+def ico(settore):
+    (_, _, w, h), (x, y, lato) = SCHEDA[settore][0], VICINO[settore]
+    return f'<svg class="ico" viewBox="{x} {y} {lato} {lato}" aria-hidden="true"><use href="#p-{settore}" width="{w}" height="{h}"/></svg>'
 
 
-def coppie(righe, nomi):
-    return '<ul class="schede">' + ''.join(
-        f'<li><b>{testo(r[0])}</b><dl>' + ''.join(f'<dt>{n}</dt><dd>{testo(x)}</dd>' for n, x in zip(nomi, r[1:])) + '</dl></li>' for r in righe) + '</ul>'
+def riga_apri(x):
+    corpo = ''.join(f'<div><dt>{testo(a)}</dt><dd>{testo(b)}</dd></div>' for a, b in x['d'])
+    segno = {'grave': '<i class="eti ferma">Grave</i>', 'medio': '<i class="eti avvisa">Medio</i>', 'piccolo': '<i class="eti">Piccolo</i>'}.get(x['s'], '<i></i>')
+    return (f'<li><details><summary><span><b>{testo(x["t"])}</b><span>{testo(x["r"])}</span></span>{segno}<i class="v"></i></summary>'
+            f'<dl class="dett">{corpo}</dl></details></li>')
+
+
+def righe(voci):
+    return f'<ul class="righe">{"".join(riga_apri(x) for x in voci)}</ul>'
+
+
+def titolo(t, sotto='', conto='', codice=''):
+    n = f'<span class="conta">{conto}</span>' if conto != '' else ''
+    return f'<h2{f" id={codice}" if codice else ""}>{testo(t)}{n}</h2>' + (f'<p class="sotto">{testo(sotto)}</p>' if sotto else '')
+
+
+def gruppo(*a, dentro='', **k):
+    return f'<div class="gruppo">{titolo(*a, **k)}{dentro}</div>'
+
+
+def coppie(voci, nomi):
+    """[(titolo, testo, testo…)] → righe che si aprono, coi nomi dati."""
+    return '<ul class="righe">' + ''.join(
+        f'<li><details><summary><span><b>{testo(r[0])}</b></span><i></i><i class="v"></i></summary><dl class="dett">'
+        + ''.join(f'<div><dt>{n}</dt><dd>{testo(x)}</dd></div>' for n, x in zip(nomi, r[1:])) + '</dl></details></li>' for r in voci) + '</ul>'
+
+
+def impronta(x):
+    return hashlib.sha256(json.dumps(x, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:8]
 
 
 def novita(testo_lista):
@@ -182,86 +219,244 @@ def novita(testo_lista):
     spec = importlib.util.spec_from_file_location('novita_claude', os.path.join(RADICE, 'tools', 'novita-claude.py'))
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
-    righe = modulo.righe_lista(testo_lista)[0]
+    lette = modulo.righe_lista(testo_lista)[0]
     giro = re.search(r'^Ultimo giro: (\d\d/\d\d/\d{4})', testo_lista, re.M)
-    if not righe or not giro:
+    if not lette or not giro:
         return ''
     pulita = lambda t: re.sub(r' \(C\d+[\w-]*\)', '', t).replace('`', '')
     def schede(voto):
-        mie = [(pulita(n), pulita(perche), f'{data(quando + " ").split(",")[0]} · {fonte}') for quando, n, v, perche, _, fonte in righe if v == voto]
+        mie = [(pulita(n), pulita(perche), f'{data(quando + " ").split(",")[0]} · {fonte}') for quando, n, v, perche, _, fonte in lette if v == voto]
         return coppie(mie, ('Per noi', 'Uscita')) if mie else '<p class="nota">Nessuna.</p>'
-    dentro = (f'<h3>Da provare</h3>{schede("da provare")}<details class="apri"><summary>Quelle che usiamo e quelle che non servono</summary>'
-              f'<h3>Le usiamo</h3>{schede("la usiamo")}<h3>Non servono</h3>{schede("non serve")}</details>')
-    return gruppo('Novità di Claude', f'Ogni lunedì una chat legge tutto ciò che esce, per tutti i progetti. Ultima lettura: {data(giro[1] + " ").split(",")[0]}.', dentro, len(righe))
+    dentro = (f'<h3 class="gruppo">Da provare</h3>{schede("da provare")}<details class="blocco"><summary>Le usiamo già<i class="v"></i></summary>{schede("la usiamo")}</details>'
+              f'<details class="blocco"><summary>Non servono<i class="v"></i></summary>{schede("non serve")}</details>')
+    return gruppo('Novità di Claude', f'Ogni lunedì una chat legge tutto ciò che esce, per tutti i progetti. Ultima lettura: {data(giro[1] + " ").split(",")[0]}.', len(lette), 'novita-claude', dentro=dentro)
 
 
-def pagina(dati, versioni, elenco, numeri, ora, modello):
+def misure(storia_pagella):
+    """[(nome, unità, prima, adesso, meglio?)] dalle ultime due settimane intere della pagella: in tutte meno è meglio."""
+    settimane = [s for s in (json.loads(r) for r in storia_pagella.split('\n') if r.strip()) if s.get('bilancio') and s.get('consumi')][-2:]
+    if len(settimane) < 2:
+        return [], ''
+    def valori(s):
+        g = s['giorni_veri']
+        return [('Avvisi di «attenzione» che ti ho scritto', 'al giorno', s['bilancio']['avvisi'] / g), ('Errori già visti che sono tornati', 'in una settimana', s['errori_tornati']),
+                ('Errori nuovi', 'in una settimana', s['bilancio']['errori_nuovi']), ('Volte che un controllo ha fermato Claude', 'al giorno', s['fermate'] / g),
+                ('Falsi allarmi dei controlli', 'su 100 fermate', s['rumore_pct']), ('Cose ritoccate entro due giorni', 'su 100 cambi', s['bilancio']['rilavoro_pct']),
+                ('Testo da rileggere dopo un riassunto', 'mila token', s['consumi']['ripartenza'] / 1000)]
+    prima, ora = (valori(s) for s in settimane)
+    a, m, g = settimane[1]['giorno'].split('-')
+    return [(n, u, x, y, None if abs(x - y) < .05 else y < x) for (n, u, x), (_, _, y) in zip(prima, ora)], f'{int(g)} {MESI[int(m) - 1]}'
+
+
+def numero(x):
+    return f'{x:.1f}'.replace('.', ',').removesuffix(',0')
+
+
+def barre(voci):
+    fuori = ''
+    for nome, unita, prima, ora, meglio in voci:
+        alto = max(prima, ora) or 1
+        esito = 'Uguale' if meglio is None else f'{"Meglio" if meglio else "Peggio"}: {abs(ora - prima) / (prima or 1) * 100:.0f}% in {"meno" if ora < prima else "più"}'
+        fuori += (f'<li class="{"peggio" if meglio is False else ""}"><b>{testo(nome)}</b><div class="due"><span>Prima</span><u style="width:{prima / alto * 100:.0f}%"></u><i>{numero(prima)}</i>'
+                  f'<span>Adesso</span><u class="ora" style="width:{ora / alto * 100:.0f}%"></u><i>{numero(ora)}</i></div><span class="esito">{esito}</span> <span class="sotto">{unita}</span></li>')
+    return f'<ul class="misure">{fuori}</ul>'
+
+
+def scoperti(schede, elenco, radice):
+    """Cosa non torna fra le schede e il kit vero: file senza scheda, file spariti, settori o momenti che la pagina non conosce."""
+    guai, messi, visti = [], set(), set()
+    for s in schede['settori']:
+        if s['id'] not in SCHEDA:
+            guai.append(f'settore «{s["id"]}» senza posto sulla scheda madre')
+        for f in s['funzioni']:
+            if f['id'] in visti:
+                guai.append(f'due schede con lo stesso id «{f["id"]}»')
+            visti.add(f['id'])
+            messi.update(f['file'] + f['prove'] + f.get('anche', []))
+            if f['forza'] not in FORZA or f['modo'] not in MODO:
+                guai.append(f'scheda «{f["nome"]}»: forza o modo sconosciuti')
+    messi.update(x['file'] for x in schede['senza'])
+    del_kit = {r.split()[1] for r in elenco.split('\n') if r.strip() and not r.startswith('#')}
+    guai.extend(f'{x}: nel kit ma senza scheda in docs/pagina-kit-funzioni.json' for x in sorted(del_kit - messi))
+    guai.extend(f'{x}: ha una scheda ma non esiste più' for x in sorted(messi) if not os.path.exists(os.path.join(radice, x)))
+    return guai
+
+
+def madre(schede):
+    fuori = ''
+    nomi = {s['id']: s['nome'] for s in schede['settori']}
+    for s, ((x, y, w, h), (scritta, tx, ty)) in SCHEDA.items():
+        sin, des = min(x - 5, tx - len(scritta) * 3.4 - 4), max(x + w + 3, tx + len(scritta) * 3.4 + 4)
+        bx, by = min(max(x + w - 1, 14), 377), max(y - 6, 13)
+        fuori += (f'<a class="pezzo" href="#{s}" data-s="{s}" data-n="{testo(nomi[s])}"><rect class="tocca" x="{sin:.0f}" y="{y - 6}" width="{des - sin:.0f}" height="{ty - y + 14}" rx="7"/>'
+                  f'<use href="#p-{s}" x="{x}" y="{y}" width="{w}" height="{h}"/><text class="nome" x="{tx}" y="{ty}">{scritta}</text>'
+                  f'<g class="n"><circle cx="{bx}" cy="{by}" r="11.5"/><text x="{bx}" y="{by + 5}">0</text></g></a>')
+    return fuori
+
+
+def scheda_funzione(f, momenti):
+    dett = [('Quando', f'{MODO[f["modo"]]}, {momenti[f["quando"]]["breve"]}.' if f['modo'] != 'manuale' else f'{MODO["manuale"]} {momenti[f["quando"]]["breve"]}.')]
+    dett += [(n, f[k]) for n, k in (('Un caso vero', 'esempio'), ('Tu puoi', 'tu'), ('Limite', 'limite'), ('Perché c\'è', 'nata')) if f.get(k)]
+    if f['prove']:
+        dett.append(('Controllata', 'da una prova automatica.' if len(f['prove']) == 1 else f'da {len(f["prove"])} prove automatiche.'))
+    corpo = ''.join(f'<div><dt>{a}</dt><dd>{testo_ricco(b)}</dd></div>' for a, b in dett)
+    return (f'<li class="f" id="f-{f["id"]}" data-f="{f["forza"]}" data-o="{f["modo"]}" data-c="{cercabile(f["nome"], f["fa"], f.get("esempio", ""), f.get("tu", ""))}"><details><summary><span><b>{testo(f["nome"])}</b>'
+            f'<span>{testo(f["fa"])}</span></span><i class="eti {f["forza"]}">{FORZA[f["forza"]]}</i><i class="v"></i></summary><dl class="dett">{corpo}</dl></details></li>')
+
+
+def riga_versione(n, v):
+    giorno, tipo, nome, frasi = v[:4]
+    testa = f'<span class="n">{n}</span><span><b>{testo(nome)}</b></span><i class="eti">{TIPI[tipo]}</i>'
+    dentro = ''.join(f'<li>{testo(x)}</li>' for x in frasi)
+    return (f'<li class="ver" id="v-{n}" data-t="{tipo}" data-c="{cercabile(str(n), nome, *frasi)}">'
+            + (f'<details><summary>{testa}</summary><ul>{dentro}</ul></details>' if frasi else f'<div class="sola">{testa}</div>') + '</li>')
+
+
+def minuti(pezzo):
+    return max(1, round(len(re.sub(r'<[^>]+>', ' ', pezzo).split()) / 190))
+
+
+def pagina(dati, versioni, elenco, numeri, ora, modello, schede, pagella=''):
     ultima, quando = elenco[0][0], elenco[0][1]
-    tutte_ = storia(versioni, elenco)
-    c = dati['capire']
-    pezzi = ''.join(f'<li><span class="chip"><b>{numeri[k]}</b></span><span><strong>{nome}</strong>{testo_ricco(t)}</span></li>' for k, nome, t in c['pezzi'])
-    fa = ''.join(gruppo(g['g'], g['r'], lista(g['v'])) for g in dati['fa'])
-    capire = (f'<header class="cima"><p class="uscito">Kit {ultima} · uscito il {data(quando).split(",")[0]}</p><h1>Il kit, in un minuto</h1><p class="breve">{testo(c["inbreve"])}</p>'
-              f'<ul class="pezzi">{pezzi}</ul></header>'
-              + gruppo('Una giornata con il kit', 'Cosa succede mentre usi una chat.', passi(c['giornata'], 'pista'))
-              + gruppo('Come nasce una versione', 'Dal problema al tuo telefono.', passi(c['nasce'], 'tappe'))
-              + gruppo('Cosa fa, pezzo per pezzo', 'Tocca una riga per i dettagli.', f'<details class="apri"><summary>Apri l\'elenco completo</summary>{fa}</details>')
-              + gruppo('Le parole da sapere', 'Le ritrovi in tutta la pagina.', '<dl class="parole">' + ''.join(f'<dt>{a}</dt><dd>{testo(b)}</dd>' for a, b in c['parole']) + '</dl>'))
-    arrivo = ''
-    a = dati['arrivo']
-    for x, nome in ((a, 'In arrivo'), (a.get('dopo') if a else None, 'Dopo')):
-        if x:
-            arrivo += (f'<div class="arrivo {"poi" if nome == "Dopo" else ""}"><p class="occhiello">{nome}</p><h2>Kit {x["n"]}</h2><p>{testo(x["stato"])}</p>'
-                       f'<h3>Cosa cambierà</h3><ul>' + ''.join(f'<li><b>{testo(t)}</b>{testo(r)}</li>' for t, r in x['cambia']) + '</ul></div>')
-    epoche = [('La casa del kit', 83, 10 ** 6, 'Il kit ha un progetto suo. Tocca una versione per i dettagli.'), ('Nato dentro RVC', 0, 82, 'Le prime versioni, scritte lavorando all\'app.')]
+    tutte_, momenti = storia(versioni, elenco), {m['id']: m for m in dati['momenti']}
+    giorno = lambda q: data(q).split(',')[0]
+    settori = {s['id']: s for s in schede['settori']}
+    funzioni = [(s['id'], f) for s in schede['settori'] for f in s['funzioni']]
+    # prima vista: scheda madre e momenti
+    tasti_m, pannelli, conto_m = '', '', {}
+    for m in dati['momenti']:
+        mie = {}
+        for s, f in funzioni:
+            if f['quando'] == m['id']:
+                mie.setdefault(s, []).append(f)
+        conto_m[m['id']] = {s: len(v) for s, v in mie.items()}
+        primo = m is dati['momenti'][0]
+        tasti_m += f'<button type="button" role="tab" id="t-{m["id"]}" aria-controls="m-{m["id"]}" data-m="{m["id"]}" aria-selected="{"true" if primo else "false"}">{testo(m["tasto"])}</button>'
+        lista_m = ''.join(f'<li>{ico(s)}<div><b>{testo(settori[s]["nome"])}</b>' + ' '.join(f'<a href="#f-{f["id"]}">{testo(f["nome"])}</a>' for f in v) + '</div></li>' for s, v in mie.items())
+        n = sum(len(v) for v in mie.values())
+        pannelli += (f'<div class="momento" role="tabpanel" id="m-{m["id"]}" aria-labelledby="t-{m["id"]}" data-m="{m["id"]}"{"" if primo else " hidden"}><h2>{testo(m["titolo"])}</h2><p>{testo(m["frase"])}</p>'
+                     f'<p>{n} funzioni. Tocca un nome per sapere cosa fa.</p><ul class="partono">{lista_m}</ul></div>')
+    # adesso
+    a, v = dati['arrivo'], tutte_[ultima]
+    stato = [('Uscito', f'Kit {ultima}: {v[2][:1].lower() + v[2][1:]}', f'{data(quando)}. {v[3][0]}.' if v[3] else data(quando))]
+    if a:
+        stato.append(('In arrivo', f'Kit {a["n"]}', a['stato']))
+    stato.append(('Sto facendo', dati['adesso']['lavoro'], dati['adesso']['perche']))
+    prog = ''
+    for nome, num, s, dove, visto in dati['progetti']:
+        n = int(num) if num.isdigit() else 0
+        largo = max(4, (n - 70) / (ultima - 70) * 100) if n else 0
+        prog += (f'<li><b>{testo(nome)}</b><i>{f"Kit {n}" if n else "non si sa"}</i><span class="barra"><s class="{"" if ultima - n <= 5 else "dietro" if ultima - n <= 20 else "lontano"}" style="width:{largo:.0f}%"></s></span>'
+                 f'<small>{testo(dove)}</small></li>')
+    adesso = (titolo('Cosa sta succedendo') + '<ul class="stato">' + ''.join(f'<li><b>{x}</b><div><strong>{testo(y)}</strong><span>{testo(z)}</span></div></li>' for x, y, z in stato) + '</ul>'
+              + gruppo('Aspetta te', 'Dalla più importante. Tocca per sapere a cosa serve e cosa fare.', len(dati['aspetta']), dentro=righe(dati['aspetta']))
+              + gruppo('Dove è arrivato il kit', f'La barra piena è il Kit {ultima}. Controllo del {giorno(dati["progetti"][0][4] + "/2026 ") if dati["progetti"] else ""}.', dentro=f'<ul class="progetti">{prog}</ul>')
+              + '@@FINE@@')
+    # funzioni
+    filtri = ''.join(f'<button type="button" data-f="{k}" aria-pressed="{"false" if k else "true"}">{n}</button>' for k, n in [('', 'Tutte'), ('ferma', 'Fermano'), ('avvisa', 'Avvisano'), ('aiuta', 'Aiutano'), ('sola', 'Partono da sole'), ('manuale', 'Manuali'), ('strumento', 'Strumenti')])
     blocchi = ''
-    for nome, da, a_, frase in epoche:
-        mie = [n for n in sorted(tutte_, reverse=True) if da <= n <= a_]
-        if mie:
-            blocchi += f'<div class="epoca">{gruppo(nome, frase, "<ul class=versioni>" + "".join(riga_versione(n, tutte_[n]) for n in mie) + "</ul>", f"{mie[-1]}–{mie[0]}")}</div>'
-    prima = min(tutte_)
-    nota = f'<p class="nota">Qui ci sono dalla {prima} in poi. Le prime {prima - 1} sono nate nel progetto RVC: ho chiesto l\'elenco a quella chat, non lo invento.</p>' if prima > 1 else ''
-    filtri = ''.join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if not k else "false"}">{v}</button>' for k, v in [('', 'Tutte')] + [(k, v) for k, v in TIPI.items() if k != 'nonrisulta'])
-    vers = (arrivo + f'<div class="cerca"><label for="cerca">Cerca fra le versioni</label><input id="cerca" type="search" placeholder="es. titolo, domande, 120" autocomplete="off"><div class="filtri">{filtri}</div>'
-            f'<p id="quante" aria-live="polite"></p>{nota}</div>{blocchi}')
-    voci = [v for g in dati['regole'] for v in g['v']]
-    da_programma = sum(v[2] == 'un programma' for v in voci)
-    regole = (f'<p class="attacco">Nel foglio ci sono {numeri["regole"]} regole. Qui trovi le {len(voci)} che contano per te, dette semplici. <b>{da_programma}</b> le controlla un programma, che ferma o avvisa. Le altre Claude le legge e le segue.</p>'
-              + ''.join(gruppo(g['g'], '', '<ul class="regole">' + ''.join(
-                  f'<li><b>{testo(t)}</b><i class="{"prog" if chi == "un programma" else "legge"}">{"Controllata" if chi == "un programma" else "Letta"}</i><span>{testo(perche)}</span></li>' for t, perche, chi in g['v']) + '</ul>') for g in dati['regole']))
+    for s in schede['settori']:
+        ultime = [n for n in sorted(tutte_, reverse=True) if len(tutte_[n]) > 4 and tutte_[n][4] == s['id']][:3]
+        blocchi += (f'<details class="settore" id="{s["id"]}"><summary>{ico(s["id"])}<span><h2>{testo(s["nome"])}</h2><p>{testo(s["frase"])}</p></span><span class="conta">{len(s["funzioni"])}</span><i class="v"></i></summary>'
+                    f'<p class="come"><b>{testo(dati["settori"][s["id"]]["pezzo"])}.</b> {testo(dati["settori"][s["id"]]["come"])}</p>'
+                    f'<ul class="righe">{"".join(scheda_funzione(f, momenti) for f in s["funzioni"])}</ul>'
+                    + (f'<h3>Ultime migliorie qui</h3><ul class="ultime">{"".join(f"<li><b>{n}</b><span>{testo(tutte_[n][2])}</span></li>" for n in ultime)}</ul>' if ultime else '') + '</details>')
+    fermano = sum(f['forza'] == 'ferma' for _, f in funzioni)
+    sole = sum(f['modo'] == 'sola' for _, f in funzioni)
+    funz = (f'<h1>Tutte le funzioni</h1><p class="sotto">Sono {len(funzioni)}, in {len(schede["settori"])} settori. {sole} partono da sole, {fermano} possono fermare Claude. Tocca un settore, poi una funzione.</p>'
+            f'<div class="cerca"><input id="cerca-f" type="search" placeholder="Cerca: foto, chiavi, domande…" aria-label="Cerca fra le funzioni" autocomplete="off"><div class="filtri" id="filtri-f">{filtri}</div><p class="quante" id="quante-f" aria-live="polite"></p></div>{blocchi}@@FINE@@')
+    # migliorie
+    voci_m, fino = misure(pagella)
+    meglio, peggio = sum(x[4] is True for x in voci_m), sum(x[4] is False for x in voci_m)
+    giorni = {}
+    for n in sorted(tutte_, reverse=True):
+        giorni.setdefault(tutte_[n][0], []).append(n)
+    storia_ = ''.join(f'<details class="blocco"{" open" if i < 3 else ""}><summary><span>{giorno(g + "/2026 ")}<span class="conta">{len(ns)}</span></span><i class="v"></i></summary><ul class="versioni">{"".join(riga_versione(n, tutte_[n]) for n in ns)}</ul></details>'
+                      for i, (g, ns) in enumerate(giorni.items()))
+    primo = min(tutte_)
+    nota = f'<p class="nota">Dalla {primo} in poi. Le prime {primo - 1} sono nate nel progetto RVC: ho chiesto l\'elenco a quella chat, non lo invento.</p>' if primo > 1 else ''
+    filtri_v = ''.join(f'<button type="button" data-t="{k}" aria-pressed="{"false" if k else "true"}">{n}</button>' for k, n in [('', 'Tutte')] + [(k, n) for k, n in TIPI.items() if k != 'nonrisulta'])
+    cambi = ''.join(f'<li><h3>{testo(t)}</h3><p class="prima"><b>Prima</b><span>{testo(p)}</span></p><p class="adesso"><b>Adesso</b><span>{testo(d)}</span></p></li>' for _, t, p, d in dati['primadopo'])
     k = dati['conflitti']
-    problemi = (gruppo('Aperti adesso', 'Dal più grave. Tocca per i dettagli.', lista(dati['problemi']), len(dati['problemi']))
-                + gruppo('Conflitti fra regole', 'Due regole che dicono cose opposte: Claude non sa quale seguire.',
-                         ('<h3>Aperto</h3>' + coppie(k['aperti'], ('Il conflitto', 'A che punto')) if k['aperti'] else '<h3>Aperti: nessuno</h3>') + f'<h3>Risolti: {k["quanti"]}. I più utili da sapere</h3>' + coppie(k['risolti'], ('Prima', 'Adesso')))
-                + gruppo('Errori da cui il kit ha imparato', 'Ogni errore diventa una difesa.', coppie([e[:3] for e in dati['errori']], ('Perché è successo', 'Adesso')))
-                + gruppo('Corretti, da vedere', 'Provati. Manca vederli nelle chat vere.', lista(dati['davedere'], False), len(dati['davedere'])))
-    progetti = ''.join(f'<li class="{s}"><b>{testo(p)}</b><span>{testo(d)}</span><i>{"non si sa" if v == "?" else "Kit " + testo(v)}</i></li>' for p, v, s, d, _ in dati['progetti'])
-    consigli = (gruppo('I miei consigli', 'Cosa farei io, dal più utile.', coppie(dati['consigli'], ('Perché', 'Stato')))
-                + novita(dati.get('novita', ''))
-                + gruppo('Aspetta te', 'Tocca per i passi.', lista(dati['aspetta']), len(dati['aspetta']))
-                + ''.join(gruppo('Piano: ' + g['g'][:1].lower() + g['g'][1:], g['r'], lista(g['v'])) for g in dati['piano'] if g['n'] != f'Kit {a["n"] if a else 0}')
-                + gruppo('Dove è arrivato', f'Controllo del {dati["progetti"][0][4]}.', f'<ul class="progetti">{progetti}</ul>'))
-    sezioni = [('capire', 'Capire', '', capire), ('versioni', 'Versioni', 'Tutte le versioni', vers), ('regole', 'Regole', 'Le regole', regole),
-               ('problemi', 'Problemi', 'Problemi e conflitti', problemi), ('consigli', 'Consigli', 'Consigli e prossimi passi', consigli)]
-    corpo = ''.join(f'<section id="s-{i}" aria-label="{nome}">{f"<h1>{t}</h1>" if t else ""}{x}</section>' for i, nome, t, x in sezioni)
-    tasti = ''.join(f'<a href="#{i}" data-s="{i}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONE[i]}</svg><span>{nome}</span></a>' for i, nome, _, _ in sezioni)
-    aggiornata = f'{ora.day} {MESI[ora.month - 1]} {ora.year}, {ora:%H:%M}'
-    return modello.replace('{{CORPO}}', corpo).replace('{{TASTI}}', tasti).replace('{{ORA}}', aggiornata)
+    migl = ('<h1>Cosa è migliorato</h1><p class="sotto">Prima i fatti che vedi tu, poi i numeri, poi ogni versione.</p>'
+            + gruppo('Prima e adesso', 'I cambi che contano per te.', dentro=f'<ul class="cambi">{cambi}</ul>')
+            + (gruppo(f'I numeri: {meglio} meglio, {peggio} peggio', f'Settimana fino al {fino} contro quella prima. Li conta un programma ogni lunedì, anche quando non fanno piacere. In tutti, meno è meglio.', dentro=barre(voci_m), codice='numeri') if voci_m else '')
+            + gruppo('Tutte le versioni', 'Tocca una riga per i dettagli.', len(tutte_), 'versioni', dentro=f'<div class="cerca"><input id="cerca-v" type="search" placeholder="Cerca: titolo, domande, 120…" aria-label="Cerca fra le versioni" autocomplete="off"><div class="filtri" id="filtri-v">{filtri_v}</div><p class="quante" id="quante-v" aria-live="polite"></p></div><div id="storia">{storia_}</div>{nota}')
+            + gruppo('Errori da cui ha imparato', 'Ogni errore diventa una difesa.', dentro=coppie([e[:3] for e in dati['errori']], ('Perché', 'Adesso')))
+            + gruppo('Regole che si contraddicevano', f'Risolte {k["quanti"]}. Aperte: {len(k["aperti"]) or "nessuna"}.', dentro=coppie(k['aperti'] + k['risolti'], ('Il conflitto', 'Adesso'))) + '@@FINE@@')
+    # prossime
+    arrivo = ''
+    if a:
+        arrivo = gruppo(f'In arrivo: Kit {a["n"]}', a['stato'], dentro='<ul class="regole">' + ''.join(f'<li><b>{testo(t)}</b><span>{testo(r)}</span></li>' for t, r in a['cambia']) + '</ul>')
+    pros = ('<h1>I prossimi passi</h1>' + arrivo
+            + gruppo('Problemi aperti', 'Dal più grave.', len(dati['problemi']), dentro=righe(dati['problemi']))
+            + ''.join(gruppo({'In corso': 'Lavori in corso', 'Dopo': 'Poi, in quest\'ordine'}.get(g['g'], g['g']), g['r'], len(g['v']), dentro=righe(g['v'])) for g in dati['piano'])
+            + gruppo('I miei consigli', 'Cosa farei io, dal più utile.', dentro=coppie(dati['consigli'], ('Perché', 'A che punto')))
+            + gruppo('Corretti, da vedere dal vivo', 'Provati qui. Manca vederli nelle chat vere: li guardo io.', len(dati['davedere']), dentro=righe(dati['davedere']))
+            + novita(dati.get('novita', '')) + '@@FINE@@')
+    # leggere
+    c = dati['capire']
+    voci_r = [x for g in dati['regole'] for x in g['v']]
+    da_programma = sum(x[2] == 'un programma' for x in voci_r)
+    passi = lambda l: '<ol class="passi">' + ''.join(f'<li><b>{testo(x)}</b><span>{testo_ricco(y)}</span></li>' for x, y in l) + '</ol>'
+    capitoli = [
+        ('minuto', 'Il kit in breve', f'<p class="sotto">{testo(c["inbreve"])}</p><ul class="pezzi">' + ''.join(f'<li><b>{numeri[x]}</b><strong>{n}</strong><span>{testo_ricco(t)}</span></li>' for x, n, t in c['pezzi']) + '</ul>'),
+        ('scrivi', 'Le parole che puoi scrivere', '<p class="sotto">Scrivile in chat, da sole. Il kit le riconosce.</p><ul class="scrivi">' + ''.join(f'<li><b>{testo(x["scrivi"])}</b><span>{testo(x["succede"])}</span></li>' for x in schede['parole']) + '</ul>'),
+        ('nasce', 'Come nasce una versione', '<p class="sotto">Dal problema al tuo telefono.</p>' + passi(c['nasce'])),
+        ('regole', 'Le regole che contano per te', f'<p class="sotto">Nel foglio ce ne sono {numeri["regole"]}. Qui le {len(voci_r)} che ti riguardano: {da_programma} le controlla un programma, le altre Claude le legge.</p>'
+         + ''.join(f'<h3 class="gruppo">{testo(g["g"])}</h3><ul class="regole">' + ''.join(f'<li><b>{testo(t)}</b>{"<i>controllata</i>" if chi == "un programma" else ""}<span>{testo(p)}</span></li>' for t, p, chi in g['v']) + '</ul>' for g in dati['regole'])),
+        ('parole', 'Le parole tecniche', '<p class="sotto">Le ritrovi in tutta la pagina.</p><ul class="regole">' + ''.join(f'<li><b>{testo(x)}</b><span>{testo(y)}</span></li>' for x, y in c['parole']) + '</ul>')]
+    legg = ('<h1>Da leggere</h1><p class="sotto">Capitoli corti, in ordine. Puoi fermarti quando vuoi.</p><div class="indice">' + ''.join(f'<a href="#l-{i}">{n}<small>{minuti(x)} min</small></a>' for i, n, x in capitoli) + '</div>'
+            + ''.join(f'<div class="gruppo">{titolo(n, codice=f"l-{i}")}{x}</div>' for i, n, x in capitoli) + '@@FINE@@')
+    fine = (f'<p class="fine">Pagina aggiornata il {ora.day} {MESI[ora.month - 1]} alle {ora:%H:%M} (<span class="eta"></span>). La scrive un programma leggendo i file del kit.'
+            '<span class="ferma-da" hidden> È ferma da qualche giorno: chiedi a Casa del Kit di rifarla.</span></p>')
+    dati_js = {'kit': ultima, 'ora': int(ora.timestamp() * 1000), 'momenti': conto_m, 'f': {f['id']: impronta([f['nome'], f['fa'], f['quando'], f['forza']]) for _, f in funzioni}}
+    tasti = ''.join(f'<a href="#{i}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICONE[i]}</svg><span>{n}</span></a>' for i, n in (('adesso', 'Adesso'), ('funzioni', 'Funzioni'), ('migliorie', 'Migliorie'), ('prossime', 'Prossime'), ('leggere', 'Leggere')))
+    for chiave, valore in {'KIT': str(ultima), 'USCITO': giorno(quando), 'BREVE': testo(dati['breve']), 'SETTE': sette(numeri['prove']), 'PEZZI': madre(schede), 'TASTI_MOMENTI': tasti_m, 'MOMENTI': pannelli,
+                           'ADESSO': adesso, 'FUNZIONI': funz, 'MIGLIORIE': migl, 'PROSSIME': pros, 'LEGGERE': legg, 'TASTI': tasti, 'DATI': json.dumps(dati_js, ensure_ascii=False).replace('<', '\\u003c')}.items():
+        modello = modello.replace('{{' + chiave + '}}', valore)
+    return modello.replace('@@FINE@@', fine)
+
+
+def impronta_pagina(testo_pagina):
+    """L'impronta della pagina senza l'ora in cui è stata scritta: uguale = non è cambiato niente da mettere online."""
+    return hashlib.sha256(re.sub(r'aggiornata il [^(]*\(|"ora": \d+', '', testo_pagina).encode()).hexdigest()[:12]
+
+
+def online(radice):
+    """Cosa non torna fra la pagina scritta qui e quella online (segnata con `online V`)."""
+    segno = json.loads(leggi(radice, 'docs/pagina-kit-online.json')) if os.path.exists(os.path.join(radice, 'docs/pagina-kit-online.json')) else {}
+    if segno.get('impronta') != impronta_pagina(leggi(radice, 'docs/pagina-kit.html')):
+        return ['la pagina online è indietro: get_artifact (versione), publish_files con slug e base_version, poi `python3 -I tools/pagina-kit.py online <versione nuova>`']
+    return []
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == 'online':
+        ora = datetime.datetime.now(ZoneInfo('Europe/Rome'))
+        with open(os.path.join(RADICE, 'docs/pagina-kit-online.json'), 'w', encoding='utf-8') as f:
+            json.dump({'versione': sys.argv[2], 'quando': f'{ora:%d/%m/%Y %H:%M}', 'impronta': impronta_pagina(leggi(RADICE, 'docs/pagina-kit.html'))}, f, ensure_ascii=False, indent=1)
+            f.write('\n')
+        print(f'segnata online la versione {sys.argv[2]}')
+        return 0
+    if sys.argv[1:] not in ([], ['controlla']):
+        print(__doc__.split('Uso: ')[1])
+        return 2
     dati = json.loads(leggi(RADICE, 'docs/pagina-kit.json'))
     versioni = json.loads(leggi(RADICE, 'docs/pagina-kit-versioni.json'))
+    schede = json.loads(leggi(RADICE, 'docs/pagina-kit-funzioni.json'))
     elenco = uscite(leggi(RADICE, 'proposte/uscite.txt'), dati['non_arrivate'])
-    guai = vecchia(dati, leggi(RADICE, 'docs/DA-FARE.md')) + mancanti(versioni, elenco, RADICE, dati)
-    if sys.argv[1:] != ['controlla']:
+    guai = (vecchia(dati, leggi(RADICE, 'docs/DA-FARE.md')) + mancanti(versioni, elenco, RADICE, dati)
+            + scoperti(schede, leggi(RADICE, 'casa/elenco.txt'), RADICE))
+    if not sys.argv[1:]:
         ora = datetime.datetime.now(ZoneInfo('Europe/Rome'))
         dati['novita'] = leggi(RADICE, 'docs/novita-claude.md')
-        fatta = pagina(dati, versioni, elenco, conti(RADICE), ora, leggi(RADICE, 'docs/pagina-kit.modello.html'))
+        fatta = pagina(dati, versioni, elenco, conti(RADICE), ora, leggi(RADICE, 'docs/pagina-kit.modello.html'), schede, leggi(RADICE, 'docs/misure/pagella-storia.jsonl'))
         with open(os.path.join(RADICE, 'docs/pagina-kit.html'), 'w', encoding='utf-8') as f:
             f.write(fatta)
         print(f'scritta docs/pagina-kit.html ({len(fatta) // 1024} KB)')
-    print('\n'.join(guai) if guai else 'pagina in pari con Da fare')
+    guai += online(RADICE)
+    print('\n'.join(guai) if guai else 'pagina in pari: Da fare, versioni, regole, funzioni, online')
     return 1 if guai else 0
 
 
