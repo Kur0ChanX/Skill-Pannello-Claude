@@ -4,6 +4,7 @@ Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 ## Da parte
 
 ## Uscite
+- 28/12/2026 13:39 · UTILE: Una sveglia che non parte non resta più in silenzio, e i link delle domande portano alla chat giusta · Sei correzioni piccole (C34): se una sveglia passa e non arriva, la chat controlla il perché e lo scrive; le domande di una chat riaperta portano alla chat nuova; la stessa domanda non arriva due volte; il titolo non conta numeri che non sono domande; «Regole delle prove» non si ferma su un testo scritto in un file; il registro del kit segna l'ora italiana
 - 28/12/2026 03:36 · UTILE: Nessuna chat resta più bloccata per un permesso senza ritorno dato senza saperlo, e meno turni rifatti a vuoto · Dieci correzioni piccole (C32): un permesso che non si toglie più viene spiegato prima di chiederlo; una richiesta già fatta non torna da rifare; le prove proprie di un progetto contano; avvisi falsi, testi vecchi e attese a vuoto tolti
 - 28/12/2026 00:13 · URGENTE: le chat si fermavano col lavoro in coda: Mario se ne è accorto il 27/12 alle 18:52 (B515 = 1) · Prima di un lavoro su Claude ogni chat parte dalle novità di oggi: una le legge per tutte, ogni lunedì; Una chat non si ferma più col lavoro in coda, e se l'avvio è lento dice quale parte
 - 27/12/2026 17:53 · URGENTE: Mario lo vuole subito (B512 = 1, 27/12): una cosa rimandata o programmata poteva sparire al riassunto · al riassunto non si perde ciò che è in coda, scritto o programmato, e la coda compare anche a computer appena riacceso

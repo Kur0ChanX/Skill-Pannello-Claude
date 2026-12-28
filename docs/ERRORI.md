@@ -59,4 +59,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E118** (28/12) Lavoro già fatto rimesso in programma: diario nuovo, «punto esatto» di 4 giorni prima (4 file su 18). Difesa: `tools/lavoro.py` lo dice (C32, 7).
 - **E119** (25/12, capito il 28/12) Permesso senza ritorno chiesto a Mario dicendogli solo metà: questa chat ha perso sveglie e messaggi delle altre. «Per sempre» era già nei miei appunti. Difesa: `chiave-ambiente.py` lo ferma finché non risponde sapendolo (C32, 4).
 - **E121** (28/12) Causa detta a Mario senza prova («rossa a certe ore»): era la patch del Kit 142. Era già regola: prima è un'ipotesi. Il confronto prima e dopo dura 20 secondi: subito.
-- **E122** (27 e 28/12) Sveglia di RVC respinta quando suona, due giorni in silenzio: si guardava solo la risposta di quando la si mette. Difesa pronta, aspetta il sì (B520): `notifiche-lette.py` controlla quelle passate e mai arrivate.
+- **E122** (27 e 28/12) Sveglia di RVC respinta quando suona, due giorni in silenzio: si guardava solo la risposta di quando la si mette. Difesa, dal Kit 143: `notifiche-lette.py` controlla quelle passate e mai arrivate.

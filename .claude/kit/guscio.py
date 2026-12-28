@@ -46,13 +46,23 @@ def scrivi(p, testo):
         raise
 
 
+def adesso():
+    """Ora italiana (le macchine del cloud vanno in UTC); senza fusi sulla macchina lo dice."""
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo('Europe/Rome')).strftime('%d/%m %H:%M:%S')
+    except Exception:                                            # noqa: BLE001  (niente fusi: meglio UTC scritto che un'ora muta)
+        return time.strftime('%d/%m %H:%M:%S', time.gmtime()) + ' UTC'
+
+
 def nota(*parole):
     p = os.path.join(CASA, 'registro.txt')
     try:
         if os.path.exists(p) and os.path.getsize(p) > 200_000:
             os.replace(p, p + '.vecchio')
         with open(p, 'a', encoding='utf-8') as f:
-            f.write(time.strftime('%d/%m %H:%M:%S ') + ' '.join(map(str, parole)) + '\n')
+            f.write(adesso() + ' ' + ' '.join(map(str, parole)) + '\n')
     except OSError:
         pass
 

@@ -59,6 +59,19 @@ try:
     c, e = lancia(giro, conv=vuota)
     controlla(c == 0 and e == "", "secondo tentativo: passa (una volta sola)", e)
 
+    # SPA 28/12: il nome del comando dentro un testo scritto in un file non è un giro; un testo eseguito sì.
+    c, e = lancia("cat > nota.md <<'FINE'\nlancia npx playwright test x\nFINE\ngit status", sessione="t1", conv=vuota)
+    controlla(c == 0 and e == "", "«npx playwright test» dentro un testo scritto in un file: passa", e)
+    c, e = lancia("python3 - <<'FINE'\nopen('n.md','w').write('npx playwright test')\nFINE", sessione="t1", conv=vuota)
+    controlla(c == 0 and e == "", "lo stesso, scritto con python: passa", e)
+    for n, (com, nome) in enumerate((
+            ("cat > nota.md <<'FINE'\nciao\nFINE\nnpx playwright test x", "giro vero dopo il testo"),
+            ("bash <<'FINE'\nnpx playwright test x\nFINE", "testo dato a bash"),
+            ("cat <<'FINE' | sh\nnpx vitest run\nFINE", "testo passato a sh"),
+            ("python3 - <<'FINE'\nimport subprocess\nsubprocess.run('npx vitest run', shell=True)\nFINE", "python che lancia"))):
+        c, e = lancia(com, sessione=f"t2{n}", conv=vuota)
+        controlla(c == 2, nome + ": fermo", e)
+
     c, e = lancia("npx vitest run", sessione="s2", conv=vuota)
     controlla(c == 2, "altra sessione, vitest: fermo", e)
     c, e = lancia("npm run prove:regole", sessione="s3", conv=vuota)
