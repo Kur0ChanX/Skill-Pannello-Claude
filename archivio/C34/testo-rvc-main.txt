@@ -1,0 +1,4 @@
+487 1. Quando hai finito il lavoro che hai in mano:
+1. Installa l'ultimo kit, poi accendi il kit unico con tools/passa-al-kit-unico.py. È già provato in altri tre progetti.
+2. Leggi le risposte che ti ho già dato nelle schede B490, B491 e B494.
+3. Spegni la sveglia dei giri delle 07:13: non ti arriva più. Quel lavoro fallo al mio primo messaggio della giornata, cominciando da oggi.

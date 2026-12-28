@@ -1,4 +1,6 @@
-# Passi per riaprire RVC Main in una chat nuova (B521, 28/12; Mario: «519 1»)
+# Passi per riaprire RVC Main in una chat nuova (28/12; Mario: «519 1»)
+
+**FERMI, mai dati a Mario.** 28/12 12:31, riferito dal Postino con le parole di Mario: «ma perde lucidità? se perde anche solo in aggiunta il 0.5 % non mi sta' bene». Zero perdita non si può garantire: RVC Main resta la stessa chat. Si riprendono solo se lo dice lui. Al loro posto: un testo solo da incollare in RVC Main, `archivio/C34/testo-rvc-main.txt` (B506).
 
 A cosa serve: RVC Main torna a ricevere messaggi, risposte e sveglie. Guida del link: code.claude.com/docs/en/web-quickstart («Pre-fill sessions», letta il 28/12): `prompt`, `repositories`, `environment` (nome o id). Il ramo non si può mettere nel link: sta nella prima riga del testo.
 
