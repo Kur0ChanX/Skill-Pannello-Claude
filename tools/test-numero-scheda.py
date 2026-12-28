@@ -226,6 +226,7 @@ e, dopo = con_lettera(RVC, FILE)
 fare = dopo['docs/DA-FARE.md'][0]
 controlla('📮 R520 · ❓' in fare and '📮 RC7 · 👉' in fare and 'aspetta la R520 e la B498' in fare,
           f'le domande APERTE passano alla lettera della loro chat dappertutto in Da fare, le chiuse restano · {fare}')
+controlla('nome_vecchio' in e[0][1], 'dice di cambiare subito anche la scheda della pagina, che sennò tiene il nome di prima')
 controlla('B520 → R520' in e[0][1] and 'B7 → RC7' in e[0][1] and 'B498' not in e[0][1], f'lo dice, per dirlo a Mario · {e}')
 controlla(dopo.get('docs/domande/R520.txt') == ('❓ DOMANDE\nDOMANDA R520: x?\n', 1e9) and 'docs/domande/B520.txt' not in dopo and 'docs/domande/B498.txt' in dopo,
           'il testo della domanda cambia nome e tiene la sua ora (sennò sembra nata adesso e torna intera)')
