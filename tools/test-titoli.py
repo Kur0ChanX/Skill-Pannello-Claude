@@ -58,6 +58,19 @@ with tempfile.TemporaryDirectory() as T:
     prova('config strana', ti.config(progetto(T, 'strana', ['x'])), {'sigla': 'ABC', 'forma': 'cerchi', 'capo': ''})
     prova('forma sconosciuta', ti.config(progetto(T, 'boh', {'forma': 'razzi', 'sigla': 'troppo lunga'})), {'sigla': 'ABC', 'forma': 'cerchi', 'capo': ''})
     prova('repo col trattino', ti.config(kit)['sigla'], 'SKILL')
+    # Kit 144, 28/12: provato come un altro progetto, la lettera non arrivava col kit: restava la B finché la chat non la chiedeva a un'altra
+    ti.LETTERE[ti.impronta(progetto(T, 'x', repo='https://github.com/tizio/Forno-Nuovo.git'))] = {'': 'F', 'banco': 'FB'}
+    forno = progetto(T, 'forno', repo='http://proxy@127.0.0.1:9/git/tizio/forno-nuovo')
+    prova('lettera dal nome del repo, senza niente di scritto', (ti.lettera(forno), ti.lettera(forno, 'Banco'), ti.lettera(forno, 'Altra')), ('F', 'FB', 'F'))
+    prova('le lettere da cercare', ti.sigle(forno), '(?:FB|B|F)')
+    prova('scritta nel progetto: vince lei', ti.lettera(progetto(T, 'suo', {'lettera': 'K'}, repo='https://github.com/tizio/forno-nuovo')), 'K')
+    prova('scritta male: vale quella del kit', ti.lettera(progetto(T, 'male', {'lettera': 'C'}, repo='https://github.com/tizio/forno-nuovo')), 'F')
+    prova('repo che il kit non conosce', ti.lettera(progetto(T, 'ignoto', repo='https://github.com/tizio/altro')), 'B')
+    prova('senza origin: niente impronta', (ti.impronta(progetto(T, 'nudo2', repo=None)), ti.lettera(progetto(T, 'nudo3', repo=None))), ('', 'B'))
+    del ti.LETTERE[ti.impronta(forno)]
+usate = [x for d in ti.LETTERE.values() for x in d.values()]
+prova('le lettere dei progetti sono tutte diverse (Mario 28/12: «2 non devono mai essere uguali»)', len(usate), len(set(usate)))
+prova('e nessuna è già di un altro uso', [x for x in usate if not ti.LETTERA.fullmatch(x)], [])
 
 for t, s in (('🔔 🟢 ABC Main r1 · x', 0), ('🟡 🔔 Main r1 · x', 1), ('🧪 🍎 DEF Main r1 · x', 2), ('🖤 🔔 Scorte 3 · x', 3), ('ciao', None), ('', None)):
     prova(f'stato di «{t}»', ti.stato(t), s)
