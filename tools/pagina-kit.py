@@ -55,7 +55,7 @@ def voci_aperte(testo):
             coda = riga.rstrip(' |').rsplit('|', 1)[-1].strip()
             voci[m[1]] = '🔴' in coda or coda == 'alta'
     zero = testo.split('## 0. Aspetta Mario', 1)[-1].split('\n## ', 1)[0]
-    return voci, re.findall(r'^- .*?📮 (B\d+)', zero, re.M)
+    return voci, re.findall(r'^- .*?📮 ([A-Z]{1,2}\d+)', zero, re.M)
 
 
 def tutte(dati):
@@ -93,7 +93,7 @@ def aspetta_te(dati, da_fare):
     fuori = [x for x in dati['aspetta'] if not x['voci'] or any(c in voci or c in chieste for c in x['voci'])]
     scritte = {c for x in fuori for c in x['voci']}
     zero = da_fare.split('## 0. Aspetta Mario', 1)[-1].split('\n## ', 1)[0]
-    for giorno, mese, b, resto in re.findall(r'^- (\d\d)/(\d\d) · .*?📮 (B\d+)(?: · (.*))?$', zero, re.M):
+    for giorno, mese, b, resto in re.findall(r'^- (\d\d)/(\d\d) · .*?📮 ([A-Z]{1,2}\d+)(?: · (.*))?$', zero, re.M):
         if b in scritte:
             continue
         resto = re.sub(r'^\W*?(?:[A-Z]\d+(?:-[a-z0-9]+)?\s*[,:·]\s*)?(?=[\w«\[])', '', resto.replace('`', '')) or f'Domanda {b}'
@@ -296,16 +296,18 @@ def misure(storia_pagella):
     comuni = 0 if lontane else GIORNI - (quando(dopo) - quando(prima)).days
     def valori(s):
         g, b = s['giorni_veri'], s['bilancio']
-        return [('Avvisi di «attenzione» che ti ho scritto', 'al giorno', b['avvisi'] / g, b['avvisi']), ('Errori già visti che sono tornati', 'in una settimana', s['errori_tornati'], s['errori_tornati']),
-                ('Errori nuovi', 'in una settimana', b['errori_nuovi'], b['errori_nuovi']), ('Volte che un controllo ha fermato Claude', 'al giorno', s['fermate'] / g, s['fermate']),
+        al_giorno = lambda x: None if x is None or not g else x / g   # «nessun dato» non è zero: la sua barra salta
+        return [('Avvisi di «attenzione» che ti ho scritto', 'al giorno', al_giorno(b['avvisi']), b['avvisi']), ('Errori già visti che sono tornati', 'in una settimana', s['errori_tornati'], s['errori_tornati']),
+                ('Errori nuovi', 'in una settimana', b['errori_nuovi'], b['errori_nuovi']), ('Volte che un controllo ha fermato Claude', 'al giorno', al_giorno(s['fermate']), s['fermate']),
                 ('Cose ritoccate entro due giorni', 'su 100 cambi', b['rilavoro_pct'], None),
-                ('Testo da rileggere dopo un riassunto', 'mila token', s['consumi']['ripartenza'] / 1000, None)]
+                ('Testo da rileggere dopo un riassunto', 'mila token', s['consumi']['ripartenza'] / 1000, None),
+                ('Lavoro di servizio: diario, titoli, salvataggi', 'azioni su 100', s['consumi'].get('servizio_pct'), None)]
     def meglio(x, y, cx, cy):
         if comuni or round(abs(y - x), 6) <= round(abs(x) * RUMORE / 100, 6) or (cx is not None and abs(cy - cx) < CASI):
             return None
         return y < x
     _, m, g = dopo['giorno'].split('-')
-    return [(n, u, x, y, meglio(x, y, cx, cy)) for (n, u, x, cx), (_, _, y, cy) in zip(valori(prima), valori(dopo))], f'{int(g)} {MESI[int(m) - 1]}', comuni
+    return [(n, u, x, y, meglio(x, y, cx, cy)) for (n, u, x, cx), (_, _, y, cy) in zip(valori(prima), valori(dopo)) if None not in (x, y)], f'{int(g)} {MESI[int(m) - 1]}', comuni
 
 
 def numero(x):

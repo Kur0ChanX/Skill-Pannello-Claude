@@ -482,7 +482,7 @@ with tempfile.TemporaryDirectory() as tmp:
               "F38: il conto delle ❗ nascoste: " + repr(tre))
     subprocess.run(["git", "init", "-q", tmp], check=True)
     primo = blocco38("Principale")
-    controlla(primo[0] == "📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Giri 32 · Foto della scatola da mandare (dal 12/11, decisiva)"
+    controlla(primo[0] == "📣 Da ripetere oggi a Mario (se vale ancora: intera): Giri 32 · Foto della scatola da mandare (dal 12/11, decisiva)"
               and primo[1] == "⚠️ Aspettano te: 5", "F38: primo giro del giorno → in testa la più importante non di oggi, senza «🛑»: " + repr(primo))
     controlla(blocco38("Principale")[0] == "⚠️ Aspettano te: 5", "F38: stesso giorno → non si ripete")
     stato = [n for n in os.listdir(os.path.join(tmp, ".git")) if "ripet" in n]
@@ -491,7 +491,7 @@ with tempfile.TemporaryDirectory() as tmp:
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(righe38.replace("- 12/11 · 🛑 · 📒 Giri 32 · Foto della scatola da mandare\n", ""))
     dopo = blocco38("Giri", oggi="2026-12-20")
-    controlla(dopo[0].startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Principale 590 · B7 · Colori del menu")
+    controlla(dopo[0].startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera): Principale 590 · B7 · Colori del menu")
               and dopo[0].endswith("(dal 09/11, importante)"),
               "F38: giorno nuovo → la ❗ più vecchia (Mario ha risposto alla 🛑): " + repr(dopo[0]))
     controlla(blocco38("Giri", oggi="2026-12-20")[0].startswith("⚠️"), "F38: giorno nuovo, secondo giro → niente")
@@ -520,7 +520,7 @@ with tempfile.TemporaryDirectory() as tmp:
     vecchio, os.environ["AVVIO_OGGI"] = av.CWD, "2026-12-19"
     av.CWD = tmp
     r = rip() if rip else ""
-    controlla(r.startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera, una sola): Principale 590 · Colori del menu")
+    controlla(r.startswith("📣 Da ripetere oggi a Mario (se vale ancora: intera): Principale 590 · Colori del menu")
               and "Domande scadute" in r and "🛑" not in r, "F38: avvio → riga «📣» col rimando: " + repr(r))
     controlla((rip() if rip else "x") == "", "F38: avvio e --aspettano: una volta sola al giorno")
     av.CWD = vecchio
