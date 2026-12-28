@@ -2,21 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-26 15:33 · 01WTjqUtM4X1
-504 1
-
-## 2026-12-26 15:38 · 01WTjqUtM4X1
-fatto il lavoro che il kit è un ambiente dove leggono tutti, non c'è bisogno di aggiornare in ogni singola sessione, o l'hai lasciato a metà come tutte le cose che fai, che lasci a metà e non va assolutamente bene? Lasci a metà e prosegui con l'altro che ti detto e ti dico in chat, fai sempre così. Inizi una cosa, te ne dico un'altra e quella vecchia la lasci ferma. Non va assolutamente bene.
-
-## 2026-12-26 15:39 · 01WTjqUtM4X1
-Perché ti piace lavorare male. Cioè, non capisco il perché. Perché lasci le cose a metà? È un grosso problema, cioè non va bene che continui a lavorare in questo modo. È il tuo più grosso problema che non vuoi risolvere. Metti solo le pezze. Adesso riprendi la cosa che hai lasciato a metà perché te l'ho detto io, e in una prossima sessione, un altro tipo di lavoro, si ripresenta il problema. Tu metti solo pezze e non va assolutamente bene.
-
-## 2026-12-26 15:40 · 01WTjqUtM4X1
-Lasci una cosa incompiuta. Se lasci una cosa incompiuta, segnalo in qualche file, in qualcosa, cioè che almeno lo puoi riprendere, se no va a sparire. Cercati un sistema smart, un sistema intelligente.
-
-## 2026-12-26 15:41 · 01WTjqUtM4X1
-Che ricorda i lavori se ne deve accorgere, se no non ha alcun senso.
-
 ## 2026-12-26 16:05 · 01WTjqUtM4X1
 in coda  Da RVC Main, per ordine di Mario: vede ancora il pannello Sessioni, il plugin e la riga del motore a fine chat, e non va bene.
 1. RVC era al Kit 129 col 135 già uscito: l'installatore si ferma su guardia.py e settings.json e aspetta il sì di Mario. Nessuno se n'è accorto per 6 versioni: serve un avviso a Mario quando un progetto resta indietro.
@@ -143,3 +128,18 @@ aggiungerei 3 domande se per te va bene come prima ma sempre con le tisposte 2 2
 
 ## 2026-12-28 15:51 · 01WTjqUxA9Z1
 Io metterei la D e poi metterei sempre i numeri diversi, almeno così quando devo rispondere o cercare una cosa so già che mi devo ricordare solo del numero, non anche del progetto, ecco. Basta che siano numeri diversi. Correggiamo i numeri doppi in qualche modo, quelli di errori che sono stati già fatti. Magari quelli doppi si può cambiare la lettera davanti. O cambiare un numero.
+
+## 2026-12-28 16:57 · 01WTjqUxA9Z1
+Non capisco perché hai aggiunto un numero. Cioè, nel senso, allora, rilevi la parola R e poi il suo numero. Concierge, visto che fa parte di sempre rilevi la parola, mettiamo tutte e due le iniziali. R e C e poi il numero, senza aggiungere un migliaio. Pronti in tavola, P è la sua domanda, eccetera, eccetera, eccetera, no? Non va bene?
+
+## 2026-12-28 17:04 · 01WTjqUxA9Z1
+No, scusa, la D sicuramente ha capito male lui. No, te l'ho già detto cosa fare. Una lettera per ogni nome, esempio pronti in tavola P, RVC la R, concierge la C, Giona la J, e così via. Ad esempio concierge magari che fa parte di RVC, facciamo RC, ma mettiamo 3 cifre, continuiamo con le 3 cifre, poi quando arriviamo a 999 aggiungiamo la quarta cifra in più. Ogni domanda deve avere un codice diverso, di numero e lettera, nel senso 2 non devono mai essere uguali.
+
+## 2026-12-28 17:16 · 01WTjqUxA9Z1
+aggiungi un agente per darti una mano al meglio studiati bene il modo come farlo lavorare
+
+## 2026-12-28 17:35 · 01WTjqUxA9Z1
+Aggiungi un agente e toglilo solo quando te lo dico io. Continua il lavoro da solo, dagli un lavoro intelligente da fargli fare, studiali un bel lavoro.
+
+## 2026-12-28 17:37 · 01WTjqUxA9Z1
+Vai tranquillo da solo, te lo dico io quando toglierlo.
