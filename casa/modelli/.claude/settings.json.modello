@@ -245,7 +245,7 @@
         ]
       },
       {
-        "matcher": "mcp__claude-code-remote__request_credential",
+        "matcher": "mcp__claude-code-remote__request_credential|mcp__claude-code-remote__confirm_repository_trust",
         "hooks": [
           {
             "type": "command",
