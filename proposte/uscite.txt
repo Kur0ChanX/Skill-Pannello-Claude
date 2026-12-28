@@ -4,6 +4,7 @@ Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 ## Da parte
 
 ## Uscite
+- 28/12/2026 03:36 · UTILE: Nessuna chat resta più bloccata per un permesso senza ritorno dato senza saperlo, e meno turni rifatti a vuoto · Dieci correzioni piccole (C32): un permesso che non si toglie più viene spiegato prima di chiederlo; una richiesta già fatta non torna da rifare; le prove proprie di un progetto contano; avvisi falsi, testi vecchi e attese a vuoto tolti
 - 28/12/2026 00:13 · URGENTE: le chat si fermavano col lavoro in coda: Mario se ne è accorto il 27/12 alle 18:52 (B515 = 1) · Prima di un lavoro su Claude ogni chat parte dalle novità di oggi: una le legge per tutte, ogni lunedì; Una chat non si ferma più col lavoro in coda, e se l'avvio è lento dice quale parte
 - 27/12/2026 17:53 · URGENTE: Mario lo vuole subito (B512 = 1, 27/12): una cosa rimandata o programmata poteva sparire al riassunto · al riassunto non si perde ciò che è in coda, scritto o programmato, e la coda compare anche a computer appena riacceso
 - 27/12/2026 12:22 · URGENTE: Una chat rimasta ferma aspettava un minuto prima di rispondere: ora riparte prima · Una chat rimasta ferma riparte prima: l'avvio non rifà il confronto coi rami fermi già giudicati

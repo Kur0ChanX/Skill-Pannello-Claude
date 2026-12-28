@@ -1,7 +1,14 @@
-# Ultima risposta di Claude (28/12/2026 02:10 ora italiana)
+# Ultima risposta di Claude (28/12/2026 04:13 ora italiana)
 
-Le prove del prossimo kit sono finite: 119 su 119 verdi, tutto salvato su GitHub. Non ho più niente in corso: se alla B514 rispondi 1, ti do subito i passi.
+Il Kit 142 **non è ancora uscito**: sono a metà strada e vado avanti da solo.
 
-⚠️ **ATTENZIONE:** nel turno di prima ho scritto 63 mila token, tanti per una spiegazione. Il motivo: insieme ho preparato e provato il controllo nuovo sui permessi.
+✅ **FATTO**
+- Pagina «Il kit» aggiornata online col Kit 142, coi 25 ritocchi piccoli. Prova: l'impronta della pagina online è uguale a quella del file.
+- La prova che era rossa adesso è verde (0 errori).
+- Il giro di tutte le prove è partito: dura circa 11 minuti.
 
-📮 Domande aperte: 4 · per leggerle scrivi «aperte»: B506, B488, B470, B463
+**Cosa resta, lo faccio io appena il giro finisce:** commit, unione dei tuoi messaggi, push, controllo che il kit sia uscito. Poi le chiusure (voce in Da fare, scheda della B517).
+
+───
+⚠️ **ATTENZIONE**
+- Il motore è ancora Fable: il tuo «1» copre il …

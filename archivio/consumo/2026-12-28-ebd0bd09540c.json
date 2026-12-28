@@ -1,0 +1,67 @@
+{
+"account": "108763",
+"sessione": "ebd0bd09540c",
+"giorno": "2026-12-28",
+"turni": 5,
+"peso": 2266180,
+"uscita": 102711,
+"contesto_max": 353050,
+"anomalie": [
+"avvio pesante: 144k token dopo le letture d'avvio (tetto 130k)",
+"74k token scritti in un turno"
+],
+"remota": "01WTjqUxA9Z1",
+"aiutanti": 0,
+"strumenti": 93,
+"motori": {
+"fable": 2266180
+},
+"bilancia": 2,
+"grezzi": {
+"fable": [
+133,
+14231971,
+263436,
+0,
+102711
+]
+},
+"costo": 11.1708,
+"avvio": {
+"peso": 1738989,
+"costo": 8.716826800000002,
+"chiamate": 54,
+"contesto": 144476,
+"grezzi": [
+100,
+10886614,
+222814,
+0,
+74342
+]
+},
+"blocchi": {
+"Stop 16 · There are uncommitted changes in": 4,
+"Stop 7 · Il turno finisce con una": 2,
+"Stop 6 · Cose rimaste indietro (C16; Mario": 2,
+"Stop 14 · Modo «da solo» acceso fino": 1
+},
+"esempi_blocchi": {
+"Stop 16 · There are uncommitted changes in": [
+"03:50 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
+"03:56 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
+"04:07 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+],
+"Stop 7 · Il turno finisce con una": [
+"03:30 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🧩 📒 Casa del Kit r153 ❓5 · rispondi B517»): il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «## 0. As",
+"03:56 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🧩 📒 Casa del Kit r153 ❓5 · scegli la str»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per "
+],
+"Stop 6 · Cose rimaste indietro (C16; Mario": [
+"03:50 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;",
+"04:07 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+],
+"Stop 14 · Modo «da solo» acceso fino": [
+"03:56 · Modo «da solo» acceso fino alle 15:54 (dal piano di lavoro: 12 ore dall'ultimo messaggio di Mario), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da"
+]
+}
+}

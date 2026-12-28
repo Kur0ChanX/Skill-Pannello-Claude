@@ -2,6 +2,7 @@
 """Prova di tools/novita-claude.py (C31, Mario 27/12, B515 = 1): novità e guide ufficiali di Claude, la lista già valutata, il giro del lunedì.
 Senza rete: le fonti sono file finti in una cartella (NOVITA_CLAUDE_DA); il comando gira in copia, in un progetto finto
 (con docs/novita-claude.md è la Casa del Kit, senza è un progetto qualunque), così l'esito è lo stesso in ogni progetto."""
+import zoneinfo
 import datetime
 import json
 import os
@@ -12,7 +13,7 @@ import tempfile
 from email.utils import format_datetime
 
 STRUMENTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "novita-claude.py")
-OGGI = datetime.datetime.now(datetime.timezone.utc)
+OGGI = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome"))
 MESI = "January February March April May June July August September October November December".split()
 errori = 0
 
@@ -288,6 +289,13 @@ controlla(r.returncode == 0 and "⚠️ Guida hooks" in r.stdout and "hooks · t
 controlla(casa.lancia(TUTTI, "--segna").returncode == 1 and "Non segno" in casa.lancia(TUTTI, "--segna").stdout, "giro con una fonte chiusa: non si segna")
 stato = subprocess.run(["git", "-C", casa.d, "status", "--short", "-uall"], capture_output=True, text=True).stdout.split("\n")
 controlla(sorted(r[3:] for r in stato if r) == ["docs/misure/guide-claude.json", "docs/novita-claude.md", "tools/novita-claude.py"], "nel progetto solo lista e impronte")
+
+# C32: dopo mezzanotte in Italia a Greenwich è ancora il giorno prima (visto il 28/12 alle 00:21, d'estate vale fino alle 2)
+for ora, giorno in (("2026-12-27T23:21:00+00:00", "28/12/2026"), ("2026-12-27T22:59:00+00:00", "27/12/2026"), ("2027-07-01T22:30:00+00:00", "02/07/2027")):
+    os.environ["NOVITA_CLAUDE_ORA"] = ora
+    r = casa.lancia(TUTTI, "hook")
+    controlla(f"lette il {giorno}" in r.stdout, f"ora italiana: {ora[:16]} a Greenwich è il {giorno}")
+del os.environ["NOVITA_CLAUDE_ORA"]
 
 for p in (altro, casa):
     shutil.rmtree(p.d)
