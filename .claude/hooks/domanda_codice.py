@@ -10,8 +10,12 @@ messaggio che ha la domanda con le sue scelte. Se Mario ha già risposto (docs/D
 import json
 import os
 import re
+import sys
 
-UN_CODICE = r'b\s?\d{1,4}'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import titoli  # noqa: E402
+
+UN_CODICE = titoli.sigle() + r'\s?\d{1,4}'
 SOLI = re.compile(rf'\s*(?:la\s+)?(?:domanda\s+)?({UN_CODICE}(?:(?:\s*[,;·]\s*|\s+(?:e\s+)?){UN_CODICE}){{0,2}})\s*[?.!]*\s*', re.I)
 NUDO = re.compile(r'\s*(?:domanda\s+)?(\d{3,4})\s*[?.!]*\s*', re.I)  # «400»: solo se quella domanda esiste davvero
 SCELTA = re.compile(r'^[\s*>-]*[1-4]\s*[*]*\s*[·.)]', re.M)
@@ -35,10 +39,9 @@ def codici(testo, progetto):
     """['B400'] se il messaggio è SOLO il codice di una o più domande (al massimo 3), sennò []."""
     m = SOLI.fullmatch(testo or '')
     if m:
-        return list(dict.fromkeys('B' + n for n in re.findall(r'\d{1,4}', m.group(1))))
+        return list(dict.fromkeys(titoli.codice(n, progetto) for n in re.findall(r'\d{1,4}', m.group(1))))
     m = NUDO.fullmatch(testo or '')
-    codice = 'B' + m.group(1) if m else ''
-
+    codice = titoli.codice(m.group(1), progetto) if m else ''
     return [codice] if codice and (scheda(progetto, codice) or stato(progetto, codice)[0]) else []
 
 

@@ -90,17 +90,19 @@ def scorte(corrente, segnale):
     """Le cose che servono quando il contenitore unico non c'è: il pacco di riserva (una chat nuova senza rete parte da lì), la riga
     di CLAUDE.md per le chat dove i controlli del progetto non partono, e i modelli visti oggi (il guscio avvisa quando cambiano)."""
     shutil.copyfile(os.path.join(corrente, 'pacco.tgz'), RISERVA)
+    if os.path.isfile(os.path.join(corrente, 'unico/guscio.py')):  # una chat senza rete parte da questi due: dello stesso kit (RVC 28/12)
+        shutil.copyfile(os.path.join(corrente, 'unico/guscio.py'), GUSCIO)
     regole = leggi('CLAUDE.md')
     if regole and RIGA not in regole:
         capo = '@docs/kit-progetto/REGOLE.md\n'
         metti('CLAUDE.md', regole.replace(capo, capo + RIGA + '\n', 1) if capo in regole else RIGA + '\n' + regole)
     segnale['visti'] = json.loads(leggi(os.path.join(corrente, 'unico/propri.json')) or '{}')
     metti(SEGNALE, json.dumps(segnale, ensure_ascii=False, indent=2) + '\n')
-    git('add', '-f', '--', RISERVA, SEGNALE, *(['CLAUDE.md'] if regole else []))
+    git('add', '-f', '--', RISERVA, GUSCIO, SEGNALE, *(['CLAUDE.md'] if regole else []))
 
 
 def aggiorna():
-    """Nel progetto già passato: riserva e modelli di oggi, lezioni ereditate al loro posto."""
+    """Nel progetto già passato: riserva, guscio e modelli di oggi, lezioni ereditate al loro posto."""
     corrente = os.path.join(os.path.expanduser('~'), '.kit-ynoy', 'corrente')
     if not os.path.exists(SEGNALE) or not os.path.isfile(os.path.join(corrente, 'pacco.tgz')):
         fermo('qui il kit unico non è acceso')
