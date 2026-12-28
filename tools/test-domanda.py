@@ -322,4 +322,17 @@ for nome, guasto in (("doppio", "è anche nel conto di un'altra chat"), ("senza-
     controlla(c == 0 and "DOMANDA B347" in out and sum("B347" in r for r in righe_zero(D3)) == 1, f"{nome}: la domanda si scrive lo stesso", out + err)
     controlla(guasto in out + err, f"{nome}: l'avviso si legge", out + err)
 
+# C19-f (28/12, B518): scritta in chat a mano senza numero, il numero preso dopo → segnata letta oggi, non torna intera
+for nome, testo, attesa in (("a-mano", GIUSTA, True), ("mai-scritta", "✅ FATTO\n- pronto il piano.", False)):
+    D4 = progetto("letta-" + nome)
+    detto = {"type": "assistant", "timestamp": "2026-12-28T02:56:54Z", "message": {"role": "assistant", "stop_reason": "end_turn", "content": [{"type": "text", "text": testo}]}}
+    fermata = {"type": "user", "isMeta": True, "timestamp": "2026-12-28T02:56:54Z", "message": {"role": "user", "content": "Stop hook feedback:\nmanca il numero"}}
+    reg = registro("reg-letta-" + nome, [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite"), detto, fermata, titolo("📒 🧩 Casa del Kit r9 · regole unite")])
+    c, out, err = lancia(file_blocco("letta-" + nome, GIUSTA), "--progetto", D4, "--registro", reg)
+    preso = re.search(r"DOMANDA B(\d+)", out)
+    file = os.path.join(D4, ".git", "domande-lette.json")
+    lette = json.load(open(file, encoding="utf-8"))["lette"] if os.path.isfile(file) else {}
+    controlla(c == 0 and preso and (lette.get(preso.group(1)) == "intera") is attesa and ("ce l'ha già davanti" in out) is attesa,
+              f"C19-f, domanda {nome}: {'già letta oggi' if attesa else 'ancora da leggere'}", out + err + str(lette))
+
 print(f"ok {ok_n} controlli · ERRORI: 0")

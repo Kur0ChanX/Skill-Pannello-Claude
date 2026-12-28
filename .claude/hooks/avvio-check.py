@@ -1326,15 +1326,18 @@ def segni_conflitto():
 
 def link_chat(nome, numero=""):
     """L'indirizzo della chat «Nome r<N>», dal contatore delle versioni (.claude/riassunti/<Nome>.json): la sessione che è
-    arrivata a quel numero, sennò l'ultima; "" se il contatore non c'è (la voce resta scritta, mai un link sbagliato)."""
+    arrivata a quel numero, sennò l'ultima; se poi una chat nuova ha ereditato le sue domande (`erede`), quella: la vecchia è
+    chiusa (C34, 28/12). "" se il contatore non c'è (la voce resta scritta, mai un link sbagliato)."""
     try:
         with open(os.path.join(CWD or ".", ".claude", "riassunti", re.sub(r"\s+", "-", nome.strip()) + ".json"), encoding="utf-8") as f:
             sessioni = json.load(f)["sessioni"]
         coppie = sorted((int(v.get("r") or 0), k) for k, v in sessioni.items() if re.fullmatch(r"\w+", k))
+        eredi = [c for c in coppie if sessioni[c[1]].get("erede") is True]
     except Exception:  # noqa: BLE001
         return ""
     n = int(numero[1:]) if re.fullmatch(r"r\d+", numero) else 0
     buone = [c for c in coppie if n and c[0] >= n] or coppie[-1:]
+    buone = [c for c in eredi[-1:] if c > buone[0]] or buone
     return "https://claude.ai/code/session_" + buone[0][1] if buone else ""
 
 

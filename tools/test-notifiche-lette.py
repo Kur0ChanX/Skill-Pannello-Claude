@@ -97,4 +97,96 @@ with tempfile.TemporaryDirectory() as tmp:
     c, err = stop([in_coda("2026-12-13T00:47:00.000Z", STRANA)], tmp=tmp)
     controlla(c == 2, "C9-13 P4: formato nuovo accanto alla sveglia → blocca (sbaglia dalla parte sicura)", f"{c} {err}")
 
+# Sveglie che falliscono quando suonano (Mario 28/12: quella delle 07:13 di RVC Main respinta due giorni, ACCESS_DENIED, senza
+# che nessuno glielo dicesse). Le risposte sono quelle vere del servizio (get_trigger e send_later, 28/12), con le ore spostate.
+import datetime
+ORA = datetime.datetime.now(datetime.timezone.utc)
+TRIG = "trig_01ProvaProvaProvaProva01"
+
+
+def fa(ore):
+    return (ORA - datetime.timedelta(hours=ore)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+
+def usa(ore, nome, inp, ident):
+    return {"type": "assistant", "timestamp": fa(ore), "message": {"role": "assistant", "stop_reason": "tool_use", "content": [
+        {"type": "tool_use", "id": ident, "name": "mcp__claude-code-remote__" + nome, "input": inp}]}}
+
+
+def torna(ore, dati, ident, errore=False):
+    return {"type": "user", "timestamp": fa(ore), "message": {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": ident, "is_error": errore, "content": [{"type": "text", "text": json.dumps(dati)}]}]}}
+
+
+def voce(suona, stato="", quando="", motivo="", **altro):
+    giro = {"last_run": {"status": "ROUTINE_RUN_STATUS_" + stato, "fired_at": quando, "failure_reason": motivo}} if stato else {}
+    return {"trigger": dict({"id": TRIG, "name": "Sveglia dei giri 07:13", "cron_expression": "", "enabled": True,
+                             "run_once_at": suona, "suspension_reason": "", "ended_reason": ""}, **giro, **altro)}
+
+
+def scritto(ore, testo):
+    return {"type": "assistant", "timestamp": fa(ore), "message": {"role": "assistant", "stop_reason": "end_turn",
+                                                                   "content": [{"type": "text", "text": testo}]}}
+
+
+def arriva(ore):
+    return {"type": "user", "timestamp": fa(ore), "message": {"role": "user", "content": f"Scheduled trigger fired (trigger_id: {TRIG})\nSVEGLIA DEI GIRI"}}
+
+
+def fine(righe, finale="", volte=1):
+    """Lo Stop in un progetto finto (il conto delle volte sta nella sua .git) → (uscita, testo) dell'ultima volta."""
+    with tempfile.TemporaryDirectory() as casa:
+        os.mkdir(os.path.join(casa, ".git"))
+        percorso = os.path.join(casa, "t.jsonl")
+        with open(percorso, "w", encoding="utf-8") as f:
+            f.write("".join(json.dumps(r) + "\n" for r in righe))
+        dati = json.dumps({"session_id": "prova", "transcript_path": percorso, "cwd": casa, "last_assistant_message": finale})
+        for _ in range(volte):
+            r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, timeout=30,
+                               env=dict(os.environ, CLAUDE_PROJECT_DIR=casa))
+        return r.returncode, r.stderr
+
+
+NEGATO = "ROUTINE_RUN_FAILURE_REASON_ACCESS_DENIED"
+MESSA = [usa(30, "update_trigger", {"trigger_id": TRIG, "run_once_at": fa(5)}, "m1"), torna(30, voce(fa(5)), "m1")]
+FALLITA = MESSA + [usa(1, "get_trigger", {"trigger_id": TRIG}, "g1"), torna(1, voce(fa(5), "FAILED", fa(5), NEGATO), "g1")]
+
+c, err = fine(MESSA)
+controlla(c == 2 and "SVEGLIA MANCATA" in err and "get_trigger" in err and TRIG in err, "sveglia passata e mai arrivata → la fa controllare", f"{c} {err}")
+c, err = fine(FALLITA, "✅ FATTO: giri letti.")
+controlla(c == 2 and "SVEGLIA FALLITA" in err and "ACCESS_DENIED" in err and "ATTENZIONE" in err and "primo messaggio" in err,
+          "sveglia respinta (caso vero di RVC Main) → vuole la riga a Mario, col motivo e il rimedio", f"{c} {err}")
+c, err = fine(FALLITA, "⚠️ ATTENZIONE: la sveglia delle 07:13 è stata respinta.")
+controlla(c == 0 and err == "", "il messaggio a Mario ne parla → passa", f"{c} {err}")
+c, err = fine(FALLITA + [scritto(0.5, "⚠️ ATTENZIONE: la sveglia delle 07:13 è stata respinta.")], "Altro lavoro.")
+controlla(c == 0 and err == "", "già detta in un messaggio di prima → non si ripete", f"{c} {err}")
+c, err = fine(FALLITA + [dict(scritto(0.5, "Guardo la sveglia."), message=dict(scritto(0.5, "Guardo la sveglia.")["message"], stop_reason="tool_use"))])
+controlla(c == 2, "nominata solo fra gli strumenti → non vale come detta a Mario", f"{c} {err}")
+c, err = fine(FALLITA, volte=5)
+controlla(c == 0 and err == "", "dopo 4 volte smette: un controllo che sbaglia non tiene ferma la chat", f"{c} {err}")
+c, err = fine(MESSA + [arriva(4.9)])
+controlla(c == 0 and err == "", "sveglia arrivata → silenzio", f"{c} {err}")
+c, err = fine(MESSA + [usa(1, "get_trigger", {"trigger_id": TRIG}, "g1"), torna(1, voce(fa(5), "SUCCEEDED", fa(4.99)), "g1")])
+controlla(c == 0 and err == "", "il servizio dice riuscita → silenzio", f"{c} {err}")
+c, err = fine(MESSA + [usa(1, "get_trigger", {"trigger_id": TRIG}, "g1"), torna(1, voce(fa(5), "SUCCEEDED", fa(29)), "g1")])
+controlla(c == 2 and "non è mai partita" in err, "l'ultimo giro è di prima: questa non è mai partita → avvisa", f"{c} {err}")
+c, err = fine(MESSA + [usa(20, "update_trigger", {"trigger_id": TRIG, "enabled": False}, "s1"), torna(20, voce(fa(5)), "s1")])
+controlla(c == 0 and err == "", "sveglia spenta prima → silenzio", f"{c} {err}")
+c, err = fine(MESSA + [usa(20, "delete_trigger", {"trigger_id": TRIG}, "s1"), torna(20, {}, "s1")])
+controlla(c == 0 and err == "", "sveglia tolta prima → silenzio", f"{c} {err}")
+c, err = fine([usa(1, "send_later", {"message": "riprendi", "delay_minutes": 5}, "m1"), torna(1, {"fire_at": fa(0.9), "trigger_id": TRIG}, "m1")])
+controlla(c == 2 and "«riprendi»" in err, "anche una mia sveglia messa con send_later", f"{c} {err}")
+c, err = fine([usa(0.2, "send_later", {"message": "riprendi", "delay_minutes": 5}, "m1"), torna(0.2, {"fire_at": fa(0.05), "trigger_id": TRIG}, "m1")])
+controlla(c == 0 and err == "", "passata da meno di 10 minuti → aspetta", f"{c} {err}")
+c, err = fine(MESSA + [in_coda(fa(4.9), SVEGLIA)])
+controlla(c == 0 and err == "", "una notifica ancora da leggere può essere proprio lei → aspetta", f"{c} {err}")
+c, err = fine([usa(30, "send_later", {"message": "x"}, "m1"), torna(30, {"error": TRIG}, "m1", errore=True)])
+controlla(c == 0 and err == "", "sveglia rifiutata quando si mette: la vede già da-solo.py → qui silenzio", f"{c} {err}")
+OGNI = (ORA - datetime.timedelta(hours=2)).strftime("%M %H * * *")
+RIPETUTA = [usa(60, "create_trigger", {"name": "Ogni giorno", "cron_expression": OGNI}, "m1"), torna(60, voce("", cron_expression=OGNI), "m1")]
+c, err = fine(RIPETUTA)
+controlla(c == 2 and "Ogni giorno" in err, "sveglia ripetuta (cron): guarda l'ultima volta che doveva suonare", f"{c} {err}")
+c, err = fine(RIPETUTA + [arriva(1.9)])
+controlla(c == 0 and err == "", "sveglia ripetuta arrivata → silenzio", f"{c} {err}")
+
 print(f"OK: {ok_n} controlli di notifiche-lette.py")

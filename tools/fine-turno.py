@@ -73,6 +73,16 @@ def non_salvato(progetto):
     return 'lavoro non salvato: ' + '; '.join(out) if out else ''
 
 
+def via_d_uscita(progetto):
+    """C19-f (28/12): con file non salvati il controllo della piattaforma mi fa riscrivere la domanda per intero, e Mario la legge
+    due volte. Se il cancello rifiuta il commit (prove rosse), il lavoro va su GitHub come copia e l'albero resta pulito."""
+    if not (git(progetto, 'status', '--porcelain') or '').strip():
+        return ''
+    return ('con una domanda e file non salvati la piattaforma me la fa riscrivere intera (Mario la legge due volte). Prima del messaggio: '
+            'commit e push. Se il cancello rifiuta: `git add -A && git diff --cached --binary > archivio/<C>/in-sospeso.patch`, '
+            '`git stash push -u -- . \':!archivio\'`, commit e push della copia; al turno dopo `git stash pop`')
+
+
 def hook(nome, tetto, dati, progetto):
     """L'hook vero dello Stop, con lo stesso ingresso, prima del messaggio. → riga da sistemare o ''."""
     file = os.path.join(RADICE, '.claude', 'hooks', nome + '.py')
@@ -209,7 +219,7 @@ def main():
     senza_esito, devo = richieste(progetto, sessione)
     with ThreadPoolExecutor(max_workers=len(GUARDA)) as insieme:
         lavori = [insieme.submit(hook, n, t, dati, progetto) for n, t in GUARDA.items()] if registro else []
-        da_fare = [x for x in [non_salvato(progetto)] + senza_esito + [f.result() for f in lavori] if x]
+        da_fare = [x for x in [non_salvato(progetto), arg.domanda and via_d_uscita(progetto)] + senza_esito + [f.result() for f in lavori] if x]
     solo = {}  # C24-zj: la stessa risposta che darà lo Stop dopo il messaggio
     if registro:
         try:
