@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 23:19 · 01WTjqUtM4X1
-Aggiungi agente opus 5.6 per aiutarti in quello che vuoi
-
-## 2026-12-25 23:20 · 01WTjqUtM4X1
-a che punto è artefatto kit
-
 ## 2026-12-25 23:27 · 01WTjqUtM4X1
 sì, fai uscire il kit 134
 
@@ -137,3 +131,9 @@ Scusa, il permesso, la causa permesso che gli ho dato il 25 alle 12:06. Non sto 
 
 ## 2026-12-28 01:48 · 01WTjqUtM4X1
 Non ci credo che una cosa che ho fatto è irrecuperabile, cioè un comando che ho dato non si può più tornare indietro, è impossibile, dai.
+
+## 2026-12-28 02:33 · 01WTjqUtM4X1
+sì, apro la chat nuova, dammi i passi
+
+## 2026-12-28 02:35 · 01WTjqUtM4X1
+Però questo problema che è successo, mi raccomando che non ricapiti mai più.
