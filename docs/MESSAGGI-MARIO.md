@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-26 19:15 · 01WTjqUtM4X1
-Cioè, ma dopo che faccio un plugin è veramente così difficile toglierlo? Cioè, non riusciamo a eliminarlo, ma perché? È sempre qui. Cioè, mi mette paura adesso metterti impostazioni perché poi devo spendere 400 euro per togliere un plugin.
-
 ## 2026-12-26 19:16 · 01WTjqUtM4X1
 1
 
@@ -139,3 +136,6 @@ fai fare il lavoro più difficile e che può fare solo lui una gente fable max
 
 ## 2026-12-28 18:29 · 01WTjqUxA9Z1
 Dopo che gli agenti finiscono il loro lavoro, solo quando hanno finito li interrompi e vai solo con quello principale, solo però senza lasciare lavoro a metà.
+
+## 2026-12-28 18:32 · 01WTjqUxA9Z1
+Usa per 20 minuti massimo studia per 20m le cose più difficili solo che può fare fable max ultracode e poi fermati a lavoro finito max 20minuti
