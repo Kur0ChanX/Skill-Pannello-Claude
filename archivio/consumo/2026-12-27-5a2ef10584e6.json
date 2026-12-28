@@ -1,0 +1,48 @@
+{
+"account": "cba507",
+"sessione": "5a2ef10584e6",
+"giorno": "2026-12-27",
+"turni": 1,
+"peso": 114121,
+"uscita": 1848,
+"contesto_max": 72470,
+"anomalie": [],
+"remota": "01Rwcxc6MXzC",
+"aiutanti": 0,
+"strumenti": 2,
+"motori": {
+"opus": 114121
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+6,
+142901,
+72468,
+0,
+1848
+]
+},
+"costo": 0.6453,
+"avvio": {
+"peso": 114121,
+"costo": 0.6453082,
+"chiamate": 3,
+"contesto": 72470,
+"grezzi": [
+6,
+142901,
+72468,
+0,
+1848
+]
+},
+"blocchi": {
+"Stop 14 · Modo «da solo»: nel piano": 1
+},
+"esempi_blocchi": {
+"Stop 14 · Modo «da solo»: nel piano": [
+"22:45 · Modo «da solo»: nel piano non c'è più una voce libera. Prima di fermarti cerca altro lavoro da fare senza Mario (20/12: «non ragiona da solo in quello che manca»): passi aperti dei lavori, docs/DA-FAR"
+]
+}
+}
