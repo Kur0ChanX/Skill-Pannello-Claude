@@ -93,7 +93,8 @@ def fino_in_fondo(d):
     if parole in d.richieste('conto', '--intero')[1]:
         d.guasto('chiusa, ma il piano la mostra ancora')
     d.c.scrivi(d.c.lavoro, '# C900\n\nIl colore è tornato quello di prima\n')
-    d.vuole('la prova si è rotta: prima del messaggio finale', d.strumento('fine-turno'), parole)
+    # «non regge più» insieme alle parole: da sole stanno anche nella riga SVEGLIA del modo «da solo», e il guasto passava (28/12)
+    d.vuole('la prova si è rotta: prima del messaggio finale', d.strumento('fine-turno'), 'non regge più', parole)
     d.vuole('la prova si è rotta: il piano', d.richieste('conto')[1].split('\n2. ')[0], parole, 'da rifare')
 
 
