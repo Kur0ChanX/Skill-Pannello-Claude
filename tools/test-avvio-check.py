@@ -374,9 +374,9 @@ with tempfile.TemporaryDirectory() as tmp:
     # C572 P4c (Concierge 84): con «→ 52» (passata alla chat dopo) il titolo resta il testo, non «→ 52»
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:
         f.write(da_fare.replace("Una riga per ogni cosa che aspetta Mario.\n", "Una riga per ogni cosa che aspetta Mario.\n"
-                                "- 04/12 · 🛑 · 📒 Giri 50 → 52 · 📮 B250 · 📌 Di cosa parliamo: Il secondo passo della lente: va bene così\n"))
+                                "- 04/12 · 🛑 · 📒 Giri 50 → 52 · 📮 RC1000 · 📌 Di cosa parliamo: Il secondo passo della lente: va bene così\n"))
     pagina = blocco("Giri", "9")
-    controlla("- 🛑 Giri · B250 · Il secondo passo della lente" in pagina, "C572: riga «→ 52» con 📮 B250: " + repr(pagina))
+    controlla("- 🛑 Giri · RC1000 · Il secondo passo della lente" in pagina, "C572: riga «→ 52» con 📮 RC1000 (Kit 144: la lettera è quella della riga, a 3 e a 4 cifre): " + repr(pagina))
     with open(os.path.join(tmp, "docs", "DA-FARE.md"), "w", encoding="utf-8") as f:  # come prima delle prove C561
         f.write(da_fare.replace("- 12/11 · 🛑 · 📒 Giri 48 · Versione 17 della macchina (C476). 📌 Di cosa parliamo: z\n", ""))
     if shutil.which("node"):  # una bacheca.mjs finta (B455: quella vera è un file del progetto che ospita il kit)
