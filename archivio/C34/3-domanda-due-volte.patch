@@ -1,3 +1,23 @@
+diff --git a/tools/domanda.py b/tools/domanda.py
+index 69efa897..995bc8e6 100644
+--- a/tools/domanda.py
++++ b/tools/domanda.py
+@@ -306,6 +306,15 @@ def main():
+     except OSError:
+         pass
+ 
++    # 3c. C19-f (28/12): domanda scritta in chat a mano, senza numero, e il numero preso dopo: per il kit era nuova e tornava intera.
++    # Se Mario l'ha già davanti (stessa domanda, con le scelte, dopo le sue ultime parole) vale come letta oggi: poi esce in una riga.
++    chiave = dc.normale(breve)
++    r = subprocess.run(['git', '-C', progetto, 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, errors='surrogateescape')
++    gitdir = r.stdout.strip() if chiave and registro and r.returncode == 0 else ''
++    if gitdir and any(chiave in dc.normale(t) and dc.con_scelte(t) for _, t in dc.visti(registro)):
++        dc.lette_oggi(gitdir, con_numero(blocco, n, decisiva, dc))
++        print(f'B{n}: Mario ce l\'ha già davanti (scritta senza numero): non riscriverla, basta «🔁 B{n}» nel fondo.')
++
+     # 4. Titolo giallo (tools/titolo.py conta il « ❓N» con la riga nuova) e blocco pronto.
+     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'titolo.py'), giallo, arg.cosa or f'domanda B{n}',
+                         '--titolo', adesso, '--progetto', progetto, '--ho-chiesto'], capture_output=True, text=True, timeout=30)
 diff --git a/tools/fine-turno.py b/tools/fine-turno.py
 index fc3a4606..8040e79e 100644
 --- a/tools/fine-turno.py
@@ -28,6 +48,28 @@ index fc3a4606..8040e79e 100644
      solo = {}  # C24-zj: la stessa risposta che darà lo Stop dopo il messaggio
      if registro:
          try:
+diff --git a/tools/test-domanda.py b/tools/test-domanda.py
+index 90747275..897fd1f2 100644
+--- a/tools/test-domanda.py
++++ b/tools/test-domanda.py
+@@ -322,4 +322,17 @@ for nome, guasto in (("doppio", "è anche nel conto di un'altra chat"), ("senza-
+     controlla(c == 0 and "DOMANDA B347" in out and sum("B347" in r for r in righe_zero(D3)) == 1, f"{nome}: la domanda si scrive lo stesso", out + err)
+     controlla(guasto in out + err, f"{nome}: l'avviso si legge", out + err)
+ 
++# C19-f (28/12, B518): scritta in chat a mano senza numero, il numero preso dopo → segnata letta oggi, non torna intera
++for nome, testo, attesa in (("a-mano", GIUSTA, True), ("mai-scritta", "✅ FATTO\n- pronto il piano.", False)):
++    D4 = progetto("letta-" + nome)
++    detto = {"type": "assistant", "timestamp": "2026-12-28T02:56:54Z", "message": {"role": "assistant", "stop_reason": "end_turn", "content": [{"type": "text", "text": testo}]}}
++    fermata = {"type": "user", "isMeta": True, "timestamp": "2026-12-28T02:56:54Z", "message": {"role": "user", "content": "Stop hook feedback:\nmanca il numero"}}
++    reg = registro("reg-letta-" + nome, [utente("vai"), titolo("📗 🧩 Casa del Kit r9 · regole unite"), detto, fermata, titolo("📒 🧩 Casa del Kit r9 · regole unite")])
++    c, out, err = lancia(file_blocco("letta-" + nome, GIUSTA), "--progetto", D4, "--registro", reg)
++    preso = re.search(r"DOMANDA B(\d+)", out)
++    file = os.path.join(D4, ".git", "domande-lette.json")
++    lette = json.load(open(file, encoding="utf-8"))["lette"] if os.path.isfile(file) else {}
++    controlla(c == 0 and preso and (lette.get(preso.group(1)) == "intera") is attesa and ("ce l'ha già davanti" in out) is attesa,
++              f"C19-f, domanda {nome}: {'già letta oggi' if attesa else 'ancora da leggere'}", out + err + str(lette))
++
+ print(f"ok {ok_n} controlli · ERRORI: 0")
 diff --git a/tools/test-fine-turno.py b/tools/test-fine-turno.py
 index 0f38f66d..3367dd23 100644
 --- a/tools/test-fine-turno.py
