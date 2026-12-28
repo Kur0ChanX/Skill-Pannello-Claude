@@ -26,4 +26,4 @@ Strada provata il 28/12 in un repo finto col controllo vero della piattaforma: f
 
 Rossa (codice del kit): aspetta il sì di Mario.
 
-PRONTA dal 28/12 (C34), non applicata: `archivio/C34/3-domanda-due-volte.patch`, punti 1 e 2. Provata in una copia: le due prove nuove sono rosse sul codice di oggi e verdi con la correzione (68 controlli di `test-fine-turno.py`, 66 di `test-domanda.py`); i passi del punto 1, rifatti uno per uno in un repo finto, lasciano muta la piattaforma. Manca: un giro intero con la patch.
+PRONTA dal 28/12 (C34), non applicata: `archivio/C34/3-domanda-due-volte.patch`, punti 1 e 2. Provata in una copia: le due prove nuove sono rosse sul codice di oggi e verdi con la correzione (68 controlli di `test-fine-turno.py`, 66 di `test-domanda.py`); i passi del punto 1, rifatti uno per uno in un repo finto, lasciano muta la piattaforma. Giro intero nella copia con le patch 1 e 3: 119 verdi su 119 (28/12 06:10).
