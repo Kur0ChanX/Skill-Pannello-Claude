@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-25 22:58 · 01WTjqUtM4X1
-veramente sono uscite 130+ versioni poi vorrei una pagina molto diversa che mi faccia capire il kit come funziona in modo semplice cosa è stato fatto in quella versione quali regole ci sono nel kit quali problemi conflitti ed nuovi consigli o correzioni ecc ecc ecc per avere un quadro chiaro della conoscenza del kit molto semplice ordinato semplice e chiaro
-
-## 2026-12-25 22:59 · 01WTjqUtM4X1
-quante regole e funzioni ecc ci sono poi nuova versione in arrivo se c'è cosa cambierà ecc
-
 ## 2026-12-25 23:04 · 01WTjqUtM4X1
 SPA Main: Kit 131 installato per intero (commit b2864f5d), guardia compresa. Aggiornamento automatico acceso. Il Kit 132 non è ancora installato: lo prende da solo, dalle 17:56 del 25/12. Niente la ferma.
 
@@ -137,3 +131,9 @@ Cosa ne pensi di questa regola? Valutala. Lo si può migliorare, ottimizzare, mo
 
 ## 2026-12-27 23:37 · 01WTjqUtM4X1
 1 migliorata
+
+## 2026-12-28 00:48 · 01WTjqUtM4X1
+(foto o file senza parole)
+
+## 2026-12-28 00:49 · 01WTjqUtM4X1
+Mi raccomando, metti un agente, voglio la pagina del kit, un gioiellino, devo proprio capire bene cosa sta succedendo, quali migliorie ci sono state, un po' tutto devo capire in modo molto semplice, schematico, ordinato. Devo capire le funzionalità del kit, tutte le funzionalità, tutto voglio capire. Però non deve essere deve essere fatto bene a settori, tutto in modo chiaro, a gruppi di funzioni, di cose di lettura, insomma, devi studiartelo bene. Voglio proprio un gioiellino in continuo aggiornamento.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prove di tools/pagina-kit.py (C24-yn). L'ultima guarda la pagina vera: rossa = la pagina è rimasta indietro."""
+"""Prove di tools/pagina-kit.py (C33, prima C24-yn). Le ultime guardano la pagina vera: rossa = la pagina è rimasta indietro."""
 import datetime
 import importlib.util
 import json
@@ -34,8 +34,10 @@ FARE = ('## 0. Aspetta Mario\n- 01/01 · 📮 B7 · 👉 cosa\n\n## 1. Claude da
 def dati(**cambi):
     x = lambda t, *v: {'t': t, 'r': 'r', 's': 'te', 'd': [['A', 'b']], 'voci': list(v)}
     d = {'adesso': {'lavoro': 'l', 'perche': 'p', 'voci': []}, 'aspetta': [x('domanda', 'B7')], 'problemi': [x('uno', 'C1')], 'davedere': [],
-         'fa': [], 'piano': [], 'progetti': [['P', '1', 'ok', 'A posto', '01/01']], 'uscite': {}, 'taciute': {'C3': 'motivo'},
-         'capire': {'inbreve': 'b', 'pezzi': [['regole', 'Regole', 'un **hook**']], 'giornata': [['a', 'b']], 'nasce': [['a', 'b']], 'parole': [['a', 'b']]},
+         'piano': [], 'progetti': [['P', '122', 'ok', 'A posto', '01/01'], ['Q', '?', 'no', 'Boh', '01/01']], 'taciute': {'C3': 'motivo'}, 'breve': 'b',
+         'momenti': [{'id': i, 'tasto': i, 'titolo': 'Quando ' + i, 'breve': 'quando ' + i, 'frase': 'f'} for i in ('avvio', 'scrivi')],
+         'settori': {'memoria': {'pezzo': 'La RAM', 'come': 'ricorda'}, 'sicurezza': {'pezzo': 'Il chip', 'come': 'custodisce'}}, 'primadopo': [['memoria', 'Chat', 'male', 'bene']],
+         'capire': {'inbreve': 'b', 'pezzi': [['regole', 'Regole', 'un **hook**']], 'nasce': [['a', 'b']], 'parole': [['a', 'b']]},
          'arrivo': {'n': 124, 'stato': 's', 'cambia': [['novità', 'x']]}, 'regole': [{'g': 'G', 'v': [['r', 'p', 'un programma'], ['r2', 'p', 'la legge Claude']]}],
          'conflitti': {'aperti': [], 'risolti': [], 'quanti': 0}, 'errori': [], 'consigli': []}
     d.update(cambi)
@@ -51,16 +53,24 @@ for nome, cambi, cerca in (('voce rossa dimenticata', {'problemi': []}, 'C1'), (
     prova(f'{nome}: lo dice', len(g) == 1 and cerca in g[0], g)
 prova('una voce gialla non obbliga', not any('C2-a' in r for r in pk.vecchia(base, FARE)))
 
-base['fa'] = [{'g': 'G', 'r': 'r', 'v': [dict(x('<b>furbo</b>'), s='ok')]}]
+base['piano'] = [{'g': 'G', 'r': 'r', 'v': [dict(x('<b>furbo</b>'), s='ok')]}]
+FU = lambda i, q, **k: dict({'id': i, 'nome': 'Nome ' + i, 'fa': 'fa', 'quando': q, 'modo': 'sola', 'forza': 'ferma', 'esempio': '', 'limite': '', 'nata': '', 'tu': '', 'file': [i + '.py'], 'prove': []}, **k)
+SCHEDE = {'settori': [{'id': 'memoria', 'nome': 'Memoria', 'frase': 'f', 'funzioni': [FU('uno', 'avvio', esempio='Caffè <i>vero</i>'), FU('due', 'scrivi', forza='avvisa')]},
+                      {'id': 'sicurezza', 'nome': 'Sicurezza', 'frase': 'f', 'funzioni': [FU('tre', 'avvio')]}],
+          'parole': [{'scrivi': 'aperte', 'succede': 'elenco', 'dove': 'x:1'}], 'senza': [{'file': 'quattro.py', 'perche': 'interno'}]}
+VUOTO = '{{KIT}}|{{PEZZI}}|{{TASTI_MOMENTI}}|{{MOMENTI}}|{{ADESSO}}|{{FUNZIONI}}|{{MIGLIORIE}}|{{PROSSIME}}|{{LEGGERE}}|{{TASTI}}|{{SETTE}}|{{DATI}}'
+ORA = datetime.datetime(2027, 1, 3, 9, 5, tzinfo=datetime.timezone.utc)
+SETTIMANA = lambda avvisi, tornati: json.dumps({'giorno': '2027-01-03', 'giorni_veri': 7.0, 'fermate': 70, 'rumore_pct': 1.0, 'errori_tornati': tornati, 'consumi': {'ripartenza': 100000}, 'bilancio': {'avvisi': avvisi, 'errori_nuovi': 5, 'rilavoro_pct': 40.0}})
+PAGELLA = '{"giorno": "2026-12-19", "giorni_veri": 1.0}\n' + SETTIMANA(140, 2) + '\n' + SETTIMANA(70, 4) + '\n'
 base['aspetta'][0]['d'] = [['A', 'apri [qui](https://claude.ai/x) e [no](javascript:alert)']]
-VERSIONI = {'_': 'nota', '120': ['01/01', 'nuovo', 'vecchia', ['z']], '121': ['01/01', 'tolto', 'altra', []], '122': ['01/01', 'nuovo', 'primo', ['a']]}
-h = pk.pagina(base, VERSIONI, e, {'regole': 7}, datetime.datetime(2027, 1, 3, 9, 5), '{{CORPO}}|{{TASTI}}|{{ORA}}')
+VERSIONI = {'_': 'nota', '120': ['01/01', 'nuovo', 'vecchia', ['z'], 'memoria'], '121': ['01/01', 'tolto', 'altra', [], 'memoria'], '122': ['01/01', 'nuovo', 'primo', ['a'], 'sicurezza']}
+h = pk.pagina(base, VERSIONI, e, {'regole': 7, 'prove': 12}, ORA, VUOTO, SCHEDE, PAGELLA)
 prova('testi protetti, link solo https', '<b>furbo' not in h and 'href="https://claude.ai/x"' in h and 'href="javascript' not in h)
-prova('versione, data e cinque tasti', 'Kit 123 · uscito' in h and '3 gennaio 2027, 09:05' in h and h.count('data-s=') == 5)
+prova('versione, ora di scrittura e cinque tasti', h.startswith('123|') and 'aggiornata il 3 gennaio alle 09:05' in h and all(f'<a href="#{i}"><svg' in h for i in pk.ICONE) and len(pk.ICONE) == 5 and '@@' not in h)
 prova('il numero contato arriva nella pagina, col grassetto', '<b>7</b>' in h and '<strong>hook</strong>' in h)
 prova('tutte le versioni, anche l\'uscita non ancora scritta', all(f'<span class="n">{n}</span>' in h for n in (120, 121, 122, 123)))
 prova('le versioni che mancano si dicono, non si inventano', 'Le prime 119 sono nate' in h and '<span class="n">119</span>' not in h)
-prova('una regola su due è controllata', '<b>1</b> le controlla un programma' in h)
+prova('una regola su due è controllata', ': 1 le controlla un programma' in h)
 
 # C31: la lista dei voti sulle novità di Claude, visibile a Mario
 LISTA = """Ultimo giro: 28/12/2026 · Claude Code 2.1.358
@@ -76,7 +86,44 @@ prova('novità di Claude: voti divisi, data del giro in parole', 'Ultima lettura
 prova('novità di Claude: link vivo, testo protetto', 'href="https://code.claude.com/docs/en/hooks"' in n_ and '<b>x' not in n_)
 prova('novità di Claude: niente codici, apici né parole inglesi; la riga storta non esce', not any(s in n_ for s in ('C30', '`', 'stopword', 'Riga storta')))
 prova('novità di Claude: lista vuota, nessuna sezione', pk.novita('Ultimo giro: 28/12/2026') == '' and 'Novità di Claude' not in h)
-prova('novità di Claude: sta nella pagina', 'Segnale Interrupt' in pk.pagina(dict(base, novita=LISTA), VERSIONI, e, {'regole': 7}, datetime.datetime(2027, 1, 3, 9, 5), '{{CORPO}}'))
+prova('novità di Claude: sta nella pagina', 'Segnale Interrupt' in pk.pagina(dict(base, novita=LISTA), VERSIONI, e, {'regole': 7, 'prove': 12}, ORA, VUOTO, SCHEDE))
+
+# C33: la scheda madre, i momenti, le schede e i numeri
+fatti = json.loads(h.rsplit('|', 1)[1])
+prova('ogni momento accende i suoi settori, col conto', fatti['momenti'] == {'avvio': {'memoria': 1, 'sicurezza': 1}, 'scrivi': {'memoria': 1}}, fatti['momenti'])
+prova('ogni nome acceso porta alla sua scheda', all(f'href="#f-{i}"' in h and f'id="f-{i}"' in h for i in ('uno', 'due', 'tre')))
+prova('la scheda: testo protetto, ricerca senza accenti, righe vuote assenti', 'Caffè &lt;i&gt;vero' in h and 'caffe &lt;i&gt;vero' in h and h.count('<dt>Un caso vero</dt>') == 1 and '<dt>Limite</dt>' not in h)
+prova('in ogni settore le sue ultime migliorie', h.index('Ultime migliorie qui') < h.index('<b>121</b><span>altra') < h.index('<b>120</b><span>vecchia'))
+prova('una funzione cambiata cambia la sua impronta (segno «Cambiata»)', len(set(fatti['f'].values())) == 3 and pk.impronta(['a']) != pk.impronta(['b']))
+voci_m, fino = pk.misure(PAGELLA)
+prova('prima e dopo: due settimane intere, quella a metà non conta', [(x[2], x[3], x[4]) for x in voci_m[:2]] == [(20.0, 10.0, True), (2, 4, False)] and fino == '3 gennaio', voci_m[:2])
+prova('anche ciò che peggiora si dice', 'I numeri: 1 meglio, 1 peggio' in h and 'Meglio: 50% in meno' in h and 'Peggio: 100% in più' in h)
+prova('una settimana sola: niente numeri', pk.misure(SETTIMANA(1, 1)) == ([], '') and 'I numeri' not in pk.pagina(base, VERSIONI, e, {'regole': 7, 'prove': 12}, ORA, VUOTO, SCHEDE))
+prova('il display conta le prove', pk.sette(119).count('#ff7455') == 10 and pk.sette(8).count('#ff7455') == 7, pk.sette(119).count('#ff7455'))
+prova('progetti: chi non si sa non ha una barra inventata', 'non si sa' in h and 'Kit 122' in h)
+prova('ogni settore ha il suo disegno, la sua lente e un posto', set(pk.SCHEDA) == set(pk.VICINO) and all(f'id="p-{s}"' in pk.leggi(pk.RADICE, 'docs/pagina-kit.modello.html') and f'data-f="{s}"' in pk.leggi(pk.RADICE, 'docs/pagina-kit.modello.html') for s in pk.SCHEDA))
+uno, due = h.replace('aggiornata il 3 gennaio alle 09:05 (', 'aggiornata il 4 gennaio alle 10:00 ('), h.replace('Nome uno', 'Nome altro')
+prova('online: l\'ora sola non conta, un testo sì', pk.impronta_pagina(uno) == pk.impronta_pagina(h) != pk.impronta_pagina(due))
+
+with tempfile.TemporaryDirectory() as finta:
+    for n in ('uno', 'due', 'tre', 'quattro'):
+        open(os.path.join(finta, n + '.py'), 'w').close()
+    ELENCO = '# testa\nuguale  uno.py\nuguale  due.py\nuguale  tre.py\nuguale  quattro.py\n'
+    prova('schede in pari col kit: nessun guaio', pk.scoperti(SCHEDE, ELENCO, finta) == [], pk.scoperti(SCHEDE, ELENCO, finta))
+    g = pk.scoperti(SCHEDE, ELENCO + 'uguale  cinque.py\n', finta)
+    prova('file nuovo del kit senza scheda: lo dice', len(g) == 1 and 'cinque.py' in g[0] and 'senza scheda' in g[0], g)
+    os.remove(os.path.join(finta, 'tre.py'))
+    g = pk.scoperti(SCHEDE, ELENCO, finta)
+    prova('scheda di un file sparito: lo dice', len(g) == 1 and 'non esiste più' in g[0], g)
+    g = pk.scoperti({'settori': [{'id': 'marte', 'funzioni': []}], 'senza': []}, '', finta)
+    prova('settore senza posto sulla scheda madre: lo dice', len(g) == 1 and 'marte' in g[0], g)
+    os.makedirs(os.path.join(finta, 'docs'))
+    with open(os.path.join(finta, 'docs/pagina-kit.html'), 'w', encoding='utf-8') as f:
+        f.write(h)
+    prova('mai messa online: lo dice', len(pk.online(finta)) == 1)
+    with open(os.path.join(finta, 'docs/pagina-kit-online.json'), 'w', encoding='utf-8') as f:
+        json.dump({'impronta': pk.impronta_pagina(uno)}, f)
+    prova('online uguale: tace', pk.online(finta) == [])
 
 with tempfile.TemporaryDirectory() as finta:
     os.makedirs(os.path.join(finta, 'docs/kit-progetto'))
@@ -104,6 +151,13 @@ else:
     elenco = pk.uscite(pk.leggi(pk.RADICE, 'proposte/uscite.txt'), vera['non_arrivate'])
     guai = pk.vecchia(vera, pk.leggi(pk.RADICE, 'docs/DA-FARE.md')) + pk.mancanti(json.loads(pk.leggi(pk.RADICE, 'docs/pagina-kit-versioni.json')), elenco, pk.RADICE, vera)
     prova('la pagina vera è in pari con Da fare, versioni e regole', guai == [], '; '.join(guai) + ' → docs/pagina-kit.json, poi tools/pagina-kit.py')
+    schede = json.loads(pk.leggi(pk.RADICE, 'docs/pagina-kit-funzioni.json'))
+    guai = pk.scoperti(schede, pk.leggi(pk.RADICE, 'casa/elenco.txt'), pk.RADICE)
+    prova('ogni file del kit ha la sua scheda nella pagina', guai == [], '; '.join(guai[:6]) + ' → docs/pagina-kit-funzioni.json, poi tools/pagina-kit.py')
+    momenti = {m['id'] for m in vera['momenti']}
+    strane = [f['nome'] for s in schede['settori'] for f in s['funzioni'] if f['quando'] not in momenti]
+    prova('ogni scheda ha un momento che la pagina conosce', strane == [] and {s['id'] for s in schede['settori']} == set(vera['settori']), strane)
+    prova('online c\'è questa pagina', pk.online(pk.RADICE) == [], '; '.join(pk.online(pk.RADICE)))
     n = elenco[0][0]
     prova('la pagina vera ha le novità di Claude dell\'ultimo giro', pk.novita(pk.leggi(pk.RADICE, 'docs/novita-claude.md')) in pk.leggi(pk.RADICE, 'docs/pagina-kit.html'),
           'python3 -I tools/pagina-kit.py')
