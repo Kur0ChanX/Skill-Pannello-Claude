@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "ebd0bd09540c",
 "giorno": "2026-12-28",
-"turni": 10,
-"peso": 5866318,
-"uscita": 216069,
+"turni": 12,
+"peso": 7840779,
+"uscita": 292078,
 "contesto_max": 353050,
 "anomalie": [
 "avvio pesante: 144k token dopo le letture d'avvio (tetto 130k)",
@@ -12,10 +12,10 @@
 ],
 "remota": "01WTjqUxA9Z1",
 "aiutanti": 0,
-"strumenti": 264,
+"strumenti": 367,
 "motori": {
 "fable": 2623060,
-"opus": 3243258
+"opus": 5217719
 },
 "bilancia": 2,
 "grezzi": {
@@ -27,14 +27,14 @@
 110518
 ],
 "opus": [
-234,
-22382557,
-381611,
+358,
+33970242,
+730030,
 0,
-105551
+181560
 ]
 },
-"costo": 21.91,
+"costo": 28.5356,
 "avvio": {
 "peso": 1738989,
 "costo": 8.716826800000002,
@@ -73,9 +73,9 @@
 "03:56 · Modo «da solo» acceso fino alle 15:54 (dal piano di lavoro: 12 ore dall'ultimo messaggio di Mario), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da"
 ]
 },
-"costo_fredde": 0.8509,
-"memoria_scaduta": 2,
-"ricreati": 106364,
+"costo_fredde": 2.1015,
+"memoria_scaduta": 4,
+"ricreati": 262683,
 "fredde": [
 [
 101,
@@ -84,6 +84,16 @@
 ],
 [
 105,
+0,
+0
+],
+[
+100,
+0,
+0
+],
+[
+100,
 0,
 0
 ]
