@@ -11,17 +11,17 @@
  },
  "aspetta": [
   {
-   "t": "Rispondi in SPA e in Jona",
-   "r": "Una domanda sul kit in ogni chat.",
+   "t": "Rispondi in Jona",
+   "r": "Una domanda sul kit nella sua chat.",
    "s": "te",
    "d": [
     [
      "A cosa serve",
-     "Accendono il kit unico: ogni chat prende da sola il kit nuovo, senza installare niente."
+     "Accende il kit unico: Jona prende da sola il kit nuovo, senza installare niente."
     ],
     [
      "Come si fa",
-     "Apri [SPA Main](https://claude.ai/code/session_01WTjqUtv8bk9sEHsJWJxsWX), domanda B70, e [JONA Main](https://claude.ai/code/session_01WTjqUu6yDpB9YoZBkWUzez): rispondi alla domanda in fondo."
+     "Apri [JONA Main](https://claude.ai/code/session_01WTjqUu6yDpB9YoZBkWUzez) e rispondi alla domanda in fondo."
     ]
    ],
    "voci": [
@@ -66,21 +66,22 @@
    ]
   },
   {
-   "t": "Dai il sì in RVC",
-   "r": "Toglie il pannello Sessioni e la riga «Motore».",
+   "t": "Riapri RVC Main in una chat nuova",
+   "r": "Quella di adesso non riceve più messaggi né sveglie.",
    "s": "te",
    "d": [
     [
      "A cosa serve",
-     "RVC è ferma al Kit 129: da lì vengono il pannello e la riga «Motore» in fondo ai messaggi."
+     "RVC Main torna a ricevere le tue risposte e le sveglie. Poi, nella chat nuova, un tuo sì porta il kit nuovo: via il pannello Sessioni e la riga «Motore»."
     ],
     [
      "Come si fa",
-     "Apri [RVC Main](https://claude.ai/code/session_01WTjqUugijeHTF361XcZ6rG) e scrivi: «487 1, e accendi il kit unico quando te lo dice Casa del Kit»."
+     "I passi sono nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt). Se non li trovi scrivi lì «passi B521»."
     ]
    ],
    "voci": [
-    "C26"
+    "B521",
+    "B506"
    ]
   },
   {
