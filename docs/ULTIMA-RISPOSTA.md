@@ -1,5 +1,9 @@
-# Ultima risposta di Claude (28/12/2026 15:07 ora italiana)
+# Ultima risposta di Claude (28/12/2026 17:36 ora italiana)
 
-RVC ha segnalato due piccoli difetti del kit. Là li ha già aggirati, quindi non c'è niente di urgente. Uno l'ho rifatto qui ed è vero, l'altro devo ancora provarlo. Li ho scritti come proposta per il kit dopo il 144.
+Ho capito: un aiutante fisso, che resta finché non mi dici tu di toglierlo. È già al lavoro. L'ordine è scritto nei documenti, quindi vale anche dopo un riassunto.
 
-📮 Domande aperte: 5 · nel messaggio delle 15:06: B521 · per leggerle scrivi «aperte»: B506, B488, B470, B463
+**Il suo primo lavoro:** cercare i **conflitti nel kit**, cioè i momenti in cui due regole automatiche danno ordini opposti, o un avviso dice una cosa sbagliata. È quello che mi hai chiesto oggi: un kit che migliora «senza conflitti».
+
+- **Parte dai fatti:** guarda dove oggi sono stato fermato o ho rifatto una cosa due volte.
+- **Prova ogni conflitto** in una copia a parte. Senza prova resta un'ipotesi.
+- **Propone soprattutto di …
