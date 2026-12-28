@@ -45,6 +45,13 @@ r, n = cc.cerca(R, ['soglia'])
 controlla(n == 1 and r[0].startswith('[1]') and 'riassunto' in r[0], f'il riassunto stesso si trova, dopo il riassunto 1 ({r})')
 r, n = cc.cerca(R, ['verdi', 'nessuna'])
 controlla(n == 0, 'tutte le parole devono esserci')
+with tempfile.NamedTemporaryFile('w', suffix='.jsonl', delete=False) as fd:  # Kit 144: B506 è diventata R506, i messaggi di prima la chiamano B506
+    fd.write('\n'.join(json.dumps({'type': 'user', 'timestamp': '2026-12-28T10:00:00Z', 'message': {'role': 'user', 'content': x}})
+                       for x in ('la B506 del bottone', 'la R506 del bottone', 'la B5060 e la B50 del bottone', 'la MR506 del bottone')))
+prima, cc.LETTERE = cc.LETTERE, '(?:R|B)'
+controlla(cc.cerca(fd.name, ['R506'])[1] == 2 and cc.cerca(fd.name, ['bottone', 'r506'])[1] == 2, 'R506 trova anche i messaggi di quando era B506')
+cc.LETTERE = prima
+os.unlink(fd.name)
 r, n = cc.cerca(R, ['8'], quanti=1)
 controlla(n >= 2 and len(r) == 1, f'--max: solo i più recenti, col totale ({n})')
 p = subprocess.run([sys.executable, '-I', str(QUI / 'cerca-chat.py'), 'pagine', '--registro', R], capture_output=True, text=True)

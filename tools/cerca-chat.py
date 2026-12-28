@@ -29,6 +29,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
+import titoli  # noqa: E402
+
 try:
     from zoneinfo import ZoneInfo
     ROMA = ZoneInfo('Europe/Rome')
@@ -564,8 +567,10 @@ def fine_turno(percorso, da=None, a=None):
 
 
 # C575 B2: indice del tratto. Regole 1-8 e forma: archivio/C575/rapporti/lucidita-v3.md righe 104-115.
-PREFISSI = 'CBE'  # voci del progetto: C = lavori, B = domande all'utente, E = errori
-VOCE = re.compile(r'\b[' + PREFISSI + r']\d{1,4}\b')
+# voci del progetto: C = lavori, E = errori, B e le lettere del progetto = domande all'utente
+LETTERE = titoli.sigle()
+VOCE = re.compile(r'\b(?:[CE]|' + LETTERE + r')\d{1,4}\b')
+DOMANDA = re.compile(LETTERE + r'\d')
 PROVA = re.compile(r'(?:python3?|node)\s+(?:-\S+\s+)*(?:\S*/)?(test-[\w.-]+\.(?:py|mjs|js))\b|\b(npm test|npx playwright|npx vitest|pytest|node --test)\b')
 BLOCCO = re.compile(r'hook|bloccat|negat|guardia|denied', re.I)  # «denied»: anche i controlli di sicurezza di Claude Code
 RAPPORTO = re.compile(r'archivio/[\w./-]+\.md')
@@ -737,7 +742,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None, voci_prima=()):
     if da:
         for _, _, k, t in pezzi(percorso, copie=True, a=da):
             if k in ('Mario', 'io') or k.startswith('chiamata '):
-                prima.update(v for v in VOCE.findall(t) if v.startswith('B'))
+                prima.update(v for v in VOCE.findall(t) if DOMANDA.match(v))
     scritti, letti, prove, aiutanti, skill, domande, blocchi, salvati = [], {}, {}, {}, [], [], [], []
     for n, (i, nome, inp) in enumerate(chiamate):
         errore, uscita, q = esiti.get(i, (False, '', ''))
@@ -770,7 +775,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None, voci_prima=()):
     letti2 = [f for f, (k, _) in sorted(letti.items(), key=lambda x: -x[1][1]) if k >= 2]
     ordine_prove = sorted(prove, key=lambda x: -prove[x][-1][1])
     rapporti = list(dict.fromkeys(x for _, x in sorted(rapporti, reverse=True)))
-    nuove_b = [v for v in voci if v.startswith('B') and v not in prima] if voci_prima is not None else []
+    nuove_b = [v for v in voci if DOMANDA.match(v) and v not in prima] if voci_prima is not None else []
 
     def righe_indice(liv):
         quante = (12, 8, 6, 4) if liv < 4 else (8, 4, 3, 2)
@@ -819,14 +824,20 @@ def limiti_del_tratto(percorso):
     return (ora_del_confine(percorso, n - 1) if n >= 2 else None), (ora_del_confine(percorso, n) if n else None)
 
 
+def modello_di(parola):
+    """La parola da cercare; una domanda con la lettera del progetto anche col nome di prima (Kit 144): R506 → R506 o B506."""
+    m = re.fullmatch(LETTERE + r'(\d{1,4})', parola, re.I)
+    return rf'\b(?:{re.escape(parola)}|B{m[1]})\b' if m else re.escape(parola)
+
+
 def cerca(percorso, parole=(), modello=None, chi='tutto', quanti=8, largo=160, tratto=False, prima=False):
     """Le righe trovate (le `quanti` più recenti) e il totale; tratto=True: solo il tratto appena riassunto;
     prima=True (C575 C2): solo i pezzi fino ad «a» di stato.json, cioè prima dell'ultimo riassunto."""
     if modello:
         trova = re.compile(modello, re.I)
     else:
-        trova = re.compile('.*?'.join(re.escape(p) for p in parole[:1]), re.I) if parole else None
-    resto = [p.lower() for p in parole[1:]] if not modello else []
+        trova = re.compile(modello_di(parole[0]), re.I) if parole else None
+    resto = [re.compile(modello_di(p), re.I) for p in parole[1:]] if not modello else []
     trovati, visti = [], set()
     fino = (leggi_stato(percorso).get('a') or ultimo_confine(percorso)) if prima and not tratto else None
     sposta = 0  # C575 C3: col diario l'etichetta [n] conta anche i riassunti che il registro non ha più (seme)
@@ -837,7 +848,7 @@ def cerca(percorso, parole=(), modello=None, chi='tutto', quanti=8, largo=160, t
                 or chi == 'strumenti' and not tipo.startswith(('risultato', 'chiamata')):
             continue
         m = trova.search(testo) if trova else None
-        if not m or any(p not in testo.lower() for p in resto):
+        if not m or any(not p.search(testo) for p in resto):
             continue
         a, b = max(0, m.start() - largo), min(len(testo), m.end() + largo)
         pezzo = re.sub(r'\s+', ' ', testo[a:b]).strip()

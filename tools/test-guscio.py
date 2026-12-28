@@ -635,7 +635,11 @@ try:
         scrivi(V + '/.claude/kit-unico.json', json.dumps(dict(segnale, visti=dict(segnale['visti'], **{'.mcp.json': 'altra', 'docs/ERRORI.md': 'altra'}))))
         scrivi(V + '/docs/ERRORI.md', diario.replace('## Lezioni ereditate', '## Lezioni ereditate\n- lezione vecchia', 1))
         t, _ = guscio(HV, V, 'SessionStart')
+        with open(os.path.join(V, '.claude/kit/guscio.py'), 'a', encoding='utf-8') as f:
+            f.write('# quello di un kit fa\n')
         r = passa('aggiorna')
+        ok('«aggiorna» rinfresca anche il guscio di partenza (RVC 28/12: restava quello di un kit fa)',
+           open(os.path.join(V, '.claude/kit/guscio.py'), encoding='utf-8').read() == open(os.path.join(HV, '.kit-ynoy/corrente/unico/guscio.py'), encoding='utf-8').read())
         t2, _ = guscio(HV, V, 'SessionStart')
         ok('modelli del kit cambiati: l\'avvio lo dice, «aggiorna» rimette le lezioni e poi tace', '.mcp.json, docs/ERRORI.md' in t and r.returncode == 0
            and 'sono cambiati i modelli' not in t2 and leggi(V + '/docs/ERRORI.md') == diario and json.loads(leggi(V + '/.claude/kit-unico.json')) == segnale,

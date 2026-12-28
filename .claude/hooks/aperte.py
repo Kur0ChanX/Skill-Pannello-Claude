@@ -18,6 +18,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import titoli  # noqa: E402
+
 SOLO_APERTE = re.compile(r"\s*(?:le\s+)?(?:(?:cose|domande|lista)\s+)?aperte\s*[?.!]*\s*|\s*cosa\s+(?:c'è|è\s+rimasto|resta)\s+(?:di\s+)?aperto\s*[?.!]*\s*", re.I)
 NON_MARIO = re.compile(r'<task-notification|\[SYSTEM NOTIFICATION|<wake\b|Stop hook feedback|<other-session|^da solo\b', re.I)
 DA_CHIEDERE = re.compile(r'\b(?:da chiedere a|manca il sì di|serve il sì di|aspetta il sì di)\s+(?:\*\*)?Mario', re.I)
@@ -88,7 +91,7 @@ def risposte_di_mario(progetto):
     un messaggio con UNA sola domanda e comincia con una scelta («1», «la 2», «si», «no») → quella. Un numero che sta
     solo nel messaggio citato («> Rispondeva a:», che la scorta aggiunge a OGNI suo messaggio dopo una domanda) non è
     una risposta: il fondo di ogni messaggio ripete le domande aperte, e così sembravano tutte chiuse appena Mario
-    scriveva d'altro (24 su 56 il 23/12). Una risposta data a parole la scrive Claude («B<n> = <scelta>»)."""
+    scriveva d'altro (24 su 56 il 23/12). Una risposta data a parole la scrive Claude («<codice> = <scelta>»)."""
     git = os.path.join(progetto, '.git')
     if os.path.isfile(git):  # albero di lavoro a parte: «gitdir: <cartella>»
         m = re.match(r'gitdir:\s*(.+)', leggi(git))
@@ -99,30 +102,34 @@ def risposte_di_mario(progetto):
     for voce in VOCE.split(testo):
         righe = voce.split('\n')[1:]
         parole = '\n'.join(r for r in righe if not r.lstrip().startswith('>')).strip()
-        sue = set(re.findall(r'\bb\s?(\d+)\b', parole, re.I))
-        sue |= {m[1] for riga in parole.split('\n') if (m := SENZA_B.match(riga)) and os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{m[1]}.txt'))}
+        sue = set(re.findall(r'\b' + titoli.sigle(progetto) + r'\s?(\d+)\b', parole, re.I))
+        sue |= {m[1] for riga in parole.split('\n') if (m := SENZA_B.match(riga)) and os.path.isfile(scheda(progetto, m[1]))}
         sopra = '\n'.join(r for r in righe if r.lstrip().startswith('>'))
-        # quella con le scelte ha il titolo «DOMANDA B<n>»; le altre del messaggio sono solo nominate (Mario 25/12)
-        citate = set(re.findall(r'\bDOMANDA B(\d+)\b', sopra) or re.findall(r'\bB(\d+)\b', sopra))
-        # «421 1» senza la B (Mario 23/12, «421 1, 420 2»): vale solo per una domanda che esiste, citata o scritta in docs/domande
+        # quelle intere hanno il titolo «DOMANDA <codice>»: con più d'una un «1» da solo non si attribuisce qui, lo scrive Claude («<codice> = 1»)
+        citate = set(re.findall(r'\bDOMANDA [A-Z]{1,2}(\d+)\b', sopra) or re.findall(r'\b' + titoli.sigle(progetto) + r'(\d+)\b', sopra))
+        # «421 1» senza la lettera (Mario 23/12, «421 1, 420 2»): vale solo per una domanda che esiste, citata o scritta in docs/domande
         sue |= {n for n in re.findall(r'(?:^|[,;·]|\be\b)\s*(?:la\s+)?(\d{3,4})\s*[:·=]?\s*\b[1-4]\b', parole, re.M | re.I)
-                if n in citate or os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'))}
+                if n in citate or os.path.isfile(scheda(progetto, n))}
         numeri |= sue or (citate if len(citate) == 1 and SCELTA_CORTA.match(parole) else set())
     return numeri
+
+
+def scheda(progetto, n):
+    return os.path.join(progetto, 'docs', 'domande', titoli.codice(n, progetto) + '.txt')
 
 
 def sparite(progetto, aspetta):
     """Le domande scritte (docs/domande/) che non aspettano più Mario e non hanno una sua risposta da nessuna parte: la riga è stata
     tolta per sbaglio e la domanda si perde in silenzio (giro del kit, 23/12)."""
-    numeri = {m[1] for x in glob.glob(os.path.join(progetto, 'docs', 'domande', 'B*.txt')) if (m := re.fullmatch(r'B(\d+)\.txt', os.path.basename(x)))}
-    numeri -= set(re.findall(r'\bB(\d+)\b', aspetta))
+    numeri = {m[1] for x in glob.glob(os.path.join(progetto, 'docs', 'domande', '*.txt')) if (m := re.fullmatch(r'[A-Z]{1,2}(\d+)\.txt', os.path.basename(x)))}
+    numeri -= set(re.findall(r'\b' + titoli.sigle(progetto) + r'(\d+)\b', aspetta))
     if numeri:
         numeri -= risposte_di_mario(progetto)
     if numeri:
         scritto = '\n'.join(leggi(x) for x in glob.glob(os.path.join(progetto, 'docs', '**', '*.md'), recursive=True))
-        numeri -= set(re.findall(r'\bB(\d+)\b[*» ]*(?:=|«\d|chius|superat|ritirat|unita|rispost)', scritto))
-        numeri -= set(re.findall(r'\brispost\w*\s+(?:a|alla)\s+(?:la\s+)?B(\d+)\b', scritto))
-        numeri -= set(re.findall(r'\bB(\d+)\b', leggi(progetto, 'docs', 'DA-FARE-FATTE.md')))
+        numeri -= set(re.findall(r'\b' + titoli.sigle(progetto) + r'(\d+)\b[*» ]*(?:=|«\d|chius|superat|ritirat|unita|rispost)', scritto))
+        numeri -= set(re.findall(r'\brispost\w*\s+(?:a|alla)\s+(?:la\s+)?' + titoli.sigle(progetto) + r'(\d+)\b', scritto))
+        numeri -= set(re.findall(r'\b' + titoli.sigle(progetto) + r'(\d+)\b', leggi(progetto, 'docs', 'DA-FARE-FATTE.md')))
     return sorted(numeri, key=int)
 
 
@@ -150,13 +157,13 @@ def buchi(progetto):
         if nome.endswith('.md') and nome != 'LEGGIMI.md' and not (m and re.search(rf'\b{m.group(1)}\b', aspetta)) and not tenuto(f'proposte/in-attesa/{nome}'):
             out.append(f'proposte/in-attesa/{nome}: pronta, ma Mario non ha la domanda')
     for r in altre:
-        if DA_CHIEDERE.search(r) and not re.search(r'\bB\d+\b[^·]{0,40}\bin «?Aspetta', r):
+        if DA_CHIEDERE.search(r) and not re.search(r'\b' + titoli.sigle(progetto) + r'\d+\b[^·]{0,40}\bin «?Aspetta', r):
             out.append(f'Da fare, «{re.sub(r"[*`|]", "", r).strip(" -")[:70].rstrip()}…»: aspetta Mario, ma non è in «Aspetta Mario»')
-    perse = [n for n in sparite(progetto, aspetta) if not tenuto(f'docs/domande/B{n}.txt')]
+    perse = [n for n in sparite(progetto, aspetta) if not tenuto(f'docs/domande/{titoli.codice(n, progetto)}.txt')]
     if perse:
-        out.append(f'domande senza la riga in «Aspetta Mario» e senza una risposta di Mario: B{", B".join(perse[:8])}. Mai fatta a Mario → falla, o '
-                   'scrivi in una voce di Da fare il suo file (docs/domande/B<n>.txt) e quando tocca. Fatta → cerca la risposta (tools/cerca-chat.py '
-                   'B<n>): c\'è → «B<n> = <scelta>, <gg/mm>» in docs/DA-FARE-FATTE.md; non c\'è → la riga torna; non serve più → «B<n> superata: <prova>»')
+        out.append(f'domande senza la riga in «Aspetta Mario» e senza una risposta di Mario: {", ".join(titoli.codice(n, progetto) for n in perse[:8])}. Mai fatta a Mario → falla, o '
+                   'scrivi in una voce di Da fare il suo file (docs/domande/<codice>.txt) e quando tocca. Fatta → cerca la risposta (tools/cerca-chat.py '
+                   '<codice>): c\'è → «<codice> = <scelta>, <gg/mm>» in docs/DA-FARE-FATTE.md; non c\'è → la riga torna; non serve più → «<codice> superata: <prova>»')
     vecchi = [r for r in leggi(progetto, 'proposte', 'uscite.txt').split('## Uscite')[0].split('\n') if (g := giorni_fa(r)) is not None and g >= 2]
     if vecchi:  # solo nella casa del kit (tools/uscita-kit.py)
         out.append(f'proposte/uscite.txt: {len(vecchi)} pezzi del kit da parte da 2 giorni o più: portano una cosa utile? Allora escono subito (tools/uscita-kit.py esci --utile)')

@@ -141,7 +141,8 @@ def due_chat(passi):
             if azione == 'prendi':
                 u = subprocess.run([sys.executable, '-I', STRUMENTO, cartella], capture_output=True, text=True, timeout=60,
                                    env={**amb, 'CLAUDE_CODE_REMOTE_SESSION_ID': sessione})
-                esiti.append((u.stdout.strip(), u.stderr.strip()))
+                # qui la lettera del progetto non è scritta: quell'avviso ha la sua prova più sotto
+                esiti.append((u.stdout.strip(), '\n'.join(r for r in u.stderr.strip().split('\n') if 'la lettera delle domande' not in r)))
             elif azione == 'spingi':
                 git(cartella, 'add', '-A')
                 git(cartella, 'commit', '-q', '-m', 'conto')
@@ -178,6 +179,62 @@ controlla(e[0][0] == 'B6' and 'rete' in e[0][1], f'L5: senza rete il numero arri
 e = due_chat([('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi'), ('UNO', 'spingi'), ('UNO', 'prendi')])
 controlla([n for n, _ in e] == ['B6', 'B7', 'B8'] and not any(a for _, a in e),
           f'L5: una chat sola che prende e spinge: nessun avviso (il suo file su GitHub non è «un\'altra chat») · {e}')
+
+
+# Kit 144 (Mario 28/12 «rilevi la parola R e poi il suo numero … Concierge … R e C e poi il numero»)
+def con_lettera(titoli, file, *giri):
+    """→ ([(uscita, avvisi) di ogni giro], {file: (testo, ora)}) in un progetto con quelle lettere in .claude/progetto.json."""
+    with tempfile.TemporaryDirectory() as radice:
+        for nome, testo in dict(file, **{'.claude/progetto.json': json.dumps({'titoli': titoli})}).items():
+            percorso = os.path.join(radice, nome)
+            os.makedirs(os.path.dirname(percorso), exist_ok=True)
+            with open(percorso, 'w', encoding='utf-8') as f:
+                f.write(testo)
+            os.utime(percorso, (1e9, 1e9))
+        esiti = []
+        for giro in giri or ((),):
+            u = subprocess.run([sys.executable, '-I', STRUMENTO, radice, *giro], capture_output=True, text=True, timeout=20)
+            esiti.append((u.stdout.strip(), u.stderr.strip()))
+        dopo = {}
+        for cartella, _, nomi in os.walk(radice):
+            for n in nomi:
+                p = os.path.join(cartella, n)
+                with open(p, encoding='utf-8') as f:
+                    dopo[os.path.relpath(p, radice)] = (f.read(), os.path.getmtime(p))
+        return esiti, dopo
+
+
+FARE = ('# Da fare\n\n## 0. Aspetta Mario\n\n- 28/12 · ❗ · 🛎️ 🟡 RVC r1 · 📮 B520 · ❓ C1, x: 1 · Sì · 2 · No\n- 27/12 · 🟡 Concierge r18 · 📮 B7 · 👉 y\n\n'
+        '## 1. Voci\n- C2 aspetta la B520 e la B498\n')
+FILE = {'docs/DA-FARE.md': FARE, 'docs/domande/B520.txt': '❓ DOMANDE\nDOMANDA B520: x?\n', 'docs/domande/B498.txt': 'DOMANDA B498: chiusa\n',
+        'docs/richieste/a.md': '2026-12-28 10:00 · x · 1/1 · aspetta · «x» · p1 · B520\n', 'docs/misure/numeri-scheda/altra.txt': '519\n520\n'}
+RVC = {'lettera': 'R', 'lettere': {'Concierge': 'RC'}}
+e, _ = con_lettera(RVC, FILE, (), ('--chat=Concierge',), ('--chat=RVC',))
+controlla([n for n, _ in e] == ['R521', 'RC523', 'R524'],  # la 522 l'ha presa la vecchia B7
+           f'R e RC nello stesso progetto: un conto solo, mai lo stesso numero · {e}')
+e, _ = con_lettera({'lettera': 'P'}, FILE)
+controlla(e[0][0] == 'P521', f'lo stesso numero in un altro progetto ha un\'altra lettera · {e}')
+e, dopo = con_lettera(RVC, FILE)
+fare = dopo['docs/DA-FARE.md'][0]
+controlla('📮 R520 · ❓' in fare and '📮 RC522 · 👉' in fare and 'aspetta la R520 e la B498' in fare,
+          f'le domande APERTE passano alla lettera della loro chat dappertutto in Da fare, le chiuse restano · {fare}')
+controlla('B520 → R520' in e[0][1] and 'B7 → RC522' in e[0][1] and 'B498' not in e[0][1], f'lo dice, per dirlo a Mario · {e}')
+controlla(dopo.get('docs/domande/R520.txt') == ('❓ DOMANDE\nDOMANDA R520: x?\n', 1e9) and 'docs/domande/B520.txt' not in dopo and 'docs/domande/B498.txt' in dopo,
+          'il testo della domanda cambia nome e tiene la sua ora (sennò sembra nata adesso e torna intera)')
+controlla(dopo['docs/richieste/a.md'][0].endswith('p1 · R520\n'), 'anche la richiesta che l\'aspetta')
+e, dopo = con_lettera(RVC, FILE, ('--guarda',))
+controlla(e[0][0] == 'R521' and dopo['docs/DA-FARE.md'][0] == FARE and 'docs/domande/B520.txt' in dopo, '--guarda: dice il numero e non tocca niente')
+POCHE = {'docs/DA-FARE.md': '# Da fare\n\n## 0. Aspetta Mario\n\n- 28/12 · 🟡 BDS r1 · 📮 B7 · ❓ x\n- 27/12 · 🟡 BDS r1 · 📮 B8 · ❓ y\n', 'docs/domande/B7.txt': 'DOMANDA B7: x?\n'}
+e, dopo = con_lettera({'lettera': 'BD'}, POCHE, (), ())
+controlla([n for n, _ in e] == ['BD100', 'BD103'] and 'B7 → BD101, B8 → BD102' in e[0][1] and 'docs/domande/BD101.txt' in dopo,
+          f'Mario 28/12 «mettiamo 3 cifre»: chi ha poche domande parte da 100, e le aperte sotto 100 prendono un numero libero · {e}')
+e, _ = con_lettera({'lettera': 'P'}, {'docs/misure/numeri-scheda/altra.txt': '998\n'}, (), ())
+controlla([n for n, _ in e] == ['P999', 'P1000'], f'Mario 28/12 «quando arriviamo a 999 aggiungiamo la quarta cifra» · {e}')
+e, _ = con_lettera({'lettera': 'S'}, {'docs/DA-FARE.md': 'telefono S24, piano S900, decisione D44 · 📮 S112 · x\nDOMANDA S113 fatta\n'})
+controlla(e[0][0] == 'S114', f'«S24» è un telefono: la lettera conta solo accanto a 📮 o DOMANDA · {e}')
+for sbagliata in ({}, {'lettera': 'C'}, {'lettera': 'r'}, {'lettera': 'RVC'}):
+    e, dopo = con_lettera(sbagliata, FILE)
+    controlla(e[0][0] == 'B521' and '"lettera"' in e[0][1] and dopo['docs/DA-FARE.md'][0] == FARE, f'{sbagliata}: lettera che manca, occupata o sbagliata → come prima, con l\'avviso · {e}')
 
 print('Tutto verde' if not errori else f'{errori} rosse')
 sys.exit(1 if errori else 0)

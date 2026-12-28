@@ -114,7 +114,7 @@ voci_m, fino, _ = pk.misure(PAGELLA)
 prova('prima e dopo: due settimane intere, quella a metà non conta', [(x[2], x[3], x[4]) for x in voci_m[:2]] == [(20.0, 10.0, True), (4, 8, False)] and fino == '3 gennaio', voci_m[:2])
 # Mario 28/12: tre barre rosse, due finte (2 falsi allarmi prima e 2 dopo; due letture a due giorni l'una dall'altra)
 VERA = lambda giorno, **c: json.dumps({'giorno': giorno, 'giorni_veri': 7.0, 'errori_tornati': c.get('tornati', 5), 'fermate': c.get('fermate', 350), 'rumore_pct': c.get('rumore', 1.1),
-                                       'bilancio': {'avvisi': c.get('avvisi', 140), 'errori_nuovi': c.get('nuovi', 61), 'rilavoro_pct': c.get('ril', 47.0), 'ritoccati': c.get('rit', 93)}, 'consumi': {'ripartenza': c.get('rip', 104504)}}) + '\n'
+                                       'bilancio': {'avvisi': c.get('avvisi', 140), 'errori_nuovi': c.get('nuovi', 61), 'rilavoro_pct': c.get('ril', 47.0), 'ritoccati': c.get('rit', 93)}, 'consumi': dict({'ripartenza': c.get('rip', 104504)}, **({'servizio_pct': c['serv']} if 'serv' in c else {}))}) + '\n'
 esito_ = lambda storia_: {x[0]: x[4] for x in pk.misure(storia_)[0]}
 def con_giudizio(nome, atteso, **dopo):
     e_ = esito_(VERA('2026-12-26') + VERA('2027-01-04', **dopo))
@@ -130,6 +130,10 @@ VICINE = VERA('2026-12-26') + VERA('2026-12-28', nuovi=20, rip=160000)
 prova('numeri: due letture a due giorni l\'una dall\'altra non danno giudizi', set(esito_(VICINE).values()) == {None}, esito_(VICINE))
 v_ = pk.pagina(base, VERSIONI, e, {'regole': 7, 'prove': 12}, ORA, VUOTO, SCHEDE, VICINE)
 prova('numeri: e la pagina lo dice, senza «meglio» né «peggio»', 'I numeri: troppo presto' in v_ and 'Quasi uguale' not in v_ and '5 giorni su 7 sono gli stessi' in v_ and 'Peggio:' not in v_ and 'Meglio:' not in v_)
+SERV = lambda a, b: {k: v for k, v in esito_(VERA('2026-12-26', **a) + VERA('2027-01-04', **b)).items() if k.startswith('Lavoro di servizio')}
+prova('numeri: il lavoro di servizio ha la sua barra (Kit 144), quando ci sono due letture', list(SERV({'serv': 40.0}, {'serv': 30.0}).values()) == [True] and SERV({}, {'serv': 30.0}) == {}, SERV({'serv': 40.0}, {'serv': 30.0}))
+MANCA = VERA('2027-01-04').replace('"avvisi": 140', '"avvisi": null')
+prova('numeri: un «nessun dato» salta la sua barra e la pagina si fa lo stesso', '"avvisi": null' in MANCA and len(pk.misure(VERA('2026-12-26') + MANCA)[0]) == len(pk.misure(VERA('2026-12-26') + VERA('2027-01-04'))[0]) - 1)
 TRE = VERA('2026-12-20') + VICINE
 prova('numeri: se c\'è, prende la lettura di una settimana prima', pk.misure(TRE)[0][2][2] == 61 and esito_(TRE)['Errori nuovi'] is True, pk.misure(TRE))
 prova('anche ciò che peggiora si dice', 'I numeri: 1 meglio, 1 peggio' in h and 'Meglio: 50% in meno' in h and 'Peggio: 100% in più' in h)

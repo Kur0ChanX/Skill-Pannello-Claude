@@ -466,7 +466,7 @@ def somma(cc, righe, base):
     s['scritti'] |= scritti
     s['letti'] |= letti
     s['voci_b'].update(v for _, _, k, t in pz if k in ('Mario', 'io') or k.startswith('chiamata ')
-                       for v in cc.VOCE.findall(t) if v.startswith('B'))
+                       for v in cc.VOCE.findall(t) if cc.DOMANDA.match(v))
     s['utente'] = ((base.get('utente') or []) + [[q, t] for _, q, k, t in pz if k == 'Mario'])[-3:]
     s['titolo'] = dal_titolo(pz, base.get('titolo') or '')
     s['confini'] = (base.get('confini') or []) + [r.get('timestamp') for _, r in righe if 'compactMetadata' in r]

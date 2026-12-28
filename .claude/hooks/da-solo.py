@@ -99,7 +99,7 @@ CHIEDE = re.compile(r"^\s*(?:ma\s+)?(?:cosa|che\s+cosa|come\s+mai|dove|quale|qua
 # Senza «?» è una domanda solo una frase corta («cosa ci manca»). Misura del 14/12 su 98 messaggi veri di Mario: le 17
 # domande vere hanno tutte il «?»; l'unica frase presa per domanda senza «?» era un ordine di 26 parole (18:35).
 CORTA = 7
-RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:B\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
+RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:[A-Z]{1,2}\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
 SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si|no|va bene|perfetto|bene)\W*$", I)
 SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod |Permission granted for this exact command)")
 
@@ -107,7 +107,7 @@ SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|An
 # (prova B4 di tools/test-spreco-token.py). da-solo non lo usa per fermare: dal 21/12 ferma solo il blocco ❓ DOMANDE
 # dell'ultimo messaggio (DOMANDA_FINE, aspetta_mario); 👉 DA FARE TU resta in sospeso e il modo va avanti.
 DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*DOMANDE")
-TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+B?\d")
+TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+(?:[A-Z]{1,2})?\d")
 ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
 # 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata; o «🛑 Ora metti Opus»: Fable ha finito e si ferma del tutto (Mario 25/12).
 DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)]|[\s>*_#]*🛑[\s*_]*Ora metti Opus)")

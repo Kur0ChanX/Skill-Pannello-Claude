@@ -219,6 +219,14 @@ try:
     controlla(r3.returncode == 0 and [x["settimana"] for x in S2] == ["2026-W50", "2026-W51"] and S2[1]["giorno"] == "2026-12-20",
               "stessa settimana ISO: riga aggiornata, non doppia", S2)
     controlla("rispetto a 2026-W50" in r3.stdout, "stessa settimana: il confronto resta con la settimana prima", r3.stdout)
+    # 3b · 28/12: dopo un riavvio il registro copriva mezza giornata e la riga di 7 giorni veri è sparita: resta la lettura più completa
+    PIENA = [dict(x, giorni_veri=(x["giorni_veri"] or 0) + 3) if x["settimana"] == "2026-W51" else x for x in S2]
+    with open(STORIA, "w", encoding="utf-8") as f:
+        f.write("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in PIENA))
+    r3b = pagella(ora="2026-12-20T21:00")
+    controlla(storia() == PIENA and "più completa" in r3b.stdout, "stessa settimana: una lettura che copre meno giorni non toglie quella piena", (storia(), r3b.stdout[-300:]))
+    with open(STORIA, "w", encoding="utf-8") as f:
+        f.write("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in S2))
     # 4 · settimana dopo: riga nuova e confronto con la W51
     r4 = pagella(ora="2026-12-22T08:00")
     S3 = storia()

@@ -18,7 +18,7 @@ Stampa, saltando le parti vuote:
   Dove la piattaforma rifiuta la sveglia e nel piano c'è lavoro libero dice di continuare nello stesso turno, senza titolo né fondo (C30);
 - «TITOLO»: il titolo da dare con set_session_title, se quello di adesso non va (giallo se il messaggio chiede a Mario);
 - «CONTROLLA»: per ogni domanda vecchia, vale ancora? (tools/riproponi.py). Superata: via la riga e si rilancia;
-- «FONDO»: le ultime righe del messaggio, da copiare così: la domanda riproposta con le scelte e il nome di altre 2 (con `--domanda` solo i nomi), «📋 Piano di
+- «FONDO»: le ultime righe del messaggio, da copiare così: le domande riproposte, fino a 3 con le nuove, ognuna con le scelte, e come si risponde, «📋 Piano di
   lavoro» (le sue richieste aperte, in ordine di coda, con le sue parole) e «⚠️
   Aspettano te», una volta sola per ogni suo messaggio; lista uguale all'ultima mostrata: niente (C24-yd; torna intera una volta al giorno). Rilanciato nello stesso turno dà le stesse domande, finché le righe di Da fare non cambiano.
 Una domanda nuova si prepara prima con tools/domanda.py (forma, numero, riga). La forma del testo (link, sigle, promesse)
@@ -34,6 +34,11 @@ import re
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
+from titoli import sigle  # noqa: E402
+
+LETTERE = sigle()  # le lettere delle domande in questo progetto
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
@@ -163,7 +168,7 @@ def stessa_lista(vecchia, nuova, interi):
     chieste intere, che dalla lista escono ed entrano) e quante sono le altre. C24-zg: 31 righe uguali, quattro volte in mezz'ora."""
     def segni(testo):
         righe = str(testo or '').replace('*', '').split('\n')
-        voci = [m.group(0) for r in righe[1:] if (m := re.search(r'\bB\d+\b|\baltre \d+', r))]
+        voci = [m.group(0) for r in righe[1:] if (m := re.search(r'\b' + LETTERE + r'\d+\b|\baltre \d+', r))]
         return re.findall(r'te: ?(\d+)', righe[0]), {v for v in voci if v[1:] not in interi}
     return segni(vecchia) == segni(nuova)
 
@@ -171,7 +176,7 @@ def stessa_lista(vecchia, nuova, interi):
 def senza_interi(lista, interi):
     """Una domanda intera qui sotto non sta anche nella lista: il conto resta e lo dice."""
     righe = lista.split('\n')
-    tiene = [r for r in righe[1:] if not ((m := re.search(r'\bB(\d+)\b', r)) and m[1] in interi)]
+    tiene = [r for r in righe[1:] if not ((m := re.search(r'\b' + LETTERE + r'(\d+)\b', r)) and m[1] in interi)]
     tolte = len(righe) - 1 - len(tiene)
     if tolte:
         righe[0] += ', compresa la domanda qui sotto' if tolte == 1 else ', comprese le domande qui sotto'
@@ -250,10 +255,10 @@ def main():
     righe = tg.righe_aspetta(progetto) or []
     gitdir = git(progetto, 'rev-parse', '--absolute-git-dir') or ''
     # C24-n (Mario 24/12, B457 = 1): domande intere, liste e piano solo nel messaggio in cui la chat si ferma; mentre lavora una riga
-    aperte = [m[1] for r in tg.righe_mie(titolo, righe, progetto) for m in [re.search(r'📮 B(\d+) · [❓👉]', r)] if m] if titolo else []
+    aperte = [m[1] for r in tg.righe_mie(titolo, righe, progetto) for m in [re.search(r'📮 [A-Z]{1,2}(\d+) · [❓👉]', r)] if m] if titolo else []
     gia = dc.dette(registro, gitdir)
     if nuove and lavora:
-        dopo = (f'DOMANDA B{nuove.replace(",", ", B")} DOPO: la chat riparte da sola e una domanda in un messaggio di lavoro Mario se la perde. '
+        dopo = (f'DOMANDA {", ".join(tg.forma_titoli.codice(n, progetto) for n in nuove.split(","))} DOPO: la chat riparte da sola e una domanda in un messaggio di lavoro Mario se la perde. '
                 'Resta scritta in «Aspetta Mario»; adesso solo la riga «📮» del FONDO, intera nel messaggio in cui ti fermi (la ridà questo comando).')
         nuove = ''
     blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe, dc.da_dire(aperte, gia, progetto, gitdir), registro) \
@@ -302,7 +307,7 @@ def main():
     aspettano = '\n'.join(r for r in aspettano.split('\n') if not r.startswith(('📣', '- 🔎 Da provare'))).strip()
     if lavora or aspettano == '⚠️ Aspettano te: 0' or (visto and visto.get('segno') == dc.segno_mario(gitdir)):
         aspettano = ''
-    adesso = set(nuove.split(',')) | set(re.findall(r'\bB(\d+)\b', blocchi))
+    adesso = set(nuove.split(',')) | set(re.findall(r'\b' + LETTERE + r'(\d+)\b', blocchi))
     if aspettano and stessa_lista(visto.get('fondo'), aspettano, adesso | set(gia)):
         aspettano = ''
     elif aspettano:
@@ -313,7 +318,7 @@ def main():
                   'solo il nuovo, in 1-3 righe; niente di nuovo per lui = una riga; ti fermi dopo un lavoro lungo = il riassunto, una volta')
         pezzi.insert(1 if da_fare else 0, f'GIÀ DETTO (Mario non ha scritto dopo: NON ripeterlo; {quanto}):\n' + '\n'.join('- ' + r for r in righe_dette[-14:]))
     devo = '' if detti or lavora else una_volta(gitdir, devo)
-    conta = dc.conta_aperte([n for n in aperte if n not in adesso], gia, lavora) if lavora or detti else ''
+    conta = dc.conta_aperte([n for n in aperte if n not in adesso], gia, lavora, progetto) if lavora or detti else ''
     fondo = [x for x in (devo, aspettano, conta, blocchi) if x]  # le domande per ultime: le legge senza scorrere (Mario 23/12)
     if fondo:
         scade = 'vale finché riparti da sola: se togli la sveglia o fermi l\'aiutante, rilancia questo comando; ' if lavora else ''

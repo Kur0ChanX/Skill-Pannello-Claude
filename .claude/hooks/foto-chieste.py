@@ -23,7 +23,7 @@ Modi:
   --arretrati [GIORNI]   stima una tantum (di base 14 giorni): cartelle di foto aggiunte da chiunque e mai citate in
              una riga «- gg/mm ·» nella storia di `docs/DA-FARE.md` che c'è (copia corta = stima); sempre uscita 0.
 Domande nella pagina (C572, Kit 75; prima `bacheca.mjs --controlla` della 📌 Bacheca): una riga di OGGI in «## 0.
-             Aspetta Mario» senza «📮 B<n>» ferma la fine del turno nello stesso modo (con le foto: una fermata, due righe).
+             Aspetta Mario» senza «📮 <lettera><numero>» ferma la fine del turno nello stesso modo (con le foto: una fermata, due righe).
 Secondo giro (`stop_hook_active`), progetto senza `archivio/` o senza sezione 0, qualunque errore: silenzio, uscita 0.
 Prova: python3 -I tools/test-foto-chieste.py
 """
@@ -44,7 +44,7 @@ SEZIONE_0 = re.compile(r'^## 0\. Aspetta Mario.*?$(.*?)(?=^## |\Z)', re.M | re.S
 RIGA_ASPETTA = re.compile(r'^\+- \d\d/\d\d ·')
 DI_LAVORO = ('lavoro', 'rapporti', 'collaudo')
 MEMORIA = 'foto-chieste.json'
-NELLA_PAGINA = re.compile(r'📮\s*B\d+\b')  # scheda nella pagina «Stato Avanzamento Progetti»: uguale a NELLA_PAGINA di avvio-check.py (E158)
+NELLA_PAGINA = re.compile(r'📮\s*[A-Z]{1,2}\d+\b')  # scheda nella pagina «Stato Avanzamento Progetti»: uguale a NELLA_PAGINA di avvio-check.py (E158)
 RIGA_DATA = re.compile(r'^-\s*(\d{1,2})/(\d{1,2})\s*·\s*(.*)$')
 OGGI_PROVA = os.environ.get('FOTO_CHIESTE_OGGI_PROVA')  # «gg/mm» al posto di oggi: solo per la prova
 TOLLERANZA = 5  # secondi fra l'ora del file e l'ora dell'invio
@@ -310,7 +310,7 @@ def oggi_roma():
 
 def pagina_raggiungibile(progetto):
     """E7 di Mod Claude (12/12): la pagina «Stato Avanzamento Progetti» è di un altro account → da qui 404, nessuna scheda
-    possibile e il controllo bloccava a vuoto (13 fermate in un giorno, o un «📮 B<n>» finto). Il progetto lo dichiara
+    possibile e il controllo bloccava a vuoto (13 fermate in un giorno, o un «📮 <lettera><numero>» finto). Il progetto lo dichiara
     in .claude/progetto.json › "pagina_da_fare": "altro account"; senza la chiave (o con true) il controllo resta."""
     try:
         with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
@@ -321,7 +321,7 @@ def pagina_raggiungibile(progetto):
 
 def senza_scheda(progetto):
     """C572 P4c (Kit 75, al posto di `bacheca.mjs --controlla`): le righe di OGGI in «## 0. Aspetta Mario» senza
-    «📮 B<n>» (la loro scheda nella pagina «Stato Avanzamento Progetti»). Solo quelle di oggi: le più vecchie hanno la scheda
+    «📮 <lettera><numero>» (la loro scheda nella pagina «Stato Avanzamento Progetti»). Solo quelle di oggi: le più vecchie hanno la scheda
     della vecchia Bacheca o le rivede la scrematura. → una riga per la fermata; None se va tutto bene o senza sezione."""
     testo = sezione_zero(progetto)
     if not testo or not pagina_raggiungibile(progetto):
@@ -331,7 +331,7 @@ def senza_scheda(progetto):
              if x and (int(x.group(1)), int(x.group(2))) == oggi and not NELLA_PAGINA.search(x.group(0))]
     if not fuori:
         return None
-    return f'{len(fuori)} righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «{fuori[0][:60]}»)'
+    return f'{len(fuori)} righe di oggi in «## 0. Aspetta Mario» senza «📮 <lettera><numero>» (la prima: «{fuori[0][:60]}»)'
 
 
 def main():
@@ -354,7 +354,7 @@ def main():
     riga_pagina = senza_scheda(progetto)  # prima del ritorno «niente foto»: foto e righe insieme = una fermata, due righe
     if riga_pagina:
         print(f'📮 {riga_pagina} (C572, Kit 75): per ognuna la scheda nella pagina «Stato Avanzamento Progetti» (skill domande '
-              '«Scheda della pagina», numero da python3 -I tools/numero-scheda.py) e «📮 B<n>» nella riga, poi commit. '
+              '«Scheda della pagina», numero da python3 -I tools/numero-scheda.py) e «📮 <lettera><numero>» nella riga, poi commit. '
               'A Mario non riscrivere il messaggio.', file=sys.stderr)
     if not fuori:
         return 2 if riga_pagina else 0

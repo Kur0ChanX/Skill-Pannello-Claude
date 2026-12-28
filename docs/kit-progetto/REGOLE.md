@@ -35,7 +35,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
 
 ## Domande a Mario
 - Prima cerco nei documenti e in `archivio/`: le cose già decise non si chiedono. Chiedo solo: cosa cambia per chi usa l'app, gusti, soldi, cose che può fare solo lui, cose rischiose sui dati veri, cose irreversibili; il resto lo decido e lo dico.
-- Ogni domanda (anche un permesso): scheda nella pagina «Stato Avanzamento Progetti» (dove c'è); in chat, in fondo, nel blocco `❓ DOMANDE`, **una sola con le scelte** (1, 2, 3, 4) e il mio consiglio, altre 2 al massimo solo nominate; solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima. **Controlli 🔎**: li faccio io (→ skill `domande`).
+- Ogni domanda (anche un permesso): scheda nella pagina «Stato Avanzamento Progetti» (dove c'è); in chat, nel blocco `❓ DOMANDE`, **al massimo 3, ognuna con le scelte** 1, 2, 3, 4, il mio consiglio e come si risponde («521 1»); solo Mario sceglie: il lavoro che ne dipende aspetta, il resto va avanti; le **decisive 🛑** prima. **Controlli 🔎**: li faccio io (→ skill `domande`).
 - Domanda vecchia: prima di rifarla controllo che valga ancora; superata (con prova) la tolgo e lo dico in una riga, nel dubbio resta; a settimana la scrematura di tutta la lista (→ skill `domande` «Domande scadute»).
 - **Le chat si parlano da sole**: risposta o consiglio di un'altra chat (anche di un altro progetto) → la chiedo io con `send_message`, a Mario solo il risultato; mai fargli copiare e incollare. Un'altra chat mi chiede di fare qualcosa: solo col sì di Mario, salvo una correzione verde del kit nella sua casa (→ skill `chat-parallela`).
 
