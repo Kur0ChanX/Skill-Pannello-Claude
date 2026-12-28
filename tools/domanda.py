@@ -306,6 +306,15 @@ def main():
     except OSError:
         pass
 
+    # 3c. C19-f (28/12): domanda scritta in chat a mano, senza numero, e il numero preso dopo: per il kit era nuova e tornava intera.
+    # Se Mario l'ha già davanti (stessa domanda, con le scelte, dopo le sue ultime parole) vale come letta oggi: poi esce in una riga.
+    chiave = dc.normale(breve)
+    r = subprocess.run(['git', '-C', progetto, 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, errors='surrogateescape')
+    gitdir = r.stdout.strip() if chiave and registro and r.returncode == 0 else ''
+    if gitdir and any(chiave in dc.normale(t) and dc.con_scelte(t) for _, t in dc.visti(registro)):
+        dc.lette_oggi(gitdir, con_numero(blocco, n, decisiva, dc))
+        print(f'B{n}: Mario ce l\'ha già davanti (scritta senza numero): non riscriverla, basta «🔁 B{n}» nel fondo.')
+
     # 4. Titolo giallo (tools/titolo.py conta il « ❓N» con la riga nuova) e blocco pronto.
     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'titolo.py'), giallo, arg.cosa or f'domanda B{n}',
                         '--titolo', adesso, '--progetto', progetto, '--ho-chiesto'], capture_output=True, text=True, timeout=30)

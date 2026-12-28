@@ -229,7 +229,7 @@ def righe_aspetta(progetto):
 
 # C18 (Mario 18/12 «Casa del Kit»): nome della catena fino a 4 parole; «r2» o un numero non sono parole del nome
 CATENA = forma_titoli.CATENA  # legge la forma nuova (icona, colore, sigla) e quella di prima
-DOMANDE_NELLA_RIGA = re.compile(r'(\d+) domande')
+DOMANDE_NELLA_RIGA = re.compile(r'(?<!\d)([1-9]) domande\b')  # un conto vero: «3600 domande» è una notizia
 VERDI = forma_titoli.VERDI
 
 

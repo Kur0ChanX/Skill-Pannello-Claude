@@ -218,6 +218,17 @@ try:
     t, _ = guscio(H, P)
     ok('stesso kit: guarda solo il puntatore, tace, tabella uguale', len(chieste) == n + 1 and t == '' and json.dumps(tab(H)) == prima, (chieste[n:], t))
 
+    # registro del kit: ora italiana anche sulle macchine del cloud, che vanno in UTC (SPA, 28/12: un'ora indietro)
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    riga = ([r for r in leggi(H + '/.kit-ynoy/registro.txt').splitlines() if ' acceso' in r] or [''])[0]
+    roma = datetime.now(ZoneInfo('Europe/Rome')).replace(tzinfo=None)
+    try:
+        scritta = datetime.strptime(f'{roma.year}/{riga[:14]}', '%Y/%d/%m %H:%M:%S')
+    except ValueError:
+        scritta = datetime.min
+    ok('registro del kit: l\'ora scritta è quella italiana', abs(roma - scritta) < timedelta(minutes=10), riga)
+
     # 4. kit nuovo a chat aperta
     HS, HM = T + '/hs', T + '/hm'
     installa(HS), installa(HM)
