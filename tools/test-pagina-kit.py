@@ -75,8 +75,8 @@ SCHEDE = {'settori': [{'id': 'memoria', 'nome': 'Memoria', 'frase': 'f', 'funzio
           'parole': [{'scrivi': 'aperte', 'succede': 'elenco', 'dove': 'x:1'}], 'senza': [{'file': 'quattro.py', 'perche': 'interno'}]}
 VUOTO = '{{KIT}}|{{PEZZI}}|{{TASTI_MOMENTI}}|{{MOMENTI}}|{{ADESSO}}|{{FUNZIONI}}|{{MIGLIORIE}}|{{PROSSIME}}|{{LEGGERE}}|{{TASTI}}|{{SETTE}}|{{DATI}}'
 ORA = datetime.datetime(2027, 1, 3, 9, 5, tzinfo=datetime.timezone.utc)
-SETTIMANA = lambda avvisi, tornati: json.dumps({'giorno': '2027-01-03', 'giorni_veri': 7.0, 'fermate': 70, 'rumore_pct': 1.0, 'errori_tornati': tornati, 'consumi': {'ripartenza': 100000}, 'bilancio': {'avvisi': avvisi, 'errori_nuovi': 5, 'rilavoro_pct': 40.0}})
-PAGELLA = '{"giorno": "2026-12-19", "giorni_veri": 1.0}\n' + SETTIMANA(140, 2) + '\n' + SETTIMANA(70, 4) + '\n'
+SETTIMANA = lambda avvisi, tornati, giorno='2027-01-03': json.dumps({'giorno': giorno, 'giorni_veri': 7.0, 'fermate': 70, 'rumore_pct': 1.0, 'errori_tornati': tornati, 'consumi': {'ripartenza': 100000}, 'bilancio': {'avvisi': avvisi, 'errori_nuovi': 5, 'rilavoro_pct': 40.0}})
+PAGELLA = '{"giorno": "2026-12-19", "giorni_veri": 1.0}\n' + SETTIMANA(140, 4, '2026-12-27') + '\n' + SETTIMANA(70, 8) + '\n'
 base['aspetta'][0]['d'] = [['A', 'apri [qui](https://claude.ai/x) e [no](javascript:alert)']]
 VERSIONI = {'_': 'nota', '120': ['01/01', 'nuovo', 'vecchia', ['z'], 'memoria'], '121': ['01/01', 'tolto', 'altra', [], 'memoria'], '122': ['01/01', 'nuovo', 'primo', ['a'], 'sicurezza']}
 h = pk.pagina(base, VERSIONI, e, {'regole': 7, 'prove': 12}, ORA, VUOTO, SCHEDE, PAGELLA)
@@ -110,8 +110,28 @@ prova('ogni nome acceso porta alla sua scheda', all(f'href="#f-{i}"' in h and f'
 prova('la scheda: testo protetto, ricerca senza accenti, righe vuote assenti', 'Caffè &lt;i&gt;vero' in h and 'caffe &lt;i&gt;vero' in h and h.count('<dt>Un caso vero</dt>') == 1 and '<dt>Limite</dt>' not in h)
 prova('in ogni settore le sue ultime migliorie', h.index('Ultime migliorie qui') < h.index('<b>121</b><span>altra') < h.index('<b>120</b><span>vecchia'))
 prova('una funzione cambiata cambia la sua impronta (segno «Cambiata»)', len(set(fatti['f'].values())) == 3 and pk.impronta(['a']) != pk.impronta(['b']))
-voci_m, fino = pk.misure(PAGELLA)
-prova('prima e dopo: due settimane intere, quella a metà non conta', [(x[2], x[3], x[4]) for x in voci_m[:2]] == [(20.0, 10.0, True), (2, 4, False)] and fino == '3 gennaio', voci_m[:2])
+voci_m, fino, _ = pk.misure(PAGELLA)
+prova('prima e dopo: due settimane intere, quella a metà non conta', [(x[2], x[3], x[4]) for x in voci_m[:2]] == [(20.0, 10.0, True), (4, 8, False)] and fino == '3 gennaio', voci_m[:2])
+# Mario 28/12: tre barre rosse, due finte (2 falsi allarmi prima e 2 dopo; due letture a due giorni l'una dall'altra)
+VERA = lambda giorno, **c: json.dumps({'giorno': giorno, 'giorni_veri': 7.0, 'errori_tornati': c.get('tornati', 5), 'fermate': c.get('fermate', 350), 'rumore_pct': c.get('rumore', 1.1),
+                                       'bilancio': {'avvisi': c.get('avvisi', 140), 'errori_nuovi': c.get('nuovi', 61), 'rilavoro_pct': c.get('ril', 47.0), 'ritoccati': c.get('rit', 93)}, 'consumi': {'ripartenza': c.get('rip', 104504)}}) + '\n'
+esito_ = lambda storia_: {x[0]: x[4] for x in pk.misure(storia_)[0]}
+def con_giudizio(nome, atteso, **dopo):
+    e_ = esito_(VERA('2026-12-26') + VERA('2027-01-04', **dopo))
+    prova(f'numeri: {nome}', e_.get(next((k for k in e_ if k.startswith(dopo_nome[nome])), '')) is atteso, e_)
+dopo_nome = {'il 2 % in più è uguale': 'Testo da rileggere', 'il 10 % in più è uguale': 'Cose ritoccate', 'pochi casi non fanno un giudizio': 'Errori già visti', 'un calo vero si dice': 'Errori nuovi', 'una salita vera si dice': 'Testo da rileggere'}
+con_giudizio('il 2 % in più è uguale', None, rip=106652)
+con_giudizio('il 10 % in più è uguale', None, ril=51.7, rit=91)
+con_giudizio('pochi casi non fanno un giudizio', None, tornati=7)
+con_giudizio('un calo vero si dice', True, nuovi=40)
+con_giudizio('una salita vera si dice', False, rip=140000)
+prova('numeri: i falsi allarmi (2 casi) non hanno più una barra', not any('Falsi' in k for k in esito_(VERA('2026-12-26') + VERA('2027-01-04'))))
+VICINE = VERA('2026-12-26') + VERA('2026-12-28', nuovi=20, rip=160000)
+prova('numeri: due letture a due giorni l\'una dall\'altra non danno giudizi', set(esito_(VICINE).values()) == {None}, esito_(VICINE))
+v_ = pk.pagina(base, VERSIONI, e, {'regole': 7, 'prove': 12}, ORA, VUOTO, SCHEDE, VICINE)
+prova('numeri: e la pagina lo dice, senza «meglio» né «peggio»', 'I numeri: troppo presto' in v_ and 'Quasi uguale' not in v_ and '5 giorni su 7 sono gli stessi' in v_ and 'Peggio:' not in v_ and 'Meglio:' not in v_)
+TRE = VERA('2026-12-20') + VICINE
+prova('numeri: se c\'è, prende la lettura di una settimana prima', pk.misure(TRE)[0][2][2] == 61 and esito_(TRE)['Errori nuovi'] is True, pk.misure(TRE))
 prova('anche ciò che peggiora si dice', 'I numeri: 1 meglio, 1 peggio' in h and 'Meglio: 50% in meno' in h and 'Peggio: 100% in più' in h)
 SALITA = dict(base, problemi=[dict(x('Costa'), r='Costa {ripartenza} mila token')])
 prova('il numero della ripartenza lo mette la pagella, mai a mano', 'Costa circa 100 mila token' in pk.pagina(SALITA, VERSIONI, e, {'regole': 7, 'prove': 12}, ORA, VUOTO, SCHEDE, PAGELLA)
@@ -122,7 +142,7 @@ prova('una data passata fra le cose da fare: lo dice', [len(pk.scadute(poi_(q), 
 prova('progetti non riguardati da più di una settimana: lo dice', len(pk.scadute(poi_('poi'), G(2027, 1, 3))) == 0 and '9 giorni' in pk.scadute(poi_('poi'), G(2027, 1, 5))[0])
 gruppi = pk.parole_da_scrivere([{'gruppo': 'A', 'scrivi': 'continua', 'succede': 's', 'anche': ['vai tu', 'avanti']}, {'gruppo': 'B', 'scrivi': 'ferma', 'succede': 's'}, {'gruppo': 'A', 'scrivi': 'poi', 'succede': 's'}])
 prova('parole a gruppi, coi modi uguali su una riga', gruppi.count('<h3') == 2 and gruppi.index('poi') < gruppi.index('ferma') and 'Anche: vai tu · avanti' in gruppi, gruppi)
-prova('una settimana sola: niente numeri', pk.misure(SETTIMANA(1, 1)) == ([], '') and 'I numeri' not in pk.pagina(base, VERSIONI, e, {'regole': 7, 'prove': 12}, ORA, VUOTO, SCHEDE))
+prova('una settimana sola: niente numeri', pk.misure(SETTIMANA(1, 1)) == ([], '', 0) and 'I numeri' not in pk.pagina(base, VERSIONI, e, {'regole': 7, 'prove': 12}, ORA, VUOTO, SCHEDE))
 prova('il display conta le prove', pk.sette(119).count('#ff7455') == 10 and pk.sette(8).count('#ff7455') == 7, pk.sette(119).count('#ff7455'))
 prova('progetti: chi non si sa non ha una barra inventata', 'non si sa' in h and 'Kit 122' in h)
 prova('ogni settore ha il suo disegno, la sua lente e un posto', set(pk.SCHEDA) == set(pk.VICINO) and all(f'id="p-{s}"' in pk.leggi(pk.RADICE, 'docs/pagina-kit.modello.html') and f'data-f="{s}"' in pk.leggi(pk.RADICE, 'docs/pagina-kit.modello.html') for s in pk.SCHEDA))
