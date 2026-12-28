@@ -29,6 +29,29 @@ FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
 STRUMENTI_SCRITTURA = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
 PROVA = re.compile(r'\b(vitest|playwright\s+test|pytest|node\s+--test|npm\s+(run\s+)?(test|prove[\w:-]*)\b|npm\s+t\b'
                    r'|emulators:exec|claude\s+plugin\s+test|tools/(?:test-[\w-]+\.(?:py|[cm]?js)\b|tutte-le-prove\.py)|go\s+test|cargo\s+test)')
+PROGETTO = {}  # {cartella: regola} di «prove_mie»
+
+
+def prove_mie():
+    """K142 (E92 di Magic Cross): le prove proprie di un progetto contano come le altre. `.claude/progetto.json` › "prove": comandi interi,
+    `*` = un pezzo senza spazi (es. "node gioco/test/*.js"). Senza elenco, o scritto male: come prima."""
+    dove = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+    if dove not in PROGETTO:
+        try:
+            with open(os.path.join(dove, '.claude', 'progetto.json'), encoding='utf-8') as f:
+                voci = json.load(f).get('prove') or []
+            voci = [r'\s+'.join(re.escape(x).replace(r'\*', r'[^\s;&|]*') for x in v.split()) for v in voci if isinstance(v, str) and len(v.split()) > 1]
+        except (OSError, ValueError, AttributeError, TypeError):
+            voci = []
+        PROGETTO[dove] = re.compile(r'(?:^|[;&|(]\s*)(?:' + '|'.join(voci) + r')(?=\s|$|[;&|)])', re.M) if voci else None
+    return PROGETTO[dove]
+
+
+def prova(comando):
+    mie = prove_mie()
+    return bool(PROVA.search(comando) or (mie and mie.search(comando)))
+
+
 PROVA_ACCANTO = re.compile(r'(^|/)(test[-_][^/]+|[^/]+[._-](test|spec)\.\w+)$')
 FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]|\bverd[ei] · [1-9]\d* ross[ae]\b', re.I)
 ZERO_FALLITE = re.compile(r'\b0\s+failed\b', re.I)  # «0 failed» = riuscita (C469 fase 2, rapporto 14 voce 16)
@@ -194,7 +217,7 @@ def leggi_transcript(percorso, progetto, scelte):
                         nome, entrata = b.get('name'), b.get('input') or {}
                         if nome in STRUMENTI_SCRITTURA:  # in sospeso solo ciò che conta, fino al suo risultato
                             usi[b.get('id')] = [nome, entrata.get('file_path') or entrata.get('notebook_path')]
-                        elif nome == 'Bash' and PROVA.search(entrata.get('command') or ''):
+                        elif nome == 'Bash' and prova(entrata.get('command') or ''):
                             usi[b.get('id')] = [nome, None]
                     elif b.get('type') == 'text' and b.get('text', '').strip():
                         finale.append(b['text'])
@@ -291,7 +314,8 @@ def main():
     if prova >= modifica or not AFFERMA.search(finale) or ONESTO.search(finale) or prova_in_corso():
         return 0
     print(f'Cancello del «fatto»: {file_mod} è cambiato dopo l\'ultima prova riuscita. Prima di dire fatto, '
-          'funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non provato» e perché (una riga: non riscrivere il messaggio).',
+          'funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non provato» e perché (una riga: non riscrivere il messaggio). '
+          'L\'hai già lanciata, ed è una prova propria di questo progetto? Il suo comando va in .claude/progetto.json › "prove" (es. "node gioco/test/*.js").',
           file=sys.stderr)
     return 2
 

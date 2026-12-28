@@ -8,7 +8,7 @@ La voce va in `docs/DA-FARE-FATTE.md` solo con «👁 Visto da Claude: <data> ·
 Tre modi:
   (nessun argomento) hook Stop: se il messaggio finale promette a Mario qualcosa al futuro («caricherò», «lo metto»,
       «vedrai», «entra nella v100», «diventano interi appena…») e la frase non parla di una voce con 👁 (almeno 2 parole
-      in comune col titolo in grassetto o col «Lo vedi»), blocca la fine del turno UNA volta (uscita 2, una riga su stderr).
+      in comune col titolo in grassetto o col «Lo vedi»), lo dice UNA volta (una nota per il messaggio dopo, `nota-turno.py`: dal 21/12 non ferma più il turno).
       Non contano: blocchi ```, testo fra «», righe delle domande (❓ … ───) e dei passi di Mario (👉 … ───),
       righe che finiscono con «?», scelte «1 · …», frasi negate («non lo metto») o legate a una risposta di Mario
       («se dici sì…»), il blocco «💡 PARERE» fino al «───» (C19 T1 D3). La stessa frase blocca una volta sola

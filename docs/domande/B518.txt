@@ -1,0 +1,8 @@
+❓ DOMANDE
+DOMANDA B518
+📌 Di cosa parliamo: il Kit 142 è pronto ma non uscito. Mancano: pagina online, giro di prove, commit, push. La chat è piena: prima del resto conviene il riassunto.
+Come finisco l'uscita del Kit 142?
+1 · **Riassunto, poi «via»** (consiglio): scrivi `/compact`, poi «via». Costa meno ed è più sicuro.
+2 · **«via» subito**: senza riassunto. Più caro, rischio di fermarmi a metà.
+3 · **Fermo fino a domani**: tutto resta salvato.
+💡 Consiglio: la 1, perché ogni passo dopo costa circa 10 volte meno (stima).
