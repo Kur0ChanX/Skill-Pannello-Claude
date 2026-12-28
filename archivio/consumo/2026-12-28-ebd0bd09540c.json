@@ -2,7 +2,7 @@
 "account": "108763",
 "sessione": "ebd0bd09540c",
 "giorno": "2026-12-28",
-"turni": 5,
+"turni": 6,
 "peso": 2266180,
 "uscita": 102711,
 "contesto_max": 353050,
@@ -41,16 +41,16 @@
 ]
 },
 "blocchi": {
-"Stop 16 · There are uncommitted changes in": 5,
+"Stop 16 · There are uncommitted changes in": 6,
 "Stop 7 · Il turno finisce con una": 2,
 "Stop 6 · Cose rimaste indietro (C16; Mario": 2,
 "Stop 14 · Modo «da solo» acceso fino": 1
 },
 "esempi_blocchi": {
 "Stop 16 · There are uncommitted changes in": [
-"03:56 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
 "04:07 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
-"04:13 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
+"04:13 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.",
+"05:03 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ],
 "Stop 7 · Il turno finisce con una": [
 "03:30 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🧩 📒 Casa del Kit r153 ❓5 · rispondi B517»): il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «## 0. As",
