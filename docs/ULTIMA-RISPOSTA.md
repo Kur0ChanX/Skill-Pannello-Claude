@@ -1,24 +1,20 @@
-# Ultima risposta di Claude (27/12/2026 20:34 ora italiana)
+# Ultima risposta di Claude (28/12/2026 01:17 ora italiana)
 
-Ho capito: vuoi il mio giudizio sulla regola, e come renderla migliore.
+Ho capito: vuoi una pagina semplice per capire tutto il kit, a gruppi e sempre aggiornata, e un parere sulla domanda di Jona.
 
 ✅ FATTO
-- **Regola messa alla prova** su 10 argomenti veri, e confrontata con dieci giorni di nostro lavoro.
-- **Tolta: B513** · la regola è cambiata, quindi ora la domanda è la B515. È anche nella pagina [Stato Avanzamento Progetti](https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy).
+- **La pagina è rifatta da capo:** [Il kit](https://claude.ai/artifact/UmQxro8zDKucfqWkRLhNZT), stesso link di prima. Si apre con una scheda madre, dove ogni componente è un settore. Tocchi un momento («Scrivi», «Claude lavora») e si accende chi parte.
 
-───
-💡 PARERE
-**L'idea è giusta e la tengo.** In 30 giorni sono uscite 22 versioni di Claude Code: a memoria si sbaglia. Scritta così, però, spreca e si perde dei pezzi.
-
-| Cosa ho trovato, misurando | Come la cambio |
+| Tasto | Cosa ci trovi |
 |---|---|
-| Ogni …
+| Adesso | Cosa sta succedendo e cosa aspetta te |
+| Funzioni | Tutte e 85, in 9 settori, con la ricerca |
+| Migliorie | Prima e adesso, i numeri della settimana, le …
 
 ## Domande a Mario
 
 ❓ DOMANDE
-DOMANDA B515 · Quale regola metto nel kit per le novità di Claude?
-📌 Di cosa parliamo: il kit è l'insieme di regole e programmi che guida tutte le tue chat. Questa domanda **prende il posto della B513**, perché la regola è cambiata dopo la tua domanda.
-Insieme alla regola esce la correzione già provata: **le chat non si fermano più col lavoro in coda**. E quattro cose piccole: l'avvio lento dice quale parte; niente testi da incollare se una chat rifiuta un messaggio; parole importanti evidenziate nelle domande; due siti ufficiali di Claude fra quelli permessi.
+🛑 DOMANDA B514 · Riapriamo «Casa del Kit» in una chat nuova, così torna a ripartire da sola?
+📌 Di cosa parliamo: «Casa del Kit» è questa chat, che lavora alle regole di tutte le altre. Quando si ferma, **nessuna sveglia la fa ripartire**: devi scriverle tu. La causa è il permesso che le hai dato il 25/12 alle 12:06 per scrivere alle chat del tuo PC. Da lì Claude la lega ai tuoi dispositivi, per sempre. Una chat nuova non ha quel legame e riprende il lavoro da GitHub. Questa resta leggibile.
 
-1 · **Migliorata: …
+1 · **Sì, apro la chat nuova.** 👍 Riparte da sola e riceve i messaggi delle altre chat. 👎 …
