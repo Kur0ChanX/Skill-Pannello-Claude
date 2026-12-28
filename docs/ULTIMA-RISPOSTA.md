@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (28/12/2026 18:27 ora italiana)
+# Ultima risposta di Claude (28/12/2026 18:45 ora italiana)
 
-**Il Kit 144 è uscito, alle 18:27.** Due prove: il robot che lo pubblica ha risposto «uscito», e l'ho riletto da fuori, dal posto pubblico da cui lo scaricano i progetti.
+Ho capito: al massimo 20 minuti di Fable sulle cose più difficili, poi fermo. Suppongo che «fable max ultracode» sia il motore che hai messo tu in questa chat, non «accendi un gruppo di aiutanti»: alle 18:29 mi avevi detto di restare solo, quindi nessun aiutante nuovo.
 
-- **Cosa vedi tu:** in ogni progetto le domande nuove prendono la lettera del progetto e un numero da 100 in su. Succede quando quella chat riceve il kit nuovo: lo fa da sola.
-- **Le 4 domande aperte qui** cambiano nome alla prossima domanda che ti faccio: B506 diventa MC506, e così le altre.
-- **Avvisata** la chat Stato Avanzamento Progetti, che ora aggiorna la sua pagina.
+**Chiuso dentro i 20 minuti. I tre aiutanti hanno finito e sono spenti.** Il giudizio pezzo per pezzo dei 44 controlli e delle 14 guide del kit non è fatto: il tetto di tempo l'ha tagliato.
 
-Non ho ancora provato il kit nuovo dal vero …
+✅ **FATTO**
+
+- **Trovata la causa** per cui nel kit una correzione ne porta spesso un'altra. I controlli non leggono un fatto scritto. …
