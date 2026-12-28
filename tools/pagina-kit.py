@@ -279,33 +279,46 @@ def scadute(dati, oggi):
     return guai
 
 
+RUMORE, CASI, GIORNI = 10, 3, 7   # come `CRESCITA_PCT` di tools/registro.py: fino al 10 %, o per meno di 3 casi, un numero non è né salito né sceso
+
+
 def misure(storia_pagella):
-    """[(nome, unità, prima, adesso, meglio?)] dalle ultime due settimane intere della pagella: in tutte meno è meglio."""
-    settimane = [s for s in (json.loads(r) for r in storia_pagella.split('\n') if r.strip()) if s.get('bilancio') and s.get('consumi')][-2:]
-    if len(settimane) < 2:
-        return [], ''
+    """([(nome, unità, prima, adesso, meglio?)], ultimo giorno, giorni uguali nelle due letture): in tutte meno è meglio. `prima` è la lettura
+    di almeno una settimana prima; se non c'è ancora, quella di prima senza nessun giudizio (Mario 28/12: barre rosse per due letture a due giorni
+    l'una dall'altra). I falsi allarmi non hanno più una barra: 2 e 2 casi diventavano «18 % in più»."""
+    letture = [s for s in (json.loads(r) for r in storia_pagella.split('\n') if r.strip()) if s.get('bilancio') and s.get('consumi')]
+    if len(letture) < 2:
+        return [], '', 0
+    dopo = letture[-1]
+    quando = lambda s: datetime.date.fromisoformat(s['giorno'])
+    lontane = [s for s in letture[:-1] if (quando(dopo) - quando(s)).days >= GIORNI]
+    prima = lontane[-1] if lontane else letture[-2]
+    comuni = 0 if lontane else GIORNI - (quando(dopo) - quando(prima)).days
     def valori(s):
-        g = s['giorni_veri']
-        return [('Avvisi di «attenzione» che ti ho scritto', 'al giorno', s['bilancio']['avvisi'] / g), ('Errori già visti che sono tornati', 'in una settimana', s['errori_tornati']),
-                ('Errori nuovi', 'in una settimana', s['bilancio']['errori_nuovi']), ('Volte che un controllo ha fermato Claude', 'al giorno', s['fermate'] / g),
-                ('Falsi allarmi dei controlli', 'su 100 fermate', s['rumore_pct']), ('Cose ritoccate entro due giorni', 'su 100 cambi', s['bilancio']['rilavoro_pct']),
-                ('Testo da rileggere dopo un riassunto', 'mila token', s['consumi']['ripartenza'] / 1000)]
-    prima, ora = (valori(s) for s in settimane)
-    a, m, g = settimane[1]['giorno'].split('-')
-    return [(n, u, x, y, None if abs(x - y) < .05 else y < x) for (n, u, x), (_, _, y) in zip(prima, ora)], f'{int(g)} {MESI[int(m) - 1]}'
+        g, b = s['giorni_veri'], s['bilancio']
+        return [('Avvisi di «attenzione» che ti ho scritto', 'al giorno', b['avvisi'] / g, b['avvisi']), ('Errori già visti che sono tornati', 'in una settimana', s['errori_tornati'], s['errori_tornati']),
+                ('Errori nuovi', 'in una settimana', b['errori_nuovi'], b['errori_nuovi']), ('Volte che un controllo ha fermato Claude', 'al giorno', s['fermate'] / g, s['fermate']),
+                ('Cose ritoccate entro due giorni', 'su 100 cambi', b['rilavoro_pct'], None),
+                ('Testo da rileggere dopo un riassunto', 'mila token', s['consumi']['ripartenza'] / 1000, None)]
+    def meglio(x, y, cx, cy):
+        if comuni or round(abs(y - x), 6) <= round(abs(x) * RUMORE / 100, 6) or (cx is not None and abs(cy - cx) < CASI):
+            return None
+        return y < x
+    _, m, g = dopo['giorno'].split('-')
+    return [(n, u, x, y, meglio(x, y, cx, cy)) for (n, u, x, cx), (_, _, y, cy) in zip(valori(prima), valori(dopo))], f'{int(g)} {MESI[int(m) - 1]}', comuni
 
 
 def numero(x):
     return f'{x:.1f}'.replace('.', ',').removesuffix(',0')
 
 
-def barre(voci):
+def barre(voci, comuni=0):
     fuori = ''
     for nome, unita, prima, ora, meglio in voci:
         alto = max(prima, ora) or 1
-        esito = 'Uguale' if meglio is None else f'{"Meglio" if meglio else "Peggio"}: {abs(ora - prima) / (prima or 1) * 100:.0f}% in {"meno" if ora < prima else "più"}'
-        fuori += (f'<li class="{"peggio" if meglio is False else ""}"><b>{testo(nome)}</b><div class="due"><span>Prima</span><u style="width:{prima / alto * 100:.0f}%"></u><i>{numero(prima)}</i>'
-                  f'<span>Adesso</span><u class="ora" style="width:{ora / alto * 100:.0f}%"></u><i>{numero(ora)}</i></div><span class="esito">{esito}</span> <span class="sotto">{unita}</span></li>')
+        esito = ('' if comuni else 'Quasi uguale') if meglio is None else f'{"Meglio" if meglio else "Peggio"}: {abs(ora - prima) / (prima or 1) * 100:.0f}% in {"meno" if ora < prima else "più"}'
+        fuori += (f'<li class="{"peggio" if meglio is False else "pari" if meglio is None else ""}"><b>{testo(nome)}</b><div class="due"><span>Prima</span><u style="width:{prima / alto * 100:.0f}%"></u><i>{numero(prima)}</i>'
+                  f'<span>Adesso</span><u class="ora" style="width:{ora / alto * 100:.0f}%"></u><i>{numero(ora)}</i></div>{f'<span class="esito">{esito}</span> · ' if esito else ''}<span class="sotto">{unita}</span></li>')
     return f'<ul class="misure">{fuori}</ul>'
 
 
@@ -379,7 +392,7 @@ def minuti(pezzo):
 
 
 def pagina(dati, versioni, elenco, numeri, ora, modello, schede, pagella=''):
-    voci_m, fino = misure(pagella)
+    voci_m, fino, comuni = misure(pagella)
     pesa = next((f'circa {x[3]:.0f}' for x in voci_m if x[0].startswith('Testo da rileggere')), 'più di 100')
     dati = json.loads(json.dumps(dati).replace('{ripartenza}', json.dumps(pesa)[1:-1]))
     ultima, quando = elenco[0][0], elenco[0][1]
@@ -444,7 +457,9 @@ def pagina(dati, versioni, elenco, numeri, ora, modello, schede, pagella=''):
     k = dati['conflitti']
     migl = ('<h1>Cosa è migliorato</h1><p class="sotto">Prima i fatti che vedi tu, poi i numeri, poi ogni versione.</p>'
             + gruppo('Prima e adesso', 'I cambi che contano per te.', dentro=f'<ul class="cambi">{cambi}</ul>')
-            + (gruppo(f'I numeri: {meglio} meglio, {peggio} peggio', f'Settimana fino al {fino} contro quella prima. Li conta un programma ogni lunedì, anche quando non fanno piacere. In tutti, meno è meglio.', dentro=barre(voci_m), codice='numeri') if voci_m else '')
+            + (gruppo('I numeri: troppo presto' if comuni else f'I numeri: {meglio} meglio, {peggio} peggio',
+                      (f'Ultima lettura il {fino}. {comuni} giorni su {GIORNI} sono gli stessi della lettura di prima: il giudizio arriva con la prossima.' if comuni else f'Settimana fino al {fino} contro una di almeno {GIORNI} giorni prima.')
+                      + f' Li conta un programma ogni lunedì, anche quando non fanno piacere. In tutti, meno è meglio. Fino al {RUMORE} per cento di differenza è «quasi uguale».', dentro=barre(voci_m, comuni), codice='numeri') if voci_m else '')
             + gruppo('Tutte le versioni', 'Tocca una riga per i dettagli.', len(tutte_), 'versioni', dentro=f'<div class="cerca"><input id="cerca-v" type="search" placeholder="Cerca: titolo, domande, 120…" aria-label="Cerca fra le versioni" autocomplete="off"><div class="filtri" id="filtri-v">{filtri_v}</div><p class="quante" id="quante-v" aria-live="polite"></p></div><div id="storia">{storia_}</div>{nota}')
             + gruppo('Errori da cui ha imparato', 'Ogni errore diventa una difesa.', dentro=coppie([e[:3] for e in dati['errori']], ('Perché', 'Adesso')))
             + gruppo('Regole che si contraddicevano', f'Risolte {k["quanti"]}. Aperte: {len(k["aperti"]) or "nessuna"}.', dentro=coppie(k['aperti'] + k['risolti'], ('Il conflitto', 'Adesso'))) + '@@FINE@@')
