@@ -177,6 +177,10 @@ def lavora(c, testo_riga, testo_punto):
                     detto.append(f'nota: {len(mano)} righe con «PUNTO ESATTO» scritte a mano restano (righe {", ".join(mano[:3])})')
             if len(testo_punto) > PONTE:
                 detto.append(f'nota: punto di {len(testo_punto)} caratteri, il ponte dopo il riassunto ne mostra ~900')
+        else:  # C32: un punto di giorni prima sotto un diario nuovo fa rifare lavoro già fatto
+            quando = next((r[14:25] for r in reversed(righe) if PUNTO.match(r)), ora)
+            if quando[:5] != ora[:5]:
+                detto.append(f'nota: il punto esatto resta quello del {quando}; non vale più? Rilancia con «punto»')
         nuovo = a_capo.join(righe) + a_capo
         if nuovo != testo:
             scrivi(percorso, nuovo)

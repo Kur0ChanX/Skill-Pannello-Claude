@@ -7,13 +7,13 @@
 # Tutto il resto resta: i due nomi vecchi senza data (scorta-<ruolo>/<ramo>), le scorte recenti, le vecchie con lavoro non
 # nel ramo (vengono elencate: le guarda una persona), i rami-copia versione-vNN e ogni altro ramo.
 # Uso: python3 -I tools/pulisci-scorte.py            → prova a secco: dice cosa toglierebbe, non tocca niente
-#      python3 -I tools/pulisci-scorte.py --cancella → cancella davvero (lo lancia il workflow «Pulisci le scorte» il 1° del mese)
+#      python3 -I tools/pulisci-scorte.py --cancella → cancella davvero (lo lancia il workflow «Pulisci le scorte» ogni notte)
 #      opzioni: --ramo <ramo> (di base .claude/ramo-di-lavoro.txt), --giorni N (di base 30)
 # Eccezione scritta alla regola 🔒 «nessun ramo si cancella» (REGOLE.md «Rami e PR», kit 29.3).
 # C450 (kit 35.4, Mario 04/11 «se … solo vantaggi … perché dovrei dirti di no»): --unite toglie, a ogni età, le scorte
 # di SESSIONI CHIUSE (non nella colonna «Sessione» aperta di docs/CHI-FA-COSA.md, mai questa sessione) già tutte nel
 # ramo (is-ancestor un istante prima): i commit restano nella storia del ramo, sparisce solo l'etichetta. Un commit
-# arrivato dopo = punta non antenata = resta. Lo lancia l'hook di avvio in sottofondo; un solo giro alla volta (lucchetto).
+# arrivato dopo = punta non antenata = resta. Lo lancia lo stesso workflow, ogni notte (all'avvio no: C469 L5); un solo giro alla volta (lucchetto).
 #      python3 -I tools/pulisci-scorte.py --unite --cancella
 import argparse, datetime, fcntl, json, os, random, re, subprocess, sys, tempfile, time
 

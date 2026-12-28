@@ -1,7 +1,11 @@
-# Ultima risposta di Claude (28/12/2026 02:10 ora italiana)
+# Ultima risposta di Claude (28/12/2026 03:50 ora italiana)
 
-Le prove del prossimo kit sono finite: 119 su 119 verdi, tutto salvato su GitHub. Non ho più niente in corso: se alla B514 rispondi 1, ti do subito i passi.
+───
+Controllo fatto adesso su GitHub: su `main` ci sono solo due regole (no cancellazione, no riscrittura). La B470 vale ancora.
 
-⚠️ **ATTENZIONE:** nel turno di prima ho scritto 63 mila token, tanti per una spiegazione. Il motivo: insieme ho preparato e provato il controllo nuovo sui permessi.
+I 30 file restano fuori dal commit: il cancello del progetto lo rifiuta finché la pagina «Il kit» non è online, e non lo aggiro. Sono nella scorta su GitHub.
 
-📮 Domande aperte: 4 · per leggerle scrivi «aperte»: B506, B488, B470, B463
+👉 DA FARE TU
+🔁 Te la ripropongo · B470 · [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): aggiungere «richiesta di modifica obbligatoria» (tuo sì del 25/12 01:15, passi nella scheda) · 27/12: c'è solo il blocco di cancellazione e riscrittura
+
+Metti Opus e scrivimi «via» …

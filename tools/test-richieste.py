@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # Prova di tools/richieste.py (C16): ogni messaggio di Mario ha un esito, ogni «fatta» una prova che si ritrova.
 # Progetto finto in una cartella temporanea. Uso: python3 -I tools/test-richieste.py
+import importlib.util
 import os, shutil, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -320,5 +321,27 @@ git("commit", "-q", "-am", "byte strano", data="2026-12-22T10:05:00+01:00")
 scrivi("app.md", "Il caffè e il tasto rosso ci sono.\n")
 c, u = r("riga", "22/12 08:01", "fatta", "tasto rosso", "app.md «il tasto rosso ci sono»", ora="2026-12-22 12:00")
 controlla(c == 0, "F3: file nel ramo con un byte non UTF-8", u)
+# K142 (da Magic Cross, 27/12): lo stesso messaggio di Mario in due chat, «fatta» di qua e senza la sua voce di là: di qua non è «da rifare»
+CONTINUA = "continua con tutto quello che puoi"
+for chi, resto in ((IO, "fatta · «%s» · prova: app.md «il tasto rosso ci sono»" % CONTINUA), (ALTRA, "metà · «%s» · p2" % CONTINUA)):
+    with open(os.path.join(P, "docs", "richieste", "2026-12-%s.md" % chi), "a", encoding="utf-8") as f:
+        f.write("\n2026-12-24 19:51 · %s · 1/1 · %s\n" % (chi, resto))
+spec = importlib.util.spec_from_file_location("richieste_k142", os.path.join(QUI, "richieste.py"))
+RI = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(RI)
+sue = lambda chi: [x[4] for x in RI.coda(P, chi) if x[2] == "2026-12-24 19:51"]
+controlla(sue(IO) == [], "K142: la riga fatta di questa chat non è «da rifare» per la riga rotta di un'altra", sue(IO))
+controlla(sue(ALTRA) == ["metà"], "K142: di là resta aperta", sue(ALTRA))
+scrivi("app.md", "Il tasto non c'è più.\n")
+controlla(sue(IO) == ["rotta"], "K142: la SUA prova sparita → «da rifare»", sue(IO))
+# Casa del Kit 28/12: «righe --help» restava ad aspettare il testo per sempre, con la tastiera aperta
+p = subprocess.Popen([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "richieste.py"), "--progetto", T, "righe", "--help"],
+                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=dict(os.environ, CLAUDE_CODE_REMOTE_SESSION_ID=IO))
+try:
+    esce = p.wait(timeout=10)
+except subprocess.TimeoutExpired:
+    esce = "appeso"
+    p.terminate()
+controlla(esce == 2 and "stdin" in p.stdout.read(), "«righe» con una parola in più: spiega ed esce, non resta appeso", esce)
 shutil.rmtree(T, ignore_errors=True)
 print(f"OK richieste: {n[0]} controlli")

@@ -78,6 +78,7 @@ try:
     t = Transcript(); t.modifica(100, "app/a.js"); t.finale("✅ FATTO\nAggiunto il tasto.")
     codice, err = t.esito()
     controlla(codice == 2 and "app/a.js" in err and "Cancello" in err and "non riscrivere" in err, "codice cambiato, nessuna prova, «fatto» = blocco", err)
+    controlla(".claude/progetto.json" in err and '"prove"' in err, "K142: il blocco dice dove elencare le prove proprie del progetto", err)
 
     controlla(t.esito(attivo=True)[0] == 0, "secondo giro (stop_hook_active) = silenzio")
 
@@ -334,6 +335,25 @@ try:
         t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
         c, err = t.esito()
         controlla(c == atteso, f"prova per node: «{comando}» → {atteso}", f"{c} {err}")
+    # K142 (E92 di Magic Cross): le prove proprie del progetto, elencate in .claude/progetto.json › "prove"
+    PJ = os.path.join(progetto, ".claude", "progetto.json")
+    os.makedirs(os.path.dirname(PJ), exist_ok=True)
+    prima = open(PJ, encoding="utf-8").read() if os.path.exists(PJ) else None
+    ELENCO = '{"prove": ["node gioco/test/*.js", "python3 gioco/tools/test-*.py", "bash", 7]}'
+    for testo, comando, atteso in ((ELENCO, "node gioco/test/parole.js", 0), (ELENCO, "cd gioco && python3 gioco/tools/test-dizionario.py --tutto", 0),
+                                   (ELENCO, "cat gioco/test/parole.js", 2), (ELENCO, "node gioco/altro.js", 2), (ELENCO, "bash gioco/avvia.sh", 2),
+                                   (ELENCO, "echo node gioco/test/parole.js", 2), ('{"prove": []}', "node gioco/test/parole.js", 2),
+                                   ("{rotto", "node gioco/test/parole.js", 2), ("[]", "node gioco/test/parole.js", 2), (ELENCO, "npx vitest run", 0)):
+        with open(PJ, "w", encoding="utf-8") as f:
+            f.write(testo)
+        t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
+        c, err = t.esito()
+        controlla(c == atteso, f"prove del progetto: {testo[:12]}… «{comando}» → {atteso}", f"{c} {err}")
+    if prima is None:
+        os.remove(PJ)
+    else:
+        with open(PJ, "w", encoding="utf-8") as f:
+            f.write(prima)
 finally:
     shutil.rmtree(cartella)
 
