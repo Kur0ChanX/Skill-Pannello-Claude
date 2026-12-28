@@ -219,6 +219,9 @@ try:
     ok('stesso kit: guarda solo il puntatore, tace, tabella uguale', len(chieste) == n + 1 and t == '' and json.dumps(tab(H)) == prima, (chieste[n:], t))
 
     # 4. kit nuovo a chat aperta
+    HS, HM = T + '/hs', T + '/hm'
+    installa(HS), installa(HM)
+    progetto('madre/dentro')
     pubblica(2, {'tools/arnese.py': 'print("arnese due")\n', 'tools/nuovo.py': 'pass\n', REGOLE: 'regole due\n'}, tabella(deny=('Bash(secondo*)',), extra=True))
     t, _ = guscio(H, P)
     ok('kit nuovo: lo dice e dice di rileggere le regole', 'Kit 2 acceso' in t and 'rileggi' in t, t)
@@ -228,6 +231,12 @@ try:
     ok('kit nuovo: tabella e divieti cambiati, quelli non miei restano', 'Stop' in s['hooks'] and 'Bash(secondo*)' in s['permissions']['deny']
        and 'Bash(primo*)' not in s['permissions']['deny'] and 'Bash(suo)' in s['permissions']['deny'] and 'echo suo' in json.dumps(s), s['permissions'])
     ok('kit nuovo: nessun controllo doppio', quanti(H, 'corrente/.claude/hooks/guardia.py') == 1)
+    t, _ = guscio(HS, N, 'SessionStart')
+    ok('C32: kit nuovo in un progetto senza segnale (lavora con le sue copie): si accende e tace, le sue regole non sono cambiate', acceso(HS) == 2 and t == '', t)
+    t, _ = guscio(HM, T + '/madre', 'SessionStart')
+    ok('C32: chat nella cartella che contiene un progetto pronto: lo dice', 'Kit 2 acceso' in t and 'rileggi' in t, t)
+    t, _ = guscio(T + '/hvuota', N, 'SessionStart', quale=GUSCIO_CASA)
+    ok('C32: progetto senza segnale, kit preso adesso: niente frase', acceso(T + '/hvuota') == 2 and t == '', t)
 
     # 5. kit rotto: sintassi, guardia che non nega, guasto mentre si accende
     for nome, rotto in (('sintassi', {'tools/nuovo.py': 'def (\n'}), ('guardia addormentata', {'tools/nuovo.py': 'pass\n', '.claude/hooks/guardia.py': 'pass\n'})):
@@ -598,6 +607,8 @@ try:
             return subprocess.run([sys.executable, '-I', 'tools/passa-al-kit-unico.py', *a], capture_output=True, text=True, cwd=V, env=ambiente(HV, V, fonte))
         r = passa('--prova')
         ok('passaggio, prova a vuoto: racconta e non tocca niente', r.returncode == 0 and 'taglia-foto.py' in r.stdout and pulito(V), r.stdout + r.stderr)
+        # Jona 28/12 (sua B67): sconsigliava il kit unico perché «la guardia cambierebbe da sola, senza il tuo sì». È falso, e nessun testo lo diceva
+        ok('passaggio: dice chi approva i cambi della guardia', 'solo col sì di Mario' in r.stdout and 'guardia' in r.stdout, r.stdout)
         r = passa(fonte=SPENTA)
         ok('passaggio senza rete: si ferma e non tocca niente', r.returncode == 1 and 'contenitore' in r.stdout and pulito(V), r.stdout + r.stderr)
         r = passa()

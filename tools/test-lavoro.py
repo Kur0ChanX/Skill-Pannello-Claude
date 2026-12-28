@@ -164,6 +164,15 @@ u, o, e, t = caso({'C7-prova.md': '# C7\n## Piano x\nSigillo: 0123456789ab · Fa
                    '### Passi\n- [ ] 🧠 P1 a\n'}, 'punto', 'C7', 'x')
 controlla(u == 1 and 'sigill' in e and t.endswith('- [ ] 🧠 P1 a\n'), 'punto: file che finisce dentro un piano sigillato → errore, file uguale')
 
+# C32: diario nuovo sopra un punto di giorni prima: lo dice (28/12: 4 file su 18 col punto vecchio, e un lavoro già fatto rimesso in programma)
+VECCHIO = '# C7\n## Diario\n- 16/12 10:00 · a\n\nPUNTO ESATTO (%s): fare la b\n'
+u, o, e, t = caso({'C7-prova.md': VECCHIO % '16/12 10:00'}, 'riga', 'C7', 'fatta la b')
+controlla(u == 0 and 'il punto esatto resta quello del 16/12 10:00' in o and t.endswith('PUNTO ESATTO (16/12 10:00): fare la b\n'), f'riga senza punto, punto di un altro giorno: lo dice, il file non cambia · {o}')
+u, o, e, t = caso({'C7-prova.md': VECCHIO % '19/12 09:00'}, 'riga', 'C7', 'fatta la b')
+controlla(u == 0 and 'il punto esatto resta' not in o, 'punto di oggi: niente nota a ogni riga')
+u, o, e, t = caso({'C7-prova.md': VECCHIO % '16/12 10:00'}, 'riga', 'C7', 'fatta la b', '--punto', 'fare la c')
+controlla(u == 0 and 'il punto esatto resta' not in o, 'riga e punto insieme: niente nota')
+
 # ---------- file trovato dal prefisso ----------
 F = {'C1-a.md': '# C1\n', 'C10-b.md': '# C10\n', 'C7-x.md': '# x\n', 'C7-y.md': '# y\n'}
 u, o, e, t = caso(F, 'riga', 'C1', 'n', nome='C1-a.md')
