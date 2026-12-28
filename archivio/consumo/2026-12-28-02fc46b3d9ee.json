@@ -2,31 +2,32 @@
 "account": "108763",
 "sessione": "02fc46b3d9ee",
 "giorno": "2026-12-28",
-"turni": 3,
-"peso": 2645817,
-"uscita": 135721,
+"turni": 4,
+"peso": 3731552,
+"uscita": 192858,
 "contesto_max": 293734,
 "anomalie": [
 "avvio pesante: 211k token dopo le letture d'avvio (tetto 130k)",
-"63k token scritti in un turno"
+"63k token scritti in un turno",
+"57k token scritti in un turno"
 ],
 "remota": "01WTjqUtM4X1",
 "aiutanti": 0,
-"strumenti": 116,
+"strumenti": 165,
 "motori": {
-"opus": 2645817
+"opus": 3731552
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-126,
-15025232,
-371651,
+194,
+20980855,
+535187,
 0,
-135721
+192858
 ]
 },
-"costo": 8.6932,
+"costo": 12.3356,
 "avvio": {
 "peso": 1529771,
 "costo": 4.6299042,
@@ -40,12 +41,17 @@
 69425
 ]
 },
-"costo_fredde": 0.5587,
-"memoria_scaduta": 1,
-"ricreati": 69834,
+"costo_fredde": 1.1115,
+"memoria_scaduta": 2,
+"ricreati": 138937,
 "fredde": [
 [
 113,
+0,
+0
+],
+[
+112,
 0,
 0
 ]
