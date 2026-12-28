@@ -89,6 +89,9 @@ CODA = 3_000_000  # byte del registro da leggere, dalla fine
 MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
                       r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
 FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n\s*[-•*][ \t].*$)*', re.M)
+# C32: le domande in fondo le fa riscrivere tools/fine-turno.py (una uscita mentre la chat lavorava Mario non l'ha vista): se una è di troppo
+# lo dice domande-chiare.py, un posto solo
+DOMANDE = re.compile(r'^[\s>*_#]*❓[\s*_]*DOMANDE\b.*?(?=^\s*───|\Z)', re.M | re.S)
 
 
 def finali(registro):
@@ -162,9 +165,9 @@ def lavora_ancora(dati):
 
 
 def righe_piene(testo):
-    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo («Aspettano te», «Domande aperte»)."""
+    """→ le righe che dicono qualcosa (30 lettere o più), senza segni, senza il fondo («Aspettano te», «Domande aperte») e senza le domande."""
     out = []
-    for r in FONDO.sub('', testo).split('\n'):
+    for r in DOMANDE.sub('', FONDO.sub('', testo)).split('\n'):
         r = ' '.join(re.sub(r'[*_`>#|]', ' ', r).split()).lstrip('-•· ')
         if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌', '📮')):
             out.append(r)
@@ -206,7 +209,7 @@ def stop(dati):
               'finito, senza conti che cambiano); dettagli e numeri nel diario del lavoro, il riassunto nel messaggio in cui ti fermi.',
               str(dati.get('session_id') or ''))
     doppie = ripetute(testo, prima)
-    if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo))):
+    if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo)) and not DOMANDE.search(testo)):  # con una domanda il messaggio serve
         ferma('doppione', f'Hai ripetuto a Mario {len(doppie)} righe che aveva già letto senza aver scritto in mezzo («'
               + '» · «'.join(r[:60] for r in doppie[:3]) + '»). Prima del messaggio: tools/fine-turno.py, parte «GIÀ DETTO»; '
               'solo il nuovo, e se non c\'è niente di nuovo per lui una riga.', str(dati.get('session_id') or ''))
