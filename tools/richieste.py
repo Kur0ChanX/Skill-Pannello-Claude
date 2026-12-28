@@ -360,7 +360,6 @@ def coda(progetto, sessione=''):
     """[(priorità, posto, quando, parole, stato, nota)] delle richieste non finite, nell'ordine in cui si fanno.
     sessione = solo le voci di quella chat, e delle chat morte della sua catena (docs/CHI-FA-COSA.md «Catene»)."""
     mie = chat_mie(progetto, sessione) if sessione else ()
-    rotte = {(q, p) for q, p, _ in cadute(progetto)}
     fuori, tutte = set(), righe(progetto)
     for nome, q, _, _, _, e, parole, dett in tutte:
         if sessione and nome[8:-3] not in mie:
@@ -373,7 +372,7 @@ def coda(progetto, sessione=''):
                 nota = next((x[6] for x in tutte if x[5] in APERTI and breve(x[1]) == resto), '')
                 posto, e = (3, 'dopo') if nota else (2, 'coda')
             fuori.add((p, posto, q, parole, e, nota))
-        elif (q, parole) in rotte:
+        elif regge(progetto, q, e, dett):  # la SUA prova: un'altra chat può avere la stessa ora e le stesse parole (K142)
             fuori.add((1, 0, q, parole, 'rotta', ''))
     return sorted(fuori, key=lambda x: (x[1] == 3,) + x)  # in fondo quelle che aspettano Mario o un'altra voce
 
@@ -537,6 +536,9 @@ def main(argv):
         progetto, argv = os.path.abspath(argv[1]), argv[2:]
     sessione = scorta().sessione_di({})
     cosa = argv[0] if argv else ''
+    if cosa == 'righe' and argv[1:]:  # «righe --help» restava ad aspettare il testo per sempre (Casa del Kit, 28/12)
+        print('NON scritte: «righe» non vuole altro, le legge da stdin (<<\'FINE\'), una per riga: GG/MM HH:MM | [n/N |] esito | parole | [p1 |] dettaglio')
+        return 2
     if cosa in ('riga', 'righe', 'mancano'):
         inizia(progetto, sessione)
     if cosa in ('riga', 'righe'):
