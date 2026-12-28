@@ -13,3 +13,5 @@ Se dopo quella chat ce n'è una che ha ereditato, il link va all'ultima erede; s
 `tools/test-avvio-check.py`: 3 casi nuovi, 2 rossi sul codice di oggi, verdi con la correzione (ERRORI: 0). Dal vero: in questa chat le quattro righe dicono «è in questa chat».
 
 Rossa (codice del kit): aspetta il sì di Mario, B520. Pronta, non applicata: `archivio/C34/6-link-chat-nuova.patch`.
+
+Giro intero in una copia con le patch 1, 3, 4, 5 e 6 insieme: 119 verdi su 119 (28/12 13:15).
