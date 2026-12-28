@@ -172,6 +172,20 @@ with tempfile.TemporaryDirectory() as finta:
     with open(os.path.join(finta, 'docs/pagina-kit-online.json'), 'w', encoding='utf-8') as f:
         json.dump({'impronta': pk.impronta_pagina(uno)}, f)
     prova('online uguale: tace', pk.online(finta) == [])
+    # 28/12: messa online due volte prima di un commit, la pagina di prima non era in nessun salvataggio
+    os.makedirs(os.path.join(finta, '.git'))
+    pk.segna_online(finta, 'v1')
+    with open(os.path.join(finta, 'docs/pagina-kit.html'), 'w', encoding='utf-8') as f:
+        f.write(due)
+    def base_online():
+        try:
+            return pk.com_e_online(finta)
+        except ValueError as err:
+            return str(err)
+    prova('online e non ancora salvata: la ritrova dalla copia', base_online() == h, base_online()[:90])
+    with open(pk.copia_online(finta), 'a', encoding='utf-8') as f:
+        f.write('altro')
+    prova('copia diversa da quella online: non la usa', 'non è fra' in base_online(), base_online()[:90])
 
 with tempfile.TemporaryDirectory() as finta:
     os.makedirs(os.path.join(finta, 'docs/kit-progetto'))

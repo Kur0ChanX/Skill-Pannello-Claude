@@ -250,24 +250,6 @@
  ],
  "davedere": [
   {
-   "t": "La chat si ferma col lavoro in coda",
-   "r": "Corretto col Kit 141.",
-   "s": "vedi",
-   "d": [
-    [
-     "Prima",
-     "Finito un lavoro scriveva «scrivi vai avanti» anche con altri lavori liberi."
-    ],
-    [
-     "Come lo vedi",
-     "Finito un lavoro, la chat comincia da sola il successivo."
-    ]
-   ],
-   "voci": [
-    "C30"
-   ]
-  },
-  {
    "t": "Domande e messaggi doppi",
    "r": "Corretto col Kit 132.",
    "s": "vedi",
@@ -550,7 +532,6 @@
  ],
  "taciute": {
   "C17": "resta una proposta, la preparo io",
-  "C9": "ricerca: il piano è in C17",
   "C16": "contenitore: i pezzi aperti sono C16-b, C16-d"
  },
  "capire": {
