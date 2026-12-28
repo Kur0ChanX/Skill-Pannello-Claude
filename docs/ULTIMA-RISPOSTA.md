@@ -1,9 +1,10 @@
-# Ultima risposta di Claude (28/12/2026 17:36 ora italiana)
+# Ultima risposta di Claude (28/12/2026 18:26 ora italiana)
 
-Ho capito: un aiutante fisso, che resta finché non mi dici tu di toglierlo. È già al lavoro. L'ordine è scritto nei documenti, quindi vale anche dopo un riassunto.
+Ho capito: un aiutante col motore Fable al massimo, sul lavoro più difficile. È acceso.
 
-**Il suo primo lavoro:** cercare i **conflitti nel kit**, cioè i momenti in cui due regole automatiche danno ordini opposti, o un avviso dice una cosa sbagliata. È quello che mi hai chiesto oggi: un kit che migliora «senza conflitti».
+**Kit 144: il controllo completo è verde, 119 prove su 119.** Ho inviato l'uscita. Aspetto la conferma che sia arrivato in tutti i progetti: finché non la vedo, non lo do per uscito.
 
-- **Parte dai fatti:** guarda dove oggi sono stato fermato o ho rifatto una cosa due volte.
-- **Prova ogni conflitto** in una copia a parte. Senza prova resta un'ipotesi.
-- **Propone soprattutto di …
+✅ **FATTO**
+
+- **Il lavoro dell'aiutante Fable:** guardare il kit tutto intero, non un difetto alla volta. Deve dire com'è fatto il kit più leggero che ti protegge ancora, e la strada per arrivarci un taglio alla volta. È la paura che mi avevi detto il 25/12: troppe regole che si danno fastidio fra loro.
+- **Come lo faccio …
