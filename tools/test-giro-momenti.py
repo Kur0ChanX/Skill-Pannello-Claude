@@ -72,12 +72,20 @@ if __name__ == '__main__' and os.path.isfile(os.path.join(RADICE, '.claude', 'ho
     def sveglio(copia):
         os.makedirs(os.path.join(copia, 'tests'), exist_ok=True)  # il cancello del «fatto» tace dove non vede prove
 
+    def voce_simile(copia):
+        """Nel Da fare una voce 👁 con tutte le parole vere della promessa finta: la prova deve reggere lo stesso (28/12, voce C33-b)."""
+        f = os.path.join(copia, 'docs', 'DA-FARE.md')
+        parole = finale('promessa senza voce')[-1][4].split('\n')[0].replace('@', '')
+        with open(f, 'a', encoding='utf-8') as g:
+            g.write(f'\n\n| N. | Cosa | Chi |\n|---|---|---|\n| C901 | 28/12 · **{parole}** · 👁 Lo vedi: {parole} · prova: finta | Claude |\n')
+
     def finale(nome):
         return [x for x in giro.FINALI if x[0] in ('giusto', nome)]
     giro.ATTESA_SCORTA = 6
     COMP, FINE = giro.compattazione, giro.fine_turno
     # (momento, guasto finto, chi rompe, cosa deve dire il giro, quali riassunti o messaggi finali)
-    CASI = [(FINE, 'com\'è', sveglio, None, giro.FINALI), (COMP, 'com\'è', None, None, None),
+    CASI = [(FINE, 'com\'è', sveglio, None, giro.FINALI), (FINE, 'voce simile nel Da fare', voce_simile, None, finale('promessa senza voce')),
+            (COMP, 'com\'è', None, None, None),
             (COMP, 'ponte A tolto', senza(r'ponte-riassunto\.py" dopo\b(?!2)'), 'le parole di Mario', (1,)),
             (COMP, 'ponte B tolto', senza(r'ponte-riassunto\.py" dopo2'), 'il punto esatto', (1,)),
             (COMP, 'istruzioni tolte', senza(r'ponte-riassunto\.py" prima'), 'le istruzioni per il riassunto', (1,)),
