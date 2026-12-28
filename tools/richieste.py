@@ -46,6 +46,11 @@ import subprocess
 import sys
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
+from titoli import sigle  # noqa: E402
+
+LETTERE = sigle()  # le lettere delle domande in questo progetto
+
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARTELLA, DA_FARE, TI_DEVO = 'docs/richieste', 'docs/DA-FARE.md', '📋 Piano di lavoro'
 ESITI = ('fatta', "c'era", 'metà', 'coda', 'dopo', 'aspetta', 'ritirata', 'unita', 'passata', 'niente')
@@ -254,14 +259,14 @@ def priorita(dettaglio):
 def domande_aperte(progetto):
     """I codici ancora in «## 0. Aspetta Mario» (dopo 📮; senza 📮, tutti); None se il progetto non ha quella parte."""
     m = re.search(r'^## 0\. Aspetta Mario.*?(?=^## |\Z)', leggi(progetto, DA_FARE) or '', re.M | re.S)
-    return (set(re.findall(r'📮 ?(B\d+)', m[0])) or set(re.findall(r'\bB\d+\b', m[0]))) if m else None
+    return (set(re.findall(r'📮 ?([A-Z]{1,2}\d+)', m[0])) or set(re.findall(r'\b' + LETTERE + r'\d+\b', m[0]))) if m else None
 
 
 def sveglia(progetto, chiave, cosa):
     """(stato, nota) di una voce «aspetta». Mario 26/12: «inizi una cosa, te ne dico un'altra e quella vecchia la lasci
     ferma»: la B499 aveva la risposta e il lavoro dormiva ancora. Dorme solo ciò che ha qualcosa che lo sveglia: una domanda
     ancora aperta, un'altra chat (si riguarda ogni 3 ore), una data. Senza, torna fra le voci a metà, che si fanno per prime."""
-    codici, aperte = re.findall(r'\bB\d+\b', cosa), domande_aperte(progetto)
+    codici, aperte = re.findall(r'\b' + LETTERE + r'\d+\b', cosa), domande_aperte(progetto)
     chat, vista, fino = CHAT.search(cosa), VISTA.search(cosa), FINO.search(cosa)
     if chat:
         nome = ' '.join(CHAT.sub('', VISTA.sub('', cosa)).split()).replace(' :', ':').strip(' :·')

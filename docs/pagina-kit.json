@@ -327,16 +327,16 @@
    "v": [
     {
      "t": "Kit 144: meno lavoro di servizio",
-     "r": "Lo preparo in una copia, poi ti chiedo il sì.",
+     "r": "Hai detto sì il 28 dicembre: esce con tutte le prove verdi.",
      "s": "",
      "d": [
       [
        "Cosa cambia per te",
-       "Fino a tre domande intere per messaggio, ognuna con le risposte 1, 2, 3 e 4. Accanto al numero, il nome del progetto al posto della «B»."
+       "Fino a tre domande intere per messaggio, ognuna con le risposte 1, 2, 3 e 4. La lettera del progetto al posto della «B», e sempre almeno tre cifre: R520 è di RVC."
       ],
       [
        "Cosa cambia per Claude",
-       "Prove corte quando cambiano solo dei testi, un comando solo per salvare. Prima di un'uscita, sempre tutte le prove."
+       "Prove corte quando cambiano solo dei testi. Prima di un'uscita, sempre tutte le prove."
       ]
      ],
      "voci": [
@@ -649,8 +649,8 @@
      "la legge Claude"
     ],
     [
-     "Scelte numerate col mio consiglio",
-     "Rispondi con un numero solo.",
+     "Fino a 3 domande, ognuna con scelte e consiglio",
+     "Se è una sola basta un numero; se sono di più, per esempio «521 1».",
      "un programma"
     ],
     [
@@ -929,7 +929,7 @@
    "Ti preparo i passi"
   ]
  ],
- "regole_viste": "dd694d35de",
+ "regole_viste": "7883983343",
  "breve": "Regole e piccoli programmi che tengono Claude in riga. Ogni componente è un settore: scegli un momento e guarda chi si accende.",
  "momenti": [
   {

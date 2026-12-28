@@ -13,12 +13,12 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
    Niente in **grassetto** fuori dalla riga «DOMANDA»: un AVVISO, non un rifiuto (C24-yj).
 2. Forma giusta: prende il numero con tools/numero-scheda.py (lo scrive in docs/misure/numeri-scheda/), scrive in cima
    a «## 0. Aspetta Mario» di docs/DA-FARE.md la riga
-   «- <oggi> · [🛑 · ][❗ · ]<segno giallo> <Nome> <numero> · 📮 B<n> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
+   «- <oggi> · [🛑 · ][❗ · ]<segno giallo> <Nome> <numero> · 📮 <lettera><numero> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
    (data da `oggi()` di titolo-giallo.py, giallo e catena dal titolo di adesso come tools/titolo.py), poi stampa il
    numero, la riga, il titolo giallo da tools/titolo.py (`--ho-chiesto`, « ❓N» contato con la riga nuova) e il blocco
-   pronto con «DOMANDA B<n>». 🛑: con `--decisiva`, se il blocco ha già «🛑», o se la sua riga ce l'ha già.
+   pronto con «DOMANDA <lettera><numero>». 🛑: con `--decisiva`, se il blocco ha già «🛑», o se la sua riga ce l'ha già.
    ❗ (importante per l'app, F38; ordine di `avvio-check.py --aspettano`): con `--importante` o se la sua riga ce l'ha già.
-3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA B<n>» già nel blocco): stesso numero, nessuna
+3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA <lettera><numero>» già nel blocco): stesso numero, nessuna
    riga in più (scelte cambiate dopo che Mario le ha lette oggi: numero nuovo, sennò un «2» vale per due cose, B361 il 20/12); la riga di un altro giorno tiene la sua data di nascita (skill: «Domanda rifatta»).
 NON fa commit né push (gli hook che guardano i comandi git della chat li salterebbe) e NON scrive la scheda della
 pagina «Stato Avanzamento Progetti» (strumento della chat): lo ricorda in una riga.
@@ -33,17 +33,20 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
+from titoli import codice  # noqa: E402
+
 sys.dont_write_bytecode = True  # niente __pycache__ accanto agli hook e agli strumenti
 QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(QUI)
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
 SEZIONE_0 = '## 0. Aspetta Mario'
 CONTROLLI = ('domande-chiare', 'lingua-check')  # gli hook dello Stop che guardano il testo della domanda da sola
-PAROLA = re.compile(r'DOMANDA(?:\s+B(\d+))?(?![A-Za-z])')
+PAROLA = re.compile(r'DOMANDA(?:\s+[A-Z]{1,2}(\d+))?(?![A-Za-z])')
 PUNTINA = re.compile(r'📌\s*\**\s*Di cosa parliamo\s*\**\s*:\s*\**\s*(.*)', re.I)
 CONSIGLIO_TRA = re.compile(r'\((?:il\s+mio\s+)?consiglio\)|[←⬅]\s*(?:il\s+mio\s+)?consiglio\b', re.I)
 CONSIGLIO = re.compile(r'consiglio\W{0,6}(?:è\s+)?(?:la\s+|il\s+|scelta\s+)?(\d)\b', re.I)
-RIGA_NUMERO = re.compile(r'📮\s*B(\d+)\s*·\s*(.*)$')
+RIGA_NUMERO = re.compile(r'📮\s*[A-Z]{1,2}(\d+)\s*·\s*(.*)$')
 
 
 def modulo(nome, percorso):
@@ -109,10 +112,10 @@ def senza_grassetto(blocco):
     return 'AVVISO: niente in **grassetto**: evidenzia le parole che decidono (almeno la risposta di ogni scelta) e rilancia, il numero resta lo stesso.'
 
 
-def con_numero(blocco, n, decisiva, dc):
-    """→ il blocco pronto: «DOMANDA B<n>» al posto di «DOMANDA», o in una riga sua sotto «❓»; «🛑» se decisiva."""
+def con_numero(blocco, nome, decisiva, dc):
+    """→ il blocco pronto: «DOMANDA R<n>» al posto di «DOMANDA», o in una riga sua sotto «❓»; «🛑» se decisiva."""
     segno = ' 🛑' if decisiva and '🛑' not in blocco else ''
-    parola = f'DOMANDA B{n}' if n else 'DOMANDA'  # senza numero: la forma da controllare (il numero non cambia i controlli)
+    parola = f'DOMANDA {nome}' if nome else 'DOMANDA'  # senza numero: la forma da controllare (il numero non cambia i controlli)
     if PAROLA.search(blocco):
         return PAROLA.sub(parola + segno, blocco, count=1)
     inizio = dc.INIZIO.search(blocco)
@@ -122,17 +125,16 @@ def con_numero(blocco, n, decisiva, dc):
 
 
 def posto_nel_messaggio(progetto, n, righe, nome):
-    """→ 1, 2, 3…: quale domanda nuova è da quando Mario ha scritto (video del 24/12: due insieme e un «1» da solo non dice a quale
-    risponde: le scelte le ha solo la prima). Lo decide tools/riproponi.py."""
+    """→ 1, 2, 3…: quale domanda nuova è da quando Mario ha scritto (al massimo 3 per messaggio). Lo decide tools/riproponi.py."""
     mie = [r for r in righe if r.startswith('- ') and f' {nome} ' in r.split('📮', 1)[0]]
     return modulo('riproponi', os.path.join(QUI, 'riproponi.py')).nate_adesso(progetto, mie).get(str(n), 1)
 
 
 def altre_scelte(progetto, n, elenco, dc):
-    """True se Mario oggi ha già letto la B<n> con altre scelte (.git/domande-lette.json): lo stesso «2» vorrebbe dire due cose."""
+    """True se Mario oggi ha già letto la <lettera><numero> con altre scelte (.git/domande-lette.json): lo stesso «2» vorrebbe dire due cose."""
     git = subprocess.run(['git', '-C', progetto, 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, errors='surrogateescape').stdout.strip()
     try:
-        with open(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'), encoding='utf-8') as f:
+        with open(os.path.join(progetto, 'docs', 'domande', f'{codice(n, progetto)}.txt'), encoding='utf-8') as f:
             prima = scelte(f.read(), dc)
     except OSError:
         return False
@@ -140,11 +142,11 @@ def altre_scelte(progetto, n, elenco, dc):
     return bool(git and str(n) in dc.lette_oggi(git)) and difflib.SequenceMatcher(None, a, b).ratio() < 0.6
 
 
-def numero_scheda(progetto):
+def numero_scheda(progetto, nome):
     """PRENDE il numero con tools/numero-scheda.py (lo scrive in docs/misure/numeri-scheda/)."""
-    r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'numero-scheda.py'), progetto],
+    r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'numero-scheda.py'), f'--chat={nome}', progetto],
                        capture_output=True, text=True, timeout=30)
-    m = re.fullmatch(r'B(\d+)', r.stdout.strip())
+    m = re.fullmatch(r'[A-Z]{1,2}(\d+)', r.stdout.strip())
     if r.returncode != 0 or not m:
         raise RuntimeError(f'numero-scheda.py: {(r.stderr or r.stdout).strip()[:160]}')
     if r.stderr.strip():  # un avviso (numero doppio, niente rete): il numero è preso lo stesso, la domanda si scrive
@@ -180,7 +182,7 @@ def main():
     a.add_argument('--importante', action='store_true', help='importante per l\'app ❗ (F38: viene prima nelle ripetute)')
     a.add_argument('--lavoro', help='codice del lavoro da scrivere nella riga (es. C19)')
     a.add_argument('--guarda', action='store_true', help='solo il controllo della forma: niente numero, niente scritture')
-    a.add_argument('--cosa', help='«cosa fa» del titolo giallo, al massimo 3 parole (di base «domanda B<n>»)')
+    a.add_argument('--cosa', help='«cosa fa» del titolo giallo, al massimo 3 parole (di base «domanda <lettera><numero>»)')
     a.add_argument('--titolo', help='titolo di adesso, se il registro non lo sa')
     a.add_argument('--registro', help='registro .jsonl della chat')
     a.add_argument('--progetto', help='radice del progetto (sennò CLAUDE_PROJECT_DIR o questo repo)')
@@ -210,7 +212,7 @@ def main():
     # 1. Forma: i controlli dello Stop sul blocco come andrà nel messaggio, poi ciò che serve alla riga.
     dato = PAROLA.search(blocco)
     dato = int(dato.group(1)) if dato and dato.group(1) else None
-    prova = con_numero(blocco, dato, arg.decisiva, dc)
+    prova = con_numero(blocco, codice(dato, progetto) if dato else '', arg.decisiva, dc)
     # la scheda della pagina si scrive dopo il numero: qui non può esserci ancora
     os.environ['DOMANDA_SOLA'] = '1'  # domande-chiare guarda solo questa: le altre aperte le aggiunge fine-turno.py (G2-12)
     fermate, mancati, _ = pv.controlla(prova + '\n(non è nella pagina: controllo della forma)\n', progetto, registro or '', solo=CONTROLLI)
@@ -222,8 +224,8 @@ def main():
     elif len(elenco) >= 2 and n_consiglio not in dict(elenco):
         problemi.append(f'domanda.py: il consiglio dice la {n_consiglio}, che non è fra le scelte')
     if dato and altre_scelte(progetto, dato, elenco, dc):
-        problemi.append(f'domanda.py: Mario oggi ha già letto la B{dato} con altre scelte: togli «B{dato}» dal blocco e rilancia (numero nuovo); '
-                        f'poi via la riga vecchia, e in docs/DA-FARE-FATTE.md «B{dato} superata: <numero nuovo>»')
+        problemi.append(f'domanda.py: Mario oggi ha già letto la {codice(dato, progetto)} con altre scelte: togli «{codice(dato, progetto)}» dal blocco e rilancia (numero nuovo); '
+                        f'poi via la riga vecchia, e in docs/DA-FARE-FATTE.md «{codice(dato, progetto)} superata: <numero nuovo>»')
     breve = domanda_in_breve(prova)
     if not breve:
         problemi.append('domanda.py: la domanda in una riga non c\'è: scrivila dopo «DOMANDA» (es. «DOMANDA: quale colore?»)')
@@ -259,7 +261,7 @@ def main():
     lavoro = ' '.join((arg.lavoro or '').split())
     cosa = '❓ ' + (f'{lavoro}, ' if lavoro else '') + breve + ('' if breve.endswith('?') else ':') + ' ' + testo_scelte
 
-    # 3. Stessa domanda già scritta? (stesso testo dopo «📮 B<n> ·», o il numero già nel blocco)
+    # 3. Stessa domanda già scritta? (stesso testo dopo «📮 <lettera><numero> ·», o il numero già nel blocco)
     inizio = next(i for i, r in enumerate(righe) if r.startswith(SEZIONE_0))
     fine = next((i for i in range(inizio + 1, len(righe)) if righe[i].startswith('## ')), len(righe))
     trovata = None
@@ -276,12 +278,16 @@ def main():
         n, stato = dato, 'già nel blocco'
     else:
         try:
-            n, stato = numero_scheda(progetto), 'preso'
+            n, stato = numero_scheda(progetto, nome), 'preso'
+            with open(percorso, encoding='utf-8') as f:  # può aver rinumerato le domande aperte (Kit 144): si riparte dal file di adesso
+                righe = f.read().split('\n')
+            inizio = next(i for i, r in enumerate(righe) if r.startswith(SEZIONE_0))
+            fine = next((i for i in range(inizio + 1, len(righe)) if righe[i].startswith('## ')), len(righe))
         except RuntimeError as e:
             print(f'domanda.py: {e}')
             return 1
     nata = re.match(r'- (\d\d/\d\d(?: \d\d:\d\d)?) · ', righe[trovata[0]]) if trovata else None
-    riga = f'- {nata.group(1) if nata else tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 B{n} · {cosa}'
+    riga = f'- {nata.group(1) if nata else tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 {codice(n, progetto, nome)} · {cosa}'
     if trovata and righe[trovata[0]] == riga:
         scritto = 'riga già scritta, niente di nuovo'
     else:
@@ -297,12 +303,12 @@ def main():
         with open(percorso, 'w', encoding='utf-8') as f:
             f.write('\n'.join(righe))
 
-    # 3b. C16 (Mario 20/12: «me le deve riproporre in fondo alla chat»): il blocco intero in docs/domande/B<n>.txt, per la
+    # 3b. C16 (Mario 20/12: «me le deve riproporre in fondo alla chat»): il blocco intero in docs/domande/<lettera><numero>.txt, per la
     # riproposta (tools/riproponi.py): la riga di Da fare è tagliata a ~300 caratteri.
     try:
         os.makedirs(os.path.join(progetto, 'docs', 'domande'), exist_ok=True)
-        with open(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'), 'w', encoding='utf-8') as f:
-            f.write(con_numero(blocco, n, decisiva, dc))
+        with open(os.path.join(progetto, 'docs', 'domande', f'{codice(n, progetto, nome)}.txt'), 'w', encoding='utf-8') as f:
+            f.write(con_numero(blocco, codice(n, progetto, nome), decisiva, dc))
     except OSError:
         pass
 
@@ -312,24 +318,24 @@ def main():
     r = subprocess.run(['git', '-C', progetto, 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, errors='surrogateescape')
     gitdir = r.stdout.strip() if chiave and registro and r.returncode == 0 else ''
     if gitdir and any(chiave in dc.normale(t) and dc.con_scelte(t) for _, t in dc.visti(registro)):
-        dc.lette_oggi(gitdir, con_numero(blocco, n, decisiva, dc))
-        print(f'B{n}: Mario ce l\'ha già davanti (scritta senza numero): non riscriverla, basta «🔁 B{n}» nel fondo.')
+        dc.lette_oggi(gitdir, con_numero(blocco, codice(n, progetto, nome), decisiva, dc))
+        print(f'{codice(n, progetto, nome)}: Mario ce l\'ha già davanti (scritta senza numero): non riscriverla, basta «🔁 {codice(n, progetto, nome)}» nel fondo.')
 
     # 4. Titolo giallo (tools/titolo.py conta il « ❓N» con la riga nuova) e blocco pronto.
-    r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'titolo.py'), giallo, arg.cosa or f'domanda B{n}',
+    r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'titolo.py'), giallo, arg.cosa or f'domanda {codice(n, progetto, nome)}',
                         '--titolo', adesso, '--progetto', progetto, '--ho-chiesto'], capture_output=True, text=True, timeout=30)
     nuovo = r.stdout.strip()
-    print(f'B{n} {stato} · {scritto} in {DA_FARE} «{SEZIONE_0}»')
+    print(f'{codice(n, progetto, nome)} {stato} · {scritto} in {DA_FARE} «{SEZIONE_0}»')
     print(f'Riga: {riga}')
     print(f'Titolo: {nuovo}' if r.returncode == 0 and nuovo else f'Titolo: non pronto ({r.stderr.strip()[:160]})')
-    print(f'A mano: scheda B{n} nella pagina «Stato Avanzamento Progetti» (skill domande «Scheda della pagina»), set_session_title '
+    print(f'A mano: scheda {codice(n, progetto, nome)} nella pagina «Stato Avanzamento Progetti» (skill domande «Scheda della pagina»), set_session_title '
           f'col titolo e notifica sul telefono, commit e push di {DA_FARE}, docs/misure/numeri-scheda/ e docs/domande/; poi il messaggio col blocco.')
     posto = posto_nel_messaggio(progetto, n, righe[inizio + 1:], nome)
     if posto > 1:
-        print(f'Domanda nuova n. {posto} da quando Mario ha scritto: le scelte le porta UNA per messaggio. Se la prima va nello stesso messaggio, questo blocco '
-              f'NON si incolla: la B{n} esce solo col nome, nel fondo di tools/fine-turno.py.')
+        print(f'Domanda nuova n. {posto} da quando Mario ha scritto: ' + ('si incolla sotto le altre; la riga «Per rispondere» la dà tools/fine-turno.py.' if posto < 4 else
+              f'NON si incolla, al massimo 3 per messaggio: la {codice(n, progetto, nome)} esce al prossimo.'))
     print('--- blocco da incollare ---')
-    print(con_numero(blocco, n, decisiva, dc), end='')
+    print(con_numero(blocco, codice(n, progetto, nome), decisiva, dc), end='')
     return 0 if r.returncode == 0 and nuovo else 1
 
 

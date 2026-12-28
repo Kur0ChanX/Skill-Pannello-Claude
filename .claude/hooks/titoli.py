@@ -47,15 +47,59 @@ def con_stato(titolo, i):
     return t.replace(s, FORME[SEGNI[s][0]][i], 1) if s else t
 
 
-def config(progetto):
-    """→ {'sigla', 'forma', 'capo'} del progetto; mai un errore."""
-    dati = {}
+def scritti(progetto):
+    """→ la voce "titoli" di .claude/progetto.json; {} se manca o è rotta."""
     try:
         with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
             dati = json.load(f).get('titoli') or {}
-        dati = dati if isinstance(dati, dict) else {}
+        return dati if isinstance(dati, dict) else {}
     except (OSError, ValueError, TypeError, AttributeError):
-        pass
+        return {}
+
+
+OCCUPATE = 'BCDEM'  # B = domande di prima, C = lavori, D = decisioni, E = errori, M = migliorie: una lettera sola fra queste non è di un progetto
+
+
+def lettera(progetto, chat=''):
+    """La lettera delle domande di un progetto (Mario 28/12: «R e poi il suo numero»; se è occupata, le prime due iniziali):
+    .claude/progetto.json › "titoli" › "lettera". Una chat con la sua nello stesso repo: "lettere": {"Concierge": "RC"}, col conto in comune.
+    → 'B' (i numeri di prima) se non è scritta o non va bene."""
+    dati = scritti(progetto)
+    sue = dati.get('lettere') if isinstance(dati.get('lettere'), dict) else {}
+    una = {str(k).lower(): v for k, v in sue.items()}.get(chat.strip().lower()) if chat else None
+    return next((str(x) for x in (una, dati.get('lettera')) if re.fullmatch(r'[A-Z]{1,2}', str(x or '')) and str(x) not in OCCUPATE), 'B')
+
+
+def sigle(progetto=None):
+    """Le lettere che in questo progetto vogliono dire «domanda», da mettere in una ricerca: '(?:RC|R|B)'. Le altre no: «D4» è una decisione,
+    «MB520» una scheda madre. Accanto a «📮» o «DOMANDA» invece ogni lettera va bene."""
+    progetto = progetto or os.environ.get('CLAUDE_PROJECT_DIR') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    sue = scritti(progetto).get('lettere')
+    tutte = {'B', lettera(progetto), *(lettera(progetto, str(k)) for k in (sue if isinstance(sue, dict) else ()))}
+    return '(?:' + '|'.join(sorted(tutte, key=lambda s: (-len(s), s))) + ')'
+
+
+def codice(n, progetto, chat=''):
+    """506 → «R506»: il nome con cui la domanda è salvata qui (una chiusa di prima resta «B506»), sennò quello che prende adesso."""
+    progetto = progetto or os.environ.get('CLAUDE_PROJECT_DIR') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    mie = sigle(progetto)
+    for s in mie[3:-1].split('|'):
+        if os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'{s}{n}.txt')):
+            return f'{s}{n}'
+    for nome in ('DA-FARE.md', 'DA-FARE-FATTE.md'):
+        try:
+            with open(os.path.join(progetto, 'docs', nome), encoding='utf-8', errors='replace') as f:
+                m = re.search(rf'📮 ({mie}{n})\b', f.read())
+        except OSError:
+            continue
+        if m:
+            return m[1]
+    return f'{lettera(progetto, chat)}{n}'
+
+
+def config(progetto):
+    """→ {'sigla', 'forma', 'capo'} del progetto; mai un errore."""
+    dati = scritti(progetto)
     sigla = str(dati.get('sigla') or '').strip().upper()
     if not re.fullmatch(r'[A-ZÀ-Ý][A-ZÀ-Ý0-9]{1,7}', sigla):
         sigla = sigla_del_repo(progetto)

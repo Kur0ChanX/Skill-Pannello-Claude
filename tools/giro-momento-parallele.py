@@ -7,6 +7,15 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
+import titoli  # noqa: E402
+
+
+def nome_domanda(n):
+    """520 → «R520», con la lettera di questo progetto (le copie delle scene hanno la stessa)."""
+    return titoli.codice(n, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
 spec = importlib.util.spec_from_file_location('giro_lavoro', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'giro-momento-lavoro.py'))
 lavoro = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lavoro)
@@ -174,7 +183,7 @@ def numero_di_domanda(d):
     numeri.append(d.chiede('la foto della copertina')[0])
     d.torno(main)
     if str(numeri[0]) == str(numeri[1]):
-        d.guasto(f'due chat hanno fatto a Mario due domande diverse con lo stesso numero B{numeri[0]}')
+        d.guasto(f'due chat hanno fatto a Mario due domande diverse con lo stesso numero {nome_domanda(numeri[0])}')
 
 
 def scorte_unite(d):

@@ -164,7 +164,7 @@ def modulo(percorso, nome):
 
 
 COPIA = tempfile.mkdtemp()
-for rel in (".claude/hooks/spreco-token.py", "tools/gemello-token.py", "tools/registro.py", "tools/cerca-chat.py"):
+for rel in (".claude/hooks/spreco-token.py", ".claude/hooks/titoli.py", "tools/gemello-token.py", "tools/registro.py", "tools/cerca-chat.py"):
     os.makedirs(os.path.join(COPIA, os.path.dirname(rel)), exist_ok=True)
     shutil.copy(os.path.join(RADICE, rel), os.path.join(COPIA, rel))
 subprocess.run(["git", "init", "-q", COPIA], check=True)
@@ -868,14 +868,20 @@ with open(REG_C, "w", encoding="utf-8") as f:
     f.write(pezzo("2026-12-20T12:00:00Z", type="invoked_skills", skills=[{"name": "pr"}, {"name": "projectSettings:domande"}]))
     f.write(pezzo("2026-12-20T13:00:00Z", type="invoked_skills", skills=[{"name": "pr"}]) + '{"prompt_snapshot": rotta\n')
     f.write(pezzo("2026-12-30T10:00:00Z", type="prompt_snapshot", tools=[{"name": "Dopo"}]))
+    # Kit 144: due di servizio (diario, titolo) su quattro; quella che scrive il diario E legge un file non lo è; fuori dalla settimana e aiutanti no
+    for ora, chi, nome, comando in (("2026-12-20T10:00:00Z", "m1", "Bash", "python3 -I tools/lavoro.py riga C1 ok"), ("2026-12-20T10:01:00Z", "m2", "Bash", "git push -u origin ramo"),
+                                    ("2026-12-20T10:01:01Z", "m2", "Read", ""), ("2026-12-20T10:02:00Z", "m3", "Edit", ""), ("2026-12-20T10:03:00Z", "m4", "mcp__claude-code-remote__set_session_title", ""),
+                                    ("2026-12-28T10:00:00Z", "m5", "WrapUp", ""), ("2026-12-20T10:04:00Z", "lato", "WrapUp", "")):
+        f.write(json.dumps({"type": "assistant", "isSidechain": chi == "lato", "timestamp": ora, "message": {"id": chi, "content": [{"type": "tool_use", "name": nome, "input": {"command": comando}}]}}) + "\n")
 u = rg.consumi(GC, REG_C, "2026-12-18T00:00", "2026-12-25T00:00")
 controlla([u["usd"][k] for k in rg.CAUSE] == [round(x, 4) for x in (PZ[1], PZ[4], PZ[2], PZ[3], PZ[3])], "C25-f: ogni dollaro sotto la sua causa; fuori finestra e senza prezzo non contano", u["usd"])
 controlla((u["ripartenza"], u["riassunti"]) == (100_000, 2), "C25-f: ripartenza = mediana dei riassunti della finestra", u)
 controlla(u["mai_usati"] == ["Lungo", "mcp__a__corto"] and u["mai_usati_caratteri"] < u["strumenti_caratteri"], "C25-f: strumenti sempre caricati e mai usati, dal più pesante", u)
 controlla(u["skill_rimesse"] == {"pr": 2, "domande": 1}, "C25-f: skill rimesse dopo i riassunti", u)
+controlla(u["servizio_pct"] == 50.0 and rg.servizio(REG_C, lambda o: False) is None, "Kit 144: chiamate di servizio su 100", u.get("servizio_pct"))
 controlla(rg.consumi(GC, REG_C, "2027-01-01T00:00", "2027-01-02T00:00") is None and "nessun dato" in rg.righe_consumi({}, None)[0], "C25-f: settimana senza risposte → «nessun dato»")
 sera = "\n".join(rg.righe_consumi({"consumi": u, "giorni_veri": 7}, {"giorni_veri": 1, "consumi": dict(u, ripartenza=120_000, mai_usati=[], usd=dict(u["usd"], risposte=PZ[1]))}))
-controlla("100k token ▼ (120)" in sera and "mai usati 2 ▲ (0)" in sera and f"risposte {round(PZ[1] / 7, 2)} $ ▼ ({round(PZ[1], 2)})" in sera and "corto" in sera and "mcp__" not in sera,
+controlla("100k token ▼ (120)" in sera and "mai usati 2 ▲ (0)" in sera and "di servizio 50.0 chiamate su 100 = (50.0)" in sera and f"risposte {round(PZ[1] / 7, 2)} $ ▼ ({round(PZ[1], 2)})" in sera and "corto" in sera and "mcp__" not in sera,
           "C25-f: a schermo con la settimana prima fra parentesi, la spesa al giorno", sera)
 testo_c = pagella_b()
 controlla("consumi della chat · " in testo_c and '"consumi": {' in open(F_STORIA, encoding="utf-8").read(), "C25-f: nella pagella e nella sua storia", testo_c[-900:])

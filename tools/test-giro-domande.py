@@ -44,7 +44,7 @@ CASI = [
     (DOMANDE, 'cronaca libera', storto('nota-turno.py', '    if troppo:\n', '    if False:\n'), 'la cronaca mentre lavora', ('lavora e poi si ferma',)),
     (DOMANDE, 'messaggio di lavoro preso per fermata', storto('domande-chiare.py', '        if impronta(testo) in lavoro:\n', '        if False:\n'), 'alla fermata la domanda intera', ('lavora e poi si ferma',)),
     (DOMANDE, 'non legge i messaggi visti', storto('domande-chiare.py', '    return nt.finali_con_ora(registro) if registro else []\n', '    return []\n'), 'svegliata dopo la fermata', ('lavora e poi si ferma',)),
-    (DOMANDE, 'le scelte di due domande', in_file('tools/riproponi.py', 'if prima else nome(r, arg.progetto)', 'if prima else blocco_domanda(r, arg.progetto)'), 'le scelte 1 e 2 sono di una sola', ('due, col nome',)),
+    (DOMANDE, 'le scelte di due domande', in_file('tools/riproponi.py', 'if piena else corta or nome(r, arg.progetto)', 'if piena and prima else nome(r, arg.progetto)'), 'ognuna le sue scelte 1 e 2', ('due, col nome',)),
     (DOMANDE, 'non dice come rispondere', in_file('tools/riproponi.py', '    if len(nomi) > 1:', '    if False:'), 'come si risponde', ('due, col nome',)),
     (DOMANDE, 'le nuove non tornano', storto('domande-chiare.py', '    return [n for n in aperte if n not in gia and nata(n)]\n', '    return []\n'), 'alla fermata dopo', ('nata dopo la fermata',)),
     (DOMANDE, 'un comando vale come un aiutante', storto('da-solo.py', '                        if nome in AIUTANTI:\n', '                        if True:\n'), 'con un server acceso', ('non finisce mai',)),
