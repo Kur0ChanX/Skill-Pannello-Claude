@@ -206,3 +206,4 @@
 - 28/12 · C16-e · **Il piano va avanti da solo** (📋 richiesta 22/12 01:42) · stessa ripartenza della C30: nessun «vai avanti» di Mario, voce dopo presa da sola; `test-da-solo.py` verde il 28/12.
 - 28/12 · C9 · **Ricerca sul kit** (📋 14/12 09:03) · tappe 3-5 in C25-b. 🤖 Chiusa da Claude: dopo «Vai avanti tutto da solo» (28/12 05:21) la chat è ripartita da sola alle 06:00 e alle 06:10, dopo una pausa di 4 minuti; «ferma» che ferma è provato solo da `test-da-solo.py`, non dal vivo · `docs/piani-finiti/C9-ricerca-kit-intero.md`
 - 28/12 · C25 · 📮 B521 superata: B522 (Mario 28/12 15:51 «metterei la D e poi metterei sempre i numeri diversi»: scelta diversa dalle tre; la domanda sull'uscita del Kit 144 è rifatta coi nomi)
+- 28/12 · C25 · 📮 B522 = 2, solo la lettera (Mario 28/12 16:57, a parole sue: «rilevi la parola R e poi il suo numero … senza aggiungere un migliaio»): lettera del progetto e numero, poi esce il Kit 144 a prove verdi

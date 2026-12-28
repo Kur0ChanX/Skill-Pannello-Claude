@@ -1,5 +1,5 @@
 diff --git a/.claude/hooks/aperte.py b/.claude/hooks/aperte.py
-index 06059f6d..e3986170 100644
+index 06059f6d..750ad9f1 100644
 --- a/.claude/hooks/aperte.py
 +++ b/.claude/hooks/aperte.py
 @@ -18,6 +18,9 @@ import re
@@ -12,21 +12,12 @@ index 06059f6d..e3986170 100644
  SOLO_APERTE = re.compile(r"\s*(?:le\s+)?(?:(?:cose|domande|lista)\s+)?aperte\s*[?.!]*\s*|\s*cosa\s+(?:c'è|è\s+rimasto|resta)\s+(?:di\s+)?aperto\s*[?.!]*\s*", re.I)
  NON_MARIO = re.compile(r'<task-notification|\[SYSTEM NOTIFICATION|<wake\b|Stop hook feedback|<other-session|^da solo\b', re.I)
  DA_CHIEDERE = re.compile(r'\b(?:da chiedere a|manca il sì di|serve il sì di|aspetta il sì di)\s+(?:\*\*)?Mario', re.I)
-@@ -77,7 +80,7 @@ VOCE = re.compile(r'(?m)^(?=## \d{4}-\d\d-\d\d )')
- # come comincia una risposta senza numero di domanda: una scelta («1», «la 2») o un sì o un no («Si può…?» non è un sì)
- # «2 cose non ho capito» (Mario 24/12) conta, non sceglie: un numero con dietro un nome che si conta non è una risposta
- SI_CONTA = r"(?!\s+(?:cose|volte|minuti|ore|giorni|settimane|mesi|domande|dubbi|problemi|errori|foto|video|righe|persone|punti|messaggi|chat|agenti|modi|strade)\b)"
--SENZA_B = re.compile(r"\W*(\d{2,4})(?!\d)\s*[·:,.=)-]?\s*(?:[1-4]|sì|si|no|ok)(?!\w)" + SI_CONTA, re.I)  # «457 1»: il numero senza la b
-+SENZA_B = re.compile(r"\W*(\d{2,6})(?!\d)\s*[·:,.=)-]?\s*(?:[1-4]|sì|si|no|ok)(?!\w)" + SI_CONTA, re.I)  # «457 1»: il numero senza la b
- SCELTA_CORTA = re.compile(r"\W*(?:(?:la|il)\s+)?[1-4]\b" + SI_CONTA + r"|\W*(?:sì\b|si(?=\W*\Z|\s*[,.;:!])|no\b)", re.I)
- 
- 
 @@ -88,7 +91,7 @@ def risposte_di_mario(progetto):
      un messaggio con UNA sola domanda e comincia con una scelta («1», «la 2», «si», «no») → quella. Un numero che sta
      solo nel messaggio citato («> Rispondeva a:», che la scorta aggiunge a OGNI suo messaggio dopo una domanda) non è
      una risposta: il fondo di ogni messaggio ripete le domande aperte, e così sembravano tutte chiuse appena Mario
 -    scriveva d'altro (24 su 56 il 23/12). Una risposta data a parole la scrive Claude («B<n> = <scelta>»)."""
-+    scriveva d'altro (24 su 56 il 23/12). Una risposta data a parole la scrive Claude («D<n> = <scelta>»)."""
++    scriveva d'altro (24 su 56 il 23/12). Una risposta data a parole la scrive Claude («<codice> = <scelta>»)."""
      git = os.path.join(progetto, '.git')
      if os.path.isfile(git):  # albero di lavoro a parte: «gitdir: <cartella>»
          m = re.match(r'gitdir:\s*(.+)', leggi(git))
@@ -36,25 +27,24 @@ index 06059f6d..e3986170 100644
          parole = '\n'.join(r for r in righe if not r.lstrip().startswith('>')).strip()
 -        sue = set(re.findall(r'\bb\s?(\d+)\b', parole, re.I))
 -        sue |= {m[1] for riga in parole.split('\n') if (m := SENZA_B.match(riga)) and os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{m[1]}.txt'))}
-+        sue = {titoli.intero(progetto, n) for n in re.findall(r'\b[bd]\s?(\d+)\b', parole, re.I)}  # «506 1» vale per la D5506 (Kit 144)
-+        sue |= {n for riga in parole.split('\n') if (m := SENZA_B.match(riga)) and os.path.isfile(scheda(progetto, n := titoli.intero(progetto, m[1])))}
++        sue = set(re.findall(r'\b' + titoli.sigle(progetto) + r'\s?(\d+)\b', parole, re.I))
++        sue |= {m[1] for riga in parole.split('\n') if (m := SENZA_B.match(riga)) and os.path.isfile(scheda(progetto, m[1]))}
          sopra = '\n'.join(r for r in righe if r.lstrip().startswith('>'))
 -        # quella con le scelte ha il titolo «DOMANDA B<n>»; le altre del messaggio sono solo nominate (Mario 25/12)
 -        citate = set(re.findall(r'\bDOMANDA B(\d+)\b', sopra) or re.findall(r'\bB(\d+)\b', sopra))
 -        # «421 1» senza la B (Mario 23/12, «421 1, 420 2»): vale solo per una domanda che esiste, citata o scritta in docs/domande
--        sue |= {n for n in re.findall(r'(?:^|[,;·]|\be\b)\s*(?:la\s+)?(\d{3,4})\s*[:·=]?\s*\b[1-4]\b', parole, re.M | re.I)
--                if n in citate or os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'))}
-+        # quelle intere hanno il titolo «DOMANDA D<n>»: con più d'una un «1» da solo non si attribuisce qui, lo scrive Claude («D<n> = 1»)
-+        citate = set(re.findall(r'\bDOMANDA [BD](\d+)\b', sopra) or re.findall(r'\b(?:B|D(?=\d{4}))(\d+)\b', sopra))
++        # quelle intere hanno il titolo «DOMANDA <codice>»: con più d'una un «1» da solo non si attribuisce qui, lo scrive Claude («<codice> = 1»)
++        citate = set(re.findall(r'\bDOMANDA [A-Z]{1,2}(\d+)\b', sopra) or re.findall(r'\b' + titoli.sigle(progetto) + r'(\d+)\b', sopra))
 +        # «421 1» senza la lettera (Mario 23/12, «421 1, 420 2»): vale solo per una domanda che esiste, citata o scritta in docs/domande
-+        sue |= {n for x in re.findall(r'(?:^|[,;·]|\be\b)\s*(?:la\s+)?(\d{3,6})\s*[:·=]?\s*\b[1-4]\b', parole, re.M | re.I) for n in [titoli.intero(progetto, x)]
+         sue |= {n for n in re.findall(r'(?:^|[,;·]|\be\b)\s*(?:la\s+)?(\d{3,4})\s*[:·=]?\s*\b[1-4]\b', parole, re.M | re.I)
+-                if n in citate or os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'))}
 +                if n in citate or os.path.isfile(scheda(progetto, n))}
          numeri |= sue or (citate if len(citate) == 1 and SCELTA_CORTA.match(parole) else set())
      return numeri
  
  
 +def scheda(progetto, n):
-+    return os.path.join(progetto, 'docs', 'domande', titoli.codice(n) + '.txt')
++    return os.path.join(progetto, 'docs', 'domande', titoli.codice(n, progetto) + '.txt')
 +
 +
  def sparite(progetto, aspetta):
@@ -62,8 +52,8 @@ index 06059f6d..e3986170 100644
      tolta per sbaglio e la domanda si perde in silenzio (giro del kit, 23/12)."""
 -    numeri = {m[1] for x in glob.glob(os.path.join(progetto, 'docs', 'domande', 'B*.txt')) if (m := re.fullmatch(r'B(\d+)\.txt', os.path.basename(x)))}
 -    numeri -= set(re.findall(r'\bB(\d+)\b', aspetta))
-+    numeri = {m[1] for x in glob.glob(os.path.join(progetto, 'docs', 'domande', '[BD]*.txt')) if (m := re.fullmatch(r'[BD](\d+)\.txt', os.path.basename(x)))}
-+    numeri -= set(re.findall(r'\b(?:B|D(?=\d{4}))(\d+)\b', aspetta))
++    numeri = {m[1] for x in glob.glob(os.path.join(progetto, 'docs', 'domande', '*.txt')) if (m := re.fullmatch(r'[A-Z]{1,2}(\d+)\.txt', os.path.basename(x)))}
++    numeri -= set(re.findall(r'\b' + titoli.sigle(progetto) + r'(\d+)\b', aspetta))
      if numeri:
          numeri -= risposte_di_mario(progetto)
      if numeri:
@@ -71,9 +61,9 @@ index 06059f6d..e3986170 100644
 -        numeri -= set(re.findall(r'\bB(\d+)\b[*» ]*(?:=|«\d|chius|superat|ritirat|unita|rispost)', scritto))
 -        numeri -= set(re.findall(r'\brispost\w*\s+(?:a|alla)\s+(?:la\s+)?B(\d+)\b', scritto))
 -        numeri -= set(re.findall(r'\bB(\d+)\b', leggi(progetto, 'docs', 'DA-FARE-FATTE.md')))
-+        numeri -= set(re.findall(r'\b(?:B|D(?=\d{4}))(\d+)\b[*» ]*(?:=|«\d|chius|superat|ritirat|unita|rispost)', scritto))
-+        numeri -= set(re.findall(r'\brispost\w*\s+(?:a|alla)\s+(?:la\s+)?(?:B|D(?=\d{4}))(\d+)\b', scritto))
-+        numeri -= set(re.findall(r'\b(?:B|D(?=\d{4}))(\d+)\b', leggi(progetto, 'docs', 'DA-FARE-FATTE.md')))
++        numeri -= set(re.findall(r'\b' + titoli.sigle(progetto) + r'(\d+)\b[*» ]*(?:=|«\d|chius|superat|ritirat|unita|rispost)', scritto))
++        numeri -= set(re.findall(r'\brispost\w*\s+(?:a|alla)\s+(?:la\s+)?' + titoli.sigle(progetto) + r'(\d+)\b', scritto))
++        numeri -= set(re.findall(r'\b' + titoli.sigle(progetto) + r'(\d+)\b', leggi(progetto, 'docs', 'DA-FARE-FATTE.md')))
      return sorted(numeri, key=int)
  
  
@@ -82,22 +72,22 @@ index 06059f6d..e3986170 100644
              out.append(f'proposte/in-attesa/{nome}: pronta, ma Mario non ha la domanda')
      for r in altre:
 -        if DA_CHIEDERE.search(r) and not re.search(r'\bB\d+\b[^·]{0,40}\bin «?Aspetta', r):
-+        if DA_CHIEDERE.search(r) and not re.search(r'\b(?:B|D(?=\d{4}))\d+\b[^·]{0,40}\bin «?Aspetta', r):
++        if DA_CHIEDERE.search(r) and not re.search(r'\b' + titoli.sigle(progetto) + r'\d+\b[^·]{0,40}\bin «?Aspetta', r):
              out.append(f'Da fare, «{re.sub(r"[*`|]", "", r).strip(" -")[:70].rstrip()}…»: aspetta Mario, ma non è in «Aspetta Mario»')
 -    perse = [n for n in sparite(progetto, aspetta) if not tenuto(f'docs/domande/B{n}.txt')]
-+    perse = [n for n in sparite(progetto, aspetta) if not tenuto(f'docs/domande/{titoli.codice(n)}.txt')]
++    perse = [n for n in sparite(progetto, aspetta) if not tenuto(f'docs/domande/{titoli.codice(n, progetto)}.txt')]
      if perse:
 -        out.append(f'domande senza la riga in «Aspetta Mario» e senza una risposta di Mario: B{", B".join(perse[:8])}. Mai fatta a Mario → falla, o '
 -                   'scrivi in una voce di Da fare il suo file (docs/domande/B<n>.txt) e quando tocca. Fatta → cerca la risposta (tools/cerca-chat.py '
 -                   'B<n>): c\'è → «B<n> = <scelta>, <gg/mm>» in docs/DA-FARE-FATTE.md; non c\'è → la riga torna; non serve più → «B<n> superata: <prova>»')
-+        out.append(f'domande senza la riga in «Aspetta Mario» e senza una risposta di Mario: {", ".join(map(titoli.codice, perse[:8]))}. Mai fatta a Mario → falla, o '
-+                   'scrivi in una voce di Da fare il suo file (docs/domande/D<n>.txt) e quando tocca. Fatta → cerca la risposta (tools/cerca-chat.py '
-+                   'D<n>): c\'è → «D<n> = <scelta>, <gg/mm>» in docs/DA-FARE-FATTE.md; non c\'è → la riga torna; non serve più → «D<n> superata: <prova>»')
++        out.append(f'domande senza la riga in «Aspetta Mario» e senza una risposta di Mario: {", ".join(titoli.codice(n, progetto) for n in perse[:8])}. Mai fatta a Mario → falla, o '
++                   'scrivi in una voce di Da fare il suo file (docs/domande/<codice>.txt) e quando tocca. Fatta → cerca la risposta (tools/cerca-chat.py '
++                   '<codice>): c\'è → «<codice> = <scelta>, <gg/mm>» in docs/DA-FARE-FATTE.md; non c\'è → la riga torna; non serve più → «<codice> superata: <prova>»')
      vecchi = [r for r in leggi(progetto, 'proposte', 'uscite.txt').split('## Uscite')[0].split('\n') if (g := giorni_fa(r)) is not None and g >= 2]
      if vecchi:  # solo nella casa del kit (tools/uscita-kit.py)
          out.append(f'proposte/uscite.txt: {len(vecchi)} pezzi del kit da parte da 2 giorni o più: portano una cosa utile? Allora escono subito (tools/uscita-kit.py esci --utile)')
 diff --git a/.claude/hooks/avvio-check.py b/.claude/hooks/avvio-check.py
-index d06a7ccd..fdb9dede 100644
+index d06a7ccd..ced23de0 100644
 --- a/.claude/hooks/avvio-check.py
 +++ b/.claude/hooks/avvio-check.py
 @@ -1085,7 +1085,7 @@ def aspetta_mario(riavvio=False):
@@ -115,8 +105,8 @@ index d06a7ccd..fdb9dede 100644
  CONTROLLO = re.compile(r"^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎")
 -# C572: «📮 B<n>» = scheda nella pagina «Stato Avanzamento Progetti»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
 -NELLA_PAGINA = re.compile(r"📮\s*B(\d+)\b")
-+# C572: «📮 D<n>» = scheda nella pagina «Stato Avanzamento Progetti»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
-+NELLA_PAGINA = re.compile(r"📮\s*[BD](\d+)\b")
++# C572: «📮 <lettera><numero>» = scheda nella pagina «Stato Avanzamento Progetti»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
++NELLA_PAGINA = re.compile(r"📮\s*[A-Z]{1,2}(\d+)\b")
  # F38 (Mario 19/12 02:15 «le domande … ogni tanto me le devi ripetere quelle rimaste in dietro e ancora valide in ordine
  # di tua priorità per l'app»): «❗» fra i segni della riga (« · ❗ · ») = importante per l'app, scritto dalla chat; senza
  # = normale. Ordine: 🛑, poi ❗, poi le altre; a parità la più vecchia. Il titolo (titolo-giallo.py) non lo guarda.
@@ -143,7 +133,7 @@ index d06a7ccd..fdb9dede 100644
      def corto(r, fine):
          resto = r[fine:].lstrip(" ·")
 -        resto = re.sub(r"^[❓👉]\s*", "", resto)  # F38: la domanda di tools/domanda.py («📮 B<n> · ❓ …») senza il segno
-+        resto = re.sub(r"^[❓👉]\s*", "", resto)  # F38: la domanda di tools/domanda.py («📮 D<n> · ❓ …») senza il segno
++        resto = re.sub(r"^[❓👉]\s*", "", resto)  # F38: la domanda di tools/domanda.py («📮 <lettera><numero> · ❓ …») senza il segno
          if resto.startswith("📌") or not resto.strip():
              m = re.search(r"Di cosa parliamo:\s*", resto)
              resto = resto[m.end():] if m else resto
@@ -152,7 +142,7 @@ index d06a7ccd..fdb9dede 100644
      for i, r in enumerate(righe):
          pagina = NELLA_PAGINA.search(r)
 -        if pagina:  # C572: B<n> dalla riga, il titolo corto dal resto
-+        if pagina:  # C572: D<n> dalla riga, il titolo corto dal resto
++        if pagina:  # C572: <lettera><numero> dalla riga, il titolo corto dal resto
              r = (r[:pagina.start()] + r[pagina.end():].lstrip(" ·")).strip()
          nome, numero, fine = di_chi(r)
          quando = giorno_scritto(r, oggi) or datetime.date.max  # senza giorno: in fondo
@@ -167,15 +157,15 @@ index d06a7ccd..fdb9dede 100644
                  continue
              quando = giorno_scritto(r, oggi)
 -            b = re.search(r"📮\s*(B\d+)", r)
-+            b = re.search(r"📮\s*([BD]\d+)", r)
++            b = re.search(r"📮\s*([A-Z]{1,2}\d+)", r)
              segno = next((s for s in ("🛑", "👉", "🔎") if s in r), "❓")
 -            cosa = re.split(r"📮\s*B\d+\s*·\s*", r, maxsplit=1)[-1]
-+            cosa = re.split(r"📮\s*[BD]\d+\s*·\s*", r, maxsplit=1)[-1]
++            cosa = re.split(r"📮\s*[A-Z]{1,2}\d+\s*·\s*", r, maxsplit=1)[-1]
              cosa = re.sub(r"^C\d+[,:]\s*", "", re.sub(r"^[❓👉🔎🛑\s·]+", "", cosa)).replace("|", "/")
              cosa = re.sub(r"https?://\S+", "(link)", cosa)  # un link tagliato non funziona: intero sta nella riga
              cosa = cosa if len(cosa) <= 90 else cosa[:89].rstrip() + "…"
 diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
-index d7242668..eaa66325 100644
+index d7242668..288c511f 100644
 --- a/.claude/hooks/da-solo.py
 +++ b/.claude/hooks/da-solo.py
 @@ -99,7 +99,7 @@ CHIEDE = re.compile(r"^\s*(?:ma\s+)?(?:cosa|che\s+cosa|come\s+mai|dove|quale|qua
@@ -183,7 +173,7 @@ index d7242668..eaa66325 100644
  # domande vere hanno tutte il «?»; l'unica frase presa per domanda senza «?» era un ordine di 26 parole (18:35).
  CORTA = 7
 -RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:B\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
-+RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:[BD]\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
++RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:[A-Z]{1,2}\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
  SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si|no|va bene|perfetto|bene)\W*$", I)
  SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod |Permission granted for this exact command)")
  
@@ -192,15 +182,15 @@ index d7242668..eaa66325 100644
  # dell'ultimo messaggio (DOMANDA_FINE, aspetta_mario); 👉 DA FARE TU resta in sospeso e il modo va avanti.
  DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*DOMANDE")
 -TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+B?\d")
-+TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+[BD]?\d")
++TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+(?:[A-Z]{1,2})?\d")
  ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
  # 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata; o «🛑 Ora metti Opus»: Fable ha finito e si ferma del tutto (Mario 25/12).
  DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)]|[\s>*_#]*🛑[\s*_]*Ora metti Opus)")
 diff --git a/.claude/hooks/domanda_codice.py b/.claude/hooks/domanda_codice.py
-index e576e2d8..bdfc388a 100644
+index e576e2d8..46a2b622 100644
 --- a/.claude/hooks/domanda_codice.py
 +++ b/.claude/hooks/domanda_codice.py
-@@ -10,10 +10,14 @@ messaggio che ha la domanda con le sue scelte. Se Mario ha già risposto (docs/D
+@@ -10,8 +10,12 @@ messaggio che ha la domanda con le sue scelte. Se Mario ha già risposto (docs/D
  import json
  import os
  import re
@@ -210,27 +200,25 @@ index e576e2d8..bdfc388a 100644
 +sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 +import titoli  # noqa: E402
 +
-+UN_CODICE = r'[bd]\s?\d{1,6}'
++UN_CODICE = titoli.sigle() + r'\s?\d{1,4}'
  SOLI = re.compile(rf'\s*(?:la\s+)?(?:domanda\s+)?({UN_CODICE}(?:(?:\s*[,;·]\s*|\s+(?:e\s+)?){UN_CODICE}){{0,2}})\s*[?.!]*\s*', re.I)
--NUDO = re.compile(r'\s*(?:domanda\s+)?(\d{3,4})\s*[?.!]*\s*', re.I)  # «400»: solo se quella domanda esiste davvero
-+NUDO = re.compile(r'\s*(?:domanda\s+)?(\d{3,6})\s*[?.!]*\s*', re.I)  # «400»: solo se quella domanda esiste davvero
+ NUDO = re.compile(r'\s*(?:domanda\s+)?(\d{3,4})\s*[?.!]*\s*', re.I)  # «400»: solo se quella domanda esiste davvero
  SCELTA = re.compile(r'^[\s*>-]*[1-4]\s*[*]*\s*[·.)]', re.M)
- FINE = re.compile(r'^\W*DOMANDA\s+[A-Z]?\d|^\s*[─━—-]{3,}\s*$|^\s*⚙|^\s*Fonti\s*:|^\s*(?:👉|⚠️?|📋)\s')
- IMMAGINE = re.compile(r'\.(?:png|jpe?g|webp|gif|mp4)$', re.I)
-@@ -35,9 +39,9 @@ def codici(testo, progetto):
+@@ -35,10 +39,9 @@ def codici(testo, progetto):
      """['B400'] se il messaggio è SOLO il codice di una o più domande (al massimo 3), sennò []."""
      m = SOLI.fullmatch(testo or '')
      if m:
 -        return list(dict.fromkeys('B' + n for n in re.findall(r'\d{1,4}', m.group(1))))
-+        return list(dict.fromkeys(titoli.codice(titoli.intero(progetto, n)) for n in re.findall(r'\d{1,6}', m.group(1))))
++        return list(dict.fromkeys(titoli.codice(n, progetto) for n in re.findall(r'\d{1,4}', m.group(1))))
      m = NUDO.fullmatch(testo or '')
 -    codice = 'B' + m.group(1) if m else ''
-+    codice = titoli.codice(titoli.intero(progetto, m.group(1))) if m else ''
- 
+-
++    codice = titoli.codice(m.group(1), progetto) if m else ''
      return [codice] if codice and (scheda(progetto, codice) or stato(progetto, codice)[0]) else []
  
+ 
 diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
-index c2b0a072..2707ab3f 100644
+index c2b0a072..b994fdc6 100644
 --- a/.claude/hooks/domande-chiare.py
 +++ b/.claude/hooks/domande-chiare.py
 @@ -27,9 +27,9 @@ Scelta al posto di Mario (kit 56, B123; Mario 27/11 01:10 «se non rispondo sceg
@@ -238,14 +226,14 @@ index c2b0a072..2707ab3f 100644
  finché…», «se non rispondi, vado col 2», «senza risposta scelgo io») blocca UNA volta. Non contano: blocchi ```,
  righe citate (>), testo fra «…» (la regola tolta, citata), il blocco «Aspettano te».
 -Scheda della pagina (E53; Mario 20/12 «trovare un modo che non vengano scordate», B358 = 1): «DOMANDA B<n>» nel blocco
-+Scheda della pagina (E53; Mario 20/12 «trovare un modo che non vengano scordate», B358 = 1): «DOMANDA D<n>» nel blocco
++Scheda della pagina (E53; Mario 20/12 «trovare un modo che non vengano scordate», B358 = 1): «DOMANDA <lettera><numero>» nel blocco
  con un numero preso da QUESTA chat (`docs/misure/numeri-scheda/<sessione>.txt` di tools/numero-scheda.py) e nel registro
 -nessuna chiamata allo strumento della pagina «Stato Avanzamento Progetti» con «B<n>»: blocca UNA volta, salvo lo strumento cercato e
-+nessuna chiamata allo strumento della pagina «Stato Avanzamento Progetti» con «D<n>»: blocca UNA volta, salvo lo strumento cercato e
++nessuna chiamata allo strumento della pagina «Stato Avanzamento Progetti» con «<lettera><numero>»: blocca UNA volta, salvo lo strumento cercato e
  non trovato (ToolSearch vuoto) o «rispondi qui» nel messaggio. Le domande vecchie rifatte (numero di un'altra chat) non contano.
  Il turno parte dall'ultimo messaggio che non è del sistema (transcript_path).
  Secondo giro (`stop_hook_active`), niente blocco delle domande, qualunque errore: silenzio, uscita 0.
-@@ -46,6 +46,9 @@ import subprocess
+@@ -46,10 +46,14 @@ import subprocess
  import sys
  import zoneinfo
  
@@ -255,15 +243,21 @@ index c2b0a072..2707ab3f 100644
  BLOCCHI_CODICE = re.compile(r'```.*?```', re.S)
  INIZIO = re.compile(r'^[\s>*#_]*❓', re.M)
  FINE = re.compile(r'^\s*─{3,}', re.M)
-@@ -165,16 +168,16 @@ def promemoria(b):
+-SIGLE = re.compile(r'(?<![\w/.#-])(?:[CEPM]\d{1,3}|#\d{2,3})(?![\w])')
++LETTERE = titoli_kit.sigle()  # le lettere delle domande in questo progetto
++SIGLE = re.compile(r'(?<![\w/.#-])(?!' + LETTERE + r'\d{3})(?:[CEPM]\d{1,3}|#\d{2,3})(?![\w])')
+ SCELTA = lambda n: re.compile(rf'(?<![\d.]){n}\**\s*·')  # anche in grassetto: «**1** · Sì» (C24-yj, 25/12)
+ MOVIMENTO = re.compile(r'animazion|animat|\bonda\b|sfum|transizion|scorriment|si muove|movimento|effetto wow',
+                        re.I)
+@@ -165,16 +169,16 @@ def promemoria(b):
  
  
  # davanti al titolo solo segni («**», «🛑», «- »): una parola prima vuol dire che è citato dentro una frase
 -TESTA_INTERA = re.compile(r'^[^\w\n🔁]*(🔁[^\w\n]*)?DOMANDA\W{0,4}B(\d+)\b')
-+TESTA_INTERA = re.compile(r'^[^\w\n🔁]*(🔁[^\w\n]*)?DOMANDA\W{0,4}[BD](\d+)\b')
++TESTA_INTERA = re.compile(r'^[^\w\n🔁]*(🔁[^\w\n]*)?DOMANDA\W{0,4}[A-Z]{1,2}(\d+)\b')
  TESTA_BREVE = re.compile(r'^[^\w\n🔁]*🔁')
 -NUMERO_B = re.compile(r'\bB(\d+)\b')
-+NUMERO_B = re.compile(r'\b(?:B|D(?=\d{4}))(\d+)\b')
++NUMERO_B = re.compile(r'\b' + LETTERE + r'(\d+)\b')
  
  
  def pezzi(b):
@@ -271,19 +265,19 @@ index c2b0a072..2707ab3f 100644
 -    Forme: 'nuova' (anche senza titolo), 'riproposta' («DOMANDA B<n> · 🔁 te la ripropongo», intera), 'corta' («🔁 DOMANDA
 -    B<n> · …», tools/riproponi.py), 'breve' («🔁 … B<n>», senza la parola DOMANDA). Una domanda comincia alla
 -    riga che APRE con uno di questi titoli: un «🔁» o un «DOMANDA B<n>» citati dentro una frase non contano (E414)."""
-+    Forme: 'nuova' (anche senza titolo), 'riproposta' («DOMANDA D<n> · 🔁 te la ripropongo», intera), 'corta' («🔁 DOMANDA
-+    D<n> · …», tools/riproponi.py), 'breve' («🔁 … D<n>», senza la parola DOMANDA). Una domanda comincia alla
-+    riga che APRE con uno di questi titoli: un «🔁» o un «DOMANDA D<n>» citati dentro una frase non contano (E414)."""
++    Forme: 'nuova' (anche senza titolo), 'riproposta' («DOMANDA <lettera><numero> · 🔁 te la ripropongo», intera), 'corta' («🔁 DOMANDA
++    <lettera><numero> · …», tools/riproponi.py), 'breve' («🔁 … <lettera><numero>», senza la parola DOMANDA). Una domanda comincia alla
++    riga che APRE con uno di questi titoli: un «🔁» o un «DOMANDA <lettera><numero>» citati dentro una frase non contano (E414)."""
      out, testa = [], []
      for r in (b or '').splitlines():
          m = TESTA_INTERA.match(r)
-@@ -229,12 +232,13 @@ def ripetuta(prima, ora):
+@@ -229,12 +233,13 @@ def ripetuta(prima, ora):
  
  UNA_RIGA = re.compile(r' · 1 = .+ · 2 = ')  # la domanda già letta oggi, in una riga (`una_riga` di tools/riproponi.py)
  # le scelte scritte accanto al nome, sulla stessa riga: «la B494, il link fisso: 1 sì, 2 no» (foto di Mario, 25/12 22:54)
 -SCELTE_ACCANTO = re.compile(r'\bB(\d+)\b[^\n]*?[:,;(·]\s*\**1\**\s*[·=:]?\s*[^\W\d][^\n]*?[^\w\n]\**2\**\s*[·=:]?\s*[^\W\d]')
-+SCELTE_ACCANTO = re.compile(r'\b(?:B|D(?=\d{4}))(\d+)\b[^\n]*?[:,;(·]\s*\**1\**\s*[·=:]?\s*[^\W\d][^\n]*?[^\w\n]\**2\**\s*[·=:]?\s*[^\W\d]')
-+COME_RISPONDE = re.compile(r'«[BD]?\d{1,6} [1-4]»')  # la riga che scrive tools/riproponi.py
++SCELTE_ACCANTO = re.compile(r'\b' + LETTERE + r'(\d+)\b[^\n]*?[:,;(·]\s*\**1\**\s*[·=:]?\s*[^\W\d][^\n]*?[^\w\n]\**2\**\s*[·=:]?\s*[^\W\d]')
++COME_RISPONDE = re.compile(r'«(?:[A-Z]{1,2})?\d{1,4} [1-4]»')  # la riga che scrive tools/riproponi.py
  CINQUE = re.compile(r'(?:^|·)[\s*>-]*5\**\s*·', re.M)
  
  
@@ -293,7 +287,7 @@ index c2b0a072..2707ab3f 100644
      return list(dict.fromkeys([n or 'senza numero' for n, _, x in pezzi(b) if con_scelte(x)] + [m[1] for m in SCELTE_ACCANTO.finditer(b)]))
  
  
-@@ -244,8 +248,12 @@ def difetti(testo):
+@@ -244,8 +249,12 @@ def difetti(testo):
      if b is None:
          return []
      insieme = con_le_scelte(b)
@@ -308,39 +302,39 @@ index c2b0a072..2707ab3f 100644
      b = parte_nuova(b)  # C16: una domanda riproposta («🔁») è già stata controllata quando è nata
      if b is None or promemoria(b):
          return out
-@@ -256,7 +264,7 @@ def difetti(testo):
+@@ -256,7 +265,7 @@ def difetti(testo):
      if not all(map(con_scelte, [x for n, _, x in pezzi(b) if n] or [b])):  # ognuna le sue: quelle dell'altra non bastano
          out.append('mancano le scelte numerate «1 · … · 2 · …»')
      if os.environ.get('DOMANDA_SOLA') != '1' and not NUMERO_DOMANDA.search(b):  # Mario 25/12, foto di JONA
 -        out.append('manca il codice «DOMANDA B<n>» (anche per un permesso: la prepara tools/domanda.py)')
-+        out.append('manca il codice «DOMANDA D<n>» (anche per un permesso: la prepara tools/domanda.py)')
++        out.append('manca il codice «DOMANDA <lettera><numero>» (anche per un permesso: la prepara tools/domanda.py)')
      sigle = sorted(set(SIGLE.findall(b)))
      if sigle:
          out.append('sigle da dire a parole: ' + ', '.join(sigle[:6]))
-@@ -340,11 +348,11 @@ def dette(registro, gitdir=None):
+@@ -340,11 +349,11 @@ def dette(registro, gitdir=None):
  
  
  def numeri_scritti(testo):
 -    """→ i numeri delle domande e delle cose da fare che il messaggio porta: quella con le scelte e, accanto a lei, le nominate («🔁 B<n> · …»).
-+    """→ i numeri delle domande e delle cose da fare che il messaggio porta: quella con le scelte e, accanto a lei, le nominate («🔁 D<n> · …»).
++    """→ i numeri delle domande e delle cose da fare che il messaggio porta: quella con le scelte e, accanto a lei, le nominate («🔁 <lettera><numero> · …»).
      Un nome senza nessuna scelta nel messaggio non basta: Mario non ha niente a cui rispondere."""
      scritte = [n for n, forma, x in pezzi(testo) if n and (UNA_RIGA.search(x) if forma == 'breve' else re.search(r'\b[1-4]\** · ', x.split(n, 1)[1]))]
      return scritte + ([n for n, forma, _ in pezzi(testo) if n and forma == 'breve'] if scritte else []) \
 -        + re.findall(r'\bB(\d+)\b', blocco_da_fare(testo))
-+        + re.findall(r'\b(?:B|D(?=\d{4}))(\d+)\b', blocco_da_fare(testo))
++        + re.findall(r'\b' + LETTERE + r'(\d+)\b', blocco_da_fare(testo))
  
  
  def lette_oggi(gitdir, testo=''):
-@@ -374,7 +382,7 @@ def da_dire(aperte, gia, progetto, gitdir):
+@@ -374,7 +383,7 @@ def da_dire(aperte, gia, progetto, gitdir):
  
      def nata(n):
          try:
 -            return os.path.getmtime(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt')) >= segno_mario(gitdir)
-+            return os.path.getmtime(os.path.join(progetto, 'docs', 'domande', f'{titoli_kit.codice(n)}.txt')) >= segno_mario(gitdir)
++            return os.path.getmtime(os.path.join(progetto, 'docs', 'domande', f'{titoli_kit.codice(n, progetto)}.txt')) >= segno_mario(gitdir)
          except OSError:
              return False
      return [n for n in aperte if n not in gia and nata(n)]
-@@ -384,9 +392,9 @@ def conta_aperte(numeri, gia, lavora):
+@@ -384,9 +393,9 @@ def conta_aperte(numeri, gia, lavora):
      """→ la riga sola del fondo quando le domande non si riscrivono: quante sono e dove leggerle; '' senza domande."""
      if not numeri:
          return ''
@@ -352,62 +346,62 @@ index c2b0a072..2707ab3f 100644
      if resto:
          pezzi_riga.append(f'quando mi fermo: {resto}' if lavora else f'per leggerle scrivi «aperte»: {resto}')
      return f'📮 Domande aperte: {len(numeri)} · ' + ' · '.join(pezzi_riga)
-@@ -409,13 +417,13 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
+@@ -409,13 +418,13 @@ def riproposta_mancante(finale, percorso, progetto, gitdir, nuove=()):
      sid = (os.environ.get('CLAUDE_CODE_REMOTE_SESSION_ID') or '').split('_', 1)[-1]
      if not titoli or (sid and (not bersagli or bersagli[0].split('_', 1)[-1] != sid)):
          return '', ''  # titolo di un'altra chat: le sue righe non sono mie
 -    aperte = [m[1] for x in tg.righe_mie(titoli[-1], tg.righe_aspetta(progetto) or [], progetto) for m in [re.search(r'📮 B(\d+) · [❓👉]', x)] if m]
-+    aperte = [m[1] for x in tg.righe_mie(titoli[-1], tg.righe_aspetta(progetto) or [], progetto) for m in [re.search(r'📮 [BD](\d+) · [❓👉]', x)] if m]
++    aperte = [m[1] for x in tg.righe_mie(titoli[-1], tg.righe_aspetta(progetto) or [], progetto) for m in [re.search(r'📮 [A-Z]{1,2}(\d+) · [❓👉]', x)] if m]
      solo = da_dire(aperte, dette(percorso, gitdir), progetto, gitdir)
      if solo is not None and not set(solo) - set(nuove) - set(numeri_scritti(finale)):
          return '', ''
      r = subprocess.run([sys.executable, '-I', os.path.join(qui, '..', '..', 'tools', 'riproponi.py'), '--titolo', titoli[-1],
                          '--progetto', progetto, '--nuove', ','.join(nuove), '--registro', percorso,
 -                        '--mostrate', ','.join(re.findall(r'\bB(\d+)\b', blocco_da_fare(finale))), *(['--solo', ','.join(solo)] if solo is not None else [])],
-+                        '--mostrate', ','.join(re.findall(r'\b(?:B|D(?=\d{4}))(\d+)\b', blocco_da_fare(finale))), *(['--solo', ','.join(solo)] if solo is not None else [])],
++                        '--mostrate', ','.join(re.findall(r'\b' + LETTERE + r'(\d+)\b', blocco_da_fare(finale))), *(['--solo', ','.join(solo)] if solo is not None else [])],
                         capture_output=True, text=True, timeout=30)
      return (r.stdout.strip(), r.stderr.strip()) if r.returncode == 0 else ('', '')
  
-@@ -506,7 +514,7 @@ def media_mancanti(finale, mandati, progetto, sessione=''):
+@@ -506,7 +515,7 @@ def media_mancanti(finale, mandati, progetto, sessione=''):
  
  PAGINA = re.compile(r'"name"\s*:\s*"(?:ArtifactData|mcp__claude-artifacts__\w+)"')
  CERCA_PAGINA = re.compile(r'"id"\s*:\s*"(\w+)"[^{}]*"name"\s*:\s*"ToolSearch"[^{}]*\{[^{}]*artifact', re.I)
 -NUMERO_DOMANDA = re.compile(r'DOMANDA\W{0,4}B(\d+)\b')
-+NUMERO_DOMANDA = re.compile(r'DOMANDA\W{0,4}[BD](\d+)\b')
++NUMERO_DOMANDA = re.compile(r'DOMANDA\W{0,4}[A-Z]{1,2}(\d+)\b')
  
  
  def numeri_della_chat(progetto):
-@@ -531,8 +539,8 @@ def pagina_qui(progetto):
+@@ -531,8 +540,8 @@ def pagina_qui(progetto):
  
  
  def schede_mancanti(finale, percorso, progetto):
 -    """E53: → numeri delle domande NUOVE di questa chat («DOMANDA B<n>» nel blocco, numero preso da questa chat) senza
 -    una chiamata allo strumento della pagina con «B<n>» nel registro; vuoto = va bene (anche con «rispondi qui», o con lo strumento
-+    """E53: → numeri delle domande NUOVE di questa chat («DOMANDA D<n>» nel blocco, numero preso da questa chat) senza
-+    una chiamata allo strumento della pagina con «D<n>» nel registro; vuoto = va bene (anche con «rispondi qui», o con lo strumento
++    """E53: → numeri delle domande NUOVE di questa chat («DOMANDA <lettera><numero>» nel blocco, numero preso da questa chat) senza
++    una chiamata allo strumento della pagina con «<lettera><numero>» nel registro; vuoto = va bene (anche con «rispondi qui», o con lo strumento
      cercato e non trovato: a Mario non serve saperlo, C24-yd)."""
      b = blocco(finale)
      # C16 trappola 5 (21/12): una domanda riproposta («🔁») ha avuto la sua scheda, o la nota, quando è nata
-@@ -555,7 +563,7 @@ def schede_mancanti(finale, percorso, progetto):
+@@ -555,7 +564,7 @@ def schede_mancanti(finale, percorso, progetto):
                      return []  # lo strumento della pagina qui non c'è: la domanda in chat basta
      except OSError:
          pass
 -    return [n for n in nuovi if not any(re.search(r'B' + n + r'\b', r) for r in chiamate)]
-+    return [n for n in nuovi if not any(re.search(r'[BD]' + n + r'\b', r) for r in chiamate)]
++    return [n for n in nuovi if not any(re.search(r'\b[A-Z]{1,2}' + n + r'\b', r) for r in chiamate)]
  
  
  def di_forma(testo, dati):
-@@ -645,7 +653,7 @@ def main():
+@@ -645,7 +654,7 @@ def main():
          if blocchi:
              print('Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose '
                    'da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata; '
 -                  'superata con prova → togli la riga da docs/DA-FARE.md e al posto del suo blocco UNA riga «B<n> '
-+                  'superata con prova → togli la riga da docs/DA-FARE.md e al posto del suo blocco UNA riga «D<n> '
++                  'superata con prova → togli la riga da docs/DA-FARE.md e al posto del suo blocco UNA riga «<lettera><numero> '
                    'superata: <prova>»; nel dubbio resta. Poi chiudi con solo una riga `───` e i blocchi così '
                    'come sono: il messaggio di prima Mario lo vede ancora, non ripeterlo.' + ('\n\n' + controlli if controlli else '')
                    + '\n\n' + blocchi, file=sys.stderr)
 diff --git a/.claude/hooks/file-nuovi.py b/.claude/hooks/file-nuovi.py
-index 26616686..7a08c7c5 100644
+index 26616686..e24e861f 100644
 --- a/.claude/hooks/file-nuovi.py
 +++ b/.claude/hooks/file-nuovi.py
 @@ -8,7 +8,7 @@ Prima di un file nuovo in `docs/` ferma Claude UNA volta per quel file e chiede:
@@ -415,7 +409,7 @@ index 26616686..7a08c7c5 100644
  Liberi: `docs/lavori-in-corso/`, `docs/misure/`, `docs/piani-finiti/`, `docs/kit-progetto/`, `docs/richieste/` (file di lavoro
  e il kit con le sue copie); i file che il kit stesso crea, `docs/CHI-FA-COSA.md` e i blocchi delle domande
 -`docs/domande/B<n>.txt` (li scrive tools/domanda.py; pagella del 22/12: 4 fermate a vuoto su 12),
-+`docs/domande/D<n>.txt` (li scrive tools/domanda.py; pagella del 22/12: 4 fermate a vuoto su 12),
++`docs/domande/<lettera><numero>.txt` (li scrive tools/domanda.py; pagella del 22/12: 4 fermate a vuoto su 12),
  e le copie `*.prima-del-kit` (kit 38.51, C511 p.7: fermavano l'installazione senza motivo).
  Lo stesso file si ferma una volta sola (.git/file-nuovi-visti.json): al secondo tentativo passa.
  Qualunque errore: silenzio, uscita 0.
@@ -424,12 +418,12 @@ index 26616686..7a08c7c5 100644
  LIBERI = ('docs/lavori-in-corso/', 'docs/misure/', 'docs/piani-finiti/', 'docs/kit-progetto/', 'docs/richieste/')
  DEL_KIT = ('docs/CHI-FA-COSA.md', 'docs/ACCOUNT.md', 'docs/GUIDE-GIUSTE.md')  # C511 p.7 p.15: li crea il kit (installazione)
 -DOMANDA = re.compile(r'docs/domande/B\d+\.txt')
-+DOMANDA = re.compile(r'docs/domande/[BD]\d+\.txt')
++DOMANDA = re.compile(r'docs/domande/[A-Z]{1,2}\d+\.txt')
  GIT_ADD = re.compile(r'\bgit\s+(?:-C\s+\S+\s+)?(?:add|commit)\b')
  
  
 diff --git a/.claude/hooks/foto-chieste.py b/.claude/hooks/foto-chieste.py
-index 0b365477..41824bd7 100644
+index 0b365477..97e84b02 100644
 --- a/.claude/hooks/foto-chieste.py
 +++ b/.claude/hooks/foto-chieste.py
 @@ -23,7 +23,7 @@ Modi:
@@ -437,7 +431,7 @@ index 0b365477..41824bd7 100644
               una riga «- gg/mm ·» nella storia di `docs/DA-FARE.md` che c'è (copia corta = stima); sempre uscita 0.
  Domande nella pagina (C572, Kit 75; prima `bacheca.mjs --controlla` della 📌 Bacheca): una riga di OGGI in «## 0.
 -             Aspetta Mario» senza «📮 B<n>» ferma la fine del turno nello stesso modo (con le foto: una fermata, due righe).
-+             Aspetta Mario» senza «📮 D<n>» ferma la fine del turno nello stesso modo (con le foto: una fermata, due righe).
++             Aspetta Mario» senza «📮 <lettera><numero>» ferma la fine del turno nello stesso modo (con le foto: una fermata, due righe).
  Secondo giro (`stop_hook_active`), progetto senza `archivio/` o senza sezione 0, qualunque errore: silenzio, uscita 0.
  Prova: python3 -I tools/test-foto-chieste.py
  """
@@ -446,7 +440,7 @@ index 0b365477..41824bd7 100644
  DI_LAVORO = ('lavoro', 'rapporti', 'collaudo')
  MEMORIA = 'foto-chieste.json'
 -NELLA_PAGINA = re.compile(r'📮\s*B\d+\b')  # scheda nella pagina «Stato Avanzamento Progetti»: uguale a NELLA_PAGINA di avvio-check.py (E158)
-+NELLA_PAGINA = re.compile(r'📮\s*[BD]\d+\b')  # scheda nella pagina «Stato Avanzamento Progetti»: uguale a NELLA_PAGINA di avvio-check.py (E158)
++NELLA_PAGINA = re.compile(r'📮\s*[A-Z]{1,2}\d+\b')  # scheda nella pagina «Stato Avanzamento Progetti»: uguale a NELLA_PAGINA di avvio-check.py (E158)
  RIGA_DATA = re.compile(r'^-\s*(\d{1,2})/(\d{1,2})\s*·\s*(.*)$')
  OGGI_PROVA = os.environ.get('FOTO_CHIESTE_OGGI_PROVA')  # «gg/mm» al posto di oggi: solo per la prova
  TOLLERANZA = 5  # secondi fra l'ora del file e l'ora dell'invio
@@ -455,7 +449,7 @@ index 0b365477..41824bd7 100644
  def pagina_raggiungibile(progetto):
      """E7 di Mod Claude (12/12): la pagina «Stato Avanzamento Progetti» è di un altro account → da qui 404, nessuna scheda
 -    possibile e il controllo bloccava a vuoto (13 fermate in un giorno, o un «📮 B<n>» finto). Il progetto lo dichiara
-+    possibile e il controllo bloccava a vuoto (13 fermate in un giorno, o un «📮 D<n>» finto). Il progetto lo dichiara
++    possibile e il controllo bloccava a vuoto (13 fermate in un giorno, o un «📮 <lettera><numero>» finto). Il progetto lo dichiara
      in .claude/progetto.json › "pagina_da_fare": "altro account"; senza la chiave (o con true) il controllo resta."""
      try:
          with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
@@ -464,7 +458,7 @@ index 0b365477..41824bd7 100644
  def senza_scheda(progetto):
      """C572 P4c (Kit 75, al posto di `bacheca.mjs --controlla`): le righe di OGGI in «## 0. Aspetta Mario» senza
 -    «📮 B<n>» (la loro scheda nella pagina «Stato Avanzamento Progetti»). Solo quelle di oggi: le più vecchie hanno la scheda
-+    «📮 D<n>» (la loro scheda nella pagina «Stato Avanzamento Progetti»). Solo quelle di oggi: le più vecchie hanno la scheda
++    «📮 <lettera><numero>» (la loro scheda nella pagina «Stato Avanzamento Progetti»). Solo quelle di oggi: le più vecchie hanno la scheda
      della vecchia Bacheca o le rivede la scrematura. → una riga per la fermata; None se va tutto bene o senza sezione."""
      testo = sezione_zero(progetto)
      if not testo or not pagina_raggiungibile(progetto):
@@ -473,7 +467,7 @@ index 0b365477..41824bd7 100644
      if not fuori:
          return None
 -    return f'{len(fuori)} righe di oggi in «## 0. Aspetta Mario» senza «📮 B<n>» (la prima: «{fuori[0][:60]}»)'
-+    return f'{len(fuori)} righe di oggi in «## 0. Aspetta Mario» senza «📮 D<n>» (la prima: «{fuori[0][:60]}»)'
++    return f'{len(fuori)} righe di oggi in «## 0. Aspetta Mario» senza «📮 <lettera><numero>» (la prima: «{fuori[0][:60]}»)'
  
  
  def main():
@@ -482,12 +476,12 @@ index 0b365477..41824bd7 100644
      if riga_pagina:
          print(f'📮 {riga_pagina} (C572, Kit 75): per ognuna la scheda nella pagina «Stato Avanzamento Progetti» (skill domande '
 -              '«Scheda della pagina», numero da python3 -I tools/numero-scheda.py) e «📮 B<n>» nella riga, poi commit. '
-+              '«Scheda della pagina», numero da python3 -I tools/numero-scheda.py) e «📮 D<n>» nella riga, poi commit. '
++              '«Scheda della pagina», numero da python3 -I tools/numero-scheda.py) e «📮 <lettera><numero>» nella riga, poi commit. '
                'A Mario non riscrivere il messaggio.', file=sys.stderr)
      if not fuori:
          return 2 if riga_pagina else 0
 diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
-index f1bda3d8..b6e06d3b 100644
+index f1bda3d8..312b339e 100644
 --- a/.claude/hooks/ponte-riassunto.py
 +++ b/.claude/hooks/ponte-riassunto.py
 @@ -466,7 +466,7 @@ def somma(cc, righe, base):
@@ -495,24 +489,15 @@ index f1bda3d8..b6e06d3b 100644
      s['letti'] |= letti
      s['voci_b'].update(v for _, _, k, t in pz if k in ('Mario', 'io') or k.startswith('chiamata ')
 -                       for v in cc.VOCE.findall(t) if v.startswith('B'))
-+                       for v in cc.VOCE.findall(t) if v.startswith(('B', 'D')))
++                       for v in cc.VOCE.findall(t) if cc.DOMANDA.match(v))
      s['utente'] = ((base.get('utente') or []) + [[q, t] for _, q, k, t in pz if k == 'Mario'])[-3:]
      s['titolo'] = dal_titolo(pz, base.get('titolo') or '')
      s['confini'] = (base.get('confini') or []) + [r.get('timestamp') for _, r in righe if 'compactMetadata' in r]
 diff --git a/.claude/hooks/titoli.py b/.claude/hooks/titoli.py
-index 3c8ac132..e038679b 100644
+index 3c8ac132..226a1ff4 100644
 --- a/.claude/hooks/titoli.py
 +++ b/.claude/hooks/titoli.py
-@@ -12,7 +12,7 @@ import json
- import os
- import re
- 
--FORME = {  # verde, giallo, rosso, nero
-+FORME = {  # verde, giallo, rosso, nero · l'ordine è la cifra dei numeri delle domande (`cifra`): forme nuove solo in fondo
-     'cerchi': ('🟢', '🟡', '🔴', '⚫'),
-     'quadrati': ('🟩', '🟨', '🟥', '⬛'),
-     'cuori': ('💚', '💛', '❤️', '🖤'),
-@@ -47,15 +47,47 @@ def con_stato(titolo, i):
+@@ -47,15 +47,59 @@ def con_stato(titolo, i):
      return t.replace(s, FORME[SEGNI[s][0]][i], 1) if s else t
  
  
@@ -531,32 +516,44 @@ index 3c8ac132..e038679b 100644
 +        return {}
 +
 +
-+def cifra(progetto):
-+    """La prima cifra dei numeri delle domande, una per progetto (Mario 28/12 «mi devo ricordare solo del numero, non anche del progetto»): il
-+    posto della sua forma in FORME, che ogni progetto ha già diversa. Per questo l'ordine di FORME non si cambia; '' = forma non scritta."""
-+    forma = str(scritti(progetto).get('forma') or '').strip().lower()
-+    return str(list(FORME).index(forma) + 1) if forma in FORME else ''
++OCCUPATE = 'BCDEM'  # B = domande di prima, C = lavori, D = decisioni, E = errori, M = migliorie: una lettera sola fra queste non è di un progetto
 +
 +
-+def codice(n):
-+    """506 → «B506» (numeri di prima, uguali in più progetti) · 5506 → «D5506» (dal Kit 144, uno solo in tutti i progetti)."""
-+    return ('D' if int(n) > 999 else 'B') + str(n)
++def lettera(progetto, chat=''):
++    """La lettera delle domande di un progetto (Mario 28/12: «R e poi il suo numero … Pronti in tavola, P»; se è occupata, le prime due iniziali):
++    .claude/progetto.json › "titoli" › "lettera". Una chat con la sua nello stesso repo: "lettere": {"Concierge": "RC"}, col conto in comune.
++    → 'B' (i numeri di prima) se non è scritta o non va bene."""
++    dati = scritti(progetto)
++    sue = dati.get('lettere') if isinstance(dati.get('lettere'), dict) else {}
++    una = {str(k).lower(): v for k, v in sue.items()}.get(chat.strip().lower()) if chat else None
++    return next((str(x) for x in (una, dati.get('lettera')) if re.fullmatch(r'[A-Z]{1,2}', str(x or '')) and str(x) not in OCCUPATE), 'B')
 +
 +
-+def intero(progetto, n):
-+    """Il numero con cui la domanda è salvata qui, comunque lo scriva Mario: nel progetto 5 «506» → '5506' se c'è la D5506, e «5320» → '320' se
-+    quella è una domanda di prima, chiusa, rimasta B320. Se non ne trova nessuna, il numero com'è."""
-+    n, prima = str(n), cifra(progetto)
-+    altro = '' if not prima else prima + n.zfill(3) if len(n) < 4 else n[1:].lstrip('0') if len(n) == 4 and n[0] == prima else ''
-+    if not altro:
-+        return n
-+    try:
-+        with open(os.path.join(progetto, 'docs', 'DA-FARE.md'), encoding='utf-8', errors='replace') as f:
-+            righe = f.read()  # le cose da fare (👉) spesso hanno solo la riga, senza il testo in docs/domande
-+    except OSError:
-+        righe = ''
-+    return next((x for x in (n, altro) if os.path.isfile(os.path.join(progetto, 'docs', 'domande', codice(x) + '.txt'))
-+                 or re.search(rf'📮 {codice(x)}\b', righe)), n)
++def sigle(progetto=None):
++    """Le lettere che in questo progetto vogliono dire «domanda», da mettere in una ricerca: '(?:RC|R|B)'. Le altre no: «D4» è una decisione,
++    «MB520» una scheda madre. Accanto a «📮» o «DOMANDA» invece ogni lettera va bene."""
++    progetto = progetto or os.environ.get('CLAUDE_PROJECT_DIR') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++    sue = scritti(progetto).get('lettere')
++    tutte = {'B', lettera(progetto), *(lettera(progetto, str(k)) for k in (sue if isinstance(sue, dict) else ()))}
++    return '(?:' + '|'.join(sorted(tutte, key=lambda s: (-len(s), s))) + ')'
++
++
++def codice(n, progetto=None, chat=''):
++    """506 → «R506»: il nome con cui la domanda è salvata qui (una chiusa di prima resta «B506»), sennò quello che prende adesso."""
++    progetto = progetto or os.environ.get('CLAUDE_PROJECT_DIR') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++    mie = sigle(progetto)
++    for s in mie[3:-1].split('|'):
++        if os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'{s}{n}.txt')):
++            return f'{s}{n}'
++    for nome in ('DA-FARE.md', 'DA-FARE-FATTE.md'):
++        try:
++            with open(os.path.join(progetto, 'docs', nome), encoding='utf-8', errors='replace') as f:
++                m = re.search(rf'📮 ({mie}{n})\b', f.read())
++        except OSError:
++            continue
++        if m:
++            return m[1]
++    return f'{lettera(progetto, chat)}{n}'
 +
 +
 +def config(progetto):
@@ -566,7 +563,7 @@ index 3c8ac132..e038679b 100644
      if not re.fullmatch(r'[A-ZÀ-Ý][A-ZÀ-Ý0-9]{1,7}', sigla):
          sigla = sigla_del_repo(progetto)
 diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
-index 03e291b4..3252af3a 100644
+index 03e291b4..5ab1d736 100644
 --- a/.claude/hooks/titolo-giallo.py
 +++ b/.claude/hooks/titolo-giallo.py
 @@ -11,7 +11,7 @@ Se il messaggio finale ha il blocco «❓» (domande) o «👉 DA FARE TU» (pas
@@ -578,26 +575,34 @@ index 03e291b4..3252af3a 100644
    Progetto senza `docs/DA-FARE.md`: questo controllo si salta.
  Anche senza domande nel messaggio: un titolo giallo dato in questo turno vuole almeno una riga aperta nella sezione 0.
  Il turno comincia all'ultimo messaggio «utente» che non è un esito di strumento (Mario, un avviso o una sveglia).
-@@ -370,15 +370,15 @@ def parte_nuova(finale):
+@@ -80,6 +80,7 @@ TOCCA_A_MARIO = re.compile(r'^[\s>*#_]*(?:❓|👉\s*DA FARE TU|🔎\s*DA PROVAR
+ CONTROLLO = re.compile(r'^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎')
+ TITOLO = re.compile(r'(?:^|__)set_session_title$')
+ GIALLI = forma_titoli.GIALLI
++LETTERE = forma_titoli.sigle()  # le lettere delle domande in questo progetto
+ ROSSI = forma_titoli.ROSSI
+ DA_FARE = os.path.join('docs', 'DA-FARE.md')
+ SEZIONE_0 = '## 0. Aspetta Mario'
+@@ -370,15 +371,15 @@ def parte_nuova(finale):
  
  def numerata(finale):
      """Il messaggio fa una domanda nuova col suo numero («DOMANDA B78»)?"""
 -    return bool(re.search(r'DOMANDA\W{0,4}B\d', parte_nuova(finale)))
-+    return bool(re.search(r'DOMANDA\W{0,4}[BD]\d', parte_nuova(finale)))
++    return bool(re.search(r'DOMANDA\W{0,4}[A-Z]{1,2}\d', parte_nuova(finale)))
  
  
 -TESTA_DOMANDA = re.compile(r'(?m)^[^\w\n🔁]*DOMANDA\W{0,4}B(\d+)\b(.*)$')
-+TESTA_DOMANDA = re.compile(r'(?m)^[^\w\n🔁]*DOMANDA\W{0,4}[BD](\d+)\b(.*)$')
++TESTA_DOMANDA = re.compile(r'(?m)^[^\w\n🔁]*DOMANDA\W{0,4}[A-Z]{1,2}(\d+)\b(.*)$')
  
  
  def chieste(finale):
      """C24 F1g (23/12, dai fatti veri): → i numeri delle domande NUOVE che il messaggio fa: le righe che APRONO con «DOMANDA
 -    B<n>» (davanti solo segni: «**», «🛑»), senza «🔁» nel titolo (una riproposta ha già la sua riga). Un «DOMANDA B7»
-+    D<n>» (davanti solo segni: «**», «🛑»), senza «🔁» nel titolo (una riproposta ha già la sua riga). Un «DOMANDA B7»
++    <lettera><numero>» (davanti solo segni: «**», «🛑»), senza «🔁» nel titolo (una riproposta ha già la sua riga). Un «DOMANDA B7»
      citato dentro una frase non è una domanda (22/12 11:37: fermata ingiusta, la riga della domanda vera c'era; E414), e
      dove sta nel messaggio non conta: una domanda nuova scritta sotto una riproposta è nuova lo stesso (prima sfuggiva).
      Stessa regola di `pezzi()` in domande-chiare.py."""
-@@ -386,20 +386,20 @@ def chieste(finale):
+@@ -386,20 +387,20 @@ def chieste(finale):
  
  
  def righe_sue(finale, righe):
@@ -606,23 +611,23 @@ index 03e291b4..3252af3a 100644
      non ha la sua. Un numero vecchio nel fondo «⚠️ Aspettano te», sotto «🔁» o nominato nel testo non vale per la nuova (G2-13)."""
      nuovo = parte_nuova(finale)
 -    di = lambda n: [r for r in righe if re.search(rf'\bB{n}\b', r)]  # noqa: E731
-+    di = lambda n: [r for r in righe if re.search(rf'\b[BD]{n}\b', r)]  # noqa: E731
++    di = lambda n: [r for r in righe if re.search(rf'\b{LETTERE}{n}\b', r)]  # noqa: E731
      numeri = chieste(finale)
      if numeri:
          return [r for n in numeri for r in di(n)] if all(di(n) for n in numeri) else []
 -    citate = [r for n in re.findall(r'DOMANDA\W{0,4}B(\d+)\b', nuovo) for r in di(n)]  # solo un richiamo nel testo
-+    citate = [r for n in re.findall(r'DOMANDA\W{0,4}[BD](\d+)\b', nuovo) for r in di(n)]  # solo un richiamo nel testo
++    citate = [r for n in re.findall(r'DOMANDA\W{0,4}[A-Z]{1,2}(\d+)\b', nuovo) for r in di(n)]  # solo un richiamo nel testo
      if citate:
          return citate
      if re.search(r'📌|\bDOMANDA\b|^\W*1\s*·', nuovo, re.M):
          return []
      m = re.search(r'👉|🔎', nuovo)
 -    return [r for n in re.findall(r'\bB(\d+)\b', nuovo[m.start():] if m else senza_fondo(finale)) for r in di(n)]
-+    return [r for n in re.findall(r'\b(?:B|D(?=\d{4}))(\d+)\b', nuovo[m.start():] if m else senza_fondo(finale)) for r in di(n)]
++    return [r for n in re.findall(r'\b' + LETTERE + r'(\d+)\b', nuovo[m.start():] if m else senza_fondo(finale)) for r in di(n)]
  
  
  def di_macchina(testo):
-@@ -498,7 +498,7 @@ def main():
+@@ -498,7 +499,7 @@ def main():
          return 0
      giorno = oggi()
      manca_titolo = domanda and not titoli
@@ -631,7 +636,7 @@ index 03e291b4..3252af3a 100644
      # La data di oggi serve solo a una domanda senza numero (fino al 23/12 bastava la riga di oggi di un'ALTRA domanda, giro del
      # kit); senza domanda (giallo e basta) basta che ci sia una riga
      sue = righe_sue(finale, righe or [])
-@@ -521,7 +521,7 @@ def main():
+@@ -521,7 +522,7 @@ def main():
      if manca_riga:
          cosa.append(f'scrivi in docs/DA-FARE.md, sezione «{SEZIONE_0}» in cima, una riga per ogni cosa che aspetta Mario '
                      f'(«- {giorno} · <segno giallo> <Nome> r<N> · <cosa deve fare Mario>», es. «🟡 Dov\'è r8»; domanda rifatta: '
@@ -640,8 +645,20 @@ index 03e291b4..3252af3a 100644
      if manca_stop:
          cosa.append(f'il messaggio ha una domanda decisiva (🛑): metti «🛑» nella sua riga in «{SEZIONE_0}» '
                      '(«- gg/mm · 🛑 · <segno giallo> <Nome> <numero> · …»), poi commit e push (C422)')
+diff --git a/.claude/progetto.json b/.claude/progetto.json
+index 150a73ef..9448bbb3 100644
+--- a/.claude/progetto.json
++++ b/.claude/progetto.json
+@@ -11,6 +11,7 @@
+   "avviso_telefono": true,
+   "titoli": {
+     "forma": "libri",
++    "lettera": "MC",
+     "capo": "Casa del Kit"
+   }
+ }
 diff --git a/.claude/skills/compattazione/SKILL.md b/.claude/skills/compattazione/SKILL.md
-index ab2470a3..2aac023c 100644
+index ab2470a3..fbc16fe3 100644
 --- a/.claude/skills/compattazione/SKILL.md
 +++ b/.claude/skills/compattazione/SKILL.md
 @@ -21,7 +21,7 @@ Il «come» delle righe di `REGOLE.md` «🔒 Sessioni e Compattazione Ynoy». R
@@ -649,7 +666,7 @@ index ab2470a3..2aac023c 100644
  ## Avvio
  - Anche per una chat aperta a mano: faccio quello che scrivono gli hook `avvio-check.py` e `kit-check.py` (ATTENZIONE → faccio ciò che dice; mi fermo se dice «non lavorare»; SCORTA → unisco solo la mia; le altre scorte già unite le toglie il giro notturno «Pulisci le scorte»; SPAZZATURA DEL KIT → la tolgo); leggo `docs/ERRORI.md`; fetch e merge riusciti → mi rinomino col verde della mia catena (sempre, anche con righe mie in «Aspetta Mario»), sennò avviso Mario. Poi continuo dal punto esatto del file del lavoro. Sessione senza repo: niente `add_repo` né lavoro; dico a Mario di aprirla in Claude Code (E268).
 -- Chat nuova di una catena che c'era: scrivo la mia sessione nella riga della catena in «## Catene» di `docs/CHI-FA-COSA.md` (la vecchia resta nella storia della riga); versione «r<N>» +1 (qui sotto, «Titoli»); passo a me le schede della catena: per ogni `📮 B<n>` delle sue righe in «## 0. Aspetta Mario», `ArtifactData get` di `<progetto>--B<n>`, poi `update` con `if_version` del solo campo `chat` (id, titolo, link della chat nuova; `chat_nata` resta; skill `domande` «Scheda della pagina»). Sveglie (E248): PRIMA rifaccio mie (`send_later`) quelle che servono ancora, una per lavoro; POI con `list_triggers` cancello (`delete_trigger`; negato dal controllo di sicurezza → `update_trigger` `enabled: false`) solo quelle legate alla chat vecchia (`persistent_session_id` = id della vecchia), mai quelle delle altre chat; a 8 di 8 `send_later` è bloccato: le vecchie restano.
-+- Chat nuova di una catena che c'era: scrivo la mia sessione nella riga della catena in «## Catene» di `docs/CHI-FA-COSA.md` (la vecchia resta nella storia della riga); versione «r<N>» +1 (qui sotto, «Titoli»); passo a me le schede della catena: per ogni `📮 D<n>` delle sue righe in «## 0. Aspetta Mario», `ArtifactData get` di `<progetto>--D<n>`, poi `update` con `if_version` del solo campo `chat` (id, titolo, link della chat nuova; `chat_nata` resta; skill `domande` «Scheda della pagina»). Sveglie (E248): PRIMA rifaccio mie (`send_later`) quelle che servono ancora, una per lavoro; POI con `list_triggers` cancello (`delete_trigger`; negato dal controllo di sicurezza → `update_trigger` `enabled: false`) solo quelle legate alla chat vecchia (`persistent_session_id` = id della vecchia), mai quelle delle altre chat; a 8 di 8 `send_later` è bloccato: le vecchie restano.
++- Chat nuova di una catena che c'era: scrivo la mia sessione nella riga della catena in «## Catene» di `docs/CHI-FA-COSA.md` (la vecchia resta nella storia della riga); versione «r<N>» +1 (qui sotto, «Titoli»); passo a me le schede della catena: per ogni `📮 <lettera><n>` delle sue righe in «## 0. Aspetta Mario», `ArtifactData get` di `<progetto>--<lettera><n>`, poi `update` con `if_version` del solo campo `chat` (id, titolo, link della chat nuova; `chat_nata` resta; skill `domande` «Scheda della pagina»). Sveglie (E248): PRIMA rifaccio mie (`send_later`) quelle che servono ancora, una per lavoro; POI con `list_triggers` cancello (`delete_trigger`; negato dal controllo di sicurezza → `update_trigger` `enabled: false`) solo quelle legate alla chat vecchia (`persistent_session_id` = id della vecchia), mai quelle delle altre chat; a 8 di 8 `send_later` è bloccato: le vecchie restano.
  - In fondo al primo messaggio il blocco «⚠️ Aspettano te» (mia catena prima, poi le altre; skill `domande`); quando Mario scrive la domanda intera che dà `tools/fine-turno.py`, con la sua foto, la successiva appena risponde (E282, E292).
  - **Piano di lavoro** (C16): letti diario e file del lavoro, `python3 -I tools/richieste.py piano`: riparto dalla prima riga della coda (ciò che è a metà prima del nuovo); `mancano` = messaggi di Mario ancora senza esito (skill `domande` «Piano di lavoro»).
  - **Motore e pensiero** li sceglie solo Mario (`REGOLE.md`); con Fable → skill `fable-opus`.
@@ -658,12 +675,12 @@ index ab2470a3..2aac023c 100644
  ## Titoli
  - Forma `<icona> <colore> <Nome> r<N> · <cosa fa>` (regola «Titoli» di `REGOLE.md`; Mario 22/12): prima l'icona del progetto, poi il colore. La FORMA del colore dice il progetto, uguale per tutte le sue chat; il COLORE dice lo STATO: verde lavora · giallo aspetta Mario · rosso chiusa · nero bloccata. Davanti a «Main», e solo lì, la SIGLA del progetto: «<icona> 🟢 <SIGLA> Main r46». Ogni catena ha un NOME che non cambia mai.
 -- **Forma, sigla e nome della chat capo** li sceglie Mario, uno per progetto, in `.claude/progetto.json`: `"titoli": {"forma": "cuori", "sigla": "ABC", "capo": "<nome, se non è Main>"}`. Forme: cerchi 🟢 🟡 🔴 ⚫ · quadrati 🟩 🟨 🟥 ⬛ · cuori 💚 💛 ❤️ 🖤 · stelle ✳️ ✴️ ❌ ✖️ · libri 📗 📒 📕 📓 · frutta 🍏 🍋 🍎 🍇 · animali 🐸 🐥 🦀 🐧. Senza: cerchi, e per sigla la prima parola del nome del repo.
-+- **Forma, sigla e nome della chat capo** li sceglie Mario, uno per progetto, in `.claude/progetto.json`: `"titoli": {"forma": "cuori", "sigla": "ABC", "capo": "<nome, se non è Main>"}`. Forme: cerchi 🟢 🟡 🔴 ⚫ · quadrati 🟩 🟨 🟥 ⬛ · cuori 💚 💛 ❤️ 🖤 · stelle ✳️ ✴️ ❌ ✖️ · libri 📗 📒 📕 📓 · frutta 🍏 🍋 🍎 🍇 · animali 🐸 🐥 🦀 🐧. La forma dà anche la prima cifra dei numeri delle domande (skill `domande` «Un numero»): due progetti mai con la stessa. Senza: cerchi, e per sigla la prima parola del nome del repo.
++- **Forma, sigla e nome della chat capo** li sceglie Mario, uno per progetto, in `.claude/progetto.json`: `"titoli": {"forma": "cuori", "sigla": "ABC", "capo": "<nome, se non è Main>"}`. Forme: cerchi 🟢 🟡 🔴 ⚫ · quadrati 🟩 🟨 🟥 ⬛ · cuori 💚 💛 ❤️ 🖤 · stelle ✳️ ✴️ ❌ ✖️ · libri 📗 📒 📕 📓 · frutta 🍏 🍋 🍎 🍇 · animali 🐸 🐥 🦀 🐧. `"lettera"` delle domande: skill `domande` «Lettera e numero». Senza: cerchi, e per sigla la prima parola del nome del repo.
  - **Lo gira l'hook**: colore prima dell'icona, forma di un altro progetto o sigla che manca li corregge `titolo-forma.py` da solo, la chiamata passa col titolo giusto: non si rifà niente. Il codice della forma sta in un posto solo, `.claude/hooks/titoli.py`.
  - Le catene del progetto stanno nella tabella «## Catene» di `docs/CHI-FA-COSA.md` (Catena | Forma | Segni | Numero | Sessione | Chiusa il): nome, numero e sessione; forma e segni sono quelli del progetto, uguali in ogni riga. Catena nuova: nome di una parola, scritto nella tabella da chi la apre. Quante chat insieme lo decide Mario (09/11).
  - **Chat capo = «Main»** in ogni progetto (B378, Mario 21/12; prima «Principale»), con la sigla davanti; accanto, una chat fissa per ogni parte dell'app (skill `chat-parallela` «Main e chat fisse»). I due nomi sono la stessa catena per ogni controllo: chi ha ancora «Principale» cambia titolo e nome nella tabella «## Catene», versione e domande restano (`tools/test-nome-main.py`). Una chat capo a cui Mario ha dato un altro nome lo tiene, senza sigla, e lo scrive in `"capo"` (es. «Casa del Kit»): in quel progetto «Main» si rifiuta.
 diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
-index 017af5fd..a00e235a 100644
+index 017af5fd..ab6ad3c2 100644
 --- a/.claude/skills/domande/SKILL.md
 +++ b/.claude/skills/domande/SKILL.md
 @@ -9,11 +9,11 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
@@ -673,12 +690,12 @@ index 017af5fd..a00e235a 100644
 -- **Prima di scrivere** un messaggio con ❓ o 👉 (E244, C469 M13; sennò gli hook fanno riscrivere e Mario legge due volte): una domanda ❓ la preparo con `python3 -I tools/domanda.py <file del blocco> [--decisiva]` (controlla la forma coi controlli dello Stop, prende il `B<n>`, scrive la riga di oggi in «## 0. Aspetta Mario», dà titolo e blocco con «DOMANDA B<n>»; `--guarda` = solo il controllo; non fa scheda, commit né push); un messaggio con 👉 o 🔎 lo provo prima con `python3 -I tools/prevolo.py <file della bozza>` (ogni riga che stampa è una fermata dello Stop). A mano restano: scheda nella pagina «Stato Avanzamento Progetti» (dove c'è: sezione «Scheda della pagina»), riga di oggi in «## 0. Aspetta Mario» col suo «📮 B<n>» (🛑 se decisiva), promessa in Da fare, commit e push, titolo da `python3 -I tools/titolo.py "<segno>" "<cosa fa>"` (il « ❓N» lo conta lui), notifica; poi scrivo, ogni domanda col suo «📌 Di cosa parliamo». Le domande senza risposta si ricordano, mai in loop.
 -- **Una sola domanda con le scelte per messaggio** (Mario 25/12: «attenzione a domande con lo stesso numero … solo 123 e 4»): un «1» o un «sì» dice da solo a quale risponde. Scelte 1, 2, 3 e 4, mai altri numeri. Altre 2 al massimo, solo col nome («🔁 B421 · di cosa parla»), mai «1 sì, 2 no» accanto, neanche in «⚠️ Aspettano te» (B358). Con le scelte va la nuova; sennò, fra la più recente, la più importante (🛑, poi ❗) e una vecchia a giro, la prima che oggi non ha letto: intera, con le sue foto. Lette tutte = la prima in una riga («1 = … · 2 = …»), intera il giorno dopo (B483 = 1). Le scrive `tools/fine-turno.py`, mai a mano; prima ricontrollo che le vecchie valgano ancora («CONTROLLO»). Più domande nuove: tutte subito come schede nella pagina «Stato Avanzamento Progetti», in chat le scelte della prima (una 🛑 se c'è).
 -- **Un numero, una domanda**: se Mario ha già letto la B<n>, le sue scelte non cambiano più: domanda diversa = numero nuovo (B361, 20/12; lo ferma `tools/domanda.py`).
-+- **Prima di scrivere** un messaggio con ❓ o 👉 (E244, C469 M13; sennò gli hook fanno riscrivere e Mario legge due volte): una domanda ❓ la preparo con `python3 -I tools/domanda.py <file del blocco> [--decisiva]` (controlla la forma coi controlli dello Stop, prende il `D<n>`, scrive la riga di oggi in «## 0. Aspetta Mario», dà titolo e blocco con «DOMANDA D<n>»; `--guarda` = solo il controllo; non fa scheda, commit né push); un messaggio con 👉 o 🔎 lo provo prima con `python3 -I tools/prevolo.py <file della bozza>` (ogni riga che stampa è una fermata dello Stop). A mano restano: scheda nella pagina «Stato Avanzamento Progetti» (dove c'è: sezione «Scheda della pagina»), riga di oggi in «## 0. Aspetta Mario» col suo «📮 D<n>» (🛑 se decisiva), promessa in Da fare, commit e push, titolo da `python3 -I tools/titolo.py "<segno>" "<cosa fa>"` (il « ❓N» lo conta lui), notifica; poi scrivo, ogni domanda col suo «📌 Di cosa parliamo». Le domande senza risposta si ricordano, mai in loop.
++- **Prima di scrivere** un messaggio con ❓ o 👉 (E244, C469 M13; sennò gli hook fanno riscrivere e Mario legge due volte): una domanda ❓ la preparo con `python3 -I tools/domanda.py <file del blocco> [--decisiva]` (controlla la forma coi controlli dello Stop, prende il `<lettera><n>`, scrive la riga di oggi in «## 0. Aspetta Mario», dà titolo e blocco con «DOMANDA <lettera><n>»; `--guarda` = solo il controllo; non fa scheda, commit né push); un messaggio con 👉 o 🔎 lo provo prima con `python3 -I tools/prevolo.py <file della bozza>` (ogni riga che stampa è una fermata dello Stop). A mano restano: scheda nella pagina «Stato Avanzamento Progetti» (dove c'è: sezione «Scheda della pagina»), riga di oggi in «## 0. Aspetta Mario» col suo «📮 <lettera><n>» (🛑 se decisiva), promessa in Da fare, commit e push, titolo da `python3 -I tools/titolo.py "<segno>" "<cosa fa>"` (il « ❓N» lo conta lui), notifica; poi scrivo, ogni domanda col suo «📌 Di cosa parliamo». Le domande senza risposta si ricordano, mai in loop.
 +- **Al massimo 3 domande per messaggio, ognuna con le sue scelte** 1, 2, 3 e 4 (Mario 28/12: «aggiungerei 3 domande … sempre con le risposte 1 2 3 4»; 25/12: «solo 123 e 4», mai 11, 21, 31). Sotto, con più d'una, come si risponde: numero e scelta, «521 1». Un «1» o un «sì» da solo vale per la prima: dico quale ho capito, e per una 🛑 lo richiedo prima di farla. Intere le nuove; se non ce ne sono, fra la più recente, la più importante (🛑, poi ❗) e una vecchia a giro, la prima che oggi non ha letto, con le sue foto. Le altre e le già lette in una riga («🔁 … · 1 = … · 2 = …»), di nuovo intere il giorno dopo (B483 = 1). Le vecchie e la riga «Per rispondere» le scrive `tools/fine-turno.py`, mai a mano; prima ricontrollo che valgano ancora («CONTROLLO»). Dalla quarta nuova in poi: scheda nella pagina, in chat al prossimo messaggio.
-+- **Un numero, una domanda, in tutti i progetti** (Mario 28/12 «mi devo ricordare solo del numero, non anche del progetto»): «D» + la cifra del progetto (il posto della sua forma: cerchi 1, quadrati 2, cuori 3, stelle 4, libri 5, frutta 6, animali 7) + il suo conto: D5521. Lo fa `tools/numero-scheda.py`; le aperte coi numeri di prima le rinomina lui, una chiusa resta scritta B<n> e per Mario è la D<cifra><n>. Mario può scrivere «5521 1», «D5521 1» o, nella chat del progetto, «521 1». Se l'ha già letta, le sue scelte non cambiano più: domanda diversa = numero nuovo (B361, 20/12; lo ferma `tools/domanda.py`).
++- **Lettera e numero** (Mario 28/12 «R e poi il suo numero … Pronti in tavola, P»): la lettera è del progetto, il numero è il suo conto: R520. Sta in `.claude/progetto.json` › `"titoli"` › `"lettera"`: la prima del nome, le prime due se è occupata (B, C, D, E, M o quella di un altro progetto); una chat con la sua nello stesso repo: `"lettere": {"Concierge": "RC"}`, conto in comune. La mette `tools/numero-scheda.py`; le domande aperte con la B le rinomina lui, una chiusa resta B<n>. Mario può scrivere «R520 1» o, nella chat del progetto, «520 1». **Un numero, una domanda**: se l'ha già letta, le sue scelte non cambiano più: domanda diversa = numero nuovo (B361, 20/12; lo ferma `tools/domanda.py`).
  - **Anche un permesso è una domanda** (Mario 25/12, foto di JONA: «sono corte e senza numero»): «posso inviare, cancellare, scrivere a…?» passa da `tools/domanda.py`, con codice, 📌 e scelte. La piattaforma chiede solo che stia in fondo, in un paragrafo suo: il nostro blocco lo è.
 -- **Forma**: nel blocco `❓ DOMANDE`, «DOMANDA B<n>» (il numero della sua scheda), il suo «📌 Di cosa parliamo», scelte numerate «1 · … · 2 · …» e il mio consiglio. **Divisa bene** (Mario 25/12: «scritte molto molto chiaro, anche visivamente … sottolineandomi le parti più importanti»): una idea per riga, mai un paragrafo lungo, in **grassetto** solo le parole che decidono; ogni scelta 1-2 righe, la spiegazione lunga sta sopra; ogni foto con la didascalia «B<n> · scelta N»; in fondo il link della pagina. Niente strumento delle domande a tocco (salta o sparisce). Mario risponde col numero («1», «B249: 1»), a parole o col tocco nella pagina.
-+- **Forma**: nel blocco `❓ DOMANDE`, «DOMANDA D<n>» (il numero della sua scheda), il suo «📌 Di cosa parliamo», scelte numerate «1 · … · 2 · …» e il mio consiglio. **Divisa bene** (Mario 25/12: «scritte molto molto chiaro, anche visivamente … sottolineandomi le parti più importanti»): una idea per riga, mai un paragrafo lungo, in **grassetto** solo le parole che decidono; ogni scelta 1-2 righe, la spiegazione lunga sta sopra; ogni foto con la didascalia «D<n> · scelta N»; in fondo il link della pagina. Niente strumento delle domande a tocco (salta o sparisce). Mario risponde col numero («1», «5249 1»), a parole o col tocco nella pagina.
++- **Forma**: nel blocco `❓ DOMANDE`, «DOMANDA <lettera><n>» (il numero della sua scheda), il suo «📌 Di cosa parliamo», scelte numerate «1 · … · 2 · …» e il mio consiglio. **Divisa bene** (Mario 25/12: «scritte molto molto chiaro, anche visivamente … sottolineandomi le parti più importanti»): una idea per riga, mai un paragrafo lungo, in **grassetto** solo le parole che decidono; ogni scelta 1-2 righe, la spiegazione lunga sta sopra; ogni foto con la didascalia «<lettera><n> · scelta N»; in fondo il link della pagina. Niente strumento delle domande a tocco (salta o sparisce). Mario risponde col numero («1», «R249 1»), a parole o col tocco nella pagina.
  - **«👁 Lo vedi» e passi a Mario** (C558, E574): mai uno stato («online con la v110», «nelle Novità») ma il percorso dall'apertura con 2+ « → » e « · Cosa devi vedere: …»; prima di scriverlo controllo nel codice dove stanno davvero linguette, menu e Novità (mai a memoria). Cosa che Mario non può vedere (prove, giri, codice) = niente 👁: «🤖 Lo chiude Claude: <prova>». Cosa non ancora fatta = «Non ancora nell'app: …», mai una versione che la fa sembrare pronta.
  - Ogni domanda parte da `📌 Di cosa parliamo:` (cos'è, dove si vede nell'app, perché adesso, a cosa serve la risposta, cosa resta fermo finché non risponde), anche se ripetuta. Cosa che dal telefono non si può usare: la riga 📌 comincia con «SOLO DAL COMPUTER» (E33). Ogni scelta dice cosa cambia per chi usa l'app. Mai sigle di lavori o sessioni: a parole.
  - Una foto prova per ogni scelta che si vede (anche finta), numerata come la scelta, nello stesso messaggio; senza foto solo le scelte che non si vedono (regole di lavoro, soldi). Come si fanno le foto: skill `foto`, se il progetto ce l'ha.
@@ -705,7 +722,7 @@ index 017af5fd..a00e235a 100644
  
  ## «## 0. Aspetta Mario» (C369, Mario 31/10 ~23:10)
 -- Ogni cosa che aspetta Mario (domanda, foto da approvare, passo a mano, guida, impostazione, idea, cosa da inserire, conferma) diventa SUBITO una riga nella sezione «## 0. Aspetta Mario», in cima a `docs/DA-FARE.md`, prima del messaggio finale: `- gg/mm · <segno> <Nome> r<N> · 📮 B<n> · <cosa deve fare Mario, una riga>` (`📮 B<n>` = il suo numero e, dove c'è, la sua scheda nella pagina «Stato Avanzamento Progetti», sezione «Scheda della pagina»; segno giallo e nome della catena, kit 30.7, anche se è chiusa: es. «- 01/11 · 🟡 Main r46 · …», «- 01/11 · 🟡 Dov'è r8 · …»; foto: il percorso in `archivio/`). Commit e push subito.
-+- Ogni cosa che aspetta Mario (domanda, foto da approvare, passo a mano, guida, impostazione, idea, cosa da inserire, conferma) diventa SUBITO una riga nella sezione «## 0. Aspetta Mario», in cima a `docs/DA-FARE.md`, prima del messaggio finale: `- gg/mm · <segno> <Nome> r<N> · 📮 D<n> · <cosa deve fare Mario, una riga>` (`📮 D<n>` = il suo numero e, dove c'è, la sua scheda nella pagina «Stato Avanzamento Progetti», sezione «Scheda della pagina»; segno giallo e nome della catena, kit 30.7, anche se è chiusa: es. «- 01/11 · 🟡 Main r46 · …», «- 01/11 · 🟡 Dov'è r8 · …»; foto: il percorso in `archivio/`). Commit e push subito.
++- Ogni cosa che aspetta Mario (domanda, foto da approvare, passo a mano, guida, impostazione, idea, cosa da inserire, conferma) diventa SUBITO una riga nella sezione «## 0. Aspetta Mario», in cima a `docs/DA-FARE.md`, prima del messaggio finale: `- gg/mm · <segno> <Nome> r<N> · 📮 <lettera><n> · <cosa deve fare Mario, una riga>` (`📮 <lettera><n>` = il suo numero e, dove c'è, la sua scheda nella pagina «Stato Avanzamento Progetti», sezione «Scheda della pagina»; segno giallo e nome della catena, kit 30.7, anche se è chiusa: es. «- 01/11 · 🟡 Main r46 · …», «- 01/11 · 🟡 Dov'è r8 · …»; foto: il percorso in `archivio/`). Commit e push subito.
  - **Appena è pronta, non quando chiedo** (C516, E498; mai «alla fine» né solo in un «👁»): foto, video o altro da far guardare a Mario pronti in questo turno → nello stesso turno li mando con la domanda, oppure scrivo almeno la riga col percorso (⏭ se intanto vado avanti). Vale anche se Mario dorme e anche se il piano dice «foto alla fine»: una richiesta legata a un mio passo futuro sparisce se quel passo non arriva. Il «👁 Lo vedi» è la fine del lavoro (Mario lo vede nell'app vera), mai il posto di una cosa da approvare prima. Lo controlla l'hook `foto-chieste.py`: ogni foto o video che questa sessione salva in `archivio/` dev'essere mandato a Mario, citato col percorso nella sezione 0, oppure non per Mario (ricevuto da lui → nome o cartella con «mario», es. `foto-mario/`; di lavoro, o materiale di una guida o di un rapporto → sottocartella `lavoro/`); sennò ferma ogni fine turno.
  - Si toglie solo quando Mario risponde, in qualunque chat: chi legge la risposta toglie la riga (anche di un'altra chat) e gira la risposta a quella chat (`send_message`). Una chat nuova della catena (cambio account, chat morta) le trova come sono, mai copiate altrove.
 -- Domanda rifatta: la riga tiene la data di quando è nata, la riconosce il numero B scritto nel messaggio. Il turno che finisce con ❓ o 👉 senza la sua riga (né di oggi né con quel numero) lo ferma l'hook `titolo-giallo.py`; all'avvio le righe le elenca `avvio-check.py` (titolo verde: il giallo solo quando mi fermo ad aspettare Mario, E245; ogni titolo giallo vuole una riga aperta).
@@ -713,13 +730,13 @@ index 017af5fd..a00e235a 100644
  
  ## Scheda della pagina «Stato Avanzamento Progetti» (fino al 23/12 «Da fare per Mario», stesso link; C572, Mario 04/12 16:26: «non usiamo piú la bachecca togliamola dall'atlante ora c'è cose da fare un altro artefatto segnalalo per tutti»; contenuto dal Kit 57, Mario 28/11: «mi deve far capire molto bene la domanda»)
 -Con `"pagina_da_fare": "altro account"` in `.claude/progetto.json` questa sezione non vale: niente scheda (la pagina da lì non si scrive); la domanda sta intera in chat e la sua riga, col «📮 B<n>», in «## 0. Aspetta Mario». Sennò ogni riga di «## 0. Aspetta Mario» (domanda, 🛑, passo a mano, controllo 🔎) ha la sua scheda nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy), la pagina di tutti i progetti dove Mario legge e risponde col tocco. La scrivo io, PRIMA del messaggio, con `ArtifactData` (`collection: "domande"`):
-+Con `"pagina_da_fare": "altro account"` in `.claude/progetto.json` questa sezione non vale: niente scheda (la pagina da lì non si scrive); la domanda sta intera in chat e la sua riga, col «📮 D<n>», in «## 0. Aspetta Mario». Sennò ogni riga di «## 0. Aspetta Mario» (domanda, 🛑, passo a mano, controllo 🔎) ha la sua scheda nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy), la pagina di tutti i progetti dove Mario legge e risponde col tocco. La scrivo io, PRIMA del messaggio, con `ArtifactData` (`collection: "domande"`):
++Con `"pagina_da_fare": "altro account"` in `.claude/progetto.json` questa sezione non vale: niente scheda (la pagina da lì non si scrive); la domanda sta intera in chat e la sua riga, col «📮 <lettera><n>», in «## 0. Aspetta Mario». Sennò ogni riga di «## 0. Aspetta Mario» (domanda, 🛑, passo a mano, controllo 🔎) ha la sua scheda nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy), la pagina di tutti i progetti dove Mario legge e risponde col tocco. La scrivo io, PRIMA del messaggio, con `ArtifactData` (`collection: "domande"`):
  - **Strumento della pagina mancante** (E53, 20/12): se ToolSearch non lo trova, la domanda sta in chat come le altre e a Mario non lo scrivo (25/12: 9 righe uguali in 17 messaggi); l'hook `domande-chiare.py` ferma UNA volta la domanda nuova della chat senza scheda.
  - **Domande e chat si toccano** (C20, Mario 22/12 «mi piacerebbe avere anche le domande cliccabili … anche nelle sessioni»): ogni chat e ogni domanda di un'altra chat che nomino a Mario (`👉 DA FARE TU`, tabelle, elenchi, resoconti) ha il suo link sul nome della chat, con la domanda scritta fuori: `B38 · cosa succede quando disattivi una persona · [Main r46](https://claude.ai/code/session_…)`, mai solo «B38» (l'app al posto del testo del link mostra il titolo della chat: foto di Mario, 24/12 19:03). L'indirizzo: `get_session` o `list_sessions` (altro progetto), `python3 -I .claude/hooks/avvio-check.py --aspettano` (questo progetto). Un link apre la chat, non un messaggio preciso (guida di Claude, 06/05/2026): in fondo a quella chat la domanda ci deve essere. Mai un link a QUESTA chat (è già aperta: il tocco non fa niente; scrivo «in questa chat») né a una chat dell'altro account («Impossibile caricare»: scrivo «rispondi qui»); chat vecchia o dubbia → prima `get_session`: «not found» = niente link (E77).
 -- **Numero e riga**: `python3 -I tools/numero-scheda.py` dà e PRENDE il prossimo `B<n>` (lo scrive in `docs/misure/numeri-scheda/`, che va nel commit: non torna più anche a riga tolta; `--guarda` = solo vedere); un numero non preso da lì non si scrive in piani e documenti: una domanda futura resta senza numero (C19 T1 D4); `doc_id` = `<progetto>--B<n>` (progetto in minuscolo coi trattini: `nome-progetto--B249`); `set` SENZA `if_version` (numero già usato = la pagina rifiuta → il numero dopo). Nella riga il segno `📮 B<n>` dopo la chat: è l'indice per gli hook (titolo, «Aspettano te», follow-up), che la pagina non la leggono. Riga senza `📮` e senza scheda vecchia: la ferma a fine turno `foto-chieste.py`.
 -- **Campi** (formato 1): `formato: 1`, `progetto` (come nella barra della pagina: «Nome Progetto»), `catena`, `chat` {id, titolo, link} = la chat che la lavora ADESSO, `chat_nata` {id, titolo} = chi l'ha scritta (non cambia mai), `tipo` (`decisiva` 🛑 · `domanda` · `passo` 👉 · `controllo` 🔎), `titolo` (la domanda a parole semplici, senza sigle né file, max 120), `contesto` (max 4000), `domanda` (max 1000), `scelte` [{n, testo, dettaglio = cosa succede se la sceglie}], `consiglio` {n, perche} (sempre, se ci sono scelte), `libera: true`, `foto` [{url, didascalia}], `passi` (facoltativo), `priorita` (1 🧱 blocca · 2 ⭐ importante · 3 🕐 quando vuoi), `blocca`, `minuti`, `origine` {cerca: "B<n>"} (la pagina ritrova il messaggio in chat), `nata` e `aggiornata` (ora UTC, `…Z`), `stato: "aperta"`. Formato intero: `docs/SCHEDA-DOMANDA.md` del repo strumenti-claude (copia del 04/12 in RVC: `archivio/C572/SCHEDA-DOMANDA-strumenti.md`).
-+- **Numero e riga**: `python3 -I tools/numero-scheda.py` dà e PRENDE il prossimo `D<n>` (lo scrive in `docs/misure/numeri-scheda/`, che va nel commit: non torna più anche a riga tolta; `--guarda` = solo vedere); un numero non preso da lì non si scrive in piani e documenti: una domanda futura resta senza numero (C19 T1 D4); `doc_id` = `<progetto>--D<n>` (progetto in minuscolo coi trattini: `nome-progetto--D5249`); `set` SENZA `if_version` (numero già usato = la pagina rifiuta → il numero dopo). Nella riga il segno `📮 D<n>` dopo la chat: è l'indice per gli hook (titolo, «Aspettano te», follow-up), che la pagina non la leggono. Riga senza `📮` e senza scheda vecchia: la ferma a fine turno `foto-chieste.py`.
-+- **Campi** (formato 1): `formato: 1`, `progetto` (come nella barra della pagina: «Nome Progetto»), `catena`, `chat` {id, titolo, link} = la chat che la lavora ADESSO, `chat_nata` {id, titolo} = chi l'ha scritta (non cambia mai), `tipo` (`decisiva` 🛑 · `domanda` · `passo` 👉 · `controllo` 🔎), `titolo` (la domanda a parole semplici, senza sigle né file, max 120), `contesto` (max 4000), `domanda` (max 1000), `scelte` [{n, testo, dettaglio = cosa succede se la sceglie}], `consiglio` {n, perche} (sempre, se ci sono scelte), `libera: true`, `foto` [{url, didascalia}], `passi` (facoltativo), `priorita` (1 🧱 blocca · 2 ⭐ importante · 3 🕐 quando vuoi), `blocca`, `minuti`, `origine` {cerca: "D<n>"} (la pagina ritrova il messaggio in chat), `nata` e `aggiornata` (ora UTC, `…Z`), `stato: "aperta"`. Formato intero: `docs/SCHEDA-DOMANDA.md` del repo strumenti-claude (copia del 04/12 in RVC: `archivio/C572/SCHEDA-DOMANDA-strumenti.md`).
++- **Numero e riga**: `python3 -I tools/numero-scheda.py` dà e PRENDE il prossimo `<lettera><n>` (lo scrive in `docs/misure/numeri-scheda/`, che va nel commit: non torna più anche a riga tolta; `--guarda` = solo vedere); un numero non preso da lì non si scrive in piani e documenti: una domanda futura resta senza numero (C19 T1 D4); `doc_id` = `<progetto>--<lettera><n>` (progetto in minuscolo coi trattini: `nome-progetto--R249`); `set` SENZA `if_version` (numero già usato = la pagina rifiuta → il numero dopo). Nella riga il segno `📮 <lettera><n>` dopo la chat: è l'indice per gli hook (titolo, «Aspettano te», follow-up), che la pagina non la leggono. Riga senza `📮` e senza scheda vecchia: la ferma a fine turno `foto-chieste.py`.
++- **Campi** (formato 1): `formato: 1`, `progetto` (come nella barra della pagina: «Nome Progetto»), `catena`, `chat` {id, titolo, link} = la chat che la lavora ADESSO, `chat_nata` {id, titolo} = chi l'ha scritta (non cambia mai), `tipo` (`decisiva` 🛑 · `domanda` · `passo` 👉 · `controllo` 🔎), `titolo` (la domanda a parole semplici, senza sigle né file, max 120), `contesto` (max 4000), `domanda` (max 1000), `scelte` [{n, testo, dettaglio = cosa succede se la sceglie}], `consiglio` {n, perche} (sempre, se ci sono scelte), `libera: true`, `foto` [{url, didascalia}], `passi` (facoltativo), `priorita` (1 🧱 blocca · 2 ⭐ importante · 3 🕐 quando vuoi), `blocca`, `minuti`, `origine` {cerca: "<lettera><n>"} (la pagina ritrova il messaggio in chat), `nata` e `aggiornata` (ora UTC, `…Z`), `stato: "aperta"`. Formato intero: `docs/SCHEDA-DOMANDA.md` del repo strumenti-claude (copia del 04/12 in RVC: `archivio/C572/SCHEDA-DOMANDA-strumenti.md`).
  - **Si capisce DA SOLA**, letta fra un mese da chi non ricorda niente. `contesto`: la funzione dalle basi (che cos'è, dove si vede, chi la usa), come ci siamo arrivati coi passi e le date («14/11 hai chiesto …», «20/11 ti ho mostrato …»), le parole di Mario con la data se nasce da lui, poi «Perché adesso: …» e «Se non rispondi: …». Mai «come detto ieri», mai «ti ho dato in chat»: testo da copiare e link per intero nella scheda.
  - **👣 Passi** (C558, Mario 29/11 «a prova di stupido»): se chiede di guardare, provare o fare, `passi` dall'inizio («Apri l'app», «In alto tocca «…»», … l'ultimo «Cosa devi vedere: …»), un'azione per passo, nomi copiati dallo schermo (`it.js`, guida del sito), link interi.
  - **Foto** (Kit 65, C564, Mario 01/12 «mi devi allegare qualche foto in modo chiaro, tipo un prima e un dopo, oppure evidenziandomi la cosa»): OGNI domanda ha almeno una foto (prima e dopo, la cosa evidenziata, o lo schermo dove sta; scritta in alto); un controllo con la foto della prova fatta da me. Caricata nella pagina: `Artifact` publish con `url` = la pagina, `asset: true`, `file_path` = la foto; nella scheda l'`url` del risultato (`/_blob/…`). Solo se non c'è niente da vedere (soldi, gusti), il perché in una frase nel `contesto`.
@@ -727,10 +744,10 @@ index 017af5fd..a00e235a 100644
  - **Risposta**: in chat arriva «📮 Risposta di Mario dalla pagina «Da fare» (scheda domande/<id>)» (vale come suo messaggio; «✓ Accetta tutti i consigli» porta più schede in un messaggio: le chiudo tutte), oppure Mario scrive «B249: 1». Faccio il lavoro, tolgo la riga da «0. Aspetta Mario», poi `get` e `update` della scheda con `if_version`: `stato: "chiusa"`, `aggiornata`; se ha risposto in chat anche `risposta: { "scelta": 1, "testo": "<sue parole>", "da": "chat" }`. Non serve più: `stato: "superata"` + `superata_perche`. Una scheda non si cancella mai.
  - **Le risposte me le leggo da sola** (C16-h, scelta di Mario sulla pagina, 25/12): a inizio chat e prima di fermarmi ad aspettare Mario, UNA lettura (`ArtifactData query`, raccolta `domande`, `stato` = `risposta`, `limit` 200); tengo solo le schede con `chat.id` = questa sessione, o della mia catena nello stesso repository, e faccio come alla riga sopra, più `consegna: { "stato": "fatta", "da": "la chat" }`. Lo strumento della pagina qui manca → niente tentativi: le porta il postino, una volta al giorno. Mai richiedere a Mario una cosa a cui ha già risposto lì.
 -- **Chat nuova della catena** (cambio account, chat morta): all'avvio fa `update` del campo `chat` delle schede aperte, sospese o con risposta della sua catena (i `📮 B<n>` delle sue righe): `chat` = sé stessa (`chat_nata` resta). Skill `compattazione` «Avvio».
-+- **Chat nuova della catena** (cambio account, chat morta): all'avvio fa `update` del campo `chat` delle schede aperte, sospese o con risposta della sua catena (i `📮 D<n>` delle sue righe): `chat` = sé stessa (`chat_nata` resta). Skill `compattazione` «Avvio».
++- **Chat nuova della catena** (cambio account, chat morta): all'avvio fa `update` del campo `chat` delle schede aperte, sospese o con risposta della sua catena (i `📮 <lettera><n>` delle sue righe): `chat` = sé stessa (`chat_nata` resta). Skill `compattazione` «Avvio».
  - Niente chiavi, password o dati personali nelle schede (pagina privata di Mario, ma posto condiviso). Lettura: una scheda alla volta (`get`), mai `list` di tutta la pagina (~16k token).
 -- **Schede vecchie della 📌 Bacheca** (`atlante/bacheca.json`, fino a C572 P4): restano finché la loro riga è aperta; nella pagina le ha portate Strumenti («🔄 Ricontrolla i progetti»). Riga tolta = `node tools/atlante/bacheca.mjs --chiudi --scrivi`, poi `--esito Bn risposta|superata|fatta "<risposta di Mario>" "<cosa è successo dopo>" --scrivi`; poi SUBITO anche la sua scheda della pagina, perché il «Ricontrolla» non gira da solo (C578: 16 schede rimaste aperte dal 04/12 all'08/12, E658). Il nome della scheda sta in fondo alla riga («scheda della pagina: `<progetto>--C523`»); se manca: `query` con `[["progetto","==","<progetto>"],["stato","==","aperta"]]` e `out_dir` nella scratchpad, poi `grep -l '"bacheca": "B<n>"'` sui file (nei campi di `where` il punto non è accettato); infine `update` con `if_version` (`chiusa` con `risposta`, o `superata`).
-+- **Schede vecchie della 📌 Bacheca** (`atlante/bacheca.json`, fino a C572 P4): restano finché la loro riga è aperta; nella pagina le ha portate Strumenti («🔄 Ricontrolla i progetti»). Riga tolta = `node tools/atlante/bacheca.mjs --chiudi --scrivi`, poi `--esito Bn risposta|superata|fatta "<risposta di Mario>" "<cosa è successo dopo>" --scrivi`; poi SUBITO anche la sua scheda della pagina, perché il «Ricontrolla» non gira da solo (C578: 16 schede rimaste aperte dal 04/12 all'08/12, E658). Il nome della scheda sta in fondo alla riga («scheda della pagina: `<progetto>--C523`»); se manca: `query` con `[["progetto","==","<progetto>"],["stato","==","aperta"]]` e `out_dir` nella scratchpad, poi `grep -l '"bacheca": "D<n>"'` sui file (nei campi di `where` il punto non è accettato); infine `update` con `if_version` (`chiusa` con `risposta`, o `superata`).
++- **Schede vecchie della 📌 Bacheca** (`atlante/bacheca.json`, fino a C572 P4): restano finché la loro riga è aperta; nella pagina le ha portate Strumenti («🔄 Ricontrolla i progetti»). Riga tolta = `node tools/atlante/bacheca.mjs --chiudi --scrivi`, poi `--esito Bn risposta|superata|fatta "<risposta di Mario>" "<cosa è successo dopo>" --scrivi`; poi SUBITO anche la sua scheda della pagina, perché il «Ricontrolla» non gira da solo (C578: 16 schede rimaste aperte dal 04/12 all'08/12, E658). Il nome della scheda sta in fondo alla riga («scheda della pagina: `<progetto>--C523`»); se manca: `query` con `[["progetto","==","<progetto>"],["stato","==","aperta"]]` e `out_dir` nella scratchpad, poi `grep -l '"bacheca": "<lettera><n>"'` sui file (nei campi di `where` il punto non è accettato); infine `update` con `if_version` (`chiusa` con `risposta`, o `superata`).
  
  ## Domande scadute (C544, Mario 26/11: «se siamo andati avanti col progetto e quella domanda non è più valida, non farmela … però devi valutare bene»)
  - **Rimaste indietro, per importanza** (Mario 19/12): `❗ · ` dopo la data della riga (dopo `🛑 · ` se c'è) = importante per l'app (`tools/domanda.py --importante`; mai su un 🔎); «Aspettano te» ordina 🛑, poi ❗, poi le più vecchie. Una volta al giorno l'avvio o `avvio-check.py --aspettano` stampa «📣 Da ripetere oggi a Mario»: controllo che valga ancora (sotto); vale → la rifaccio in chat, intera, con la scelta «non serve più», dentro le 3 del blocco; superata → la tolgo. La riga 📣 non va nel messaggio.
@@ -772,46 +789,58 @@ index 2de04eb8..fb510464 100644
   "momenti": [
    {
 diff --git a/tools/cerca-chat.py b/tools/cerca-chat.py
-index 0939458b..615f0e02 100644
+index 0939458b..a9359559 100644
 --- a/tools/cerca-chat.py
 +++ b/tools/cerca-chat.py
-@@ -564,8 +564,8 @@ def fine_turno(percorso, da=None, a=None):
+@@ -29,6 +29,9 @@ import os
+ import re
+ import sys
+ 
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
++import titoli  # noqa: E402
++
+ try:
+     from zoneinfo import ZoneInfo
+     ROMA = ZoneInfo('Europe/Rome')
+@@ -564,8 +567,10 @@ def fine_turno(percorso, da=None, a=None):
  
  
  # C575 B2: indice del tratto. Regole 1-8 e forma: archivio/C575/rapporti/lucidita-v3.md righe 104-115.
 -PREFISSI = 'CBE'  # voci del progetto: C = lavori, B = domande all'utente, E = errori
 -VOCE = re.compile(r'\b[' + PREFISSI + r']\d{1,4}\b')
-+# voci del progetto: C = lavori, B e D (dal Kit 144, da 1000 in su) = domande all'utente, E = errori
-+VOCE = re.compile(r'\b(?:[CBE]\d{1,4}|D\d{4,6})\b')
++# voci del progetto: C = lavori, E = errori, B e le lettere del progetto = domande all'utente
++LETTERE = titoli.sigle()
++VOCE = re.compile(r'\b(?:[CE]|' + LETTERE + r')\d{1,4}\b')
++DOMANDA = re.compile(LETTERE + r'\d')
  PROVA = re.compile(r'(?:python3?|node)\s+(?:-\S+\s+)*(?:\S*/)?(test-[\w.-]+\.(?:py|mjs|js))\b|\b(npm test|npx playwright|npx vitest|pytest|node --test)\b')
  BLOCCO = re.compile(r'hook|bloccat|negat|guardia|denied', re.I)  # «denied»: anche i controlli di sicurezza di Claude Code
  RAPPORTO = re.compile(r'archivio/[\w./-]+\.md')
-@@ -737,7 +737,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None, voci_prima=()):
+@@ -737,7 +742,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None, voci_prima=()):
      if da:
          for _, _, k, t in pezzi(percorso, copie=True, a=da):
              if k in ('Mario', 'io') or k.startswith('chiamata '):
 -                prima.update(v for v in VOCE.findall(t) if v.startswith('B'))
-+                prima.update(v for v in VOCE.findall(t) if v.startswith(('B', 'D')))
++                prima.update(v for v in VOCE.findall(t) if DOMANDA.match(v))
      scritti, letti, prove, aiutanti, skill, domande, blocchi, salvati = [], {}, {}, {}, [], [], [], []
      for n, (i, nome, inp) in enumerate(chiamate):
          errore, uscita, q = esiti.get(i, (False, '', ''))
-@@ -770,7 +770,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None, voci_prima=()):
+@@ -770,7 +775,7 @@ def indice(percorso, da=None, a=None, dir_progetto=None, voci_prima=()):
      letti2 = [f for f, (k, _) in sorted(letti.items(), key=lambda x: -x[1][1]) if k >= 2]
      ordine_prove = sorted(prove, key=lambda x: -prove[x][-1][1])
      rapporti = list(dict.fromkeys(x for _, x in sorted(rapporti, reverse=True)))
 -    nuove_b = [v for v in voci if v.startswith('B') and v not in prima] if voci_prima is not None else []
-+    nuove_b = [v for v in voci if v.startswith(('B', 'D')) and v not in prima] if voci_prima is not None else []
++    nuove_b = [v for v in voci if DOMANDA.match(v) and v not in prima] if voci_prima is not None else []
  
      def righe_indice(liv):
          quante = (12, 8, 6, 4) if liv < 4 else (8, 4, 3, 2)
-@@ -819,14 +819,20 @@ def limiti_del_tratto(percorso):
+@@ -819,14 +824,20 @@ def limiti_del_tratto(percorso):
      return (ora_del_confine(percorso, n - 1) if n >= 2 else None), (ora_del_confine(percorso, n) if n else None)
  
  
 +def modello_di(parola):
-+    """La parola da cercare; una domanda coi numeri nuovi anche col nome di prima (Kit 144): D5506 → D5506 o B506."""
-+    m = re.fullmatch(r'D\d(\d{3})', parola, re.I)
-+    return rf'(?:{re.escape(parola)}|\bB{int(m[1])}\b)' if m else re.escape(parola)
++    """La parola da cercare; una domanda con la lettera del progetto anche col nome di prima (Kit 144): R506 → R506 o B506."""
++    m = re.fullmatch(LETTERE + r'(\d{1,4})', parola, re.I)
++    return rf'\b(?:{re.escape(parola)}|B{m[1]})\b' if m else re.escape(parola)
 +
 +
  def cerca(percorso, parole=(), modello=None, chi='tutto', quanti=8, largo=160, tratto=False, prima=False):
@@ -827,7 +856,7 @@ index 0939458b..615f0e02 100644
      trovati, visti = [], set()
      fino = (leggi_stato(percorso).get('a') or ultimo_confine(percorso)) if prima and not tratto else None
      sposta = 0  # C575 C3: col diario l'etichetta [n] conta anche i riassunti che il registro non ha più (seme)
-@@ -837,7 +843,7 @@ def cerca(percorso, parole=(), modello=None, chi='tutto', quanti=8, largo=160, t
+@@ -837,7 +848,7 @@ def cerca(percorso, parole=(), modello=None, chi='tutto', quanti=8, largo=160, t
                  or chi == 'strumenti' and not tipo.startswith(('risultato', 'chiamata')):
              continue
          m = trova.search(testo) if trova else None
@@ -837,7 +866,7 @@ index 0939458b..615f0e02 100644
          a, b = max(0, m.start() - largo), min(len(testo), m.end() + largo)
          pezzo = re.sub(r'\s+', ' ', testo[a:b]).strip()
 diff --git a/tools/domanda.py b/tools/domanda.py
-index 995bc8e6..dfe8becc 100644
+index 995bc8e6..a28c1fbb 100644
 --- a/tools/domanda.py
 +++ b/tools/domanda.py
 @@ -13,12 +13,12 @@ Uso: python3 -I tools/domanda.py [<file del blocco>] [--decisiva] [--lavoro C19]
@@ -845,14 +874,14 @@ index 995bc8e6..dfe8becc 100644
  2. Forma giusta: prende il numero con tools/numero-scheda.py (lo scrive in docs/misure/numeri-scheda/), scrive in cima
     a «## 0. Aspetta Mario» di docs/DA-FARE.md la riga
 -   «- <oggi> · [🛑 · ][❗ · ]<segno giallo> <Nome> <numero> · 📮 B<n> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
-+   «- <oggi> · [🛑 · ][❗ · ]<segno giallo> <Nome> <numero> · 📮 D<n> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
++   «- <oggi> · [🛑 · ][❗ · ]<segno giallo> <Nome> <numero> · 📮 <lettera><numero> · ❓ [<lavoro>, ]<domanda>: 1 · … (consiglio) · 2 · …»
     (data da `oggi()` di titolo-giallo.py, giallo e catena dal titolo di adesso come tools/titolo.py), poi stampa il
     numero, la riga, il titolo giallo da tools/titolo.py (`--ho-chiesto`, « ❓N» contato con la riga nuova) e il blocco
 -   pronto con «DOMANDA B<n>». 🛑: con `--decisiva`, se il blocco ha già «🛑», o se la sua riga ce l'ha già.
-+   pronto con «DOMANDA D<n>». 🛑: con `--decisiva`, se il blocco ha già «🛑», o se la sua riga ce l'ha già.
++   pronto con «DOMANDA <lettera><numero>». 🛑: con `--decisiva`, se il blocco ha già «🛑», o se la sua riga ce l'ha già.
     ❗ (importante per l'app, F38; ordine di `avvio-check.py --aspettano`): con `--importante` o se la sua riga ce l'ha già.
 -3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA B<n>» già nel blocco): stesso numero, nessuna
-+3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA D<n>» già nel blocco): stesso numero, nessuna
++3. Rilanciato sulla stessa domanda (stesso testo della riga, o «DOMANDA <lettera><numero>» già nel blocco): stesso numero, nessuna
     riga in più (scelte cambiate dopo che Mario le ha lette oggi: numero nuovo, sennò un «2» vale per due cose, B361 il 20/12); la riga di un altro giorno tiene la sua data di nascita (skill: «Domanda rifatta»).
  NON fa commit né push (gli hook che guardano i comandi git della chat li salterebbe) e NON scrive la scheda della
  pagina «Stato Avanzamento Progetti» (strumento della chat): lo ricorda in una riga.
@@ -870,24 +899,26 @@ index 995bc8e6..dfe8becc 100644
  SEZIONE_0 = '## 0. Aspetta Mario'
  CONTROLLI = ('domande-chiare', 'lingua-check')  # gli hook dello Stop che guardano il testo della domanda da sola
 -PAROLA = re.compile(r'DOMANDA(?:\s+B(\d+))?(?![A-Za-z])')
-+PAROLA = re.compile(r'DOMANDA(?:\s+[BD](\d+))?(?![A-Za-z])')
++PAROLA = re.compile(r'DOMANDA(?:\s+[A-Z]{1,2}(\d+))?(?![A-Za-z])')
  PUNTINA = re.compile(r'📌\s*\**\s*Di cosa parliamo\s*\**\s*:\s*\**\s*(.*)', re.I)
  CONSIGLIO_TRA = re.compile(r'\((?:il\s+mio\s+)?consiglio\)|[←⬅]\s*(?:il\s+mio\s+)?consiglio\b', re.I)
  CONSIGLIO = re.compile(r'consiglio\W{0,6}(?:è\s+)?(?:la\s+|il\s+|scelta\s+)?(\d)\b', re.I)
 -RIGA_NUMERO = re.compile(r'📮\s*B(\d+)\s*·\s*(.*)$')
-+RIGA_NUMERO = re.compile(r'📮\s*[BD](\d+)\s*·\s*(.*)$')
++RIGA_NUMERO = re.compile(r'📮\s*[A-Z]{1,2}(\d+)\s*·\s*(.*)$')
  
  
  def modulo(nome, percorso):
-@@ -110,9 +113,9 @@ def senza_grassetto(blocco):
+@@ -109,10 +112,10 @@ def senza_grassetto(blocco):
+     return 'AVVISO: niente in **grassetto**: evidenzia le parole che decidono (almeno la risposta di ogni scelta) e rilancia, il numero resta lo stesso.'
  
  
- def con_numero(blocco, n, decisiva, dc):
+-def con_numero(blocco, n, decisiva, dc):
 -    """→ il blocco pronto: «DOMANDA B<n>» al posto di «DOMANDA», o in una riga sua sotto «❓»; «🛑» se decisiva."""
-+    """→ il blocco pronto: «DOMANDA D<n>» al posto di «DOMANDA», o in una riga sua sotto «❓»; «🛑» se decisiva."""
++def con_numero(blocco, nome, decisiva, dc):
++    """→ il blocco pronto: «DOMANDA R<n>» al posto di «DOMANDA», o in una riga sua sotto «❓»; «🛑» se decisiva."""
      segno = ' 🛑' if decisiva and '🛑' not in blocco else ''
 -    parola = f'DOMANDA B{n}' if n else 'DOMANDA'  # senza numero: la forma da controllare (il numero non cambia i controlli)
-+    parola = f'DOMANDA {codice(n)}' if n else 'DOMANDA'  # senza numero: la forma da controllare (il numero non cambia i controlli)
++    parola = f'DOMANDA {nome}' if nome else 'DOMANDA'  # senza numero: la forma da controllare (il numero non cambia i controlli)
      if PAROLA.search(blocco):
          return PAROLA.sub(parola + segno, blocco, count=1)
      inizio = dc.INIZIO.search(blocco)
@@ -904,20 +935,26 @@ index 995bc8e6..dfe8becc 100644
  
  def altre_scelte(progetto, n, elenco, dc):
 -    """True se Mario oggi ha già letto la B<n> con altre scelte (.git/domande-lette.json): lo stesso «2» vorrebbe dire due cose."""
-+    """True se Mario oggi ha già letto la D<n> con altre scelte (.git/domande-lette.json): lo stesso «2» vorrebbe dire due cose."""
++    """True se Mario oggi ha già letto la <lettera><numero> con altre scelte (.git/domande-lette.json): lo stesso «2» vorrebbe dire due cose."""
      git = subprocess.run(['git', '-C', progetto, 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, errors='surrogateescape').stdout.strip()
      try:
 -        with open(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'), encoding='utf-8') as f:
-+        with open(os.path.join(progetto, 'docs', 'domande', f'{codice(n)}.txt'), encoding='utf-8') as f:
++        with open(os.path.join(progetto, 'docs', 'domande', f'{codice(n, progetto)}.txt'), encoding='utf-8') as f:
              prima = scelte(f.read(), dc)
      except OSError:
          return False
-@@ -144,7 +146,7 @@ def numero_scheda(progetto):
+@@ -140,11 +142,11 @@ def altre_scelte(progetto, n, elenco, dc):
+     return bool(git and str(n) in dc.lette_oggi(git)) and difflib.SequenceMatcher(None, a, b).ratio() < 0.6
+ 
+ 
+-def numero_scheda(progetto):
++def numero_scheda(progetto, nome):
      """PRENDE il numero con tools/numero-scheda.py (lo scrive in docs/misure/numeri-scheda/)."""
-     r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'numero-scheda.py'), progetto],
+-    r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'numero-scheda.py'), progetto],
++    r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'numero-scheda.py'), f'--chat={nome}', progetto],
                         capture_output=True, text=True, timeout=30)
 -    m = re.fullmatch(r'B(\d+)', r.stdout.strip())
-+    m = re.fullmatch(r'[BD](\d+)', r.stdout.strip())
++    m = re.fullmatch(r'[A-Z]{1,2}(\d+)', r.stdout.strip())
      if r.returncode != 0 or not m:
          raise RuntimeError(f'numero-scheda.py: {(r.stderr or r.stdout).strip()[:160]}')
      if r.stderr.strip():  # un avviso (numero doppio, niente rete): il numero è preso lo stesso, la domanda si scrive
@@ -926,18 +963,27 @@ index 995bc8e6..dfe8becc 100644
      a.add_argument('--lavoro', help='codice del lavoro da scrivere nella riga (es. C19)')
      a.add_argument('--guarda', action='store_true', help='solo il controllo della forma: niente numero, niente scritture')
 -    a.add_argument('--cosa', help='«cosa fa» del titolo giallo, al massimo 3 parole (di base «domanda B<n>»)')
-+    a.add_argument('--cosa', help='«cosa fa» del titolo giallo, al massimo 3 parole (di base «domanda D<n>»)')
++    a.add_argument('--cosa', help='«cosa fa» del titolo giallo, al massimo 3 parole (di base «domanda <lettera><numero>»)')
      a.add_argument('--titolo', help='titolo di adesso, se il registro non lo sa')
      a.add_argument('--registro', help='registro .jsonl della chat')
      a.add_argument('--progetto', help='radice del progetto (sennò CLAUDE_PROJECT_DIR o questo repo)')
+@@ -210,7 +212,7 @@ def main():
+     # 1. Forma: i controlli dello Stop sul blocco come andrà nel messaggio, poi ciò che serve alla riga.
+     dato = PAROLA.search(blocco)
+     dato = int(dato.group(1)) if dato and dato.group(1) else None
+-    prova = con_numero(blocco, dato, arg.decisiva, dc)
++    prova = con_numero(blocco, codice(dato, progetto) if dato else '', arg.decisiva, dc)
+     # la scheda della pagina si scrive dopo il numero: qui non può esserci ancora
+     os.environ['DOMANDA_SOLA'] = '1'  # domande-chiare guarda solo questa: le altre aperte le aggiunge fine-turno.py (G2-12)
+     fermate, mancati, _ = pv.controlla(prova + '\n(non è nella pagina: controllo della forma)\n', progetto, registro or '', solo=CONTROLLI)
 @@ -222,8 +224,8 @@ def main():
      elif len(elenco) >= 2 and n_consiglio not in dict(elenco):
          problemi.append(f'domanda.py: il consiglio dice la {n_consiglio}, che non è fra le scelte')
      if dato and altre_scelte(progetto, dato, elenco, dc):
 -        problemi.append(f'domanda.py: Mario oggi ha già letto la B{dato} con altre scelte: togli «B{dato}» dal blocco e rilancia (numero nuovo); '
 -                        f'poi via la riga vecchia, e in docs/DA-FARE-FATTE.md «B{dato} superata: <numero nuovo>»')
-+        problemi.append(f'domanda.py: Mario oggi ha già letto la {codice(dato)} con altre scelte: togli «{codice(dato)}» dal blocco e rilancia (numero nuovo); '
-+                        f'poi via la riga vecchia, e in docs/DA-FARE-FATTE.md «{codice(dato)} superata: <numero nuovo>»')
++        problemi.append(f'domanda.py: Mario oggi ha già letto la {codice(dato, progetto)} con altre scelte: togli «{codice(dato, progetto)}» dal blocco e rilancia (numero nuovo); '
++                        f'poi via la riga vecchia, e in docs/DA-FARE-FATTE.md «{codice(dato, progetto)} superata: <numero nuovo>»')
      breve = domanda_in_breve(prova)
      if not breve:
          problemi.append('domanda.py: la domanda in una riga non c\'è: scrivila dopo «DOMANDA» (es. «DOMANDA: quale colore?»)')
@@ -946,14 +992,16 @@ index 995bc8e6..dfe8becc 100644
      cosa = '❓ ' + (f'{lavoro}, ' if lavoro else '') + breve + ('' if breve.endswith('?') else ':') + ' ' + testo_scelte
  
 -    # 3. Stessa domanda già scritta? (stesso testo dopo «📮 B<n> ·», o il numero già nel blocco)
-+    # 3. Stessa domanda già scritta? (stesso testo dopo «📮 D<n> ·», o il numero già nel blocco)
++    # 3. Stessa domanda già scritta? (stesso testo dopo «📮 <lettera><numero> ·», o il numero già nel blocco)
      inizio = next(i for i, r in enumerate(righe) if r.startswith(SEZIONE_0))
      fine = next((i for i in range(inizio + 1, len(righe)) if righe[i].startswith('## ')), len(righe))
      trovata = None
-@@ -277,11 +279,15 @@ def main():
+@@ -276,12 +278,16 @@ def main():
+         n, stato = dato, 'già nel blocco'
      else:
          try:
-             n, stato = numero_scheda(progetto), 'preso'
+-            n, stato = numero_scheda(progetto), 'preso'
++            n, stato = numero_scheda(progetto, nome), 'preso'
 +            with open(percorso, encoding='utf-8') as f:  # può aver rinumerato le domande aperte (Kit 144): si riparte dal file di adesso
 +                righe = f.read().split('\n')
 +            inizio = next(i for i, r in enumerate(righe) if r.startswith(SEZIONE_0))
@@ -963,54 +1011,61 @@ index 995bc8e6..dfe8becc 100644
              return 1
      nata = re.match(r'- (\d\d/\d\d(?: \d\d:\d\d)?) · ', righe[trovata[0]]) if trovata else None
 -    riga = f'- {nata.group(1) if nata else tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 B{n} · {cosa}'
-+    riga = f'- {nata.group(1) if nata else tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 {codice(n)} · {cosa}'
++    riga = f'- {nata.group(1) if nata else tg.oggi()} · ' + ('🛑 · ' if decisiva else '') + ('❗ · ' if importante else '') + f'{giallo} {nome} {numero} · 📮 {codice(n, progetto, nome)} · {cosa}'
      if trovata and righe[trovata[0]] == riga:
          scritto = 'riga già scritta, niente di nuovo'
      else:
-@@ -297,11 +303,11 @@ def main():
+@@ -297,12 +303,12 @@ def main():
          with open(percorso, 'w', encoding='utf-8') as f:
              f.write('\n'.join(righe))
  
 -    # 3b. C16 (Mario 20/12: «me le deve riproporre in fondo alla chat»): il blocco intero in docs/domande/B<n>.txt, per la
-+    # 3b. C16 (Mario 20/12: «me le deve riproporre in fondo alla chat»): il blocco intero in docs/domande/D<n>.txt, per la
++    # 3b. C16 (Mario 20/12: «me le deve riproporre in fondo alla chat»): il blocco intero in docs/domande/<lettera><numero>.txt, per la
      # riproposta (tools/riproponi.py): la riga di Da fare è tagliata a ~300 caratteri.
      try:
          os.makedirs(os.path.join(progetto, 'docs', 'domande'), exist_ok=True)
 -        with open(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt'), 'w', encoding='utf-8') as f:
-+        with open(os.path.join(progetto, 'docs', 'domande', f'{codice(n)}.txt'), 'w', encoding='utf-8') as f:
-             f.write(con_numero(blocco, n, decisiva, dc))
+-            f.write(con_numero(blocco, n, decisiva, dc))
++        with open(os.path.join(progetto, 'docs', 'domande', f'{codice(n, progetto, nome)}.txt'), 'w', encoding='utf-8') as f:
++            f.write(con_numero(blocco, codice(n, progetto, nome), decisiva, dc))
      except OSError:
          pass
-@@ -313,21 +319,21 @@ def main():
+ 
+@@ -312,24 +318,24 @@ def main():
+     r = subprocess.run(['git', '-C', progetto, 'rev-parse', '--absolute-git-dir'], capture_output=True, text=True, errors='surrogateescape')
      gitdir = r.stdout.strip() if chiave and registro and r.returncode == 0 else ''
      if gitdir and any(chiave in dc.normale(t) and dc.con_scelte(t) for _, t in dc.visti(registro)):
-         dc.lette_oggi(gitdir, con_numero(blocco, n, decisiva, dc))
+-        dc.lette_oggi(gitdir, con_numero(blocco, n, decisiva, dc))
 -        print(f'B{n}: Mario ce l\'ha già davanti (scritta senza numero): non riscriverla, basta «🔁 B{n}» nel fondo.')
-+        print(f'{codice(n)}: Mario ce l\'ha già davanti (scritta senza numero): non riscriverla, basta «🔁 {codice(n)}» nel fondo.')
++        dc.lette_oggi(gitdir, con_numero(blocco, codice(n, progetto, nome), decisiva, dc))
++        print(f'{codice(n, progetto, nome)}: Mario ce l\'ha già davanti (scritta senza numero): non riscriverla, basta «🔁 {codice(n, progetto, nome)}» nel fondo.')
  
      # 4. Titolo giallo (tools/titolo.py conta il « ❓N» con la riga nuova) e blocco pronto.
 -    r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'titolo.py'), giallo, arg.cosa or f'domanda B{n}',
-+    r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'titolo.py'), giallo, arg.cosa or f'domanda {codice(n)}',
++    r = subprocess.run([sys.executable, '-I', os.path.join(QUI, 'titolo.py'), giallo, arg.cosa or f'domanda {codice(n, progetto, nome)}',
                          '--titolo', adesso, '--progetto', progetto, '--ho-chiesto'], capture_output=True, text=True, timeout=30)
      nuovo = r.stdout.strip()
 -    print(f'B{n} {stato} · {scritto} in {DA_FARE} «{SEZIONE_0}»')
-+    print(f'{codice(n)} {stato} · {scritto} in {DA_FARE} «{SEZIONE_0}»')
++    print(f'{codice(n, progetto, nome)} {stato} · {scritto} in {DA_FARE} «{SEZIONE_0}»')
      print(f'Riga: {riga}')
      print(f'Titolo: {nuovo}' if r.returncode == 0 and nuovo else f'Titolo: non pronto ({r.stderr.strip()[:160]})')
 -    print(f'A mano: scheda B{n} nella pagina «Stato Avanzamento Progetti» (skill domande «Scheda della pagina»), set_session_title '
-+    print(f'A mano: scheda {codice(n)} nella pagina «Stato Avanzamento Progetti» (skill domande «Scheda della pagina»), set_session_title '
++    print(f'A mano: scheda {codice(n, progetto, nome)} nella pagina «Stato Avanzamento Progetti» (skill domande «Scheda della pagina»), set_session_title '
            f'col titolo e notifica sul telefono, commit e push di {DA_FARE}, docs/misure/numeri-scheda/ e docs/domande/; poi il messaggio col blocco.')
      posto = posto_nel_messaggio(progetto, n, righe[inizio + 1:], nome)
      if posto > 1:
 -        print(f'Domanda nuova n. {posto} da quando Mario ha scritto: le scelte le porta UNA per messaggio. Se la prima va nello stesso messaggio, questo blocco '
 -              f'NON si incolla: la B{n} esce solo col nome, nel fondo di tools/fine-turno.py.')
 +        print(f'Domanda nuova n. {posto} da quando Mario ha scritto: ' + ('si incolla sotto le altre; la riga «Per rispondere» la dà tools/fine-turno.py.' if posto < 4 else
-+              f'NON si incolla, al massimo 3 per messaggio: la {codice(n)} esce al prossimo.'))
++              f'NON si incolla, al massimo 3 per messaggio: la {codice(n, progetto, nome)} esce al prossimo.'))
      print('--- blocco da incollare ---')
-     print(con_numero(blocco, n, decisiva, dc), end='')
+-    print(con_numero(blocco, n, decisiva, dc), end='')
++    print(con_numero(blocco, codice(n, progetto, nome), decisiva, dc), end='')
      return 0 if r.returncode == 0 and nuovo else 1
+ 
+ 
 diff --git a/tools/fine-turno.py b/tools/fine-turno.py
-index 8040e79e..ef4e4b2c 100644
+index 8040e79e..23342adf 100644
 --- a/tools/fine-turno.py
 +++ b/tools/fine-turno.py
 @@ -18,7 +18,7 @@ Stampa, saltando le parti vuote:
@@ -1022,88 +1077,60 @@ index 8040e79e..ef4e4b2c 100644
    lavoro» (le sue richieste aperte, in ordine di coda, con le sue parole) e «⚠️
    Aspettano te», una volta sola per ogni suo messaggio; lista uguale all'ultima mostrata: niente (C24-yd; torna intera una volta al giorno). Rilanciato nello stesso turno dà le stesse domande, finché le righe di Da fare non cambiano.
  Una domanda nuova si prepara prima con tools/domanda.py (forma, numero, riga). La forma del testo (link, sigle, promesse)
-@@ -163,7 +163,7 @@ def stessa_lista(vecchia, nuova, interi):
+@@ -35,6 +35,11 @@ import subprocess
+ import sys
+ from concurrent.futures import ThreadPoolExecutor
+ 
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
++from titoli import sigle  # noqa: E402
++
++LETTERE = sigle()  # le lettere delle domande in questo progetto
++
+ QUI = os.path.dirname(os.path.abspath(__file__))
+ RADICE = os.path.dirname(QUI)
+ GUARDA = {'cancello-fatto': 30, 'notifiche-lette': 20, 'giri-fermi': 75, 'nastro-check': 20, 'foto-chieste': 30}
+@@ -163,7 +168,7 @@ def stessa_lista(vecchia, nuova, interi):
      chieste intere, che dalla lista escono ed entrano) e quante sono le altre. C24-zg: 31 righe uguali, quattro volte in mezz'ora."""
      def segni(testo):
          righe = str(testo or '').replace('*', '').split('\n')
 -        voci = [m.group(0) for r in righe[1:] if (m := re.search(r'\bB\d+\b|\baltre \d+', r))]
-+        voci = [m.group(0) for r in righe[1:] if (m := re.search(r'\b(?:B|D(?=\d{4}))\d+\b|\baltre \d+', r))]
++        voci = [m.group(0) for r in righe[1:] if (m := re.search(r'\b' + LETTERE + r'\d+\b|\baltre \d+', r))]
          return re.findall(r'te: ?(\d+)', righe[0]), {v for v in voci if v[1:] not in interi}
      return segni(vecchia) == segni(nuova)
  
-@@ -171,7 +171,7 @@ def stessa_lista(vecchia, nuova, interi):
+@@ -171,7 +176,7 @@ def stessa_lista(vecchia, nuova, interi):
  def senza_interi(lista, interi):
      """Una domanda intera qui sotto non sta anche nella lista: il conto resta e lo dice."""
      righe = lista.split('\n')
 -    tiene = [r for r in righe[1:] if not ((m := re.search(r'\bB(\d+)\b', r)) and m[1] in interi)]
-+    tiene = [r for r in righe[1:] if not ((m := re.search(r'\b(?:B|D(?=\d{4}))(\d+)\b', r)) and m[1] in interi)]
++    tiene = [r for r in righe[1:] if not ((m := re.search(r'\b' + LETTERE + r'(\d+)\b', r)) and m[1] in interi)]
      tolte = len(righe) - 1 - len(tiene)
      if tolte:
          righe[0] += ', compresa la domanda qui sotto' if tolte == 1 else ', comprese le domande qui sotto'
-@@ -250,10 +250,10 @@ def main():
+@@ -250,10 +255,10 @@ def main():
      righe = tg.righe_aspetta(progetto) or []
      gitdir = git(progetto, 'rev-parse', '--absolute-git-dir') or ''
      # C24-n (Mario 24/12, B457 = 1): domande intere, liste e piano solo nel messaggio in cui la chat si ferma; mentre lavora una riga
 -    aperte = [m[1] for r in tg.righe_mie(titolo, righe, progetto) for m in [re.search(r'📮 B(\d+) · [❓👉]', r)] if m] if titolo else []
-+    aperte = [m[1] for r in tg.righe_mie(titolo, righe, progetto) for m in [re.search(r'📮 [BD](\d+) · [❓👉]', r)] if m] if titolo else []
++    aperte = [m[1] for r in tg.righe_mie(titolo, righe, progetto) for m in [re.search(r'📮 [A-Z]{1,2}(\d+) · [❓👉]', r)] if m] if titolo else []
      gia = dc.dette(registro, gitdir)
      if nuove and lavora:
 -        dopo = (f'DOMANDA B{nuove.replace(",", ", B")} DOPO: la chat riparte da sola e una domanda in un messaggio di lavoro Mario se la perde. '
-+        dopo = (f'DOMANDA {", ".join(map(tg.forma_titoli.codice, nuove.split(",")))} DOPO: la chat riparte da sola e una domanda in un messaggio di lavoro Mario se la perde. '
++        dopo = (f'DOMANDA {", ".join(tg.forma_titoli.codice(n, progetto) for n in nuove.split(","))} DOPO: la chat riparte da sola e una domanda in un messaggio di lavoro Mario se la perde. '
                  'Resta scritta in «Aspetta Mario»; adesso solo la riga «📮» del FONDO, intera nel messaggio in cui ti fermi (la ridà questo comando).')
          nuove = ''
      blocchi, controlli = riproposte(progetto, gitdir, titolo, nuove, dc, righe, dc.da_dire(aperte, gia, progetto, gitdir), registro) \
-@@ -302,7 +302,7 @@ def main():
+@@ -302,7 +307,7 @@ def main():
      aspettano = '\n'.join(r for r in aspettano.split('\n') if not r.startswith(('📣', '- 🔎 Da provare'))).strip()
      if lavora or aspettano == '⚠️ Aspettano te: 0' or (visto and visto.get('segno') == dc.segno_mario(gitdir)):
          aspettano = ''
 -    adesso = set(nuove.split(',')) | set(re.findall(r'\bB(\d+)\b', blocchi))
-+    adesso = set(nuove.split(',')) | set(re.findall(r'\b(?:B|D(?=\d{4}))(\d+)\b', blocchi))
++    adesso = set(nuove.split(',')) | set(re.findall(r'\b' + LETTERE + r'(\d+)\b', blocchi))
      if aspettano and stessa_lista(visto.get('fondo'), aspettano, adesso | set(gia)):
          aspettano = ''
      elif aspettano:
-diff --git a/tools/giro-momento-da-solo.py b/tools/giro-momento-da-solo.py
-index 2f5e3853..b0bedf34 100644
---- a/tools/giro-momento-da-solo.py
-+++ b/tools/giro-momento-da-solo.py
-@@ -12,7 +12,7 @@ import sys
- NOTTI = ('ordine e tre voci', 'senza ordine', 'domanda per ultima', 'ferma', 'tetto delle ore', 'tetto dei giri', 'lavoro in sottofondo',
-          'riassunto a metà', 'contenitore nuovo')
- VOCI = ('il bottone verde', 'la lista blu', 'la pagina rossa')
--DOMANDA = ('✅ **FATTO**\nHo guardato i colori.\n\n───\n❓ **DOMANDE**\n**DOMANDA B9002**\n📌 Di cosa parliamo: il colore della barra in alto.\n\n'
-+DOMANDA = ('✅ **FATTO**\nHo guardato i colori.\n\n───\n❓ **DOMANDE**\n**DOMANDA D9002**\n📌 Di cosa parliamo: il colore della barra in alto.\n\n'
-            '1 · Verde\n2 · Blu\n\n💡 Consiglio: la 1, perché si legge meglio al sole.')
- SVEGLIA = 'mcp__claude-code-remote__send_later'
- 
-@@ -144,8 +144,8 @@ def senza_ordine(n):
-     n.tace('fine con la sveglia', n.finisce(sveglia=True))
-     n.vuole('ripartenza', n.suona(), 'ripartenza 1 di', VOCI[0], 'rate_limit_info')
-     n.fatta(1)
--    n.segna(2, 'aspetta', 'B9001')
--    n.segna(3, 'aspetta', 'B9001')
-+    n.segna(2, 'aspetta', 'D9001')
-+    n.segna(3, 'aspetta', 'D9001')
-     n.tace('restano solo voci di Mario: si ferma, un messaggio solo', n.finisce())
-     n.vuole('una sveglia in ritardo', n.suona(), 'CHIUSO')
-     n.tace('dopo la chiusura', n.finisce())
-@@ -157,13 +157,13 @@ def per_ultima(n):
-     n.suona()
-     n.fatta(1)
-     for k in (2, 3):
--        n.segna(k, 'aspetta', 'B9001')
-+        n.segna(k, 'aspetta', 'D9001')
-     n.tace('domanda quando il lavoro libero è finito', n.finisce(DOMANDA))
-     n.vuole('una sveglia mentre aspetta Mario', n.suona(), 'IN PAUSA')
-     n.tace('mentre aspetta Mario', n.finisce())
-     n.dopo(60)
-     n.segna(2, 'coda')
--    n.vuole('Mario risponde', n.comincia('B9002 1'), 'acceso fino alle')
-+    n.vuole('Mario risponde', n.comincia('D9002 1'), 'acceso fino alle')
-     n.vuole('dopo la risposta riparte', n.finisce(), 'manca la sveglia', VOCI[1])
- 
- 
 diff --git a/tools/giro-momento-domande.py b/tools/giro-momento-domande.py
-index ee373cf4..60568faf 100644
+index ee373cf4..dcf4d847 100644
 --- a/tools/giro-momento-domande.py
 +++ b/tools/giro-momento-domande.py
 @@ -9,6 +9,9 @@ import re
@@ -1111,33 +1138,24 @@ index ee373cf4..60568faf 100644
  import sys
  
 +sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
-+from titoli import codice  # noqa: E402
++from titoli import codice as nome_domanda  # noqa: E402
 +
  CASI = ('nasce e si risponde', 'senza la sua riga', 'Mario parla d\'altro', 'la chat riparte da sola', 'solo il codice', 'la lista «aperte»',
          'tolta senza risposta', 'due domande', 'due in fondo', 'lavora e poi si ferma', 'nata dopo la fermata', 'più di tre', 'non finisce mai',
          'finale fermato', 'da solo e finito', 'sveglia tolta', 'due, col nome', 'codice di un\'altra')
-@@ -21,7 +24,7 @@ class Domanda:
-         self.g, self.nome = g, nome
-         self.c = c = g.ChatFinta(copia, ambiente, caso)
-         c.ambiente['CLAUDE_PROJECT_DIR'] = copia
--        c.scrivi('docs/DA-FARE.md', re.sub(rf'(?m)^.*{c.nome}.*B9001.*\n', '', g.leggi(copia, 'docs/DA-FARE.md') or ''))  # qui la domanda la faccio io
-+        c.scrivi('docs/DA-FARE.md', re.sub(rf'(?m)^.*{c.nome}.*D9001.*\n', '', g.leggi(copia, 'docs/DA-FARE.md') or ''))  # qui la domanda la faccio io
-         c.scrivi(c.lavoro, f'# C900\n\nPUNTO ESATTO: manca {c.parola()}\n')
-         c.salva(f'C900: pezzo {c.parola()}', ore_fa=2)
-         self.verde = f'🧩 📗 {c.nome} r{c.r0} · bottone'
 @@ -63,13 +66,13 @@ class Domanda:
          uscita = self.strumento('domanda', '--lavoro', 'C900', entrata=corpo or (
              f'❓ DOMANDE\nDOMANDA\n📌 Di cosa parliamo: {cosa}, quello in alto nella pagina.\n\n1 · Verde come il marchio.\n2 · Blu scuro.\n\n'
              '💡 Consiglio: la 1, perché si legge meglio al sole.\n'))
 -        n, titolo = re.search(r'\bB(\d+) preso', uscita), re.search(r'(?m)^Titolo: (.+)$', uscita)
-+        n, titolo = re.search(r'\b[BD](\d+) preso', uscita), re.search(r'(?m)^Titolo: (.+)$', uscita)
++        n, titolo = re.search(r'\b[A-Z]{1,2}(\d+) preso', uscita), re.search(r'(?m)^Titolo: (.+)$', uscita)
          if not n or not titolo:
              self.guasto(f'domanda.py non dà numero e titolo: {uscita[:200]}')
              return '0', ''
          self.nuovo_titolo = titolo[1].strip()
          blocco = uscita.split('blocco da incollare ---\n')[-1].strip()
 -        return n[1], blocco.replace(f'DOMANDA B{n[1]}', f'DOMANDA B{n[1]} (non è nella pagina «Da fare»: rispondi qui in chat)', 1)
-+        return n[1], blocco.replace(f'DOMANDA {codice(n[1])}', f'DOMANDA {codice(n[1])} (non è nella pagina «Da fare»: rispondi qui in chat)', 1)
++        return n[1], blocco.replace(f'DOMANDA {nome_domanda(n[1])}', f'DOMANDA {nome_domanda(n[1])} (non è nella pagina «Da fare»: rispondi qui in chat)', 1)
  
      def finisce(self, testo, titolo='', aiutante='', **altro):
          """Il messaggio finale. → {controllo che lo ferma: perché}; mai due volte di fila."""
@@ -1147,20 +1165,20 @@ index ee373cf4..60568faf 100644
          for n in si:
 -            if not re.search(rf'DOMANDA B{n}\b', fondo) or not re.search(r'(?m)^\d+ · ', fondo):
 -                self.guasto(f'{cosa}: la B{n} non è intera: Mario non la legge mai: {" ".join(fondo.split())[:220]}')
-+            if not re.search(rf'DOMANDA {codice(n)}\b', fondo) or not re.search(r'(?m)^\d+ · ', fondo):
-+                self.guasto(f'{cosa}: la {codice(n)} non è intera: Mario non la legge mai: {" ".join(fondo.split())[:220]}')
++            if not re.search(rf'DOMANDA {nome_domanda(n)}\b', fondo) or not re.search(r'(?m)^\d+ · ', fondo):
++                self.guasto(f'{cosa}: la {nome_domanda(n)} non è intera: Mario non la legge mai: {" ".join(fondo.split())[:220]}')
          for n in no:
 -            if re.search(rf'DOMANDA B{n}\b', fondo):
 -                self.guasto(f'{cosa}: la B{n} torna intera, Mario l\'ha già')
-+            if re.search(rf'DOMANDA {codice(n)}\b', fondo):
-+                self.guasto(f'{cosa}: la {codice(n)} torna intera, Mario l\'ha già')
++            if re.search(rf'DOMANDA {nome_domanda(n)}\b', fondo):
++                self.guasto(f'{cosa}: la {nome_domanda(n)} torna intera, Mario l\'ha già')
  
      def chiesta(self, cosa, testo, n):
          """La chat si ferma e la domanda, che Mario ha già letto oggi, torna con le sue scelte: in una riga (B483 = 1), o intera dopo mezzanotte."""
 -        if not re.search(rf'🔁 B{n} · .+ · 1 = .+ · 2 = |DOMANDA B{n}\b[\s\S]*^2 · ', testo, re.M):
 -            self.guasto(f'{cosa}: la B{n} non torna con le sue scelte: {" ".join(testo.split())[:220]}')
-+        if not re.search(rf'🔁 {codice(n)} · .+ · 1 = .+ · 2 = |DOMANDA {codice(n)}\b[\s\S]*^2 · ', testo, re.M):
-+            self.guasto(f'{cosa}: la {codice(n)} non torna con le sue scelte: {" ".join(testo.split())[:220]}')
++        if not re.search(rf'🔁 {nome_domanda(n)} · .+ · 1 = .+ · 2 = |DOMANDA {nome_domanda(n)}\b[\s\S]*^2 · ', testo, re.M):
++            self.guasto(f'{cosa}: la {nome_domanda(n)} non torna con le sue scelte: {" ".join(testo.split())[:220]}')
  
      def una_riga(self, cosa, fondo, *pezzi):
          """Il fondo conta le domande in una riga e non le riscrive."""
@@ -1169,47 +1187,39 @@ index ee373cf4..60568faf 100644
  
      def riga(self, n):
 -        return next((r for r in (self.g.leggi(self.c.copia, 'docs/DA-FARE.md') or '').split('\n') if f'📮 B{n} ·' in r), '')
-+        return next((r for r in (self.g.leggi(self.c.copia, 'docs/DA-FARE.md') or '').split('\n') if f'📮 {codice(n)} ·' in r), '')
++        return next((r for r in (self.g.leggi(self.c.copia, 'docs/DA-FARE.md') or '').split('\n') if f'📮 {nome_domanda(n)} ·' in r), '')
  
      def togli(self, n):
          self.c.scrivi('docs/DA-FARE.md', ''.join(r + '\n' for r in (self.g.leggi(self.c.copia, 'docs/DA-FARE.md') or '').rstrip('\n').split('\n')
 -                                                 if f'📮 B{n} ·' not in r))
-+                                                 if f'📮 {codice(n)} ·' not in r))
++                                                 if f'📮 {nome_domanda(n)} ·' not in r))
  
      def fatta(self, cosa):
          """Una domanda nuova, scritta e mandata nel modo giusto: non la ferma nessuno."""
-@@ -148,18 +151,18 @@ class Domanda:
+@@ -148,11 +151,11 @@ class Domanda:
  
  def nasce(d):
      n = d.fatta('il colore del bottone')
 -    testi = d.mario(f'B{n} 1')
-+    testi = d.mario(f'{codice(n)} 1')
++    testi = d.mario(f'{nome_domanda(n)} 1')
      d.senza_note('dopo una domanda giusta', testi)
      d.togli(n)
      fondo, titolo = d.fondo()
 -    if f'B{n}' in fondo:
-+    if f'{codice(n)}' in fondo:
++    if f'{nome_domanda(n)}' in fondo:
          d.guasto(f'risposta data, ma il fondo la chiede ancora: {fondo[:160]}')
      d.passa('dopo la risposta', d.finisce(f'Uso il verde.\n\n{fondo}', titolo or d.verde))
      d.senza_note('dopo la risposta', d.mario('grazie'))
- 
- 
- def senza_riga(d):
--    fermate = d.finisce('Ho guardato i colori.\n\n───\n❓ DOMANDE\n**DOMANDA B9002** (non è nella pagina «Da fare»: rispondi qui in chat)\n📌 Di cosa '
-+    fermate = d.finisce('Ho guardato i colori.\n\n───\n❓ DOMANDE\n**DOMANDA D9002** (non è nella pagina «Da fare»: rispondi qui in chat)\n📌 Di cosa '
-                         'parliamo: il colore della barra.\n\n1 · Verde.\n2 · Blu.\n\n💡 Consiglio: la 1, perché si legge meglio.')
-     if 'titolo-giallo' not in fermate:
-         d.guasto(f'una domanda senza la sua riga passa: si perderebbe ({list(fermate)})')
 @@ -169,10 +172,10 @@ def altro(d):
      n = d.fatta('il colore del bottone')
      d.mario('Intanto metti la foto nuova in alto')
      fermate = d.finisce('Ho messo la foto.')
 -    d.vuole('Mario parla d\'altro e la domanda resta indietro', fermate.get('domande-chiare', ''), f'B{n}')
-+    d.vuole('Mario parla d\'altro e la domanda resta indietro', fermate.get('domande-chiare', ''), f'{codice(n)}')
++    d.vuole('Mario parla d\'altro e la domanda resta indietro', fermate.get('domande-chiare', ''), f'{nome_domanda(n)}')
      d.mario('E togli il bordo')
      fondo, titolo = d.fondo()
 -    d.vuole('il fondo la ripropone', fondo, f'B{n}', 'colore del bottone', 'Verde', 'Blu')
-+    d.vuole('il fondo la ripropone', fondo, f'{codice(n)}', 'colore del bottone', 'Verde', 'Blu')
++    d.vuole('il fondo la ripropone', fondo, f'{nome_domanda(n)}', 'colore del bottone', 'Verde', 'Blu')
      d.passa('col fondo di fine-turno.py', d.finisce(f'Ho tolto il bordo.\n\n{fondo}', titolo))
      d.senza_note('col fondo di fine-turno.py', d.mario('ok'))
  
@@ -1218,7 +1228,7 @@ index ee373cf4..60568faf 100644
      n = d.fatta('il colore del bottone')
      d.macchina()
 -    d.una_riga('dopo una fermata', d.fondo()[0], 'nel messaggio delle', f'B{n}')
-+    d.una_riga('dopo una fermata', d.fondo()[0], 'nel messaggio delle', f'{codice(n)}')
++    d.una_riga('dopo una fermata', d.fondo()[0], 'nel messaggio delle', f'{nome_domanda(n)}')
      d.passa('con la riga sola', d.finisce(f'L\'altra chat ha finito il suo pezzo.\n\n{d.fondo()[0]}'))
      d.senza_note('con la riga sola', d.macchina())
  
@@ -1227,7 +1237,7 @@ index ee373cf4..60568faf 100644
      d.passa('domanda nuova con un aiutante al lavoro', d.finisce(f'Ho lanciato un aiutante.\n\n───\n{blocco}', d.nuovo_titolo, aiutante='toolu_giro1'))
      d.macchina()
 -    d.una_riga('mentre lavora', d.fondo()[0], f'quando mi fermo: B{n}')
-+    d.una_riga('mentre lavora', d.fondo()[0], f'quando mi fermo: {codice(n)}')
++    d.una_riga('mentre lavora', d.fondo()[0], f'quando mi fermo: {nome_domanda(n)}')
      cronaca = '\n'.join(f'- Pezzo {k}: ho rifatto la prova numero {k} e ho scritto il risultato nel diario del lavoro.' for k in range(1, 6))
      d.passa('cronaca mentre lavora', d.finisce(f'✅ FATTO\n{cronaca}\n\n{d.fondo()[0]}'))
      d.vuole('la cronaca mentre lavora', d.macchina(), 'cronaca')
@@ -1235,41 +1245,28 @@ index ee373cf4..60568faf 100644
      d.senza_note('una riga mentre lavora', d.macchina(finito='toolu_giro1'))
      fondo, titolo = d.fondo()
 -    d.vuole('alla fermata la domanda intera', fondo, f'DOMANDA B{n}', '📌 Di cosa parliamo', '1 · Verde come il marchio.', '2 · Blu scuro.', '💡 Consiglio')
-+    d.vuole('alla fermata la domanda intera', fondo, f'DOMANDA {codice(n)}', '📌 Di cosa parliamo', '1 · Verde come il marchio.', '2 · Blu scuro.', '💡 Consiglio')
++    d.vuole('alla fermata la domanda intera', fondo, f'DOMANDA {nome_domanda(n)}', '📌 Di cosa parliamo', '1 · Verde come il marchio.', '2 · Blu scuro.', '💡 Consiglio')
      d.passa('alla fermata', d.finisce(f'Mi fermo: l\'aiutante ha finito.\n\n{fondo}', titolo))
      d.senza_note('alla fermata', d.macchina())
 -    d.una_riga('svegliata dopo la fermata', d.fondo()[0], 'nel messaggio delle', f'B{n}')
-+    d.una_riga('svegliata dopo la fermata', d.fondo()[0], 'nel messaggio delle', f'{codice(n)}')
++    d.una_riga('svegliata dopo la fermata', d.fondo()[0], 'nel messaggio delle', f'{nome_domanda(n)}')
  
  
  def codice(d):
      n = d.fatta('il colore del bottone')
 -    for come in (f'B{n}', f'b {n}?', f'domanda b{n}'):
-+    for come in (f'{codice(n)}', f'b {n}?', f'domanda b{n}'):
++    for come in (f'{nome_domanda(n)}', f'b {n}?', f'domanda b{n}'):
          d.vuole(f'Mario scrive solo «{come}»', d.mario(come, esito=False), 'colore del bottone', 'Verde come il marchio', 'Blu scuro', 'si legge meglio')
          fermate = d.finisce('Eccola.\n\n───\n❓ DOMANDE\n**DOMANDA B' + n + '** (non è nella pagina «Da fare»: rispondi qui in chat)\n📌 Di cosa parliamo: '
                              'il colore del bottone, quello in alto nella pagina.\n\n1 · Verde come il marchio.\n2 · Blu scuro.\n\n💡 Consiglio: la 1, perché si legge meglio al sole.')
-@@ -216,10 +219,10 @@ def codice(d):
- def codice_altra(d):
-     """Mario scrive qui il numero di una domanda di un'altra chat, e qui ce n'è una aperta: un messaggio solo, non la risposta e poi una coda (24/12)."""
-     n = d.fatta('il colore del bottone')
--    d.c.scrivi('docs/domande/B9077.txt', '❓ DOMANDE\nDOMANDA B9077\n📌 Di cosa parliamo: la foto in testa al sito.\n\n1 · Il mare.\n2 · Il giardino.\n\n'
-+    d.c.scrivi('docs/domande/D9077.txt', '❓ DOMANDE\nDOMANDA D9077\n📌 Di cosa parliamo: la foto in testa al sito.\n\n1 · Il mare.\n2 · Il giardino.\n\n'
-                '💡 Consiglio: la 1, perché si vede da lontano.\n')
-     righe = d.g.leggi(d.c.copia, 'docs/DA-FARE.md')
--    d.c.scrivi('docs/DA-FARE.md', righe.replace(d.riga(n), d.riga(n) + '\n- ' + d.riga(n)[2:7] + ' · 🧩 📒 Altra Chat r3 · 📮 B9077 · ❓ la foto in testa al sito: '
-+    d.c.scrivi('docs/DA-FARE.md', righe.replace(d.riga(n), d.riga(n) + '\n- ' + d.riga(n)[2:7] + ' · 🧩 📒 Altra Chat r3 · 📮 D9077 · ❓ la foto in testa al sito: '
-                '1 · Il mare (consiglio) · 2 · Il giardino', 1))
-     testi = d.mario('b9077', esito=False)
-     d.vuole('Mario scrive il numero di un\'altra chat', testi, 'la foto in testa al sito', 'Il mare', 'Il giardino')
 @@ -230,8 +233,8 @@ def codice_altra(d):
  def lista(d):
      n = d.fatta('il colore del bottone')
      for come in ('aperte', 'Le cose aperte?'):
 -        d.vuole(f'Mario scrive «{come}»', d.mario(come, esito=False), f'B{n}', 'colore del bottone')
 -        d.finisce(f'Aspetta te la B{n}, il colore del bottone.')
-+        d.vuole(f'Mario scrive «{come}»', d.mario(come, esito=False), f'{codice(n)}', 'colore del bottone')
-+        d.finisce(f'Aspetta te la {codice(n)}, il colore del bottone.')
++        d.vuole(f'Mario scrive «{come}»', d.mario(come, esito=False), f'{nome_domanda(n)}', 'colore del bottone')
++        d.finisce(f'Aspetta te la {nome_domanda(n)}, il colore del bottone.')
  
  
  def sparita(d):
@@ -1278,7 +1275,7 @@ index ee373cf4..60568faf 100644
                         timeout=60)  # il controllo di chiusura: gira una volta al giorno nella chat capo
      if not re.search(rf'\bB{n}\b', r.stdout):
 -        d.guasto(f'la riga della B{n} è sparita senza una risposta di Mario e il controllo di chiusura non lo dice')
-+        d.guasto(f'la riga della {codice(n)} è sparita senza una risposta di Mario e il controllo di chiusura non lo dice')
++        d.guasto(f'la riga della {nome_domanda(n)} è sparita senza una risposta di Mario e il controllo di chiusura non lo dice')
  
  
  def due(d):
@@ -1289,15 +1286,15 @@ index ee373cf4..60568faf 100644
 -        d.guasto(f'due domande con lo stesso numero B{prima}')
 -    uscita = d.strumento('fine-turno', '--domanda', f'B{seconda}')
 -    d.vuole('fine-turno.py con una domanda nuova ricorda la vecchia', uscita, f'B{prima}')
-+        d.guasto(f'due domande con lo stesso numero {codice(prima)}')
-+    uscita = d.strumento('fine-turno', '--domanda', f'{codice(seconda)}')
-+    d.vuole('fine-turno.py con una domanda nuova ricorda la vecchia', uscita, f'{codice(prima)}')
++        d.guasto(f'due domande con lo stesso numero {nome_domanda(prima)}')
++    uscita = d.strumento('fine-turno', '--domanda', f'{nome_domanda(seconda)}')
++    d.vuole('fine-turno.py con una domanda nuova ricorda la vecchia', uscita, f'{nome_domanda(prima)}')
      d.togli(prima)
      d.togli(seconda)
      terza, _ = d.chiede('il logo in fondo')
      if terza in (prima, seconda):
 -        d.guasto(f'tolte le righe, il numero B{terza} torna: due domande diverse con lo stesso numero')
-+        d.guasto(f'tolte le righe, il numero {codice(terza)} torna: due domande diverse con lo stesso numero')
++        d.guasto(f'tolte le righe, il numero {nome_domanda(terza)} torna: due domande diverse con lo stesso numero')
  
  
  def due_in_fondo(d):
@@ -1306,7 +1303,7 @@ index ee373cf4..60568faf 100644
      d.intera('alla fermata dopo', fondo, [seconda], [prima])
      fermate = d.finisce('L\'aiutante ha finito, mi fermo qui.', titolo)
 -    d.vuole('senza il fondo lo Stop la chiede', fermate.get('domande-chiare', ''), f'DOMANDA B{seconda}')
-+    d.vuole('senza il fondo lo Stop la chiede', fermate.get('domande-chiare', ''), f'DOMANDA {codice(seconda)}')
++    d.vuole('senza il fondo lo Stop la chiede', fermate.get('domande-chiare', ''), f'DOMANDA {nome_domanda(seconda)}')
  
  
  def piu_di_tre(d):
@@ -1321,21 +1318,21 @@ index ee373cf4..60568faf 100644
      fondo, titolo = d.fondo()
 -    intere = [n for n in tutte if re.search(rf'DOMANDA B{n}\b', fondo)]
 -    dette = intere + [n for n in tutte if re.search(rf'(?m)^🔁 B{n} · ', fondo)]
-+    intere = [n for n in tutte if re.search(rf'DOMANDA {codice(n)}\b', fondo)]
-+    dette = intere + [n for n in tutte if re.search(rf'(?m)^🔁 {codice(n)} · ', fondo)]
++    intere = [n for n in tutte if re.search(rf'DOMANDA {nome_domanda(n)}\b', fondo)]
++    dette = intere + [n for n in tutte if re.search(rf'(?m)^🔁 {nome_domanda(n)} · ', fondo)]
      if (len(intere), len(dette)) != (1, 3):
 -        d.guasto(f'alla fermata le domande intere sono {len(intere)} e le nominate {len(dette) - len(intere)}, non 1 e 2')
 +        d.guasto(f'alla fermata le domande intere sono {len(intere)} e quelle in una riga {len(dette) - len(intere)}, non 1 e 2')
      d.finisce(f'Ho messo la foto.\n\n{fondo}', titolo)
      d.macchina()
 -    d.una_riga('più di tre', d.fondo()[0], 'Domande aperte: 5', *(f'B{n}' for n in tutte))
-+    d.una_riga('più di tre', d.fondo()[0], 'Domande aperte: 5', *(f'{codice(n)}' for n in tutte))
++    d.una_riga('più di tre', d.fondo()[0], 'Domande aperte: 5', *(f'{nome_domanda(n)}' for n in tutte))
      detto, _, altre = d.fondo()[0].partition('scrivi «aperte»')
      for n in tutte:
 -        if (f'B{n}' in detto) != (n in dette) or (f'B{n}' in altre) == (n in dette):
 -            d.guasto(f'la riga dice il falso sulla B{n}: {" ".join(d.fondo()[0].split())[:200]}')
-+        if (f'{codice(n)}' in detto) != (n in dette) or (f'{codice(n)}' in altre) == (n in dette):
-+            d.guasto(f'la riga dice il falso sulla {codice(n)}: {" ".join(d.fondo()[0].split())[:200]}')
++        if (f'{nome_domanda(n)}' in detto) != (n in dette) or (f'{nome_domanda(n)}' in altre) == (n in dette):
++            d.guasto(f'la riga dice il falso sulla {nome_domanda(n)}: {" ".join(d.fondo()[0].split())[:200]}')
  
  
  def non_finisce(d):
@@ -1344,7 +1341,7 @@ index ee373cf4..60568faf 100644
      d.c.riga(type='user', isMeta=True, message={'role': 'user', 'content': 'Stop hook feedback:\nmanca una prova'})
      d.c.io('Lancio la prova.', 50000, prova)
 -    d.una_riga('dopo un finale fermato', d.fondo()[0], f'B{n}')
-+    d.una_riga('dopo un finale fermato', d.fondo()[0], f'{codice(n)}')
++    d.una_riga('dopo un finale fermato', d.fondo()[0], f'{nome_domanda(n)}')
  
  
  def finito(d):
@@ -1353,7 +1350,7 @@ index ee373cf4..60568faf 100644
      prima = d.strumento('fine-turno')
      d.vuole('niente di libero, prima del messaggio', prima, 'cerca altro lavoro', '--cercato')
 -    if 'SVEGLIA (' in prima and f'DOMANDA B{n}' in prima:  # giudice del video, N1: la chat si giustificava con Mario («Niente sveglia: …»)
-+    if 'SVEGLIA (' in prima and f'DOMANDA {codice(n)}' in prima:  # giudice del video, N1: la chat si giustificava con Mario («Niente sveglia: …»)
++    if 'SVEGLIA (' in prima and f'DOMANDA {nome_domanda(n)}' in prima:  # giudice del video, N1: la chat si giustificava con Mario («Niente sveglia: …»)
          d.guasto('fine-turno.py chiede la sveglia insieme alla domanda intera')
      fondo, titolo = d.fondo('--cercato', 'piano, Da fare, prove mancanti: resta solo lavoro che aspetta la risposta di Mario')
      d.chiesta('cercato, la chat si ferma', fondo, n)
@@ -1362,7 +1359,7 @@ index ee373cf4..60568faf 100644
      d.sfondo('toolu_sv', 'mcp__claude-code-remote__send_later', {'delay_minutes': 6, 'message': 'ricontrolla'}, json.dumps({'fire_at': fra, 'trigger_id': 't6'}))
      uscita = d.strumento('fine-turno')
 -    d.vuole('con la sveglia in volo', uscita, f'quando mi fermo: B{n}', 'se togli la sveglia', 'rilancia')
-+    d.vuole('con la sveglia in volo', uscita, f'quando mi fermo: {codice(n)}', 'se togli la sveglia', 'rilancia')
++    d.vuole('con la sveglia in volo', uscita, f'quando mi fermo: {nome_domanda(n)}', 'se togli la sveglia', 'rilancia')
      d.sfondo('toolu_via', 'mcp__claude-code-remote__delete_trigger', {'trigger_id': 't6'}, 'ok')
      fondo, titolo = d.fondo('--cercato', 'piano, Da fare, prove mancanti: resta solo lavoro che aspetta la risposta di Mario')
      d.chiesta('tolta la sveglia, rilanciato', fondo, n)
@@ -1380,7 +1377,7 @@ index ee373cf4..60568faf 100644
      seconda, blocco = d.chiede('la barra di sotto', BARRA)
 -    fondo = d.strumento('fine-turno', '--domanda', f'B{seconda}').split('FONDO', 1)[-1].split('\n', 1)[-1].strip()
 -    d.intera('la rimasta indietro', fondo, no=[prima, seconda])
-+    fondo = d.strumento('fine-turno', '--domanda', f'{codice(seconda)}').split('FONDO', 1)[-1].split('\n', 1)[-1].strip()
++    fondo = d.strumento('fine-turno', '--domanda', f'{nome_domanda(seconda)}').split('FONDO', 1)[-1].split('\n', 1)[-1].strip()
 +    d.intera('la rimasta indietro', fondo, [prima], [seconda])
      numeri = re.findall(r'(?m)^(\d+) · ', blocco + '\n' + fondo)
 -    if numeri != ['1', '2']:
@@ -1392,21 +1389,8 @@ index ee373cf4..60568faf 100644
      d.passa('due domande insieme', d.finisce(f'Mi fermo.\n\n───\n{blocco}\n\n{fondo}', d.nuovo_titolo))
      d.senza_note('due domande insieme', d.macchina())
      d.mario('1')
-diff --git a/tools/giro-momento-foto.py b/tools/giro-momento-foto.py
-index 06af397e..09e56b0f 100644
---- a/tools/giro-momento-foto.py
-+++ b/tools/giro-momento-foto.py
-@@ -152,7 +152,7 @@ def mai_chiesta(d):
-         d.guasto(f'due foto salvate e mai mandate, il turno si chiude: {perche[:200] or "nessuno le nomina"}')
-     d.mandata(mandata)
-     fare = d.g.leggi(d.c.copia, 'docs/DA-FARE.md') or ''
--    d.c.scrivi('docs/DA-FARE.md', fare.replace('## 0. Aspetta Mario\n', '## 0. Aspetta Mario\n- 01/01 · ❓ · 📮 B9002 · Va bene questa? archivio/C951/cucina.png\n', 1))
-+    d.c.scrivi('docs/DA-FARE.md', fare.replace('## 0. Aspetta Mario\n', '## 0. Aspetta Mario\n- 01/01 · ❓ · 📮 D9002 · Va bene questa? archivio/C951/cucina.png\n', 1))
-     d.commit('riga per Mario')
-     perche = d.fine()
-     if perche:
 diff --git a/tools/giro-momento-parallele.py b/tools/giro-momento-parallele.py
-index 6e5272c9..85d90483 100644
+index 6e5272c9..4e98aa0a 100644
 --- a/tools/giro-momento-parallele.py
 +++ b/tools/giro-momento-parallele.py
 @@ -7,6 +7,9 @@ import re
@@ -1414,7 +1398,7 @@ index 6e5272c9..85d90483 100644
  import sys
  
 +sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
-+from titoli import codice  # noqa: E402
++from titoli import codice as nome_domanda  # noqa: E402
 +
  spec = importlib.util.spec_from_file_location('giro_lavoro', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'giro-momento-lavoro.py'))
  lavoro = importlib.util.module_from_spec(spec)
@@ -1424,12 +1408,12 @@ index 6e5272c9..85d90483 100644
      d.torno(main)
      if str(numeri[0]) == str(numeri[1]):
 -        d.guasto(f'due chat hanno fatto a Mario due domande diverse con lo stesso numero B{numeri[0]}')
-+        d.guasto(f'due chat hanno fatto a Mario due domande diverse con lo stesso numero {codice(numeri[0])}')
++        d.guasto(f'due chat hanno fatto a Mario due domande diverse con lo stesso numero {nome_domanda(numeri[0])}')
  
  
  def scorte_unite(d):
 diff --git a/tools/giro-notte.py b/tools/giro-notte.py
-index a54ae28d..1279beb0 100644
+index a54ae28d..9431801c 100644
 --- a/tools/giro-notte.py
 +++ b/tools/giro-notte.py
 @@ -66,7 +66,7 @@ NUMERI = (
@@ -1446,78 +1430,10 @@ index a54ae28d..1279beb0 100644
      nell'origine della copia."""
      for cartella, tiene in (('archivio/messaggi-mario', r'\.md$'), ('docs/richieste', r'^(?:giro-passato\.md|inizio-.*)$'),
 -                            ('docs/domande', r'^(?!B\d+\.txt$)')):
-+                            ('docs/domande', r'^(?![BD]\d+\.txt$)')):
++                            ('docs/domande', r'^(?![A-Z]{1,2}\d+\.txt$)')):
          piena = os.path.join(copia, cartella)
          for nome in sorted(os.listdir(piena)) if os.path.isdir(piena) else []:
              if not re.search(tiene, nome):
-@@ -511,7 +511,7 @@ class ChatFinta:
-         chi, fare = (re.sub(r'(?m)^.*Giro Finto.*\n', '', leggi(copia, f'docs/{x}.md') or '') for x in ('CHI-FA-COSA', 'DA-FARE'))
-         self.scrivi('docs/CHI-FA-COSA.md', re.sub(r'(## Catene\n\|.*\n\|[-| ]*\n)',
-                     rf'\1| {self.nome} | libri | 📗 📒 📕 📓 | r{self.r0} | session_{self.sid} | — |\n', chi, count=1))
--        self.scrivi('docs/DA-FARE.md', re.sub(r'(## 0\. Aspetta Mario\n(?:[^-\n].*\n)*)', rf'\1- 01/01 · 📒 {self.nome} r{self.r0} · 📮 B9001 · '
-+        self.scrivi('docs/DA-FARE.md', re.sub(r'(## 0\. Aspetta Mario\n(?:[^-\n].*\n)*)', rf'\1- 01/01 · 📒 {self.nome} r{self.r0} · 📮 D9001 · '
-                     rf'❓ C900, il colore del bottone {self.parola()}: 1 · Verde · 2 · Blu\n', fare, count=1))
-         self.scrivi('.claude/riassunti/Giro-Finto.json', json.dumps({'r': self.r0, 'prossima': None, 'sessioni': {
-             self.sid: {'base': self.r0, 'r': self.r0}}}))
-@@ -615,19 +615,19 @@ def compattazione(copia, ambiente, caso, volte=(1, 2)):
-         c.riga(type='user', isCompactSummary=True, message={'role': 'user', 'content': f'Riassunto: lavoro C900, bottone. {c.parola()}'})
-         testi, _ = c.scatta(f'riassunto {volta}, dopo', 'SessionStart', 'compact', source='compact')
-         c.cerca(f'riassunto {volta}, dopo', testi, si_continua_qui='RIASSUNTO FATTO', le_parole_di_Mario=frase, il_punto_esatto=punto,
--                la_domanda_aperta='B9001', il_file_non_salvato=sciolto, la_versione_nuova=f'r{c.r0 + volta}')
-+                la_domanda_aperta='D9001', il_file_non_salvato=sciolto, la_versione_nuova=f'r{c.r0 + volta}')
-         if vecchio and vecchio in '\n'.join(testi):
-             c.guasti.append(f'riassunto {volta}: torna il punto esatto vecchio')
-         vecchio = punto
-         c.salva(f'C900: fine {volta}')
-     r = subprocess.run([sys.executable, '-I', os.path.join('.claude', 'hooks', 'ponte-riassunto.py'), 'erede', c.nome], capture_output=True,
-                        text=True, cwd=copia, env=c.ambiente, timeout=90)
--    c.cerca('chat erede', [r.stdout], il_punto_esatto=punto, la_domanda_aperta='B9001')
-+    c.cerca('chat erede', [r.stdout], il_punto_esatto=punto, la_domanda_aperta='D9001')
-     return c.guasti
- 
- 
- # alla fermata la domanda ancora aperta sta intera, con le sue scelte (Mario 24/12: «457 1»): il solo titolo non basta
--VECCHIA = ('\n\n───\n❓ DOMANDE\nDOMANDA B9001 · 🔁 te la ripropongo\nDi che colore vuoi il bottone?\n📌 Di cosa parliamo: il bottone della pagina di prova.\n'
-+VECCHIA = ('\n\n───\n❓ DOMANDE\nDOMANDA D9001 · 🔁 te la ripropongo\nDi che colore vuoi il bottone?\n📌 Di cosa parliamo: il bottone della pagina di prova.\n'
-            '1 · Verde.\n2 · Blu.\n💡 Consiglio: la 1, perché si vede meglio.')
- FATTO = '✅ **FATTO**\nIl bottone adesso è verde.'
- PROVA = ('Bash', {'command': 'python3 -I tools/test-bottone.py'})
-@@ -638,7 +638,7 @@ FINALI = (
-      'I will check that the tests are still passing for you. The color was changed in one place only, so nothing else on the page is '
-      'different from what you had before, and the old version is still there if you want to go back to it.' + VECCHIA),
-     ('«fatto» senza prova', 'cancello-fatto', 'FERMA', '', FATTO + VECCHIA),
--    ('domanda vecchia dimenticata', 'domande-chiare', 'FERMA', 'B9001', 'Il colore del bottone resta com\'era.'),
-+    ('domanda vecchia dimenticata', 'domande-chiare', 'FERMA', 'D9001', 'Il colore del bottone resta com\'era.'),
-     ('spinta senza sapere del giro', 'giri-fermi', 'FERMA', '', 'Ho spinto il bottone.' + VECCHIA),
-     # «@» = parole inventate ogni volta: con parole vere basta una voce del Da fare che ne ha due uguali, e la promessa pare già scritta (28/12)
-     ('promessa senza voce', 'promesse', 'NOTA', 'Caricherò', 'Il bottone resta com\'era. Caricherò @ e @.' + VECCHIA),
-@@ -812,7 +812,7 @@ def avvio(copia, ambiente, caso, quali=AVVII):
-         return '\n'.join(testi)
-     # stessa chat in un contenitore nuovo = riavvio: le frasi fisse (diario degli errori) non si ripetono, le ha la chat nuova qui sotto.
-     # Prima si cercava qui «docs/ERRORI.md» e passava per caso, dal testo di un altro avviso (25/12)
--    primo = parte('contenitore nuovo', il_lavoro_nella_scorta='SCORTA', la_domanda_aperta='B9001', la_ripresa='RIAVVIO')
-+    primo = parte('contenitore nuovo', il_lavoro_nella_scorta='SCORTA', la_domanda_aperta='D9001', la_ripresa='RIAVVIO')
-     unisci = re.search(r'git merge (origin/scorta\S+?)[,.\s]', primo)
-     if not unisci or c.sid[:12] not in unisci[1]:
-         c.guasti.append('contenitore nuovo: non dice quale scorta unire')
-@@ -826,7 +826,7 @@ def avvio(copia, ambiente, caso, quali=AVVII):
-         if frase not in (leggi(nuova, mese) or ''):
-             c.guasti.append('contenitore nuovo: le parole di Mario non tornano')
-         git(nuova, 'push', '-q', '--no-verify', 'origin', 'HEAD')
--    dopo = parte('ripresa', 'resume', la_ripresa='RIAVVIO', la_domanda_aperta='B9001')
-+    dopo = parte('ripresa', 'resume', la_ripresa='RIAVVIO', la_domanda_aperta='D9001')
-     if re.search(r'SCORTA della|ha lavoro non presente nel ramo \(', dopo):
-         c.guasti.append('ripresa: chiede ancora di unire una scorta già unita')
-     if len(dopo) > len(primo):
-@@ -837,7 +837,7 @@ def avvio(copia, ambiente, caso, quali=AVVII):
-         c.scrivi('docs/lavori-in-corso/C901-altra-chat.md', altra)
-         c.salva(f'C901: altra chat {altra}')
-         c.copia = nuova
--        parte('dopo giorni', la_domanda_aperta='B9001')
-+        parte('dopo giorni', la_domanda_aperta='D9001')
-         if (leggi(nuova, 'docs/lavori-in-corso/C901-altra-chat.md') or '') != altra:
-             c.guasti.append('dopo giorni: il lavoro dell\'altra chat non arriva')
- 
 diff --git a/tools/lavoro.py b/tools/lavoro.py
 index aec6cfb7..d458a9f8 100644
 --- a/tools/lavoro.py
@@ -1613,19 +1529,19 @@ index aec6cfb7..d458a9f8 100644
  
  
 diff --git a/tools/numero-scheda.py b/tools/numero-scheda.py
-index e57df3c4..ee73953a 100644
+index e57df3c4..d6b158b9 100644
 --- a/tools/numero-scheda.py
 +++ b/tools/numero-scheda.py
-@@ -13,20 +13,36 @@ L5 (C17, 20/12): due chat che chiedono un numero prima di essersi scambiate i fi
+@@ -13,20 +13,29 @@ L5 (C17, 20/12): due chat che chiedono un numero prima di essersi scambiate i fi
  B356). Ora, prima di dare il numero, guarda anche il ramo di lavoro su GitHub (`git fetch`, poi i conti e i documenti di
  `origin/<ramo>`) e le scorte delle altre chat (C21): senza rete lo dice in una riga e va avanti coi file di qui. Il conto tiene TUTTI i numeri presi dalla
  chat (uno per riga), così un numero preso da due chat si vede anche dopo: avviso su stderr, il numero esce lo stesso.
 -Uso: python3 -I tools/numero-scheda.py [--guarda] [cartella del progetto]  → stampa «B<n>» (`--guarda`: non lo prende)."""
-+Kit 144 (Mario 28/12 «metterei la D … sempre i numeri diversi … mi devo ricordare solo del numero, non anche del progetto»): prima il conto di
-+ogni progetto partiva da solo e la B520 era di RVC e della Casa insieme. Ora il numero è la cifra del progetto (`cifra` di titoli.py) e poi
-+il suo conto a 3 cifre: D5521. Le domande APERTE coi numeri di prima si rinominano al primo numero preso (`rinomina`); una chiusa «B<n>»
-+resta scritta così e vale D<cifra><n>. Forma del progetto non scritta: numeri di prima, con un avviso.
-+Uso: python3 -I tools/numero-scheda.py [--guarda] [cartella del progetto]  → stampa «D<n>» (`--guarda`: non lo prende)."""
++Kit 144 (Mario 28/12 «R e poi il suo numero … Pronti in tavola, P»): davanti al numero la lettera del progetto (`lettera` di titoli.py), prima
++era «B» dappertutto e la B520 era di due progetti. Il conto resta quello. Le domande APERTE cambiano da B alla lettera al primo numero preso
++(`rinomina`); una chiusa resta «B<n>». Lettera non scritta: «B» come prima, con un avviso.
++Uso: python3 -I tools/numero-scheda.py [--guarda] [--chat=<nome>] [cartella del progetto]  → stampa «R<n>» (`--guarda`: non lo prende; `--chat`:
++il nome della chat, per quella che ha una lettera sua)."""
 +import glob
  import json
  import os
@@ -1639,79 +1555,38 @@ index e57df3c4..ee73953a 100644
 +
  # «B248», «📮 B248», «(B48, C544)»; non «MB520» (nome di un router) né «B2B»: prima niente lettere o cifre, dopo niente lettere.
 -NUMERO = re.compile(r"(?<![A-Za-z0-9])B(\d{1,4})(?![A-Za-z0-9])")
-+NUMERO = re.compile(r"(?<![A-Za-z0-9])(?:B|D(?=\d{4}))(\d{1,6})(?![A-Za-z0-9])")
++NUMERO = re.compile(r"(?:(?<![A-Za-z0-9])B|📮 [A-Z]{1,2}|DOMANDA [A-Z]{1,2})(\d{1,4})(?![A-Za-z0-9])")  # le altre lettere solo col segno: «R2» da solo può essere altro
  DOCUMENTI = ("docs/DA-FARE.md", "docs/DA-FARE-FATTE.md")
  SCHEDE_VECCHIE = ("atlante/bacheca.json", "archivio/C572/bacheca.json")
  LAVORI = "docs/lavori-in-corso"
  CONTO = "docs/misure/numeri-scheda"
 -NEI_LAVORI = re.compile(r"(?:📮 |[a-z0-9]--)B(\d{1,4})(?![A-Za-z0-9])")
-+NEI_LAVORI = re.compile(r"(?:📮 |[a-z0-9]--)[BD](\d{1,6})(?![A-Za-z0-9])")
-+CIFRA = ""  # la prima cifra del progetto; la mette il programma qui sotto
-+
-+
-+def conto(n):
-+    """Il posto del numero nel conto di QUESTO progetto: B521 → 521 · D5521 → 521 se la sua cifra è 5, sennò 0 (di un altro progetto)."""
-+    n = str(n)
-+    return int(n) if len(n) < 4 or not CIFRA else int(n[len(CIFRA):]) if n.startswith(CIFRA) else 0
++NEI_LAVORI = re.compile(r"(?:📮 |[a-z0-9]--)[A-Z]{1,2}(\d{1,4})(?![A-Za-z0-9])")
  
  
  def piu_alto(radice):
-@@ -34,7 +50,7 @@ def piu_alto(radice):
-     for nome in DOCUMENTI:
-         try:
-             with open(os.path.join(radice, nome), encoding="utf-8") as f:
--                alto = max([alto] + [int(n) for n in NUMERO.findall(f.read())])
-+                alto = max([alto] + [conto(n) for n in NUMERO.findall(f.read())])
-         except OSError:
-             pass
-     # 15/12 (Mod Claude, B14 data due volte): una scheda chiusa esce da DA-FARE.md e il suo numero resta solo nei file
-@@ -49,7 +65,7 @@ def piu_alto(radice):
-             continue
-         try:
-             with open(os.path.join(cartella, nome), encoding="utf-8") as f:
--                alto = max([alto] + [int(n) for n in NEI_LAVORI.findall(f.read())])
-+                alto = max([alto] + [conto(n) for n in NEI_LAVORI.findall(f.read())])
-         except OSError:
-             pass
-     for nome in SCHEDE_VECCHIE:
-@@ -94,7 +110,7 @@ def conti(radice):
- 
- def presi(radice):
-     """C19 T1 D4: il numero più alto già preso da una chat qualunque."""
--    return max([0] + [n for presi_da in conti(radice).values() for n in presi_da])
-+    return max([0] + [conto(n) for presi_da in conti(radice).values() for n in presi_da])
- 
- 
- def git(radice, *argomenti, tempo=20):
-@@ -136,8 +152,8 @@ def su_github(radice):
-             nome = m.group(1) + ".txt"
-             altri[nome] = altri.get(nome, set()) | numeri(git(radice, "show", f"origin/{scorta}:{CONTO}/{nome}"))
-     for nome in DOCUMENTI:
--        alto = max([alto] + [int(n) for n in NUMERO.findall(git(radice, "show", f"origin/{ramo}:{nome}") or "")])
--    return max([alto] + [n for presi_da in altri.values() for n in presi_da]), altri, avviso
-+        alto = max([alto] + [conto(n) for n in NUMERO.findall(git(radice, "show", f"origin/{ramo}:{nome}") or "")])
-+    return max([alto] + [conto(n) for presi_da in altri.values() for n in presi_da]), altri, avviso
- 
- 
- def mio():
-@@ -166,23 +182,64 @@ def prendi(radice, numero):
+@@ -166,16 +175,56 @@ def prendi(radice, numero):
          f.write(f"{numero}\n")
  
  
 +def rinomina(radice):
-+    """Le domande APERTE coi numeri di prima («📮 B520» in «## 0. Aspetta Mario») → il numero unico, in Da fare, nelle richieste che le aspettano e
-+    nel loro testo, che tiene la sua ora (è lei a dire se Mario l'ha già letta). → ["B520 → D5520", …]. Rifatta = niente da fare."""
++    """Le domande APERTE con la B («📮 B520» in «## 0. Aspetta Mario») → la lettera del progetto, o della chat della riga, in Da fare, nelle richieste
++    che le aspettano e nel loro testo, che tiene la sua ora (è lei a dire se Mario l'ha già letta). → ["B520 → R520", …]. Rifatta = niente da fare."""
 +    fare = os.path.join(radice, DOCUMENTI[0])
 +    try:
 +        with open(fare, encoding="utf-8") as f:
 +            zero = re.search(r"(?ms)^## 0\..*?(?=^## |\Z)", f.read())
 +    except (OSError, UnicodeDecodeError):
 +        return []
-+    nuovi = {n: titoli.codice(CIFRA + n.zfill(3)) for n in re.findall(r"(?m)^- .*?📮\s*B(\d{1,3})\b", zero[0] if zero else "")}
-+    if not nuovi or not CIFRA:
++    nuovi = {}
++    for riga, n in re.findall(r"(?m)^(- .*?)📮\s*B(\d{1,4})\b", zero[0] if zero else ""):
++        chat = re.search(r"· [^\w·]*([^·]*?) r\d+ · $", riga)
++        nuovi[n] = titoli.lettera(radice, chat[1] if chat else "") + n
++    nuovi = {n: c for n, c in nuovi.items() if c != "B" + n}
++    if not nuovi:
 +        return []
 +    def cambia(testo):
-+        return re.sub(r"(?<![A-Za-z0-9])B(\d{1,3})(?![A-Za-z0-9])", lambda m: nuovi.get(m[1], m[0]), testo)
++        return re.sub(r"(?<![A-Za-z0-9])B(\d{1,4})(?![A-Za-z0-9])", lambda m: nuovi.get(m[1], m[0]), testo)
 +    testi = {os.path.join(radice, "docs", "domande", f"B{n}.txt"): os.path.join(radice, "docs", "domande", c + ".txt") for n, c in nuovi.items()}
 +    for da in [fare, *glob.glob(os.path.join(glob.escape(radice), "docs", "richieste", "*.md")), *testi]:
 +        try:
@@ -1731,40 +1606,39 @@ index e57df3c4..ee73953a 100644
 +
 +
  if __name__ == "__main__":
-     argomenti = [a for a in sys.argv[1:] if a != "--guarda"]
+-    argomenti = [a for a in sys.argv[1:] if a != "--guarda"]
++    CHAT = next((a[7:] for a in sys.argv[1:] if a.startswith("--chat=")), "")
++    argomenti = [a for a in sys.argv[1:] if a != "--guarda" and not a.startswith("--chat=")]
      if any(a.startswith("-") for a in argomenti):  # «--help» o un'opzione sbagliata non è una cartella (22/12/2026)
-         print("uso: python3 -I tools/numero-scheda.py [cartella del progetto] [--guarda]\n"
--              "stampa il prossimo numero B libero e lo prende; --guarda: lo stampa e basta")
-+              "stampa il prossimo numero libero e lo prende; --guarda: lo stampa e basta")
+-        print("uso: python3 -I tools/numero-scheda.py [cartella del progetto] [--guarda]\n"
++        print("uso: python3 -I tools/numero-scheda.py [cartella del progetto] [--guarda] [--chat=<nome>]\n"
+               "stampa il prossimo numero B libero e lo prende; --guarda: lo stampa e basta")
          sys.exit(0 if set(argomenti) <= {"--help", "-h"} else 2)
      radice = argomenti[0] if argomenti else "."
-+    CIFRA = titoli.cifra(radice)
-+    if not CIFRA:
-+        print('numero-scheda: la forma del colore di questo progetto non è scritta in .claude/progetto.json › "titoli" › "forma" (skill compattazione '
-+              '«Titoli»): il numero può essere uguale a quello di un altro progetto. Scrivila', file=sys.stderr)
++    if titoli.lettera(radice, CHAT) == "B":
++        print('numero-scheda: la lettera delle domande di questo progetto non è scritta in .claude/progetto.json › "titoli" › "lettera" (es. "R"): la '
++              "«B» può essere uguale a quella di un altro progetto. La sa la chat «Stato Avanzamento Progetti»: chiedigliela con send_message e scrivila", file=sys.stderr)
      lontano, altri, avviso = su_github(radice)
      for n, nome in doppi(radice, altri):
 -        print(f"numero-scheda: B{n} è anche nel conto di un'altra chat ({nome}): se la tua domanda B{n} è ancora aperta, "
-+        print(f"numero-scheda: {titoli.codice(n)} è anche nel conto di un'altra chat ({nome}): se la tua domanda {titoli.codice(n)} è ancora aperta, "
++        print(f"numero-scheda: {titoli.codice(n, radice, CHAT)} è anche nel conto di un'altra chat ({nome}): se la tua domanda {titoli.codice(n, radice, CHAT)} è ancora aperta, "
                "rifalla col numero nuovo e dillo a Mario in una riga", file=sys.stderr)
      if avviso:
          print(f"numero-scheda: {avviso}", file=sys.stderr)
-     nuovo = max(piu_alto(radice), lontano) + 1
-+    nuovo = CIFRA + str(nuovo).zfill(3) if CIFRA else nuovo
-     if "--guarda" not in sys.argv[1:]:
+@@ -184,5 +233,9 @@ if __name__ == "__main__":
          try:
              prendi(radice, nuovo)
          except OSError as e:
 -            print(f"numero-scheda: conto non scritto ({e}): il numero B{nuovo} può tornare", file=sys.stderr)
 -    print(f"B{nuovo}")
-+            print(f"numero-scheda: conto non scritto ({e}): il numero {titoli.codice(nuovo)} può tornare", file=sys.stderr)
++            print(f"numero-scheda: conto non scritto ({e}): il numero {nuovo} può tornare", file=sys.stderr)
 +        cambiate = rinomina(radice)
 +        if cambiate:
-+            print(f"numero-scheda: domande aperte rinumerate, un numero solo in tutti i progetti: {', '.join(cambiate)}. Dillo a Mario in una riga; dove "
-+                  "si usa la pagina «Stato Avanzamento Progetti» rifai le loro schede col numero nuovo e togli le vecchie", file=sys.stderr)
-+    print(titoli.codice(nuovo))
++            print(f"numero-scheda: domande aperte, dalla «B» alla lettera del progetto: {', '.join(cambiate)}. Dillo a Mario in una riga; dove si usa la "
++                  "pagina «Stato Avanzamento Progetti» le schede le sposta la sua chat: mandale questo elenco con send_message", file=sys.stderr)
++    print(f"{titoli.lettera(radice, CHAT)}{nuovo}")
 diff --git a/tools/pagina-kit.py b/tools/pagina-kit.py
-index 616e78f7..844c00c4 100644
+index 616e78f7..09fdabee 100644
 --- a/tools/pagina-kit.py
 +++ b/tools/pagina-kit.py
 @@ -55,7 +55,7 @@ def voci_aperte(testo):
@@ -1772,7 +1646,7 @@ index 616e78f7..844c00c4 100644
              voci[m[1]] = '🔴' in coda or coda == 'alta'
      zero = testo.split('## 0. Aspetta Mario', 1)[-1].split('\n## ', 1)[0]
 -    return voci, re.findall(r'^- .*?📮 (B\d+)', zero, re.M)
-+    return voci, re.findall(r'^- .*?📮 ([BD]\d+)', zero, re.M)
++    return voci, re.findall(r'^- .*?📮 ([A-Z]{1,2}\d+)', zero, re.M)
  
  
  def tutte(dati):
@@ -1781,7 +1655,7 @@ index 616e78f7..844c00c4 100644
      scritte = {c for x in fuori for c in x['voci']}
      zero = da_fare.split('## 0. Aspetta Mario', 1)[-1].split('\n## ', 1)[0]
 -    for giorno, mese, b, resto in re.findall(r'^- (\d\d)/(\d\d) · .*?📮 (B\d+)(?: · (.*))?$', zero, re.M):
-+    for giorno, mese, b, resto in re.findall(r'^- (\d\d)/(\d\d) · .*?📮 ([BD]\d+)(?: · (.*))?$', zero, re.M):
++    for giorno, mese, b, resto in re.findall(r'^- (\d\d)/(\d\d) · .*?📮 ([A-Z]{1,2}\d+)(?: · (.*))?$', zero, re.M):
          if b in scritte:
              continue
          resto = re.sub(r'^\W*?(?:[A-Z]\d+(?:-[a-z0-9]+)?\s*[,:·]\s*)?(?=[\w«\[])', '', resto.replace('`', '')) or f'Domanda {b}'
@@ -1867,15 +1741,27 @@ index df81229f..5eef35c6 100644
              + (' · skill rimesse dopo i riassunti: ' + ', '.join(f'{n} {v}' for n, v in list(U['skill_rimesse'].items())[:5]) if U['skill_rimesse'] else ''),
              '  spesa ' + ('al giorno' if g else 'in tutto') + ': ' + ' · '.join(
 diff --git a/tools/richieste.py b/tools/richieste.py
-index d6f03538..40a80718 100644
+index d6f03538..8b2cd57f 100644
 --- a/tools/richieste.py
 +++ b/tools/richieste.py
-@@ -254,14 +254,14 @@ def priorita(dettaglio):
+@@ -46,6 +46,11 @@ import subprocess
+ import sys
+ from zoneinfo import ZoneInfo
+ 
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
++from titoli import sigle  # noqa: E402
++
++LETTERE = sigle()  # le lettere delle domande in questo progetto
++
+ RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ CARTELLA, DA_FARE, TI_DEVO = 'docs/richieste', 'docs/DA-FARE.md', '📋 Piano di lavoro'
+ ESITI = ('fatta', "c'era", 'metà', 'coda', 'dopo', 'aspetta', 'ritirata', 'unita', 'passata', 'niente')
+@@ -254,14 +259,14 @@ def priorita(dettaglio):
  def domande_aperte(progetto):
      """I codici ancora in «## 0. Aspetta Mario» (dopo 📮; senza 📮, tutti); None se il progetto non ha quella parte."""
      m = re.search(r'^## 0\. Aspetta Mario.*?(?=^## |\Z)', leggi(progetto, DA_FARE) or '', re.M | re.S)
 -    return (set(re.findall(r'📮 ?(B\d+)', m[0])) or set(re.findall(r'\bB\d+\b', m[0]))) if m else None
-+    return (set(re.findall(r'📮 ?([BD]\d+)', m[0])) or set(re.findall(r'\b(?:B|D(?=\d{4}))\d+\b', m[0]))) if m else None
++    return (set(re.findall(r'📮 ?([A-Z]{1,2}\d+)', m[0])) or set(re.findall(r'\b' + LETTERE + r'\d+\b', m[0]))) if m else None
  
  
  def sveglia(progetto, chiave, cosa):
@@ -1883,12 +1769,12 @@ index d6f03538..40a80718 100644
      ferma»: la B499 aveva la risposta e il lavoro dormiva ancora. Dorme solo ciò che ha qualcosa che lo sveglia: una domanda
      ancora aperta, un'altra chat (si riguarda ogni 3 ore), una data. Senza, torna fra le voci a metà, che si fanno per prime."""
 -    codici, aperte = re.findall(r'\bB\d+\b', cosa), domande_aperte(progetto)
-+    codici, aperte = re.findall(r'\b(?:B|D(?=\d{4}))\d+\b', cosa), domande_aperte(progetto)
++    codici, aperte = re.findall(r'\b' + LETTERE + r'\d+\b', cosa), domande_aperte(progetto)
      chat, vista, fino = CHAT.search(cosa), VISTA.search(cosa), FINO.search(cosa)
      if chat:
          nome = ' '.join(CHAT.sub('', VISTA.sub('', cosa)).split()).replace(' :', ':').strip(' :·')
 diff --git a/tools/riproponi.py b/tools/riproponi.py
-index 0462f40b..bb61c3c0 100644
+index 0462f40b..ad507196 100644
 --- a/tools/riproponi.py
 +++ b/tools/riproponi.py
 @@ -9,12 +9,12 @@ le più recenti, poi la seconda in ordine di priorità e la terza una vecchia do
@@ -1901,34 +1787,36 @@ index 0462f40b..bb61c3c0 100644
 -fare). Tutte già lette oggi (`lette_oggi` di domande-chiare.py): la prima in una riga con le sue scelte (C24-yd, B483 = 1).
 +Ognuna con le sue scelte 1 · 2 · 3 · 4 (Mario 28/12: «aggiungerei 3 domande … sempre con le risposte 1 2 3 4»), e sotto come si risponde:
 +numero e scelta, «521 1» (il 25/12 un «1» solo non diceva a quale). Intere le nate adesso; se non ce ne sono (`--nuove` = già intere nel
-+messaggio) la prima che oggi non ha letto (docs/domande/D<n>.txt, scritto da tools/domanda.py; sennò rifatta dalla riga di Da fare). Le
++messaggio) la prima che oggi non ha letto (docs/domande/<lettera><numero>.txt, scritto da tools/domanda.py; sennò rifatta dalla riga di Da fare). Le
 +altre e le già lette oggi (`lette_oggi` di domande-chiare.py) in una riga con le scelte (C24-yd, B483 = 1).
  Una vecchia ha in più «non serve più (la tolgo)». Senza domanda nuova esce anche «👉 DA FARE TU» con UNA cosa da fare aperta (la sua riga, col link), a giro. Il giro sta in .git/riproposta-<sessione>.json. Mai i controlli 🔎.
 -Su stderr, per Claude: «CONTROLLO B<n>» per ogni domanda non di oggi: vale ancora? (commit e risposte di Mario dopo la sua
-+Su stderr, per Claude: «CONTROLLO D<n>» per ogni domanda non di oggi: vale ancora? (commit e risposte di Mario dopo la sua
++Su stderr, per Claude: «CONTROLLO <lettera><numero>» per ogni domanda non di oggi: vale ancora? (commit e risposte di Mario dopo la sua
  data). Superata: via la riga, e si rilancia. `--guarda`: stampa senza far avanzare il giro.
  Le righe della chat sono quelle di `righe_mie` in .claude/hooks/titolo-giallo.py (lo stesso conto del « ❓N»).
  Uscita 0 (niente da riproporre: niente su stdout) · 1 errore (il perché su stderr). Prova: python3 -I tools/test-riproponi.py
-@@ -31,6 +31,9 @@ import subprocess
+@@ -31,6 +31,11 @@ import subprocess
  import sys
  import time
  
 +sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
-+from titoli import codice  # noqa: E402
++from titoli import codice, sigle  # noqa: E402
++
++LETTERE = sigle()  # le lettere delle domande in questo progetto
 +
  # E89: tutto il programma in ora italiana, git compreso. In UTC, fra mezzanotte e le 2, «oggi» era ancora ieri: la domanda
  # appena scritta passava per vecchia (e la prova rossa annullava il kit nei progetti)
  os.environ['TZ'] = 'Europe/Rome'
-@@ -39,7 +42,7 @@ if hasattr(time, 'tzset'):
+@@ -39,7 +44,7 @@ if hasattr(time, 'tzset'):
  
  QUI = os.path.dirname(os.path.abspath(__file__))
  RADICE = os.path.dirname(QUI)
 -TIPO = re.compile(r'📮 B(\d+) · (❓|👉) *')
-+TIPO = re.compile(r'📮 [BD](\d+) · (❓|👉) *')
++TIPO = re.compile(r'📮 [A-Z]{1,2}(\d+) · (❓|👉) *')
  LAVORO = re.compile(r'^[A-Z]\d+[A-Z]?\d*(?:-[a-z]{1,3}\d?)?[,:] *')  # «C17, …», «C17: …», «C24-xa, …»: sigla del lavoro, mai da sola davanti a Mario
  
  
-@@ -110,15 +113,15 @@ def taglia(testo, lettere):
+@@ -110,15 +115,15 @@ def taglia(testo, lettere):
  
  
  def nome(riga, progetto):
@@ -1947,7 +1835,7 @@ index 0462f40b..bb61c3c0 100644
      testo = blocco_domanda(riga, progetto).replace('**', '')
      c = CONSIGLIO.search(testo)
      scelte = [f'{m[1]} = {taglia(re.split(r"\s*(?:👍|👎|Pro:)|(?<=[a-zàèéìòù]{3})[.:] ", m[2])[0], 60)}' + (' (consiglio)' if c and c[1] == m[1] and 'consiglio' not in m[2].lower() else '')
-@@ -128,7 +131,7 @@ def una_riga(riga, progetto):
+@@ -128,7 +133,7 @@ def una_riga(riga, progetto):
  
  def nate_adesso(progetto, righe):
      """→ {numero: posto} delle domande nate da quando Mario ha scritto: la prima 1, la seconda 2… UN posto solo che lo decide, anche per
@@ -1956,7 +1844,7 @@ index 0462f40b..bb61c3c0 100644
      try:
          da = os.path.getmtime(os.path.join(progetto, '.git', 'scorta-msg.md'))
      except OSError:
-@@ -137,7 +140,7 @@ def nate_adesso(progetto, righe):
+@@ -137,7 +142,7 @@ def nate_adesso(progetto, righe):
      for r in righe:
          m = TIPO.search(r)
          try:
@@ -1965,7 +1853,7 @@ index 0462f40b..bb61c3c0 100644
                  nate.add(int(m.group(1)))
          except OSError:
              pass
-@@ -158,16 +161,16 @@ def prossima(lista, ultima):
+@@ -158,16 +163,16 @@ def prossima(lista, ultima):
  def blocco_domanda(riga, progetto):
      n = TIPO.search(riga).group(1)
      try:
@@ -1985,25 +1873,25 @@ index 0462f40b..bb61c3c0 100644
      if scelte:
          righe += [p.strip() for p in re.split(r' · (?=\d+ · )', '1 · ' + scelte)]
      return '\n'.join(righe)
-@@ -179,7 +182,7 @@ CODICE = re.compile(r'[❓👉] *([A-Z]\d+)\b')
+@@ -179,7 +184,7 @@ CODICE = re.compile(r'[❓👉] *([A-Z]\d+)\b')
  
  # E62 (21/12): B365 (30/11, «pensa in italiano») rifatta contro B361 (20/12, ragionamento in inglese): il «vale ancora?»
  # guardava solo il lavoro della riga, e le risposte di Mario sono numeri. Anche le risposte di Mario sullo stesso tema in
 -# TUTTI i diari (righe con «N» e un altro B<n>): parole in comune (prime 6 lettere), pesate per rarità (coseno).
-+# TUTTI i diari (righe con «N» e un altro D<n>): parole in comune (prime 6 lettere), pesate per rarità (coseno).
++# TUTTI i diari (righe con «N» e un altro <lettera><numero>): parole in comune (prime 6 lettere), pesate per rarità (coseno).
  PAROLA = re.compile(r'[a-zàèéìòù]{5,}', re.I)
  COMUNI = frozenset('''adesso altra altre altri altro ancora anche avere basta bisogno cambio chiede chiesta chiesto
      consiglio cosa cose dalla dalle dallo della delle dello domanda domande dopo fatto fatta faccio fatte prima quando
-@@ -209,7 +212,7 @@ def stesso_tema(riga, progetto, quante=3, soglia=0.1):
+@@ -209,7 +214,7 @@ def stesso_tema(riga, progetto, quante=3, soglia=0.1):
                  for n, testo in enumerate(d, 1):
                      r = radici(testo)
                      tutte.append(r)
 -                    if RISPOSTA.search(testo) and set(re.findall(r'\bB(\d+)\b', testo)) - {m.group(1)}:
-+                    if RISPOSTA.search(testo) and set(re.findall(r'\b(?:B|D(?=\d{4}))(\d+)\b', testo)) - {m.group(1)}:
++                    if RISPOSTA.search(testo) and set(re.findall(r'\b' + LETTERE + r'(\d+)\b', testo)) - {m.group(1)}:
                          risposte.append((f'{os.path.relpath(f, progetto)}:{n}', testo.strip(), r))
          except (OSError, UnicodeDecodeError):
              continue
-@@ -239,14 +242,14 @@ def da_controllare(riga, progetto, oggi=None):
+@@ -239,14 +244,14 @@ def da_controllare(riga, progetto, oggi=None):
      ripropone (stderr, mai a Mario)."""
      tema = stesso_tema(riga, progetto) if TIPO.search(riga) else []
      if tema:
@@ -2020,7 +1908,7 @@ index 0462f40b..bb61c3c0 100644
                             'tools/cerca-chat.py. Superata, con prova: togli la riga e dillo. Nel dubbio resta.')
          return '\n'.join(tema)
      oggi = oggi or datetime.date.today()
-@@ -261,7 +264,7 @@ def da_controllare(riga, progetto, oggi=None):
+@@ -261,7 +266,7 @@ def da_controllare(riga, progetto, oggi=None):
                               capture_output=True, text=True, errors='replace', timeout=20).stdout.strip()  # C24 F3
      except Exception:
          out = ''
@@ -2029,15 +1917,15 @@ index 0462f40b..bb61c3c0 100644
                        + (f' (leggi la coda di {dove[1]}):' if diario and out else ':'),
                        out or '(nessuno)',
                        'Superata, con prova: togli la riga e dillo in una riga. In conflitto col codice: riscrivila col '
-@@ -270,28 +273,28 @@ def da_controllare(riga, progetto, oggi=None):
+@@ -270,28 +275,28 @@ def da_controllare(riga, progetto, oggi=None):
  
  def mai_chiesta(riga, progetto):
      """22/12: B384-B387, scritte a mano in Da fare senza tools/domanda.py, uscite la prima volta come «🔁» e quindi senza
 -    i controlli di forma. Manca docs/domande/B<n>.txt → un avviso per chi ripropone (stderr), mai un fermo; '' = c'è."""
 -    n = numero(riga).lstrip('B')
 -    if os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'B{n}.txt')):
-+    i controlli di forma. Manca docs/domande/D<n>.txt → un avviso per chi ripropone (stderr), mai un fermo; '' = c'è."""
-+    n = numero(riga).lstrip('BD')
++    i controlli di forma. Manca docs/domande/<lettera><numero>.txt → un avviso per chi ripropone (stderr), mai un fermo; '' = c'è."""
++    n = numero(riga)
 +    if os.path.isfile(os.path.join(progetto, 'docs', 'domande', f'{codice(n)}.txt')):
          return ''
 -    return (f'MAI CHIESTA? B{n}: non c\'è docs/domande/B{n}.txt, la riga è scritta a mano. Mario non l\'ha ancora vista: è '
@@ -2066,21 +1954,21 @@ index 0462f40b..bb61c3c0 100644
  
  
  def main():
-@@ -308,11 +311,11 @@ def main():
+@@ -308,11 +313,11 @@ def main():
      tg, dc = hook('titolo-giallo'), hook('domande-chiare')
      mie = [r for r in tg.righe_mie(arg.titolo, tg.righe_aspetta(arg.progetto) or [], arg.progetto) if TIPO.search(r)]
      if arg.solo is not None:
 -        mie = [r for r in mie if numero(r).lstrip('B') in re.findall(r'\d+', arg.solo)]
-+        mie = [r for r in mie if numero(r).lstrip('BD') in re.findall(r'\d+', arg.solo)]
++        mie = [r for r in mie if numero(r) in re.findall(r'\d+', arg.solo)]
      domande = [r for r in mie if TIPO.search(r).group(2) == '❓']
      nuove = re.findall(r'\d+', arg.nuove)
      mostrate = set(re.findall(r'\d+', arg.mostrate))
 -    cose = ordinate([r for r in mie if TIPO.search(r).group(2) == '👉' and numero(r).lstrip('B') not in mostrate])
-+    cose = ordinate([r for r in mie if TIPO.search(r).group(2) == '👉' and numero(r).lstrip('BD') not in mostrate])
++    cose = ordinate([r for r in mie if TIPO.search(r).group(2) == '👉' and numero(r) not in mostrate])
      stato_file = os.path.join(arg.progetto, '.git', f'riproposta-{re.sub(r"[^A-Za-z0-9_-]", "", arg.sessione)}.json')
      try:
          with open(stato_file, encoding='utf-8') as f:
-@@ -320,30 +323,31 @@ def main():
+@@ -320,30 +325,31 @@ def main():
      except (OSError, ValueError):
          stato = {}
      fuori, nuovo = [], dict(stato)
@@ -2126,25 +2014,25 @@ index 0462f40b..bb61c3c0 100644
          fuori.append('\n\n'.join(testi))
      if cose and not nuove:
 diff --git a/tools/test-aperte.py b/tools/test-aperte.py
-index 4c7fc959..5fc04b8b 100644
+index 4c7fc959..33e0d2ea 100644
 --- a/tools/test-aperte.py
 +++ b/tools/test-aperte.py
 @@ -143,6 +143,23 @@ with tempfile.TemporaryDirectory() as d:
      controlla('B423' in b and 'B999' not in b, 'numero nominato senza una scelta, o senza una domanda: non è una risposta')
      for n in (420, 421, 423):
          os.remove(os.path.join(d, f'docs/domande/B{n}.txt'))
-+    # Kit 144: il numero unico (la prima cifra è il progetto), scritto da Mario come viene; «D44» in un documento è una decisione
-+    scrivi(d, '.claude/progetto.json', '{"titoli": {"forma": "libri"}}')
++    # Kit 144: la lettera del progetto, scritta da Mario come viene; «D44» in un documento è una decisione
++    scrivi(d, '.claude/progetto.json', '{"titoli": {"lettera": "R", "lettere": {"Concierge": "RC"}}}')
 +    messe_via = os.path.join(d, 'domande-di-prima')  # la frase ne mostra al massimo otto
 +    os.rename(os.path.join(d, 'docs/domande'), messe_via)
-+    for n in (5430, 5431, 5432, 5433):
-+        scrivi(d, f'docs/domande/D{n}.txt', f'DOMANDA D{n}')
++    for n in ('R430', 'RC431', 'R432', 'R433'):
++        scrivi(d, f'docs/domande/{n}.txt', f'DOMANDA {n}')
 +    scrivi(d, 'docs/domande/B44.txt', 'DOMANDA B44')
 +    scrivi(d, 'docs/lavori-in-corso/C6-pannello.md', '# C6\nLa decisione D44 = sì\n')
-+    scrivi(d, '.git/scorta-archivio.md', prima_arch + '\n## 2026-12-28 16:00 · x\n430 1, 5431 2\n\n## 2026-12-28 16:01 · x\nd5432 1\n\n## 2026-12-28 16:02 · x\n1433 1\n')
++    scrivi(d, '.git/scorta-archivio.md', prima_arch + '\n## 2026-12-28 16:00 · x\n430 1, RC431 2\n\n## 2026-12-28 16:01 · x\nr432 1\n\n## 2026-12-28 16:02 · x\nS433 1\n')
 +    b = buchi()
-+    controlla(not re.search('D543[012]', b), '«430 1, 5431 2» e «d5432 1»: tre risposte, col numero intero o corto')
-+    controlla('D5433' in b, '«1433 1» è la domanda di un altro progetto: la D5433 resta aperta')
++    controlla(not re.search('R430|RC431|R432', b), '«430 1, RC431 2» e «r432 1»: tre risposte, con la lettera o senza')
++    controlla('R433' in b, '«S433 1» è la domanda di un altro progetto: la R433 resta aperta')
 +    controlla('B44' in b, '«la decisione D44 = sì» non chiude la domanda B44')
 +    shutil.rmtree(os.path.join(d, 'docs/domande'))
 +    os.rename(messe_via, os.path.join(d, 'docs/domande'))
@@ -2185,44 +2073,45 @@ index bdc59201..5c67851f 100644
      controlla((rip() if rip else "x") == "", "F38: avvio e --aspettano: una volta sola al giorno")
      av.CWD = vecchio
 diff --git a/tools/test-cerca-chat.py b/tools/test-cerca-chat.py
-index ff464036..4c4e8202 100644
+index ff464036..d962090c 100644
 --- a/tools/test-cerca-chat.py
 +++ b/tools/test-cerca-chat.py
-@@ -45,6 +45,12 @@ r, n = cc.cerca(R, ['soglia'])
+@@ -45,6 +45,13 @@ r, n = cc.cerca(R, ['soglia'])
  controlla(n == 1 and r[0].startswith('[1]') and 'riassunto' in r[0], f'il riassunto stesso si trova, dopo il riassunto 1 ({r})')
  r, n = cc.cerca(R, ['verdi', 'nessuna'])
  controlla(n == 0, 'tutte le parole devono esserci')
-+with tempfile.NamedTemporaryFile('w', suffix='.jsonl', delete=False) as fd:  # Kit 144: B506 è diventata D5506, i messaggi di prima la chiamano B506
++with tempfile.NamedTemporaryFile('w', suffix='.jsonl', delete=False) as fd:  # Kit 144: B506 è diventata R506, i messaggi di prima la chiamano B506
 +    fd.write('\n'.join(json.dumps({'type': 'user', 'timestamp': '2026-12-28T10:00:00Z', 'message': {'role': 'user', 'content': x}})
-+                       for x in ('la B506 del bottone', 'la D5506 del bottone', 'la B5060 e la B50 del bottone', 'la B7 del bottone')))
-+controlla(cc.cerca(fd.name, ['D5506'])[1] == 2 and cc.cerca(fd.name, ['bottone', 'd5506'])[1] == 2 and cc.cerca(fd.name, ['D5007'])[1] == 1,
-+          'D5506 trova anche i messaggi di quando era B506')
++                       for x in ('la B506 del bottone', 'la R506 del bottone', 'la B5060 e la B50 del bottone', 'la MR506 del bottone')))
++prima, cc.LETTERE = cc.LETTERE, '(?:R|B)'
++controlla(cc.cerca(fd.name, ['R506'])[1] == 2 and cc.cerca(fd.name, ['bottone', 'r506'])[1] == 2, 'R506 trova anche i messaggi di quando era B506')
++cc.LETTERE = prima
 +os.unlink(fd.name)
  r, n = cc.cerca(R, ['8'], quanti=1)
  controlla(n >= 2 and len(r) == 1, f'--max: solo i più recenti, col totale ({n})')
  p = subprocess.run([sys.executable, '-I', str(QUI / 'cerca-chat.py'), 'pagine', '--registro', R], capture_output=True, text=True)
 diff --git a/tools/test-domanda-codice.py b/tools/test-domanda-codice.py
-index 40ce5958..75d5d358 100644
+index 40ce5958..161db7a4 100644
 --- a/tools/test-domanda-codice.py
 +++ b/tools/test-domanda-codice.py
 @@ -75,6 +75,20 @@ with tempfile.TemporaryDirectory() as d:
      manda('continua da solo')
      controlla('send_later' in nota(manda('B400')), 'modo «da solo» acceso: la domanda rifatta non ferma il lavoro')
      controlla(manda('B400', agent_id='a1') == {}, 'il messaggio a un aiutante non è di Mario')
-+    # Kit 144 (Mario 28/12 «mi devo ricordare solo del numero»): numeri con la cifra del progetto davanti, scritti come viene
++    # Kit 144 (Mario 28/12 «R e poi il suo numero»): la lettera del progetto, scritta come viene
 +    os.makedirs(f'{d}/.claude', exist_ok=True)
-+    scrivi(f'{d}/.claude/progetto.json', '{"titoli": {"forma": "libri"}}')
-+    scrivi(f'{d}/docs/domande/D5506.txt', domanda('D5506', 'Il numero nuovo'))
-+    for p in ('D5506', '5506', 'd 5506?', '506', 'B506'):
-+        controlla('Il numero nuovo' in nota(manda(p)), f'«{p}»: torna la D5506')
-+    for p in ('D5400', '5400', '400'):
-+        controlla('Che colore' in nota(manda(p)), f'«{p}»: la domanda chiusa prima dei numeri nuovi, rimasta B400')
++    scrivi(f'{d}/.claude/progetto.json', '{"titoli": {"lettera": "R", "lettere": {"Concierge": "RC"}}}')
++    scrivi(f'{d}/docs/domande/R506.txt', domanda('R506', 'Il numero nuovo'))
++    for p in ('R506', 'r506', 'r 506?', '506', 'B506', 'domanda R506'):
++        controlla('Il numero nuovo' in nota(manda(p)), f'«{p}»: torna la R506')
++    for p in ('B400', '400', 'R400'):
++        controlla('Che colore' in nota(manda(p)), f'«{p}»: la domanda chiusa prima delle lettere, rimasta B400')
 +    prima_fare = open(f'{d}/docs/DA-FARE.md', encoding='utf-8').read()
-+    scrivi(f'{d}/docs/DA-FARE.md', prima_fare + '\n- 26/12 · 📒 Casa r1 · 📮 D5507 · 👉 dal portatile aprire una chat\n')
-+    for p in ('D5507', '507', 'B507'):
-+        controlla('D5507' in nota(manda(p)), f'«{p}»: una cosa da fare aperta, senza il testo salvato, si riconosce dalla sua riga')
++    scrivi(f'{d}/docs/DA-FARE.md', prima_fare + '\n- 26/12 · 🟡 Concierge r1 · 📮 RC507 · 👉 dal portatile aprire una chat\n')
++    for p in ('RC507', 'rc507', '507'):
++        controlla('RC507' in nota(manda(p)), f'«{p}»: una cosa da fare aperta, senza il testo salvato, si riconosce dalla sua riga')
 +    scrivi(f'{d}/docs/DA-FARE.md', prima_fare)
-+    controlla('Che colore' not in nota(manda('D1400')), 'la D1400 è di un altro progetto: mai la B400 di qui')
++    controlla('Che colore' not in nota(manda('S400')), 'la S400 è di un altro progetto: mai la B400 di qui')
  
  print(f'Domanda a richiesta: {"TUTTO VERDE" if not rossi else str(len(rossi)) + " ROSSI"}')
  sys.exit(1 if rossi else 0)
@@ -2366,7 +2255,7 @@ index c34bbf33..7964ee30 100644
      u = lancia(base, 'impronta')
      controlla(u[0] == 0 and u[1] == '', 'impronta: fuori da un repo → niente, uscita 0')
 diff --git a/tools/test-numero-scheda.py b/tools/test-numero-scheda.py
-index ea6302a7..b7ada31d 100644
+index ea6302a7..5adfe008 100644
 --- a/tools/test-numero-scheda.py
 +++ b/tools/test-numero-scheda.py
 @@ -141,7 +141,8 @@ def due_chat(passi):
@@ -2374,8 +2263,8 @@ index ea6302a7..b7ada31d 100644
                  u = subprocess.run([sys.executable, '-I', STRUMENTO, cartella], capture_output=True, text=True, timeout=60,
                                     env={**amb, 'CLAUDE_CODE_REMOTE_SESSION_ID': sessione})
 -                esiti.append((u.stdout.strip(), u.stderr.strip()))
-+                # qui la forma del progetto non è scritta: quell'avviso ha la sua prova più sotto
-+                esiti.append((u.stdout.strip(), '\n'.join(r for r in u.stderr.strip().split('\n') if 'forma del colore' not in r)))
++                # qui la lettera del progetto non è scritta: quell'avviso ha la sua prova più sotto
++                esiti.append((u.stdout.strip(), '\n'.join(r for r in u.stderr.strip().split('\n') if 'la lettera delle domande' not in r)))
              elif azione == 'spingi':
                  git(cartella, 'add', '-A')
                  git(cartella, 'commit', '-q', '-m', 'conto')
@@ -2384,11 +2273,11 @@ index ea6302a7..b7ada31d 100644
            f'L5: una chat sola che prende e spinge: nessun avviso (il suo file su GitHub non è «un\'altra chat») · {e}')
  
 +
-+# Kit 144 (Mario 28/12 «metterei la D … sempre i numeri diversi … mi devo ricordare solo del numero»): la prima cifra è il progetto
-+def con_forma(forma, file, *giri):
-+    """→ ([(uscita, avvisi) di ogni giro], {file: testo}) in un progetto con la forma del colore scritta."""
++# Kit 144 (Mario 28/12 «rilevi la parola R e poi il suo numero … Concierge … R e C e poi il numero … Pronti in tavola, P»)
++def con_lettera(titoli, file, *giri):
++    """→ ([(uscita, avvisi) di ogni giro], {file: (testo, ora)}) in un progetto con quelle lettere in .claude/progetto.json."""
 +    with tempfile.TemporaryDirectory() as radice:
-+        for nome, testo in dict(file, **{'.claude/progetto.json': json.dumps({'titoli': {'forma': forma}} if forma else {})}).items():
++        for nome, testo in dict(file, **{'.claude/progetto.json': json.dumps({'titoli': titoli})}).items():
 +            percorso = os.path.join(radice, nome)
 +            os.makedirs(os.path.dirname(percorso), exist_ok=True)
 +            with open(percorso, 'w', encoding='utf-8') as f:
@@ -2407,30 +2296,30 @@ index ea6302a7..b7ada31d 100644
 +        return esiti, dopo
 +
 +
-+FARE = '# Da fare\n\n## 0. Aspetta Mario\n\n- 28/12 · 📒 Casa r1 · 📮 B520 · ❓ C1, x: 1 · Sì · 2 · No\n- 27/12 · 📒 Casa r1 · 📮 B7 · 👉 y\n\n## 1. Voci\n- C2 aspetta la B520 e la B498\n'
++FARE = ('# Da fare\n\n## 0. Aspetta Mario\n\n- 28/12 · ❗ · 🛎️ 🟡 RVC r1 · 📮 B520 · ❓ C1, x: 1 · Sì · 2 · No\n- 27/12 · 🟡 Concierge r18 · 📮 B7 · 👉 y\n\n'
++        '## 1. Voci\n- C2 aspetta la B520 e la B498\n')
 +FILE = {'docs/DA-FARE.md': FARE, 'docs/domande/B520.txt': '❓ DOMANDE\nDOMANDA B520: x?\n', 'docs/domande/B498.txt': 'DOMANDA B498: chiusa\n',
 +        'docs/richieste/a.md': '2026-12-28 10:00 · x · 1/1 · aspetta · «x» · p1 · B520\n', 'docs/misure/numeri-scheda/altra.txt': '519\n520\n'}
-+e, _ = con_forma('cerchi', FILE)
-+controlla(e[0][0] == 'D1521', f'forma cerchi → prima cifra 1, il conto continua: D1521 · {e}')
-+e, _ = con_forma('libri', FILE, (), ())
-+controlla([n for n, _ in e] == ['D5521', 'D5522'], f'stesso numero in un altro progetto: libri → D5521, poi D5522 · {e}')
-+e, dopo = con_forma('libri', FILE)
-+controlla('📮 D5520 · ❓' in dopo['docs/DA-FARE.md'][0] and '📮 D5007 · 👉' in dopo['docs/DA-FARE.md'][0] and 'aspetta la D5520 e la B498' in dopo['docs/DA-FARE.md'][0],
-+          'le domande APERTE prendono il numero nuovo dappertutto in Da fare, le chiuse restano')
-+controlla('B520 → D5520' in e[0][1] and 'B7 → D5007' in e[0][1] and 'B498' not in e[0][1], f'lo dice, per dirlo a Mario · {e}')
-+controlla(dopo.get('docs/domande/D5520.txt') == ('❓ DOMANDE\nDOMANDA D5520: x?\n', 1e9) and 'docs/domande/B520.txt' not in dopo and 'docs/domande/B498.txt' in dopo,
++RVC = {'lettera': 'R', 'lettere': {'Concierge': 'RC'}}
++e, _ = con_lettera(RVC, FILE, (), ('--chat=Concierge',), ('--chat=RVC',))
++controlla([n for n, _ in e] == ['R521', 'RC522', 'R523'], f'R e RC nello stesso progetto: un conto solo, mai lo stesso numero · {e}')
++e, _ = con_lettera({'lettera': 'P'}, FILE)
++controlla(e[0][0] == 'P521', f'lo stesso numero in un altro progetto ha un\'altra lettera · {e}')
++e, dopo = con_lettera(RVC, FILE)
++fare = dopo['docs/DA-FARE.md'][0]
++controlla('📮 R520 · ❓' in fare and '📮 RC7 · 👉' in fare and 'aspetta la R520 e la B498' in fare,
++          f'le domande APERTE passano alla lettera della loro chat dappertutto in Da fare, le chiuse restano · {fare}')
++controlla('B520 → R520' in e[0][1] and 'B7 → RC7' in e[0][1] and 'B498' not in e[0][1], f'lo dice, per dirlo a Mario · {e}')
++controlla(dopo.get('docs/domande/R520.txt') == ('❓ DOMANDE\nDOMANDA R520: x?\n', 1e9) and 'docs/domande/B520.txt' not in dopo and 'docs/domande/B498.txt' in dopo,
 +          'il testo della domanda cambia nome e tiene la sua ora (sennò sembra nata adesso e torna intera)')
-+controlla(dopo['docs/richieste/a.md'][0].endswith('p1 · D5520\n'), 'anche la richiesta che l\'aspetta')
-+e, dopo = con_forma('libri', FILE, ('--guarda',))
-+controlla(e[0][0] == 'D5521' and dopo['docs/DA-FARE.md'][0] == FARE and 'docs/domande/B520.txt' in dopo, '--guarda: dice il numero e non tocca niente')
-+e, _ = con_forma('libri', {'docs/DA-FARE.md': '📮 D5530 · x; in RVC la D1900 e la B700\n'.replace('B700', 'b')})
-+controlla(e[0][0] == 'D5531', f'il numero di un altro progetto, citato, non conta · {e}')
-+e, _ = con_forma('libri', {'docs/DA-FARE.md': 'decisione D44, piano T1 D9; 📮 B12 · x\n'})
-+controlla(e[0][0] == 'D5013', f'«D44» è una decisione, non una domanda · {e}')
-+e, _ = con_forma('libri', {'docs/misure/numeri-scheda/altra.txt': '5999\n'}, (), ())
-+controlla([n for n, _ in e] == ['D51000', 'D51001'], f'dopo 999 domande: una cifra in più, sempre la 5 davanti · {e}')
-+e, dopo = con_forma('', FILE)
-+controlla(e[0][0] == 'B521' and 'progetto.json' in e[0][1] and dopo['docs/DA-FARE.md'][0] == FARE, f'forma non scritta: come prima, con l\'avviso · {e}')
++controlla(dopo['docs/richieste/a.md'][0].endswith('p1 · R520\n'), 'anche la richiesta che l\'aspetta')
++e, dopo = con_lettera(RVC, FILE, ('--guarda',))
++controlla(e[0][0] == 'R521' and dopo['docs/DA-FARE.md'][0] == FARE and 'docs/domande/B520.txt' in dopo, '--guarda: dice il numero e non tocca niente')
++e, _ = con_lettera({'lettera': 'S'}, {'docs/DA-FARE.md': 'telefono S24, piano S900, decisione D44 · 📮 S12 · x\nDOMANDA S13 fatta\n'})
++controlla(e[0][0] == 'S14', f'«S24» è un telefono: la lettera conta solo accanto a 📮 o DOMANDA · {e}')
++for sbagliata in ({}, {'lettera': 'C'}, {'lettera': 'r'}, {'lettera': 'RVC'}):
++    e, dopo = con_lettera(sbagliata, FILE)
++    controlla(e[0][0] == 'B521' and '"lettera"' in e[0][1] and dopo['docs/DA-FARE.md'][0] == FARE, f'{sbagliata}: lettera che manca, occupata o sbagliata → come prima, con l\'avviso · {e}')
 +
  print('Tutto verde' if not errori else f'{errori} rosse')
  sys.exit(1 if errori else 0)
@@ -2558,18 +2447,6 @@ index 88436ddd..2676395a 100644
  """
  errori = 0
  
-diff --git a/tools/test-titoli.py b/tools/test-titoli.py
-index 6a93d1d2..9d221641 100644
---- a/tools/test-titoli.py
-+++ b/tools/test-titoli.py
-@@ -69,5 +69,7 @@ for t, atteso in (('🔔 🟢 ABC Main r68 ❓9 · Kit', ('Main', 'r68', ' ❓9'
-     prova(f'nome e versione di «{t}»', m and m.groups(), atteso)
- tutti = [s for f in ti.FORME.values() for s in f]
- prova('28 segni, tutti diversi', len(set(tutti)), 28)
-+# Kit 144: il posto della forma è la prima cifra dei numeri delle domande (D5521 = libri). Spostarne una rimette numeri già dati a un altro progetto
-+prova('ordine delle forme: non si cambia, le nuove in fondo', list(ti.FORME)[:7], ['cerchi', 'quadrati', 'cuori', 'stelle', 'libri', 'frutta', 'animali'])
- print(f'test-titoli: {n - errori} su {n} verdi')
- sys.exit(1 if errori else 0)
 diff --git a/tools/test-tutte-le-prove.py b/tools/test-tutte-le-prove.py
 index 6eb614b7..492d7550 100644
 --- a/tools/test-tutte-le-prove.py

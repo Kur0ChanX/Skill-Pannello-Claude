@@ -8,28 +8,14 @@ Chiesto da Mario il 28/12 alle 14:08 («deve sempre automigliorarsi senza confli
 3. **Conto del lavoro di servizio** nella pagella: quante chiamate su 100 servono solo a tenere in ordine. È una stima per eccesso: il 28/12 erano 43.
 4. **`aggiorna` rinfresca anche il guscio** (segnalato da RVC, `2026-12-28-C26-guscio-e-riserva-vecchi.md`).
 
-5. **La D e un numero solo in tutti i progetti**: D + la cifra del progetto (il posto della forma del suo colore: cerchi 1, quadrati 2, cuori 3, stelle 4, libri 5, frutta 6, animali 7) + il suo conto. La Casa del Kit è 5 (D5521), RVC è 1 (D1520).
-   - Le domande **aperte** coi numeri di prima cambiano da sole alla prima domanda nuova (B506 → D5506), dappertutto; il programma dice quali.
-   - Una domanda **chiusa** resta scritta com'era, ma si trova con tutti e due i nomi: «D5400» trova la vecchia B400.
-   - Mario scrive «5506 1», «D5506 1» o, nella chat del progetto, «506 1»: è la stessa.
-   - Un progetto senza la forma scritta in `.claude/progetto.json` tiene i numeri di prima e la chat riceve l'avviso di scriverla.
+5. **La lettera del progetto al posto della B** (B522 = 2, Mario 28/12 16:57): R520 in RVC, RC520 per Concierge (stesso repo, conto in comune), P520 in Pronti in Tavola. La lettera sta in `.claude/progetto.json` › `titoli.lettera`; occupate B, C, D, E, M. Le domande aperte con la B cambiano da sole al primo numero nuovo, le chiuse restano B e si trovano con tutti e due i nomi. Senza lettera scritta resta la B, con l'avviso.
 
 ## Scartato, col perché
-- Un contatore in comune fra i progetti: gli account sono diversi e non si vedono; ogni progetto usa solo le sue cose.
-- Il nome del progetto davanti («CASA 521»): Mario vuole ricordare solo il numero.
-- La cifra del progetto in fondo: numeri lunghi già dopo poche settimane.
-- Un comando solo che salva tutto: un commit dentro uno script salta i controlli che guardano i comandi. Raggrupparli in una chiamata fa già lo stesso.
-- Avviso «riserva vecchia»: sarebbe un controllo in più.
-
-## Da sapere
-- Pagina «Stato Avanzamento Progetti»: legge una lettera e fino a 4 cifre (copia del 26/12, `archivio/C27/pagina/oggi.html` righe 699 e 702): D5521 va bene. Dopo 999 domande in un progetto il numero ha 5 cifre (D51000) e la pagina non lo mostra: da allargare prima, nel progetto Strumenti.
-- L'ordine delle forme ora vale come numero: non si cambia più, le nuove vanno in fondo (lo tiene `test-titoli`).
+- Una cifra del progetto davanti al conto (D5521, R1520): Mario la trova di troppo, con la lettera non serve.
+- Un contatore in comune fra i progetti: gli account sono diversi e non si vedono.
 
 ## Prove
-Le prove toccate (13 file, fra cui numero-scheda, domanda, aperte, domande-chiare, titolo-giallo, ponte-riassunto) sono verdi, e la rinumerazione è provata sulle cinque domande vere di oggi in una copia usa e getta. Giro intero con la D: NON finito, fermato due volte (42 prove finite su 119, nessuna rossa stampata) perché il codice cambiava. Le scene con la D non sono ancora provate.
-
-## Aspetta Mario: B522
-Il 28/12 la chat Stato Avanzamento Progetti ha riportato parole di Mario più nuove: una lettera per progetto (R RVC, RC Concierge, S SPA, P Pronti in Tavola). Tre strade nella domanda: lettera e numero unico (R1520), solo lettera (R520), solo D (D1520). Il pacchetto di adesso è la terza.
+Le 22 prove toccate sono verdi; provato da cima a fondo sulle cinque domande vere in una copia usa e getta (B506 → MC506, la prossima MC523). Giro intero nella copia: in corso.
 
 Dopo il sì: patch sul ramo, pagina «Il kit» rifatta e pubblicata, giro intero sul ramo, uscita.
 
