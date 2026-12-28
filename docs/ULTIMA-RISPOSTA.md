@@ -1,7 +1,12 @@
-# Ultima risposta di Claude (28/12/2026 02:10 ora italiana)
+# Ultima risposta di Claude (28/12/2026 02:48 ora italiana)
 
-Le prove del prossimo kit sono finite: 119 su 119 verdi, tutto salvato su GitHub. Non ho più niente in corso: se alla B514 rispondi 1, ti do subito i passi.
+Ho capito: vuoi i passi per la chat nuova, e che quel guaio non torni.
 
-⚠️ **ATTENZIONE:** nel turno di prima ho scritto 63 mila token, tanti per una spiegazione. Il motivo: insieme ho preparato e provato il controllo nuovo sui permessi.
+✅ **FATTO**
+- Tutto il lavoro è su GitHub.
+- Ho provato con una chat finta, in una copia: ritrova da sola il lavoro, le domande aperte e i tuoi ultimi messaggi.
 
-📮 Domande aperte: 4 · per leggerle scrivi «aperte»: B506, B488, B470, B463
+───
+💡 **PARERE** · perché non ricapiti
+- **Causa:** errore mio. Il 25/12 ti ho chiesto quel permesso senza dirti che era per sempre e che spegneva sveglie e messaggi.
+- **Difesa:** un controllo ferma quel permesso finché non te l'ho spiegato e non hai risposto. È pronto e provato, ma non ancora acceso: entra nel prossimo kit, col tuo sì. Te lo chiede la chat …
