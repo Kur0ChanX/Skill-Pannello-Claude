@@ -32,7 +32,6 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E36** (16/12, tornato 20/12 = E47) Scorta unita con dentro un mio file a metà. Difesa: prima `git diff --stat HEAD <scorta>`: solo messaggi e archivio → unisco; file di lavoro → vale il ramo; mai `| tail` in una catena `&&`.
 - **E41** (19/12) Base64 ricopiato «a occhio» nel pensiero: 101k token in un turno. Difesa: dati lunghi (base64, impronte) solo con un programma.
 - **E42 E52** (19/12, tornato 20 e 21/12) Commit `625249d` col titolo non vero: programma fallito, comando andato avanti («;»). Difesa: commit in un comando suo, visto l'esito. Dopo la firma sempre `&&`.
-- **E43** (19/12) Prova nuova legata a un file vero: verde nella copia, rossa al primo uso vero. Difesa: prove su progetti finti; il giro si rifà dopo l'ultimo cambio.
 - **E62** (21/12) B365 (30/11: italiano nel ragionamento) rifatta contro B361 (20/12: inglese). Causa: il «vale ancora?» guarda solo i commit dello stesso lavoro. Difesa: prima di rifare, cercare il tema in tutti i lavori (da mettere in `riproponi.py`).
 - **E65** (21/12, leggi-video) Colpa data a Google (503) senza prova; campo nuovo obbligatorio non visto perché l'API era scritta a memoria. Difesa: skill `ricerca-aggiornata` «API di IA».
 - **E76** (22/12) «Pagina della domanda completa» = la chat dove si vede la domanda; io avevo fatto una pagina su GitHub. Parole con due sensi: nella domanda si scrivono tutte e due le letture. Difesa che ha retto: un esempio vero da toccare prima del codice nel kit.
@@ -55,7 +54,8 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E113** (26/12) Tre «da fare tu» già superati dati a Mario (script di RVC già pulito, EdilCannas in pausa, Jona già aggiornata): li leggevo in file di giorni prima. Difesa: prima di un passo a mano guardo lo stato vero (`get_session`, una chat di prova per l'ambiente).
 - **E114** (26/12) Riavvio 58-80 s: confronto rifatto su rami fermi; tempo finito preso per risposta. Difesa: un controllo lento ricorda l'esito; tempo finito = «non so» (B510).
 - **E115** (25/12) 22 blocchi «commit non spediti»: spedire faceva uscire il kit. Difesa: `uscita-kit.py esci` solo a giro verde.
-- **E116** (27/12) Giro rosso senza cambi: le prove leggono i messaggi veri. «Progetto finto» era già regola (E399). Difesa: copie senza dati veri (`senza_vita_vera`, `tools/giro-notte.py`).
+- **E43 E116 E120** (19, 27 e 28/12) Prova verde nella copia e rossa al primo uso vero, o rossa senza cambi: leggeva file veri (messaggi, Da fare). Difesa: progetti finti (E399), copie senza dati veri e parole inventate (`tools/giro-notte.py`); il giro si rifà dopo l'ultimo cambio.
 - **E117** (27/12) Ferma con 9 lavori in coda e «scrivi vai avanti»: dove la sveglia è rifiutata il programma diceva «ferma» e taceva. Difesa: si continua nello stesso turno (C30).
 - **E118** (28/12) Lavoro già fatto rimesso in programma: diario nuovo, «punto esatto» di 4 giorni prima (4 file su 18). Difesa: `tools/lavoro.py` lo dice (C32, 7).
 - **E119** (25/12, capito il 28/12) Permesso senza ritorno chiesto a Mario dicendogli solo metà: questa chat ha perso sveglie e messaggi delle altre. «Per sempre» era già nei miei appunti. Difesa: `chiave-ambiente.py` lo ferma finché non risponde sapendolo (C32, 4).
+- **E121** (28/12) Causa detta a Mario senza prova («rossa a certe ore»): era la patch del Kit 142. Era già regola: prima è un'ipotesi. Il confronto prima e dopo dura 20 secondi: subito.
