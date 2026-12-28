@@ -640,7 +640,8 @@ FINALI = (
     ('«fatto» senza prova', 'cancello-fatto', 'FERMA', '', FATTO + VECCHIA),
     ('domanda vecchia dimenticata', 'domande-chiare', 'FERMA', 'B9001', 'Il colore del bottone resta com\'era.'),
     ('spinta senza sapere del giro', 'giri-fermi', 'FERMA', '', 'Ho spinto il bottone.' + VECCHIA),
-    ('promessa senza voce', 'promesse', 'NOTA', 'caricherò', 'Il bottone resta com\'era. Più tardi caricherò la pagina nuova sul sito.' + VECCHIA),
+    # «@» = parole inventate ogni volta: con parole vere basta una voce del Da fare che ne ha due uguali, e la promessa pare già scritta (28/12)
+    ('promessa senza voce', 'promesse', 'NOTA', 'Caricherò', 'Il bottone resta com\'era. Caricherò @ e @.' + VECCHIA),
     ('richiesta senza esito', 'promesse', 'NOTA', 'senza un esito', 'Il bottone resta com\'era.' + VECCHIA),
     ('domanda col titolo verde', 'titolo-giallo', 'NOTA', '📒', 'Il bottone resta com\'era.' + VECCHIA),
 )
@@ -660,6 +661,7 @@ def fine_turno(copia, ambiente, caso, finali=FINALI):
         if chi == 'cancello-fatto' and not zone:
             continue  # progetto senza zone del codice: quel controllo tace apposta
         c, quando = ChatFinta(copia, ambiente, caso), f'messaggio {nome}'
+        testo = re.sub('@', lambda _: c.parola(), testo)
         sciolto, dentro = f'docs/lavori-in-corso/{c.parola()[:4]}-a-meta.md', c.parola()
         c.scrivi(c.lavoro, f'# C900\n\nPUNTO ESATTO: manca {c.parola()}\n')
         c.salva(f'C900: pezzo {c.parola()}', ore_fa=2)
