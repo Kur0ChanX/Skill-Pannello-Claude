@@ -1,9 +1,9 @@
-# Ultima risposta di Claude (28/12/2026 17:36 ora italiana)
+# Ultima risposta di Claude (28/12/2026 18:06 ora italiana)
 
-Ho capito: un aiutante fisso, che resta finché non mi dici tu di toglierlo. È già al lavoro. L'ordine è scritto nei documenti, quindi vale anche dopo un riassunto.
+**Il secondo aiutante dice che niente ferma il Kit 144.** Ho ricontrollato le sue prove nel codice e tengono. Manca solo la fine del controllo completo: se è tutto verde, faccio uscire il kit.
 
-**Il suo primo lavoro:** cercare i **conflitti nel kit**, cioè i momenti in cui due regole automatiche danno ordini opposti, o un avviso dice una cosa sbagliata. È quello che mi hai chiesto oggi: un kit che migliora «senza conflitti».
+✅ **FATTO**
 
-- **Parte dai fatti:** guarda dove oggi sono stato fermato o ho rifatto una cosa due volte.
-- **Prova ogni conflitto** in una copia a parte. Senza prova resta un'ipotesi.
-- **Propone soprattutto di …
+- **Trovato un altro difetto vero, vecchio e silenzioso.** Un controllo del kit ferma la chat se scrive «fatto, funziona» senza aver provato. In alcuni progetti però resta muto, anche quando il progetto ha indicato le sue prove. Potrebbe spiegare alcune delle volte in cui ti hanno detto «fatto» e non andava: è un'ipotesi. La correzione va nel Kit 145.
+
+**I due aiutanti, tutti e due …
