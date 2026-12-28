@@ -11,7 +11,7 @@ La catena «Casa del Kit» (nome di Mario del 18/12, con gli spazi anche nei tit
 ## Catene
 | Catena | Forma | Segni | Numero | Sessione | Chiusa il |
 |---|---|---|---|---|---|
-| Casa del Kit | libri | 📗 📒 📕 📓 | r155 | session_01WTjqUxA9Z1yqgvFDZo6wYt (dal 28/12, chat nuova aperta da Mario, C34; prima session_01WTjqUtM4X1RoX7BBfMgPnG, fino a r152) | — |
+| Casa del Kit | libri | 📗 📒 📕 📓 | r156 | session_01WTjqUxA9Z1yqgvFDZo6wYt (dal 28/12, chat nuova aperta da Mario, C34; prima session_01WTjqUtM4X1RoX7BBfMgPnG, fino a r152) | — |
 
 ## Lavori in corso
 | Codice | Chat | Cosa | File principali | Dal |

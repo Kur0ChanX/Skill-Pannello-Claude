@@ -4,18 +4,22 @@ cosa succede adesso, i prossimi passi, le cose da leggere. Solo di questa casa, 
 Da dove legge: docs/pagina-kit-funzioni.json (una scheda per funzione), docs/pagina-kit.json (testi), docs/pagina-kit-versioni.json (una
 versione nuova che manca lì arriva da proposte/uscite.txt, da sola, e il programma lo dice), docs/misure/pagella-storia.jsonl (prima e
 dopo), docs/novita-claude.md. I numeri li conta dai file. Uscita: docs/pagina-kit.html.
-Resta aggiornata così: un file del kit senza scheda, una versione senza riga, una voce rossa o una domanda dimenticata, la pagina online
-diversa da questa → lo dice, e la prova diventa rossa.
+Resta aggiornata così: un file del kit senza scheda, una versione senza riga, la pagina online diversa da questa → lo dice, e la prova
+diventa rossa. «Aspetta te» la prende da Da fare ogni volta che si scrive. Indietro su Da fare → lo dice; la prova è rossa solo con un'uscita
+chiesta dopo l'ultima volta online (C33-b): sennò una domanda nuova fermerebbe il salvataggio della sua stessa riga.
 Uso: python3 -I tools/pagina-kit.py            scrive la pagina e dice cosa è vecchio (uscita 1 se qualcosa manca)
      python3 -I tools/pagina-kit.py controlla  controlla soltanto
+     python3 -I tools/pagina-kit.py ritocchi F mette in F i soli pezzi cambiati dalla pagina online, per edit_version (3 KB al posto di 206)
      python3 -I tools/pagina-kit.py online V   dopo averla messa online: segna la versione V che ha dato lo strumento"""
 import datetime
+import difflib
 import hashlib
 import html
 import importlib.util
 import json
 import os
 import re
+import subprocess
 import sys
 import unicodedata
 from zoneinfo import ZoneInfo
@@ -81,6 +85,35 @@ def vecchia(dati, da_fare):
     guai.extend(f'manca in «Aspetta te» la domanda {b}' for b in chieste if b not in in_attesa)
     guai.extend(f'«{c}» è fra le taciute ma è chiusa' for c in dati['taciute'] if c not in voci)
     return guai
+
+
+def aspetta_te(dati, da_fare):
+    """Le cose che aspettano Mario, com'è Da fare adesso: il testo a mano di chi aspetta ancora, le altre dalla loro riga."""
+    voci, chieste = voci_aperte(da_fare)
+    fuori = [x for x in dati['aspetta'] if not x['voci'] or any(c in voci or c in chieste for c in x['voci'])]
+    scritte = {c for x in fuori for c in x['voci']}
+    zero = da_fare.split('## 0. Aspetta Mario', 1)[-1].split('\n## ', 1)[0]
+    for giorno, mese, b, resto in re.findall(r'^- (\d\d)/(\d\d) · .*?📮 (B\d+)(?: · (.*))?$', zero, re.M):
+        if b in scritte:
+            continue
+        resto = re.sub(r'^\W*?(?:[A-Z]\d+(?:-[a-z0-9]+)?\s*[,:·]\s*)?(?=[\w«\[])', '', resto.replace('`', '')) or f'Domanda {b}'
+        domanda, _, scelte = resto.partition(' 1 · ')  # le scelte nella riga sono tagliate: intere stanno in chat
+        resto = domanda[:1].upper() + domanda[1:]
+        corto = re.sub(r'\[([^\]]+)\]\([^)]*\)', r'\1', resto)
+        fuori.append({'t': corto if len(corto) <= 60 else corto[:60].rsplit(' ', 1)[0].rstrip(' ,;:(«') + '…', 's': 'te', 'voci': [b],
+                      'r': f'Aspetta dal {int(giorno)} {MESI[int(mese) - 1]}.', 'd': [['Cosa serve', resto]] + ([['Come si fa', 'Rispondi col numero in chat: lì ci sono le scelte e il consiglio.']] if scelte else [])})
+    return fuori
+
+
+def manca_scritto(scritta, dati):
+    """Le cose che aspettano Mario e che la pagina scritta non ha ancora."""
+    return [f'«{x["t"]}» aspetta Mario e nella pagina non c\'è: python3 -I tools/pagina-kit.py' for x in dati['aspetta'] if f'<b>{testo(x["t"])}</b>' not in scritta]
+
+
+def chiesta(uscite_testo, segno):
+    """Un'uscita del kit chiesta dopo l'ultima volta online: lì la pagina è la vetrina e deve essere pari con tutto."""
+    quando = [datetime.datetime.strptime(q, '%d/%m/%Y %H:%M') for q in re.findall(r'^- (\d\d/\d\d/\d{4} \d\d:\d\d) · ', uscite_testo, re.M)]
+    return bool(quando) and max(quando) > datetime.datetime.strptime(segno.get('quando') or '01/01/2000 00:00', '%d/%m/%Y %H:%M')
 
 
 def testo(t):
@@ -454,21 +487,104 @@ def impronta_pagina(testo_pagina):
     return hashlib.sha256(re.sub(r'aggiornata il [^(]*\(|"ora": \d+', '', testo_pagina).encode()).hexdigest()[:12]
 
 
+def segno_online(radice):
+    """Cosa è online: versione, ora, impronta e sha256 della pagina, scritti da `online V`."""
+    dove = 'docs/pagina-kit-online.json'
+    return json.loads(leggi(radice, dove)) if os.path.exists(os.path.join(radice, dove)) else {}
+
+
 def online(radice):
     """Cosa non torna fra la pagina scritta qui e quella online (segnata con `online V`)."""
-    segno = json.loads(leggi(radice, 'docs/pagina-kit-online.json')) if os.path.exists(os.path.join(radice, 'docs/pagina-kit-online.json')) else {}
-    if segno.get('impronta') != impronta_pagina(leggi(radice, 'docs/pagina-kit.html')):
-        return ['la pagina online è indietro: get_artifact (versione), publish_files con slug e base_version, poi `python3 -I tools/pagina-kit.py online <versione nuova>`']
+    if segno_online(radice).get('impronta') != impronta_pagina(leggi(radice, 'docs/pagina-kit.html')):
+        return ['la pagina online è indietro: `python3 -I tools/pagina-kit.py ritocchi <file>`, edit_version con quei ritocchi, '
+                'sha256 di list_files uguale a quello stampato, poi `python3 -I tools/pagina-kit.py online <versione nuova>`']
     return []
+
+
+MAX_RITOCCHI, MAX_BYTE = 64, 64 * 1024  # limiti di edit_version
+PEZZI = re.compile(r'[^<>,]*[<>,]|[^<>,]+$')  # pezzi che finiscono con un segno: pochi doppioni, confronto veloce
+
+
+def cambi(prima, dopo):
+    """I tratti cambiati, in ordine: (inizio, fine, testo nuovo) sulle posizioni di `prima`; righe, poi pezzi dentro le righe cambiate."""
+    def tratti(a, b):
+        pa, pb = [0], [0]
+        for lista, somme in ((a, pa), (b, pb)):
+            for p in lista:
+                somme.append(somme[-1] + len(p))
+        return [(pa[i1], pa[i2], pb[j1], pb[j2]) for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if tag != 'equal']
+    fuori = []
+    for a1, a2, b1, b2 in tratti(prima.splitlines(True), dopo.splitlines(True)):
+        a, b = prima[a1:a2], dopo[b1:b2]
+        testa = len(os.path.commonprefix([a, b]))
+        coda = len(os.path.commonprefix([a[testa:][::-1], b[testa:][::-1]]))
+        ma, mb = a[testa:len(a) - coda], b[testa:len(b) - coda]
+        fuori += [(a1 + testa + s, a1 + testa + e, mb[i:f]) for s, e, i, f in tratti(PEZZI.findall(ma), PEZZI.findall(mb))]
+    return fuori
+
+
+def ritocchi(prima, dopo):
+    """[{old_text, new_text}] per edit_version: ogni old_text c'è una volta sola nel momento in cui tocca a lui. Provati qui: danno `dopo`."""
+    uniti = []
+    for s, e, t in cambi(prima, dopo):
+        if uniti and s - uniti[-1][1] < 60:  # due cambi vicini diventano un ritocco solo
+            ps, pe, pt = uniti[-1]
+            uniti[-1] = (ps, e, pt + prima[pe:s] + t)
+        else:
+            uniti.append((s, e, t))
+    doc, lista, nome = prima, [], re.search(r'<title.*?</title>', prima, re.I | re.S)
+    for s, e, t in reversed(uniti):  # dal fondo: le posizioni di ciò che viene prima non si spostano
+        a, b = s, e
+        while a == b or doc.count(doc[a:b]) != 1:
+            if a == 0 and b == len(doc):
+                raise ValueError('un pezzo non diventa mai unico')
+            a, b = max(0, a - 12), min(len(doc), b + 12)
+        if nome and a < nome.end() and b > nome.start():
+            raise ValueError('un ritocco tocca <title>: quello si cambia solo col campo title di edit_version')
+        lista.append({'old_text': doc[a:b], 'new_text': doc[a:s] + t + doc[e:b]})
+        doc = doc[:a] + lista[-1]['new_text'] + doc[b:]
+    peso = sum(len(r['old_text'].encode()) for r in lista)
+    if doc != dopo:
+        raise ValueError('i ritocchi non danno la pagina nuova')
+    if len(lista) > MAX_RITOCCHI or peso > MAX_BYTE:
+        raise ValueError(f'{len(lista)} ritocchi, {peso} byte: oltre i limiti ({MAX_RITOCCHI}, {MAX_BYTE}); qui serve la pagina intera (publish_files)')
+    return lista
+
+
+def com_e_online(radice):
+    """La pagina com'è online, ripresa da git: l'ultimo salvataggio con lo sha256 segnato."""
+    segno = segno_online(radice)
+    git = lambda *a: subprocess.run(['git', '-C', radice, *a], capture_output=True, text=True, timeout=30).stdout
+    for commit in git('log', '--format=%H', '-40', '--', 'docs/pagina-kit.html').split():
+        vista = git('show', f'{commit}:docs/pagina-kit.html')
+        if sha(vista) == segno.get('sha256'):
+            return vista
+    raise ValueError('la pagina online non è fra gli ultimi 40 salvataggi: qui serve la pagina intera (publish_files)')
+
+
+def sha(t):
+    return hashlib.sha256(t.encode()).hexdigest()
 
 
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == 'online':
-        ora = datetime.datetime.now(ZoneInfo('Europe/Rome'))
+        ora, fatta = datetime.datetime.now(ZoneInfo('Europe/Rome')), leggi(RADICE, 'docs/pagina-kit.html')
         with open(os.path.join(RADICE, 'docs/pagina-kit-online.json'), 'w', encoding='utf-8') as f:
-            json.dump({'versione': sys.argv[2], 'quando': f'{ora:%d/%m/%Y %H:%M}', 'impronta': impronta_pagina(leggi(RADICE, 'docs/pagina-kit.html'))}, f, ensure_ascii=False, indent=1)
+            json.dump({'versione': sys.argv[2], 'quando': f'{ora:%d/%m/%Y %H:%M}', 'impronta': impronta_pagina(fatta), 'sha256': sha(fatta)}, f, ensure_ascii=False, indent=1)
             f.write('\n')
         print(f'segnata online la versione {sys.argv[2]}')
+        return 0
+    if len(sys.argv) == 3 and sys.argv[1] == 'ritocchi':
+        dopo = leggi(RADICE, 'docs/pagina-kit.html')
+        try:
+            prima = com_e_online(RADICE)
+            lista = ritocchi(prima, dopo)
+        except ValueError as e:
+            print(f'ERRORE: {e}')
+            return 1
+        with open(sys.argv[2], 'w', encoding='utf-8') as f:
+            json.dump(lista, f, ensure_ascii=False, indent=1)
+        print(f'{len(lista)} ritocchi in {sys.argv[2]} (provati: danno la pagina nuova)\nsha256 online adesso: {sha(prima)}\nsha256 dopo:          {sha(dopo)}')
         return 0
     if sys.argv[1:] not in ([], ['controlla']):
         print(__doc__.split('Uso: ')[1])
@@ -477,8 +593,8 @@ def main():
     versioni = json.loads(leggi(RADICE, 'docs/pagina-kit-versioni.json'))
     schede = json.loads(leggi(RADICE, 'docs/pagina-kit-funzioni.json'))
     elenco = uscite(leggi(RADICE, 'proposte/uscite.txt'), dati['non_arrivate'])
-    guai = (vecchia(dati, leggi(RADICE, 'docs/DA-FARE.md')) + mancanti(versioni, elenco, RADICE, dati)
-            + scoperti(schede, leggi(RADICE, 'casa/elenco.txt'), RADICE))
+    da_fare, a_mano = leggi(RADICE, 'docs/DA-FARE.md'), dati['aspetta']
+    dati['aspetta'] = aspetta_te(dati, da_fare)
     if not sys.argv[1:]:
         ora = datetime.datetime.now(ZoneInfo('Europe/Rome'))
         dati['novita'] = leggi(RADICE, 'docs/novita-claude.md')
@@ -486,7 +602,10 @@ def main():
         with open(os.path.join(RADICE, 'docs/pagina-kit.html'), 'w', encoding='utf-8') as f:
             f.write(fatta)
         print(f'scritta docs/pagina-kit.html ({len(fatta) // 1024} KB)')
-    guai += scadute(dati, datetime.datetime.now(ZoneInfo('Europe/Rome')).date()) + online(RADICE)
+    guai = (vecchia(dati, da_fare) + manca_scritto(leggi(RADICE, 'docs/pagina-kit.html'), dati) + mancanti(versioni, elenco, RADICE, dati)
+            + scoperti(schede, leggi(RADICE, 'casa/elenco.txt'), RADICE)
+            + [f'«{x["t"]}» non aspetta più Mario: si può togliere da docs/pagina-kit.json' for x in a_mano if x not in dati['aspetta']]
+            + scadute(dati, datetime.datetime.now(ZoneInfo('Europe/Rome')).date()) + online(RADICE))
     print('\n'.join(guai) if guai else 'pagina in pari: Da fare, versioni, regole, funzioni, online')
     return 1 if guai else 0
 
