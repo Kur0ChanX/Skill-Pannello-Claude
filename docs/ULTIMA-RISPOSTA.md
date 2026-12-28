@@ -1,4 +1,6 @@
-# Ultima risposta di Claude (28/12/2026 04:13 ora italiana)
+# Ultima risposta di Claude (28/12/2026 05:15 ora italiana)
 
 ───
-I 34 file entrano nel commit appena il giro di prove finisce verde: prima il cancello del progetto li rifiuta, e non lo aggiro. Aspetto l'esito del giro.
+Il file ancora fuori dal commit è il registro delle richieste: il cancello del progetto lo fa entrare solo a giro verde, e con una prova rossa non lo aggiro. Lo copre la scorta su GitHub.
+
+Metti Opus e scrivimi «via» per chiudere la prova rossa?
