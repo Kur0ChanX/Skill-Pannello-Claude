@@ -280,7 +280,8 @@ def sveglia(progetto, chiave, cosa):
         except ValueError:  # 31/02
             arrivato = True
         return ('metà', f'è arrivato il {fino[1]}/{fino[2]}') if arrivato else ('data', cosa)
-    if codici and (aperte is None or aperte & set(codici)):
+    numero = lambda c: c.lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ')   # la B520 aperta adesso si chiama R520 (Kit 144): conta il numero
+    if codici and (aperte is None or {numero(c) for c in aperte} & {numero(c) for c in codici}):
         return 'aspetta', cosa
     return ('metà', f'{codici[0]} ha già la risposta') if codici else ('metà', f'nessuno la sveglia ({cosa})') if aperte is not None else ('aspetta', cosa)
 

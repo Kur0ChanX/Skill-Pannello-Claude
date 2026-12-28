@@ -34,7 +34,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
-from titoli import codice  # noqa: E402
+from titoli import codice, sigle  # noqa: E402
 
 sys.dont_write_bytecode = True  # niente __pycache__ accanto agli hook e agli strumenti
 QUI = os.path.dirname(os.path.abspath(__file__))
@@ -42,7 +42,7 @@ RADICE = os.path.dirname(QUI)
 DA_FARE = os.path.join('docs', 'DA-FARE.md')
 SEZIONE_0 = '## 0. Aspetta Mario'
 CONTROLLI = ('domande-chiare', 'lingua-check')  # gli hook dello Stop che guardano il testo della domanda da sola
-PAROLA = re.compile(r'DOMANDA(?:\s+[A-Z]{1,2}(\d+))?(?![A-Za-z])')
+PAROLA = re.compile(r'DOMANDA(?:\s+([A-Z]{1,2})(\d+))?(?![A-Za-z])')
 PUNTINA = re.compile(r'📌\s*\**\s*Di cosa parliamo\s*\**\s*:\s*\**\s*(.*)', re.I)
 CONSIGLIO_TRA = re.compile(r'\((?:il\s+mio\s+)?consiglio\)|[←⬅]\s*(?:il\s+mio\s+)?consiglio\b', re.I)
 CONSIGLIO = re.compile(r'consiglio\W{0,6}(?:è\s+)?(?:la\s+|il\s+|scelta\s+)?(\d)\b', re.I)
@@ -211,7 +211,10 @@ def main():
 
     # 1. Forma: i controlli dello Stop sul blocco come andrà nel messaggio, poi ciò che serve alla riga.
     dato = PAROLA.search(blocco)
-    dato = int(dato.group(1)) if dato and dato.group(1) else None
+    if dato and dato.group(1) and not re.fullmatch(sigle(progetto), dato.group(1)):  # copriva la domanda di qui con lo stesso numero (aiutante, 28/12)
+        print(f'domanda: «{dato.group(1)}{dato.group(2)}» ha la lettera di un altro progetto. Domanda nuova: scrivi solo DOMANDA, il codice lo metto io', file=sys.stderr)
+        return 2
+    dato = int(dato.group(2)) if dato and dato.group(2) else None
     prova = con_numero(blocco, codice(dato, progetto) if dato else '', arg.decisiva, dc)
     # la scheda della pagina si scrive dopo il numero: qui non può esserci ancora
     os.environ['DOMANDA_SOLA'] = '1'  # domande-chiare guarda solo questa: le altre aperte le aggiunge fine-turno.py (G2-12)

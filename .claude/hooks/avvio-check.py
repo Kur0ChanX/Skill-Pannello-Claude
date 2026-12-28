@@ -1187,7 +1187,7 @@ def pagina_qui():
         return True
 CONTROLLO = re.compile(r"^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎")
 # C572: «📮 <lettera><numero>» = scheda nella pagina «Stato Avanzamento Progetti»; uguale a NELLA_PAGINA di bacheca.mjs (E158).
-NELLA_PAGINA = re.compile(r"📮\s*[A-Z]{1,2}(\d+)\b")
+NELLA_PAGINA = re.compile(r"📮\s*([A-Z]{1,2}\d+)\b")
 # F38 (Mario 19/12 02:15 «le domande … ogni tanto me le devi ripetere quelle rimaste in dietro e ancora valide in ordine
 # di tua priorità per l'app»): «❗» fra i segni della riga (« · ❗ · ») = importante per l'app, scritto dalla chat; senza
 # = normale. Ordine: 🛑, poi ❗, poi le altre; a parità la più vecchia. Il titolo (titolo-giallo.py) non lo guarda.
@@ -1450,7 +1450,7 @@ def aspettano_te(catena="", quante=3):
         nome, numero, fine = di_chi(r)
         quando = giorno_scritto(r, oggi) or datetime.date.max  # senza giorno: in fondo
         mia = 0 if catena and (nome == catena or (nome in capo and catena in capo)) else 1
-        titolo = f"{'D' if len(pagina.group(1)) > 3 else 'B'}{pagina.group(1)} · {corto(r, fine)}" if pagina else (scheda(r) or corto(r, fine))
+        titolo = f"{pagina.group(1)} · {corto(r, fine)}" if pagina else (scheda(r) or corto(r, fine))
         peso = 0 if "🛑" in r else 1 if IMPORTANTE.search(r) else 2  # F38: 🛑, poi ❗, poi le altre
         voci.append(((mia, peso, quando, i), nome, numero, titolo, "🛑" in r))
     voci.sort(key=lambda v: v[0])
