@@ -1,0 +1,40 @@
+{
+"account": "cba507",
+"sessione": "89d9bae149db",
+"giorno": "2026-12-28",
+"turni": 1,
+"peso": 123345,
+"uscita": 1549,
+"contesto_max": 75009,
+"anomalie": [],
+"remota": "01Rwcxc4EMaq",
+"aiutanti": 0,
+"strumenti": 3,
+"motori": {
+"opus": 123345
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+8,
+218337,
+75007,
+0,
+1549
+]
+},
+"costo": 0.6747,
+"avvio": {
+"peso": 123345,
+"costo": 0.6747354,
+"chiamate": 4,
+"contesto": 75009,
+"grezzi": [
+8,
+218337,
+75007,
+0,
+1549
+]
+}
+}
