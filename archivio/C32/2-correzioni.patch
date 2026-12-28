@@ -1,0 +1,501 @@
+diff --git a/.claude/hooks/cancello-fatto.py b/.claude/hooks/cancello-fatto.py
+index 75048e99..34fb3740 100644
+--- a/.claude/hooks/cancello-fatto.py
++++ b/.claude/hooks/cancello-fatto.py
+@@ -29,6 +29,29 @@ FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
+ STRUMENTI_SCRITTURA = ('Edit', 'Write', 'MultiEdit', 'NotebookEdit')
+ PROVA = re.compile(r'\b(vitest|playwright\s+test|pytest|node\s+--test|npm\s+(run\s+)?(test|prove[\w:-]*)\b|npm\s+t\b'
+                    r'|emulators:exec|claude\s+plugin\s+test|tools/(?:test-[\w-]+\.(?:py|[cm]?js)\b|tutte-le-prove\.py)|go\s+test|cargo\s+test)')
++PROGETTO = {}  # {cartella: regola} di «prove_mie»
++
++
++def prove_mie():
++    """K142 (E92 di Magic Cross): le prove proprie di un progetto contano come le altre. `.claude/progetto.json` › "prove": comandi interi,
++    `*` = un pezzo senza spazi (es. "node gioco/test/*.js"). Senza elenco, o scritto male: come prima."""
++    dove = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
++    if dove not in PROGETTO:
++        try:
++            with open(os.path.join(dove, '.claude', 'progetto.json'), encoding='utf-8') as f:
++                voci = json.load(f).get('prove') or []
++            voci = [r'\s+'.join(re.escape(x).replace(r'\*', r'[^\s;&|]*') for x in v.split()) for v in voci if isinstance(v, str) and len(v.split()) > 1]
++        except (OSError, ValueError, AttributeError, TypeError):
++            voci = []
++        PROGETTO[dove] = re.compile(r'(?:^|[;&|(]\s*)(?:' + '|'.join(voci) + r')(?=\s|$|[;&|)])', re.M) if voci else None
++    return PROGETTO[dove]
++
++
++def prova(comando):
++    mie = prove_mie()
++    return bool(PROVA.search(comando) or (mie and mie.search(comando)))
++
++
+ PROVA_ACCANTO = re.compile(r'(^|/)(test[-_][^/]+|[^/]+[._-](test|spec)\.\w+)$')
+ FALLITA = re.compile(r'\b\d+\s+failed\b|\bFAILED\b|\bFALLITA\b|Tests?\s+\d+\s+failed|\bfailures?:\s*[1-9]|\bverd[ei] · [1-9]\d* ross[ae]\b', re.I)
+ ZERO_FALLITE = re.compile(r'\b0\s+failed\b', re.I)  # «0 failed» = riuscita (C469 fase 2, rapporto 14 voce 16)
+@@ -194,7 +217,7 @@ def leggi_transcript(percorso, progetto, scelte):
+                         nome, entrata = b.get('name'), b.get('input') or {}
+                         if nome in STRUMENTI_SCRITTURA:  # in sospeso solo ciò che conta, fino al suo risultato
+                             usi[b.get('id')] = [nome, entrata.get('file_path') or entrata.get('notebook_path')]
+-                        elif nome == 'Bash' and PROVA.search(entrata.get('command') or ''):
++                        elif nome == 'Bash' and prova(entrata.get('command') or ''):
+                             usi[b.get('id')] = [nome, None]
+                     elif b.get('type') == 'text' and b.get('text', '').strip():
+                         finale.append(b['text'])
+@@ -291,7 +314,8 @@ def main():
+     if prova >= modifica or not AFFERMA.search(finale) or ONESTO.search(finale) or prova_in_corso():
+         return 0
+     print(f'Cancello del «fatto»: {file_mod} è cambiato dopo l\'ultima prova riuscita. Prima di dire fatto, '
+-          'funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non provato» e perché (una riga: non riscrivere il messaggio).',
++          'funziona o verde lancia la prova della parte cambiata; se non si può, scrivi a Mario «non provato» e perché (una riga: non riscrivere il messaggio). '
++          'L\'hai già lanciata, ed è una prova propria di questo progetto? Il suo comando va in .claude/progetto.json › "prove" (es. "node gioco/test/*.js").',
+           file=sys.stderr)
+     return 2
+ 
+diff --git a/.claude/hooks/nastro-check.py b/.claude/hooks/nastro-check.py
+index e8427d2b..11d861b2 100644
+--- a/.claude/hooks/nastro-check.py
++++ b/.claude/hooks/nastro-check.py
+@@ -2,8 +2,8 @@
+ """Nastro delle versioni aggiornato a ogni pubblicazione (hook Stop, C371 kit 30.6; Mario 31/10 23:50 punto 6:
+ «A ogni pubblicazione, notifica sul telefono … nastro aggiornato a ogni pubblicazione»).
+ 
+-Se in questo turno c'è stata un'unione di PR (strumento `merge_pull_request` o `gh api … /merge`), blocca la fine del turno UNA volta
+-(uscita 2, una riga su stderr) quando manca anche una sola di queste due cose:
++Se in questo turno c'è stata un'unione di PR (strumento `merge_pull_request` o `gh api … /merge`), lo dice UNA volta
++(una nota per il messaggio dopo, `nota-turno.py`: dal 21/12 non ferma più il turno) quando manca anche una sola di queste due cose:
+ - `docs/DA-FARE.md`, sezione «## Nastro delle versioni», riga «🚀 Online:» con la data di oggi (ora italiana, «gg/mm»):
+   «🚀 Online: v<N> · <segno e catena> · <gg/mm hh:mm> · <3 parole>» (e le righe «🧪 In prova» e «⏳ Dopo» spostate);
+ - una notifica sul telefono nel turno (PushNotification) con «🚀»: «🚀 v<N> online · <segno e catena> · <3 parole>».
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index 46abff0d..b37a758d 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -89,6 +89,9 @@ CODA = 3_000_000  # byte del registro da leggere, dalla fine
+ MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
+                       r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
+ FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n\s*[-•*][ \t].*$)*', re.M)
++# C32: le domande in fondo le fa riscrivere tools/fine-turno.py (una uscita mentre la chat lavorava Mario non l'ha vista): se una è di troppo
++# lo dice domande-chiare.py, un posto solo
++DOMANDE = re.compile(r'^[\s>*_#]*❓[\s*_]*DOMANDE\b.*?(?=^\s*───|\Z)', re.M | re.S)
+ 
+ 
+ def finali(registro):
+@@ -162,9 +165,9 @@ def lavora_ancora(dati):
+ 
+ 
+ def righe_piene(testo):
+-    """→ le righe che dicono qualcosa (30 lettere o più), senza segni e senza il fondo («Aspettano te», «Domande aperte»)."""
++    """→ le righe che dicono qualcosa (30 lettere o più), senza segni, senza il fondo («Aspettano te», «Domande aperte») e senza le domande."""
+     out = []
+-    for r in FONDO.sub('', testo).split('\n'):
++    for r in DOMANDE.sub('', FONDO.sub('', testo)).split('\n'):
+         r = ' '.join(re.sub(r'[*_`>#|]', ' ', r).split()).lstrip('-•· ')
+         if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌', '📮')):
+             out.append(r)
+@@ -206,7 +209,7 @@ def stop(dati):
+               'finito, senza conti che cambiano); dettagli e numeri nel diario del lavoro, il riassunto nel messaggio in cui ti fermi.',
+               str(dati.get('session_id') or ''))
+     doppie = ripetute(testo, prima)
+-    if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo))):
++    if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo)) and not DOMANDE.search(testo)):  # con una domanda il messaggio serve
+         ferma('doppione', f'Hai ripetuto a Mario {len(doppie)} righe che aveva già letto senza aver scritto in mezzo («'
+               + '» · «'.join(r[:60] for r in doppie[:3]) + '»). Prima del messaggio: tools/fine-turno.py, parte «GIÀ DETTO»; '
+               'solo il nuovo, e se non c\'è niente di nuovo per lui una riga.', str(dati.get('session_id') or ''))
+diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
+index d1f82e39..5c60d96a 100644
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -8,7 +8,7 @@ La voce va in `docs/DA-FARE-FATTE.md` solo con «👁 Visto da Claude: <data> ·
+ Tre modi:
+   (nessun argomento) hook Stop: se il messaggio finale promette a Mario qualcosa al futuro («caricherò», «lo metto»,
+       «vedrai», «entra nella v100», «diventano interi appena…») e la frase non parla di una voce con 👁 (almeno 2 parole
+-      in comune col titolo in grassetto o col «Lo vedi»), blocca la fine del turno UNA volta (uscita 2, una riga su stderr).
++      in comune col titolo in grassetto o col «Lo vedi»), lo dice UNA volta (una nota per il messaggio dopo, `nota-turno.py`: dal 21/12 non ferma più il turno).
+       Non contano: blocchi ```, testo fra «», righe delle domande (❓ … ───) e dei passi di Mario (👉 … ───),
+       righe che finiscono con «?», scelte «1 · …», frasi negate («non lo metto») o legate a una risposta di Mario
+       («se dici sì…»), il blocco «💡 PARERE» fino al «───» (C19 T1 D3). La stessa frase blocca una volta sola
+diff --git a/.claude/kit/guscio.py b/.claude/kit/guscio.py
+index 3e714c10..1788da4b 100644
+--- a/.claude/kit/guscio.py
++++ b/.claude/kit/guscio.py
+@@ -207,6 +207,17 @@ SENZA = ('⚠️ KIT NON CARICATO: non riesco a prendere il kit dal contenitore
+          'del kit sono spenti: niente comandi che cancellano o riscrivono, e dillo subito a Mario in una riga.')
+ 
+ 
++def mi_usa():
++    """La chat è in un progetto col segnale del kit unico, o in una cartella che ne contiene uno. Gli altri lavorano con le loro copie:
++    «kit acceso, le regole sono cambiate» lì è falso (C32, seconda chat di prova del 26/12)."""
++    qui = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
++    try:
++        dentro = [d.path for d in os.scandir(qui) if d.is_dir()]
++    except OSError:
++        dentro = []
++    return any(os.path.isfile(os.path.join(c, '.claude/kit-unico.json')) for c in [qui, *dentro])
++
++
+ def butta(cartella):
+     if cartella and os.path.dirname(os.path.realpath(cartella)) == os.path.realpath(CASA) and '/kit-' in cartella:
+         import shutil
+@@ -258,7 +269,7 @@ def main(ev):
+     except Exception as e:                           # disco pieno: il kit che c'è serve lo stesso
+         nota('prendi:', type(e).__name__, e)
+         novita, frase = False, '' if kit() else SENZA
+-    dire = [frase]
++    dire = [frase if frase and mi_usa() else '']
+     # impostazioni azzerate da fuori, o accensione interrotta a metà: rimetto i controlli
+     if kit() and ('.kit-ynoy/corrente/' not in leggi(IMPOSTAZIONI) or leggi(ACCESO) != kit().get('sha256')):
+         r = python(os.path.join(COR, 'attiva.py'), 'accendi')
+diff --git a/.claude/skills/chat-parallela/SKILL.md b/.claude/skills/chat-parallela/SKILL.md
+index 5c951f00..5007a2f6 100644
+--- a/.claude/skills/chat-parallela/SKILL.md
++++ b/.claude/skills/chat-parallela/SKILL.md
+@@ -65,6 +65,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
+ - Leggere un altro progetto di Mario (es. per copiare una soluzione): solo con l'ok scritto di Mario in chat. `add_repo` con `access: "read"` (con `push` la guardia lo nega), clone sparso in `/home/user/ponte/<repo>` (`git clone --filter=blob:none --sparse`, poi `git sparse-checkout set <cartelle>`), mai dentro il progetto.
+ - Niente push, niente commit, niente file scritti là: si legge e basta. Quello che serve si riscrive qui, nel proprio progetto.
+ - Con 2 o più repo nella sessione gli hook non partono (guardia compresa): finito il ponte lo dico a Mario, e il lavoro vero lo fa una sessione col SOLO repo del progetto.
++- **Mai legare una chat di lavoro ai computer di Mario** (C32): se un rifiuto dice che questa chat non può raggiungere le altre sessioni o un computer, il permesso che chiede (`confirm_repository_trust`) vale per sempre, e dopo la chat non riceve più i messaggi delle altre e nessuna sveglia la fa ripartire (la casa del kit, dal 25/12). Lo chiede solo una chat «ponte» aperta apposta, che poi si butta: parla col PC e lascia il risultato su GitHub.
+ 
+ ## Proposta per il kit (C17: il kit vive nella sua casa)
+ - Il kit si cambia solo in una chat della casa del kit (il repo con `casa/elenco.txt`). In un progetto non tocco i file del kit: scrivo la proposta.
+diff --git a/.claude/skills/foto/SKILL.md b/.claude/skills/foto/SKILL.md
+index 8fbb98e9..b4b6e24d 100644
+--- a/.claude/skills/foto/SKILL.md
++++ b/.claude/skills/foto/SKILL.md
+@@ -5,7 +5,7 @@ description: "Usala prima di ogni foto o video da mostrare a Mario (approvazioni
+ 
+ # Foto e video per Mario
+ 
+-- Le fa l'agente `fotografo` (`.claude/agents/`) quando conviene (`REGOLE.md` «Aiutanti»); altrimenti le faccio io con Playwright (`chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })`, mai «playwright install»).
++- Le faccio io con Playwright (`chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })`, mai «playwright install»); solo dove il progetto ha un aiutante per le foto, lui quando conviene (`REGOLE.md` «Aiutanti»).
+ - Alta risoluzione: `deviceScaleFactor: 2`. Si mandano con lo strumento dei file (zero token).
+ - Un telefono per foto (al massimo due affiancati), una schermata per foto (390×844 → 780×1688), numerate «1 di 4».
+ - Pagine da PC in fasce orizzontali (altezza ≤ ~1100 px); confronti larghi fino a 2400 px.
+diff --git a/tools/allineamenti.mjs b/tools/allineamenti.mjs
+index 69749f1c..677465ae 100644
+--- a/tools/allineamenti.mjs
++++ b/tools/allineamenti.mjs
+@@ -22,7 +22,7 @@
+ //   node tools/allineamenti.mjs <url|file.html> [--larghezze 390,1366] [--zona <selettore>] [--foto <cartella>]
+ //   uscita 0 = a posto, 1 = problemi (uno per riga), 2 = errore d'uso. `--foto`: foto coi problemi cerchiati di rosso.
+ // Ogni misura lascia il segno in `.git/allineamenti.json` (ora, dove, quanti problemi): lo legge l'hook
+-// `allineamenti.py` prima che una foto dell'app parta verso Mario.
++// `foto-check.py` prima che una foto dell'app parta verso Mario.
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { createRequire } from 'node:module';
+diff --git a/tools/lavoro.py b/tools/lavoro.py
+index 2c250410..aec6cfb7 100644
+--- a/tools/lavoro.py
++++ b/tools/lavoro.py
+@@ -177,6 +177,10 @@ def lavora(c, testo_riga, testo_punto):
+                     detto.append(f'nota: {len(mano)} righe con «PUNTO ESATTO» scritte a mano restano (righe {", ".join(mano[:3])})')
+             if len(testo_punto) > PONTE:
+                 detto.append(f'nota: punto di {len(testo_punto)} caratteri, il ponte dopo il riassunto ne mostra ~900')
++        else:  # C32: un punto di giorni prima sotto un diario nuovo fa rifare lavoro già fatto
++            quando = next((r[14:25] for r in reversed(righe) if PUNTO.match(r)), ora)
++            if quando[:5] != ora[:5]:
++                detto.append(f'nota: il punto esatto resta quello del {quando}; non vale più? Rilancia con «punto»')
+         nuovo = a_capo.join(righe) + a_capo
+         if nuovo != testo:
+             scrivi(percorso, nuovo)
+diff --git a/tools/novita-claude.py b/tools/novita-claude.py
+index 9fee9503..495bcb15 100644
+--- a/tools/novita-claude.py
++++ b/tools/novita-claude.py
+@@ -43,7 +43,20 @@ DEL_KIT = ["hook", "skill", "claude.md", "compact", "permission", "auto mode", "
+ NON_NOSTRE = re.compile(r"agent-sdk|self-hosted|llm-gateway|hipaa|bedrock|vertex|foundry")  # solo se una parola del tema le nomina
+ MESI = "January February March April May June July August September October November December".split()
+ UTC = datetime.timezone.utc
+-OGGI = datetime.datetime.now(UTC)
++
++
++def adesso():
++    """L'ora italiana: dopo mezzanotte a Greenwich è ancora il giorno prima (C32). `NOVITA_CLAUDE_ORA`: solo per la prova."""
++    finta = os.environ.get("NOVITA_CLAUDE_ORA")
++    ora = datetime.datetime.fromisoformat(finta) if finta else datetime.datetime.now(UTC)
++    try:
++        from zoneinfo import ZoneInfo
++        return ora.astimezone(ZoneInfo("Europe/Rome"))
++    except Exception:  # noqa: BLE001  (senza la banca dei fusi, es. Windows: l'ora del computer)
++        return ora.astimezone()
++
++
++OGGI = adesso()
+ VOTI = ("la usiamo", "da provare", "non serve")
+ VECCHIO = 10    # giorni: oltre, il giro del lunedì è saltato e il comando lo dice
+ SCADUTA = 90    # giorni: poi una riga «non serve» esce dalla lista da sola
+@@ -240,7 +253,7 @@ def tema(parole, giorni, tutto):
+         giro = x[1]
+         vicine = [(-in_tema(f"{r[1]} {r[4]}", parole), n, r) for n, r in enumerate(x[0])]
+         valutate = [r for quante, _, r in sorted(vicine) if -quante >= (len(parole) + 1) // 2]
+-        quanti = (OGGI - giro).days
++        quanti = (OGGI.date() - giro.date()).days
+         stampa(f"0 · Già valutate dalla Casa del Kit (ultimo giro {giro:%d/%m/%Y})" + (f" ⚠️ {quanti} giorni fa: può essere indietro" if quanti > VECCHIO else ""),
+                [f"  {r[0]} · {r[2].upper()} · {r[1]} · {r[3]} · {r[5]}" for r in valutate], 8, "" if valutate else f"  tema mai valutato: guardo gli ultimi {giorni} giorni")
+     if valutate and not tutto and giro > dal:
+diff --git a/tools/passa-al-kit-unico.py b/tools/passa-al-kit-unico.py
+index 07456098..8e520945 100644
+--- a/tools/passa-al-kit-unico.py
++++ b/tools/passa-al-kit-unico.py
+@@ -18,6 +18,10 @@ IMPOSTAZIONI = '.claude/settings.json'
+ RISERVA = '.claude/kit/riserva.tgz'
+ RIGA = ('Se `docs/kit-progetto/REGOLE.md` manca (chat dei Projects o con più progetti): `python3 -I .claude/kit/guscio.py SessionStart </dev/null` '
+         'dalla cartella di questo progetto, poi leggila.')
++# Detto a ogni passaggio (C32): una chat lo sconsigliava a Mario credendo che la guardia potesse cambiare senza di lui. Lo ferma
++# `classe-cambio.py`: guardia o controlli cambiati senza il file del suo sì = il robot non pubblica il kit.
++CHI_DECIDE = ('Controlli e guardia non cambiano da soli: un kit che li tocca esce solo col sì di Mario, dato una volta sola nella Casa del Kit. '
++              'Da qui in poi quel sì vale anche per questo progetto.')
+ DEL_KIT = re.compile(r'\.claude/hooks/([\w-]+\.py)')
+ 
+ 
+@@ -176,6 +180,7 @@ def main(prova):
+         print(f'Restano {len(suoi)} file con righe del progetto (vincono loro, non si aggiornano più da soli): ' + ', '.join(suoi))
+     if notte:
+         print(f'Restano veri {len(notte)} file usati su GitHub o dal codice del progetto (il guscio li tiene pari al kit): ' + ', '.join(notte))
++    print(CHI_DECIDE)
+     if prova:
+         print('Prova: non ho toccato niente.')
+         return 0
+diff --git a/tools/pulisci-scorte.py b/tools/pulisci-scorte.py
+index 6db0f465..6a04cbe8 100644
+--- a/tools/pulisci-scorte.py
++++ b/tools/pulisci-scorte.py
+@@ -7,13 +7,13 @@
+ # Tutto il resto resta: i due nomi vecchi senza data (scorta-<ruolo>/<ramo>), le scorte recenti, le vecchie con lavoro non
+ # nel ramo (vengono elencate: le guarda una persona), i rami-copia versione-vNN e ogni altro ramo.
+ # Uso: python3 -I tools/pulisci-scorte.py            → prova a secco: dice cosa toglierebbe, non tocca niente
+-#      python3 -I tools/pulisci-scorte.py --cancella → cancella davvero (lo lancia il workflow «Pulisci le scorte» il 1° del mese)
++#      python3 -I tools/pulisci-scorte.py --cancella → cancella davvero (lo lancia il workflow «Pulisci le scorte» ogni notte)
+ #      opzioni: --ramo <ramo> (di base .claude/ramo-di-lavoro.txt), --giorni N (di base 30)
+ # Eccezione scritta alla regola 🔒 «nessun ramo si cancella» (REGOLE.md «Rami e PR», kit 29.3).
+ # C450 (kit 35.4, Mario 04/11 «se … solo vantaggi … perché dovrei dirti di no»): --unite toglie, a ogni età, le scorte
+ # di SESSIONI CHIUSE (non nella colonna «Sessione» aperta di docs/CHI-FA-COSA.md, mai questa sessione) già tutte nel
+ # ramo (is-ancestor un istante prima): i commit restano nella storia del ramo, sparisce solo l'etichetta. Un commit
+-# arrivato dopo = punta non antenata = resta. Lo lancia l'hook di avvio in sottofondo; un solo giro alla volta (lucchetto).
++# arrivato dopo = punta non antenata = resta. Lo lancia lo stesso workflow, ogni notte (all'avvio no: C469 L5); un solo giro alla volta (lucchetto).
+ #      python3 -I tools/pulisci-scorte.py --unite --cancella
+ import argparse, datetime, fcntl, json, os, random, re, subprocess, sys, tempfile, time
+ 
+diff --git a/tools/richieste.py b/tools/richieste.py
+index c60adc87..d6f03538 100644
+--- a/tools/richieste.py
++++ b/tools/richieste.py
+@@ -360,7 +360,6 @@ def coda(progetto, sessione=''):
+     """[(priorità, posto, quando, parole, stato, nota)] delle richieste non finite, nell'ordine in cui si fanno.
+     sessione = solo le voci di quella chat, e delle chat morte della sua catena (docs/CHI-FA-COSA.md «Catene»)."""
+     mie = chat_mie(progetto, sessione) if sessione else ()
+-    rotte = {(q, p) for q, p, _ in cadute(progetto)}
+     fuori, tutte = set(), righe(progetto)
+     for nome, q, _, _, _, e, parole, dett in tutte:
+         if sessione and nome[8:-3] not in mie:
+@@ -373,7 +372,7 @@ def coda(progetto, sessione=''):
+                 nota = next((x[6] for x in tutte if x[5] in APERTI and breve(x[1]) == resto), '')
+                 posto, e = (3, 'dopo') if nota else (2, 'coda')
+             fuori.add((p, posto, q, parole, e, nota))
+-        elif (q, parole) in rotte:
++        elif regge(progetto, q, e, dett):  # la SUA prova: un'altra chat può avere la stessa ora e le stesse parole (K142)
+             fuori.add((1, 0, q, parole, 'rotta', ''))
+     return sorted(fuori, key=lambda x: (x[1] == 3,) + x)  # in fondo quelle che aspettano Mario o un'altra voce
+ 
+@@ -537,6 +536,9 @@ def main(argv):
+         progetto, argv = os.path.abspath(argv[1]), argv[2:]
+     sessione = scorta().sessione_di({})
+     cosa = argv[0] if argv else ''
++    if cosa == 'righe' and argv[1:]:  # «righe --help» restava ad aspettare il testo per sempre (Casa del Kit, 28/12)
++        print('NON scritte: «righe» non vuole altro, le legge da stdin (<<\'FINE\'), una per riga: GG/MM HH:MM | [n/N |] esito | parole | [p1 |] dettaglio')
++        return 2
+     if cosa in ('riga', 'righe', 'mancano'):
+         inizia(progetto, sessione)
+     if cosa in ('riga', 'righe'):
+diff --git a/tools/test-cancello-fatto.py b/tools/test-cancello-fatto.py
+index f2c4f820..db60b3df 100644
+--- a/tools/test-cancello-fatto.py
++++ b/tools/test-cancello-fatto.py
+@@ -78,6 +78,7 @@ try:
+     t = Transcript(); t.modifica(100, "app/a.js"); t.finale("✅ FATTO\nAggiunto il tasto.")
+     codice, err = t.esito()
+     controlla(codice == 2 and "app/a.js" in err and "Cancello" in err and "non riscrivere" in err, "codice cambiato, nessuna prova, «fatto» = blocco", err)
++    controlla(".claude/progetto.json" in err and '"prove"' in err, "K142: il blocco dice dove elencare le prove proprie del progetto", err)
+ 
+     controlla(t.esito(attivo=True)[0] == 0, "secondo giro (stop_hook_active) = silenzio")
+ 
+@@ -334,6 +335,25 @@ try:
+         t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
+         c, err = t.esito()
+         controlla(c == atteso, f"prova per node: «{comando}» → {atteso}", f"{c} {err}")
++    # K142 (E92 di Magic Cross): le prove proprie del progetto, elencate in .claude/progetto.json › "prove"
++    PJ = os.path.join(progetto, ".claude", "progetto.json")
++    os.makedirs(os.path.dirname(PJ), exist_ok=True)
++    prima = open(PJ, encoding="utf-8").read() if os.path.exists(PJ) else None
++    ELENCO = '{"prove": ["node gioco/test/*.js", "python3 gioco/tools/test-*.py", "bash", 7]}'
++    for testo, comando, atteso in ((ELENCO, "node gioco/test/parole.js", 0), (ELENCO, "cd gioco && python3 gioco/tools/test-dizionario.py --tutto", 0),
++                                   (ELENCO, "cat gioco/test/parole.js", 2), (ELENCO, "node gioco/altro.js", 2), (ELENCO, "bash gioco/avvia.sh", 2),
++                                   (ELENCO, "echo node gioco/test/parole.js", 2), ('{"prove": []}', "node gioco/test/parole.js", 2),
++                                   ("{rotto", "node gioco/test/parole.js", 2), ("[]", "node gioco/test/parole.js", 2), (ELENCO, "npx vitest run", 0)):
++        with open(PJ, "w", encoding="utf-8") as f:
++            f.write(testo)
++        t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
++        c, err = t.esito()
++        controlla(c == atteso, f"prove del progetto: {testo[:12]}… «{comando}» → {atteso}", f"{c} {err}")
++    if prima is None:
++        os.remove(PJ)
++    else:
++        with open(PJ, "w", encoding="utf-8") as f:
++            f.write(prima)
+ finally:
+     shutil.rmtree(cartella)
+ 
+diff --git a/tools/test-guscio.py b/tools/test-guscio.py
+index f0c2b16b..58f2f132 100644
+--- a/tools/test-guscio.py
++++ b/tools/test-guscio.py
+@@ -219,6 +219,9 @@ try:
+     ok('stesso kit: guarda solo il puntatore, tace, tabella uguale', len(chieste) == n + 1 and t == '' and json.dumps(tab(H)) == prima, (chieste[n:], t))
+ 
+     # 4. kit nuovo a chat aperta
++    HS, HM = T + '/hs', T + '/hm'
++    installa(HS), installa(HM)
++    progetto('madre/dentro')
+     pubblica(2, {'tools/arnese.py': 'print("arnese due")\n', 'tools/nuovo.py': 'pass\n', REGOLE: 'regole due\n'}, tabella(deny=('Bash(secondo*)',), extra=True))
+     t, _ = guscio(H, P)
+     ok('kit nuovo: lo dice e dice di rileggere le regole', 'Kit 2 acceso' in t and 'rileggi' in t, t)
+@@ -228,6 +231,12 @@ try:
+     ok('kit nuovo: tabella e divieti cambiati, quelli non miei restano', 'Stop' in s['hooks'] and 'Bash(secondo*)' in s['permissions']['deny']
+        and 'Bash(primo*)' not in s['permissions']['deny'] and 'Bash(suo)' in s['permissions']['deny'] and 'echo suo' in json.dumps(s), s['permissions'])
+     ok('kit nuovo: nessun controllo doppio', quanti(H, 'corrente/.claude/hooks/guardia.py') == 1)
++    t, _ = guscio(HS, N, 'SessionStart')
++    ok('C32: kit nuovo in un progetto senza segnale (lavora con le sue copie): si accende e tace, le sue regole non sono cambiate', acceso(HS) == 2 and t == '', t)
++    t, _ = guscio(HM, T + '/madre', 'SessionStart')
++    ok('C32: chat nella cartella che contiene un progetto pronto: lo dice', 'Kit 2 acceso' in t and 'rileggi' in t, t)
++    t, _ = guscio(T + '/hvuota', N, 'SessionStart', quale=GUSCIO_CASA)
++    ok('C32: progetto senza segnale, kit preso adesso: niente frase', acceso(T + '/hvuota') == 2 and t == '', t)
+ 
+     # 5. kit rotto: sintassi, guardia che non nega, guasto mentre si accende
+     for nome, rotto in (('sintassi', {'tools/nuovo.py': 'def (\n'}), ('guardia addormentata', {'tools/nuovo.py': 'pass\n', '.claude/hooks/guardia.py': 'pass\n'})):
+@@ -598,6 +607,8 @@ try:
+             return subprocess.run([sys.executable, '-I', 'tools/passa-al-kit-unico.py', *a], capture_output=True, text=True, cwd=V, env=ambiente(HV, V, fonte))
+         r = passa('--prova')
+         ok('passaggio, prova a vuoto: racconta e non tocca niente', r.returncode == 0 and 'taglia-foto.py' in r.stdout and pulito(V), r.stdout + r.stderr)
++        # Jona 28/12 (sua B67): sconsigliava il kit unico perché «la guardia cambierebbe da sola, senza il tuo sì». È falso, e nessun testo lo diceva
++        ok('passaggio: dice chi approva i cambi della guardia', 'solo col sì di Mario' in r.stdout and 'guardia' in r.stdout, r.stdout)
+         r = passa(fonte=SPENTA)
+         ok('passaggio senza rete: si ferma e non tocca niente', r.returncode == 1 and 'contenitore' in r.stdout and pulito(V), r.stdout + r.stderr)
+         r = passa()
+diff --git a/tools/test-lavoro.py b/tools/test-lavoro.py
+index c0b63db1..c34bbf33 100644
+--- a/tools/test-lavoro.py
++++ b/tools/test-lavoro.py
+@@ -164,6 +164,15 @@ u, o, e, t = caso({'C7-prova.md': '# C7\n## Piano x\nSigillo: 0123456789ab · Fa
+                    '### Passi\n- [ ] 🧠 P1 a\n'}, 'punto', 'C7', 'x')
+ controlla(u == 1 and 'sigill' in e and t.endswith('- [ ] 🧠 P1 a\n'), 'punto: file che finisce dentro un piano sigillato → errore, file uguale')
+ 
++# C32: diario nuovo sopra un punto di giorni prima: lo dice (28/12: 4 file su 18 col punto vecchio, e un lavoro già fatto rimesso in programma)
++VECCHIO = '# C7\n## Diario\n- 16/12 10:00 · a\n\nPUNTO ESATTO (%s): fare la b\n'
++u, o, e, t = caso({'C7-prova.md': VECCHIO % '16/12 10:00'}, 'riga', 'C7', 'fatta la b')
++controlla(u == 0 and 'il punto esatto resta quello del 16/12 10:00' in o and t.endswith('PUNTO ESATTO (16/12 10:00): fare la b\n'), f'riga senza punto, punto di un altro giorno: lo dice, il file non cambia · {o}')
++u, o, e, t = caso({'C7-prova.md': VECCHIO % '19/12 09:00'}, 'riga', 'C7', 'fatta la b')
++controlla(u == 0 and 'il punto esatto resta' not in o, 'punto di oggi: niente nota a ogni riga')
++u, o, e, t = caso({'C7-prova.md': VECCHIO % '16/12 10:00'}, 'riga', 'C7', 'fatta la b', '--punto', 'fare la c')
++controlla(u == 0 and 'il punto esatto resta' not in o, 'riga e punto insieme: niente nota')
++
+ # ---------- file trovato dal prefisso ----------
+ F = {'C1-a.md': '# C1\n', 'C10-b.md': '# C10\n', 'C7-x.md': '# x\n', 'C7-y.md': '# y\n'}
+ u, o, e, t = caso(F, 'riga', 'C1', 'n', nome='C1-a.md')
+diff --git a/tools/test-nota-turno.py b/tools/test-nota-turno.py
+index 6b5d8a17..41342557 100644
+--- a/tools/test-nota-turno.py
++++ b/tools/test-nota-turno.py
+@@ -104,6 +104,18 @@ controlla(c == 0 and not err and "doppione" in open(NOTE).read() and "già letto
+ os.remove(NOTE)
+ c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri.", "stop", extra=[*detto, SVEGLIA])
+ controlla(c == 0 and not os.path.exists(NOTE), "svegliata e dice solo il nuovo: niente nota", err)
++# C32 (E93 di Magic Cross): una domanda uscita in un messaggio di lavoro la fa riscrivere il fondo di fine-turno.py: le sue righe non sono un doppione
++CHIEDE = ("\n\n───\n❓ DOMANDE\nDOMANDA B9 · Di che colore facciamo il pulsante della stampa?\n📌 Di cosa parliamo: il pulsante in fondo alla pagina.\n"
++          "1 · **Blu, come gli altri.** 👍 Si riconosce subito fra gli altri pulsanti\n2 · **Rosso acceso.** 👍 Si vede da lontano, anche al sole\n"
++          "💡 Consiglio la 1: chi lo usa oggi sa già dove toccare.")
++lavoro = [{"type": "assistant", "message": {"content": [{"type": "text", "text": "Ho finito il primo pezzo." + CHIEDE}]}}]
++c, out, err = lancia("nota-turno", "La chat dell'altra app ha ricevuto la risposta che aspettava da ieri." + CHIEDE, "stop", extra=[*lavoro, SVEGLIA])
++controlla(c == 0 and not os.path.exists(NOTE), "C32: la domanda riscritta dal fondo non è un doppione", os.path.exists(NOTE) and open(NOTE).read())
++c, out, err = lancia("nota-turno", UNO + CHIEDE, "stop", extra=[*detto, SVEGLIA])
++controlla(os.path.exists(NOTE) and "doppione" in open(NOTE).read(), "C32: righe ripetute FUORI dalla domanda: doppione come prima", err)
++os.remove(NOTE)
++c, out, err = lancia("nota-turno", "- La stampa delle camere ora esce in ordine di piano." + CHIEDE, "stop", extra=[*detto, SVEGLIA])
++controlla(not os.path.exists(NOTE), "C32: una riga già detta e una domanda nuova: il messaggio serve, niente nota", os.path.exists(NOTE) and open(NOTE).read())
+ c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, MARIO])
+ controlla(not os.path.exists(NOTE), "Mario ha scritto in mezzo: ripetere si può", err)
+ c, out, err = lancia("nota-turno", UNO, "stop", extra=[*detto, SVEGLIA, META])
+diff --git a/tools/test-novita-claude.py b/tools/test-novita-claude.py
+index 8518ef33..ee949bd4 100644
+--- a/tools/test-novita-claude.py
++++ b/tools/test-novita-claude.py
+@@ -2,6 +2,7 @@
+ """Prova di tools/novita-claude.py (C31, Mario 27/12, B515 = 1): novità e guide ufficiali di Claude, la lista già valutata, il giro del lunedì.
+ Senza rete: le fonti sono file finti in una cartella (NOVITA_CLAUDE_DA); il comando gira in copia, in un progetto finto
+ (con docs/novita-claude.md è la Casa del Kit, senza è un progetto qualunque), così l'esito è lo stesso in ogni progetto."""
++import zoneinfo
+ import datetime
+ import json
+ import os
+@@ -12,7 +13,7 @@ import tempfile
+ from email.utils import format_datetime
+ 
+ STRUMENTO = os.path.join(os.path.dirname(os.path.abspath(__file__)), "novita-claude.py")
+-OGGI = datetime.datetime.now(datetime.timezone.utc)
++OGGI = datetime.datetime.now(zoneinfo.ZoneInfo("Europe/Rome"))
+ MESI = "January February March April May June July August September October November December".split()
+ errori = 0
+ 
+@@ -289,6 +290,13 @@ controlla(casa.lancia(TUTTI, "--segna").returncode == 1 and "Non segno" in casa.
+ stato = subprocess.run(["git", "-C", casa.d, "status", "--short", "-uall"], capture_output=True, text=True).stdout.split("\n")
+ controlla(sorted(r[3:] for r in stato if r) == ["docs/misure/guide-claude.json", "docs/novita-claude.md", "tools/novita-claude.py"], "nel progetto solo lista e impronte")
+ 
++# C32: dopo mezzanotte in Italia a Greenwich è ancora il giorno prima (visto il 28/12 alle 00:21, d'estate vale fino alle 2)
++for ora, giorno in (("2026-12-27T23:21:00+00:00", "28/12/2026"), ("2026-12-27T22:59:00+00:00", "27/12/2026"), ("2027-07-01T22:30:00+00:00", "02/07/2027")):
++    os.environ["NOVITA_CLAUDE_ORA"] = ora
++    r = casa.lancia(TUTTI, "hook")
++    controlla(f"lette il {giorno}" in r.stdout, f"ora italiana: {ora[:16]} a Greenwich è il {giorno}")
++del os.environ["NOVITA_CLAUDE_ORA"]
++
+ for p in (altro, casa):
+     shutil.rmtree(p.d)
+ print("Tutto verde" if not errori else f"{errori} rosse")
+diff --git a/tools/test-richieste.py b/tools/test-richieste.py
+index 6a28cdd2..3e0f2387 100644
+--- a/tools/test-richieste.py
++++ b/tools/test-richieste.py
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env python3
+ # Prova di tools/richieste.py (C16): ogni messaggio di Mario ha un esito, ogni «fatta» una prova che si ritrova.
+ # Progetto finto in una cartella temporanea. Uso: python3 -I tools/test-richieste.py
++import importlib.util
+ import os, shutil, subprocess, sys, tempfile
+ 
+ QUI = os.path.dirname(os.path.abspath(__file__))
+@@ -320,5 +321,27 @@ git("commit", "-q", "-am", "byte strano", data="2026-12-22T10:05:00+01:00")
+ scrivi("app.md", "Il caffè e il tasto rosso ci sono.\n")
+ c, u = r("riga", "22/12 08:01", "fatta", "tasto rosso", "app.md «il tasto rosso ci sono»", ora="2026-12-22 12:00")
+ controlla(c == 0, "F3: file nel ramo con un byte non UTF-8", u)
++# K142 (da Magic Cross, 27/12): lo stesso messaggio di Mario in due chat, «fatta» di qua e senza la sua voce di là: di qua non è «da rifare»
++CONTINUA = "continua con tutto quello che puoi"
++for chi, resto in ((IO, "fatta · «%s» · prova: app.md «il tasto rosso ci sono»" % CONTINUA), (ALTRA, "metà · «%s» · p2" % CONTINUA)):
++    with open(os.path.join(P, "docs", "richieste", "2026-12-%s.md" % chi), "a", encoding="utf-8") as f:
++        f.write("\n2026-12-24 19:51 · %s · 1/1 · %s\n" % (chi, resto))
++spec = importlib.util.spec_from_file_location("richieste_k142", os.path.join(QUI, "richieste.py"))
++RI = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(RI)
++sue = lambda chi: [x[4] for x in RI.coda(P, chi) if x[2] == "2026-12-24 19:51"]
++controlla(sue(IO) == [], "K142: la riga fatta di questa chat non è «da rifare» per la riga rotta di un'altra", sue(IO))
++controlla(sue(ALTRA) == ["metà"], "K142: di là resta aperta", sue(ALTRA))
++scrivi("app.md", "Il tasto non c'è più.\n")
++controlla(sue(IO) == ["rotta"], "K142: la SUA prova sparita → «da rifare»", sue(IO))
++# Casa del Kit 28/12: «righe --help» restava ad aspettare il testo per sempre, con la tastiera aperta
++p = subprocess.Popen([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "richieste.py"), "--progetto", T, "righe", "--help"],
++                     stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=dict(os.environ, CLAUDE_CODE_REMOTE_SESSION_ID=IO))
++try:
++    esce = p.wait(timeout=10)
++except subprocess.TimeoutExpired:
++    esce = "appeso"
++    p.terminate()
++controlla(esce == 2 and "stdin" in p.stdout.read(), "«righe» con una parola in più: spiega ed esce, non resta appeso", esce)
+ shutil.rmtree(T, ignore_errors=True)
+ print(f"OK richieste: {n[0]} controlli")

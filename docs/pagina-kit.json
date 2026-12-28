@@ -659,7 +659,7 @@
  },
  "arrivo": {
   "n": 142,
-  "stato": "Pronto e provato. Esce col tuo sì.",
+  "stato": "Pronto. Prima di uscire: tutte le prove, poi il tuo sì.",
   "cambia": [
    [
     "Una richiesta fatta non torna «da rifare»",
@@ -678,8 +678,12 @@
     "Un permesso chiesto per sbaglio la legava ai tuoi dispositivi, come è successo a Casa del Kit."
    ],
    [
-    "Tre avvisi sbagliati in meno",
-    "Regole «cambiate» che non lo erano, un giorno scritto indietro, appunti vecchi."
+    "La guardia cambia solo col tuo sì",
+    "Una chat credeva di no e te lo sconsigliava: ora il kit lo scrive."
+   ],
+   [
+    "Meno avvisi sbagliati",
+    "Regole «cambiate» che non lo erano, un giorno scritto indietro, appunti e testi vecchi."
    ]
   ],
   "dopo": null
