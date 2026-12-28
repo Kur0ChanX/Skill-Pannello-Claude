@@ -1,9 +1,11 @@
-# Ultima risposta di Claude (28/12/2026 17:36 ora italiana)
+# Ultima risposta di Claude (28/12/2026 17:57 ora italiana)
 
-Ho capito: un aiutante fisso, che resta finché non mi dici tu di toglierlo. È già al lavoro. L'ordine è scritto nei documenti, quindi vale anche dopo un riassunto.
+Ho capito: due aiutanti fissi, lavoro accurato, problemi veri, e nessuna correzione che ne porti altri.
 
-**Il suo primo lavoro:** cercare i **conflitti nel kit**, cioè i momenti in cui due regole automatiche danno ordini opposti, o un avviso dice una cosa sbagliata. È quello che mi hai chiesto oggi: un kit che migliora «senza conflitti».
+**Meno male che me l'hai chiesto: il Kit 144 aveva un difetto serio, anche con le prove verdi.** L'ho corretto e il controllo completo è ripartito da capo. Il kit non è ancora uscito.
 
-- **Parte dai fatti:** guarda dove oggi sono stato fermato o ho rifatto una cosa due volte.
-- **Prova ogni conflitto** in una copia a parte. Senza prova resta un'ipotesi.
-- **Propone soprattutto di …
+✅ **FATTO**
+
+- **Il difetto:** negli altri progetti la lettera non sarebbe arrivata, e le domande sarebbero rimaste con la B. Ogni chat doveva chiederla a un'altra chat, e quella di RVC i messaggi li respinge.
+- **Come l'ho trovato:** ho fatto finta di essere un altro progetto.
+- **La correzione:** adesso …
