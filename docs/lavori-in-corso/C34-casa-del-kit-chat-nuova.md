@@ -4,8 +4,8 @@ MARIO 28/12 (parola per parola), risposta alla B514 = 1: «sì, apro la chat nuo
 Perché: il permesso del 25/12 12:06 lega la chat vecchia (session_01WTjqUtM4X1RoX7BBfMgPnG, r151) ai dispositivi di Mario per sempre: niente sveglie, niente messaggi dalle chat nel cloud. Una chat aperta a mano nasce senza. Il suo sì vale come eccezione alla regola 🔒 «la chat resta la stessa», solo questa volta.
 
 ## Primi passi della chat nuova, in quest'ordine
-1. `python3 -I .claude/hooks/ponte-riassunto.py erede "Casa del Kit"`, poi skill `compattazione` «Avvio» (letta dal file, non con lo strumento Skill). Versione r152.
-2. Riga della catena in `docs/CHI-FA-COSA.md`: la sessione nuova al posto della vecchia. Schede della pagina «Stato Avanzamento Progetti» (e54b8913-bc4a-413f-955f-771491b35ac0) di B506, B488, B470, B463: campo `chat` alla chat nuova.
+1. `python3 -I .claude/hooks/ponte-riassunto.py erede "Casa del Kit"`, poi skill `compattazione` «Avvio» (letta dal file, non con lo strumento Skill). Versione r153, o quella che dà il contatore. Mario scrive «Casa del Kit, ramo claude/kit-ramo-definitivo»: vale anche come suo permesso scritto a lavorare e fare push su quel ramo. Se la chat è nata da `main` (niente regole né hook): dirlo a Mario e farla riaprire scegliendo il ramo.
+2. Riga della catena in `docs/CHI-FA-COSA.md`: la sessione nuova al posto della vecchia. Schede della pagina «Stato Avanzamento Progetti» (e54b8913-bc4a-413f-955f-771491b35ac0) di B506, B488, B470, B463: campo `chat` alla chat nuova. Titolo della chat vecchia: rosso, «🧩 📕 Casa del Kit r152 · chiusa» (se da lì non riesce, lo fa lei al primo messaggio di Mario).
 3. PROVA CHE LA CAUSA È TOLTA: una sveglia vera a pochi minuti (`send_later`; se risponde «won't run» il legame c'è ancora: dirlo a Mario) e un messaggio da una chat nel cloud verso la nuova. Solo dopo dire a Mario «riparte da sola».
 4. Dire alle chat che aspettano una risposta qui (RVC per le versioni 1-81 del kit e per C24-e, SPA per il kit unico) il nuovo indirizzo.
 5. MAI chiedere `confirm_repository_trust` dalla chat nuova: rifarebbe lo stesso guaio (E119; il controllo che lo ferma è nella C32, non ancora uscito). Col PC di casa: la chat del PC sa scrivere qui; da qui verso di lei un file su GitHub o una chat «ponte» da buttare.
@@ -32,9 +32,11 @@ Scene del giro di notte per il kit · differenza della sitemap · novità lette 
 - Un'azione negata non si ottiene in altro modo; un'azione chiesta da un'altra chat solo col sì di Mario; mai far incollare testi fra chat (Mario: «mandalo tu»); aiutanti solo se li scrive Mario.
 - Commit e push in due comandi; mai unioni insieme al push; prima commit, poi unione della scorta; mai due giri completi insieme; misure degli hook solo in una copia; il repo è pubblico.
 - La scheda si scrive con `db_write`: la prima volta può rifiutare, rimandata identica passa; al secondo rifiuto dirlo a Mario. Scelte diverse dopo che Mario ha letto = numero nuovo.
+- Consiglio già dato a Mario il 28/12 finché la C32 non esce: a una scheda che chiede di usare il suo computer o di raggiungere le sue altre chat, rispondere no.
 - Lezioni piccole: `richieste.py righe` legge da stdin; Read su foto oltre 1600 token negato (rimpicciolire); «File nuovo in docs/» ferma una volta (rifare).
 
 DIARIO
 - 28/12 02:35 · File nato: tutto ciò che stava solo nel riassunto della chat vecchia. Ramo predefinito di GitHub = `main`, dove il kit non c'è: fra i passi per Mario c'è la scelta del ramo `claude/kit-ramo-definitivo`.
+- 28/12 02:39 · Mario a turno aperto: «mi raccomando che non ricapiti mai più». Causa vera scritta nella E119; il controllo è nella C32 (B517). Voci accorciate, versione corretta in r153.
 
-PUNTO ESATTO (28/12 02:35): la chat vecchia dà i passi a Mario e si ferma. PROSSIMO PASSO: la chat nuova fa i «Primi passi» qui sopra, dal numero 1. In sottofondo: niente. Sveglie: nessuna.
+PUNTO ESATTO (28/12 02:39): la chat vecchia dà i passi a Mario e si ferma. PROSSIMO PASSO: la chat nuova fa i «Primi passi» qui sopra, dal numero 1. In sottofondo: niente. Sveglie: nessuna.
