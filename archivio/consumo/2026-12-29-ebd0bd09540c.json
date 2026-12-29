@@ -2,9 +2,9 @@
 "account": "108763",
 "sessione": "ebd0bd09540c",
 "giorno": "2026-12-29",
-"turni": 12,
-"peso": 10318355,
-"uscita": 387922,
+"turni": 14,
+"peso": 10860874,
+"uscita": 405517,
 "contesto_max": 290071,
 "anomalie": [
 "48k token scritti in un turno",
@@ -12,21 +12,21 @@
 ],
 "remota": "01WTjqUxA9Z1",
 "aiutanti": 0,
-"strumenti": 435,
+"strumenti": 469,
 "motori": {
-"opus": 10318355
+"opus": 10860874
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-617,
-63094978,
-1654904,
+660,
+67040033,
+1702900,
 0,
-387922
+405517
 ]
 },
-"costo": 33.6192,
+"costo": 35.1442,
 "costo_fredde": 3.7017,
 "memoria_scaduta": 7,
 "ricreati": 462721,
@@ -68,11 +68,15 @@
 ]
 ],
 "blocchi": {
-"Stop 6 · Cose rimaste indietro (C16; Mario": 1
+"Stop 6 · Cose rimaste indietro (C16; Mario": 1,
+"Stop 7 · Il turno finisce con una": 1
 },
 "esempi_blocchi": {
 "Stop 6 · Cose rimaste indietro (C16; Mario": [
 "02:22 · Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata;"
+],
+"Stop 7 · Il turno finisce con una": [
+"14:12 · Il turno finisce con una domanda o un passo a mano per Mario (titolo adesso «🧩 📒 Casa del Kit r174 ❓4 · passi 470»): scrivi in docs/DA-FARE.md, sezione «## 0. Aspetta Mario» in cima, una riga per ogni"
 ]
 }
 }
