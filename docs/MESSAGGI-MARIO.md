@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-27 19:49 · 01WTjqUtM4X1
-Cerca sempre le regole aggionate per migliorare il modo di lavorare su Claude
-
 ## 2026-12-27 19:53 · 01WTjqUtM4X1
 se le sessioni fanno qualche compito di claude ecc fagli cercare in moto accurato le nuove funzioni o aggiornamenti o metodi di claude appena usciti
 
@@ -136,3 +133,6 @@ passo mc470 a cosa serve?
 
 ## 2026-12-29 17:10 · 01WTjqUxA9Z1
 si
+
+## 2026-12-29 21:45 · 01WTjqUxA9Z1
+Quale devo eliminare di questi? E poi mi voglio una domanda, voglio sapere che cosa serve api.openai.com e poi devo togliere sicuro sui segreti di rete o dall'altra parte?
