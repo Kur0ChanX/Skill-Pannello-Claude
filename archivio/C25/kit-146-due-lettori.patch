@@ -1,8 +1,8 @@
 From cc171de48a9f3901d8151ba979aa454e1772697a Mon Sep 17 00:00:00 2001
 From: x <x@x>
 Date: Tue, 29 Dec 2026 01:19:05 +0000
-Subject: [PATCH] Kit 146: un lettore solo del messaggio (non ancora provato
- sugli altri controlli)
+Subject: [PATCH 1/2] Kit 146: un lettore solo del messaggio (non ancora
+ provato sugli altri controlli)
 
 ---
  .claude/hooks/da-solo.py        | 44 ++---------------
@@ -755,6 +755,411 @@ index 00000000..dcac9219
 +
 +print('ERRORI:', errori)
 +sys.exit(1 if errori else 0)
+-- 
+2.43.0
+
+
+From 242e5d37fd25fa77cba2bde3481cf8c47dc7897f Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Tue, 29 Dec 2026 01:20:50 +0000
+Subject: [PATCH 2/2] Kit 146: chi ha scritto, una risposta sola (non ancora
+ provato)
+
+---
+ .claude/hooks/aperte.py         | 11 ++++++--
+ .claude/hooks/da-solo.py        |  5 ++--
+ .claude/hooks/fermo-fable.py    | 14 ----------
+ .claude/hooks/mittente.py       | 45 +++++++++++++++++++++++++++++++++
+ .claude/hooks/nota-turno.py     | 10 +++-----
+ .claude/hooks/piano.py          |  5 +++-
+ .claude/hooks/scorta.py         | 14 ++++------
+ .claude/hooks/titolo-giallo.py  |  8 +++---
+ .claude/hooks/workflow-mario.py | 41 +++++-------------------------
+ casa/elenco.txt                 |  1 +
+ tools/archivio-messaggi.py      |  5 ++--
+ 11 files changed, 82 insertions(+), 77 deletions(-)
+ create mode 100644 .claude/hooks/mittente.py
+
+diff --git a/.claude/hooks/aperte.py b/.claude/hooks/aperte.py
+index 750ad9f1..97a4180b 100644
+--- a/.claude/hooks/aperte.py
++++ b/.claude/hooks/aperte.py
+@@ -19,10 +19,11 @@ import subprocess
+ import sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import mittente  # noqa: E402
+ import titoli  # noqa: E402
+ 
+ SOLO_APERTE = re.compile(r"\s*(?:le\s+)?(?:(?:cose|domande|lista)\s+)?aperte\s*[?.!]*\s*|\s*cosa\s+(?:c'è|è\s+rimasto|resta)\s+(?:di\s+)?aperto\s*[?.!]*\s*", re.I)
+-NON_MARIO = re.compile(r'<task-notification|\[SYSTEM NOTIFICATION|<wake\b|Stop hook feedback|<other-session|^da solo\b', re.I)
++
+ DA_CHIEDERE = re.compile(r'\b(?:da chiedere a|manca il sì di|serve il sì di|aspetta il sì di)\s+(?:\*\*)?Mario', re.I)
+ GIA_DETTE = ('fondo-visto.json', 'ti-devo-visto.json')  # in .git: ciò che fine-turno.py ricorda di aver già mostrato
+ 
+@@ -187,10 +188,16 @@ def capo(progetto, registro):
+         return False
+ 
+ 
++def chi_scrive(dati):
++    """Mario, con parole sue? (la sveglia «da solo» la scrive la chat a se stessa; una foto senza parole è sua)"""
++    testo = str(dati.get('prompt', ''))
++    return not testo.strip() or bool(mittente.di_mario(testo)) and not re.match(r'da solo\b', testo, re.I)
++
++
+ def nuovo_giorno(dati, progetto):
+     """True una volta al giorno, al primo messaggio di Mario in questa chat (mai per un avviso o il brief di un aiutante)."""
+     git = os.path.join(progetto, '.git')
+-    if dati.get('agent_id') or NON_MARIO.search(str(dati.get('prompt', ''))) or not os.path.isdir(git):
++    if dati.get('agent_id') or not chi_scrive(dati) or not os.path.isdir(git):
+         return False
+     segno = os.path.join(git, 'aperte-del-giorno.txt')
+     if leggi(segno).strip() == oggi():
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 9c141d41..1d1390dd 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -51,6 +51,7 @@ import datetime as D, json, os, re, subprocess, sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+ import messaggio
++import mittente
+ 
+ # B364 «1» (Mario 21/12 08:48): «Tetto lungo: 12 ore e 30 ripartenze, poi la notifica» (prima 4 ore, al massimo 8, e 10)
+ ORE_BASE = 12     # senza ora detta: 12 ore dall'ordine
+@@ -103,7 +104,7 @@ CHIEDE = re.compile(r"^\s*(?:ma\s+)?(?:cosa|che\s+cosa|come\s+mai|dove|quale|qua
+ CORTA = 7
+ RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:[A-Z]{1,2}\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
+ SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si|no|va bene|perfetto|bene)\W*$", I)
+-SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod |Permission granted for this exact command)")
++
+ 
+ # Dal 21/12 ferma solo il blocco ❓ DOMANDE dell'ultimo messaggio, intestazione a inizio riga (aspetta_mario); 👉 DA FARE TU resta in
+ # sospeso e il modo va avanti.
+@@ -139,7 +140,7 @@ def frasi(testo):
+ def classifica(testo):
+     """('ORDINE', fine|None) · ('FERMA',) · ('DOMANDA',) · ('NEUTRO',) · ('IGNORA',)"""
+     t = (testo or "").strip()
+-    if not t or SISTEMA.search(t):
++    if not mittente.di_mario(t):
+         return ("IGNORA", None)
+     ultimo, pos, base = None, -1, 0
+     domanda = False
+diff --git a/.claude/hooks/fermo-fable.py b/.claude/hooks/fermo-fable.py
+index f6a87579..2c204c0b 100644
+--- a/.claude/hooks/fermo-fable.py
++++ b/.claude/hooks/fermo-fable.py
+@@ -100,20 +100,6 @@ def motore_ora(dati, st):
+     return (st.get('cambio') and risposto_dopo(dati, st.get('quando') or 0)) or st.get('cambio') or dal_registro(dati) or st.get('avvio') or ''
+ 
+ 
+-# Testi che Mario non scrive (E408, collaudo C487 B1): con uno di questi, dopo aver tolto i blocchi chiusi, niente testo.
+-NON_MARIO = ('<cross-session-message', '</cross-session-message', '<system-reminder', '</system-reminder',
+-             '<agent-message', '<task-notification', '<wake ', 'MESSAGE FROM NON-USER SOURCE', '[SYSTEM NOTIFICATION',
+-             'The following was sent by another Claude Code session')
+-
+-
+-def ripulito(prompt):
+-    """Solo le parole scritte da Mario (E408; lo usa piano.py): via i messaggi girati da altre chat e gli avvisi di
+-    sistema. Un messaggio girato senza chiusura, o un avviso che non è di Mario, = niente testo."""
+-    t = re.sub(r'<cross-session-message\b.*?</cross-session-message>', ' ', str(prompt or ''), flags=re.S)
+-    t = re.sub(r'<system-reminder\b.*?</system-reminder>', ' ', t, flags=re.S)
+-    if any(s in t for s in NON_MARIO):
+-        return ''
+-    return t.strip()
+ 
+ 
+ def main():
+diff --git a/.claude/hooks/mittente.py b/.claude/hooks/mittente.py
+new file mode 100644
+index 00000000..3d3bd39a
+--- /dev/null
++++ b/.claude/hooks/mittente.py
+@@ -0,0 +1,45 @@
++#!/usr/bin/env python3
++"""Chi ha scritto il messaggio, Mario o la macchina? Una risposta sola per tutti i controlli (C25, Kit 146).
++
++Prima sei pezzi del kit avevano la loro lista di «testi della macchina»: su 106 testi veri di un giorno, 43 risposte diverse (studio del 28/12,
++`archivio/C25/rapporti/fable-kit-leggero.md` prova E2). Due casi, due strade:
++- c'è la voce del registro della chat (fine turno, letture dopo): lo dice la piattaforma, campo `origin.kind`. È un fatto, non si indovina;
++- c'è solo il testo (il controllo che parte quando il messaggio arriva: guida https://code.claude.com/docs/en/hooks letta il 29/12, l'ingresso
++  ha il testo ma non chi l'ha scritto): si tolgono i blocchi chiusi della macchina e si guarda come comincia ciò che resta. Nel dubbio è di
++  Mario: una sua parola persa è peggio di un avviso letto per suo.
++Non è un hook: lo importano gli hook. Prova: python3 -I tools/test-mittente.py"""
++import re
++
++BLOCCO = re.compile(r'<(system-reminder|task-notification|cross-session-message|agent-message|other-session|artifact-content[\w-]*|wake|'
++                    r'local-command-[\w-]+|command-[\w-]+)\b[^>]*(?:/>|>.*?</\1>)', re.S)
++INIZIO = re.compile(r'</?(?:system-reminder|task-notification|cross-session-message|agent-message|other-session|artifact-content|wake\b|local-command|command-)|'
++                    r'\[SYSTEM NOTIFICATION|\[MESSAGE FROM NON-USER SOURCE|\[Subagent hand-back|\[Request interrupted|Stop hook feedback|Another Claude session|'
++                    r'This session is being continued|The following was sent by another Claude Code session|'
++                    r'The summarized conversation included|Permission granted for this exact command|Continue the conversation from where|Tool loaded\.')
++
++
++def di_mario(testo):
++    """→ le parole di Mario in un testo che è arrivato alla chat; '' se le ha scritte la macchina."""
++    resto = BLOCCO.sub(' ', testo or '').strip()
++    return '' if INIZIO.match(resto) else resto
++
++
++def testo_di(contenuto):
++    """→ il testo di un messaggio del registro (parola unica o lista di blocchi); '' per l'esito di uno strumento."""
++    if isinstance(contenuto, str):
++        return contenuto
++    pezzi = [b for b in contenuto if isinstance(b, dict)] if isinstance(contenuto, list) else []
++    return '' if any(b.get('type') == 'tool_result' for b in pezzi) else '\n'.join(str(b.get('text') or '') for b in pezzi if b.get('type') == 'text')
++
++
++def voce_di_mario(voce):
++    """→ le parole di Mario in una voce del registro della chat (anche arrivata a turno aperto); '' se non è sua."""
++    if not isinstance(voce, dict) or voce.get('isSidechain') or voce.get('isMeta'):
++        return ''
++    a = (voce.get('attachment') or {}) if voce.get('type') == 'attachment' else None
++    if a is not None and a.get('type') != 'queued_command' or a is None and voce.get('type') != 'user':
++        return ''
++    origine = ((voce if a is None else a).get('origin') or {}).get('kind')
++    if origine and origine != 'human' or not origine and voce.get('promptSource') == 'system':
++        return ''
++    return di_mario(testo_di(a.get('prompt') if a is not None else (voce.get('message') or {}).get('content')))
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index 20f8f22f..e6985c16 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -31,6 +31,7 @@ import sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ import messaggio  # noqa: E402
++import mittente  # noqa: E402
+ 
+ NOME = 'note-turno.json'
+ QUANTE = 6      # note al massimo, le più nuove
+@@ -89,8 +90,6 @@ def ferma(nome, testo, sessione=''):
+ 
+ 
+ CODA = 3_000_000  # byte del registro da leggere, dalla fine
+-MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
+-                      r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
+ 
+ 
+ def finali(registro):
+@@ -118,10 +117,7 @@ def finali_con_ora(registro):
+         if not isinstance(d, dict) or d.get('isSidechain'):
+             continue
+         if d.get('type') == 'attachment':  # messaggio di Mario arrivato a metà turno (visto nel registro il 21/12 21:56)
+-            a = d.get('attachment') if isinstance(d.get('attachment'), dict) else {}
+-            c = a.get('prompt') if a.get('type') == 'queued_command' else None
+-            c = c if isinstance(c, str) else '\n'.join(str(b.get('text') or '') for b in c or [] if isinstance(b, dict))
+-            if c.strip() and not MACCHINA.match(c):
++            if mittente.voce_di_mario(d):
+                 out, testo = [], ''
+             continue
+         c = (d.get('message') or {}).get('content') if isinstance(d.get('message'), dict) else None
+@@ -144,7 +140,7 @@ def finali_con_ora(registro):
+             if testo:
+                 out.append((ora, testo))
+             testo, fermato = '', False
+-            if not d.get('isMeta') and not MACCHINA.match(scritto):
++            if mittente.voce_di_mario(d) or not scritto and not d.get('isMeta'):
+                 out = []  # ha scritto Mario: da qui si riparte
+     return out
+ 
+diff --git a/.claude/hooks/piano.py b/.claude/hooks/piano.py
+index aea919d5..0cbc404c 100644
+--- a/.claude/hooks/piano.py
++++ b/.claude/hooks/piano.py
+@@ -27,6 +27,9 @@ import subprocess
+ import sys
+ import time
+ 
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++import mittente  # noqa: E402
++
+ APERTE = ('diario', 'per fable', 'collaudo')
+ SIGILLO = re.compile(r'^Sigillo: ([0-9a-f]{12})\b')
+ SEZIONI = ('parole di mario', 'già deciso', 'non toccare', 'pensieri difficili', 'dritte', 'passi', 'domande per mario',
+@@ -425,7 +428,7 @@ def fable_accesa(dati, chi):
+ def inizio(dati):
+     ff = fermo_fable()
+     chi = motore(dati, ff)
+-    t = ff.ripulito(dati.get('prompt')).lower()
++    t = mittente.di_mario(dati.get('prompt')).lower()
+     accesa = fable_accesa(dati, chi)
+     return '\n'.join(x for x in (fermo_a_piano_pronto(dati, chi, t), accesa) if x)
+ 
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index 4669edc5..6a5492bf 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -33,6 +33,7 @@ import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, time
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+ import messaggio  # noqa: E402
++import mittente  # noqa: E402
+ 
+ CWD = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+ RUOLI = ("principale", "parallela")
+@@ -258,12 +259,7 @@ def lavoro_della_scorta(scorta, head="HEAD", scadenza=None):
+     file = [f for f in git("diff", "--name-only", head, albero).splitlines()
+             if f not in FILE_SCORTA and not f.startswith((ARCHIVIO + "/", CONSUMO))]  # l'archivio lo guarda messaggi_nuovi
+     return "nuovo" if file or messaggi_nuovi(scorta, head) else "niente"
+-# "[AVVIO]" = prompt di avvio scritto dalla sessione che chiude (#58): non è un messaggio di Mario
+-# "<cross-session-message" = messaggio di un'altra sessione (#62): non è un messaggio di Mario
+-# "<agent-message" = rapporto finale di un aiutante (strumento Agent, #73): non è un messaggio di Mario
+-AVVISI_DI_SISTEMA = ("<task-notification", "<system-reminder", "<wake ", "[SYSTEM NOTIFICATION", "[AVVIO]",
+-                     "<cross-session-message", "<agent-message", "[MESSAGE FROM NON-USER SOURCE",
+-                     "Permission granted for this exact command")  # testo del tasto «consenti», non parole sue (C21)
++AVVIO = "[AVVIO]"  # prompt di avvio scritto dalla sessione che chiude (#58): non è un messaggio di Mario
+ SOLA_FOTO = "(foto o file senza parole)"
+ # C469 rapporto 12 voce 8: l'avvio (Mario a volte ci aggiunge parole sue) e i messaggi girati da un'altra sessione vanno
+ # interi nell'ARCHIVIO con l'etichetta, mai nel registro né nell'ultimo messaggio (non sono messaggi di Mario)
+@@ -528,7 +524,7 @@ def parti_voce(testo):
+ 
+ def avvio_o_girato(testo):
+     """C469 rapporto 12 voce 8: (etichetta, testo da archiviare) per l'avvio e i messaggi girati; None per il resto."""
+-    if testo.startswith("[AVVIO]"):
++    if testo.startswith(AVVIO):
+         return "(avvio)", testo
+     m = GIRATO.match(testo)
+     if not m:
+@@ -568,7 +564,7 @@ def salva_msg(dati, gitdir, ruolo="principale"):
+             scrivi_nell_archivio(gitdir, f"{sessione_di(dati) or '?'} {VOCE_ETICHETTA}", togli_segreti(voce))
+         except Exception:
+             pass  # come per i messaggi girati: l'archivio non ferma mai la scorta
+-    if not testo or testo.startswith(AVVISI_DI_SISTEMA):
++    if not mittente.di_mario(testo) or testo.startswith(AVVIO):
+         return  # avvisi automatici (GitHub, promemoria, prompt di avvio): non sono messaggi di Mario
+     testo = senza_testate(togli_segreti(testo))  # C19 T1 D5: anche docs/ULTIMO-MESSAGGIO*.md, che E708 legge
+     with open(os.path.join(gitdir, "scorta-msg.md"), "w", encoding="utf-8") as f:
+@@ -922,7 +918,7 @@ def aggiungi_al_registro(gitdir, ruolo, testo, sessione, domanda=""):
+ 
+ def ruolo_da_avvio(testo):
+     testo = str(testo or "").strip()
+-    if not testo.startswith("[AVVIO]"):
++    if not testo.startswith(AVVIO):
+         return ""
+     return "parallela" if AVVIO_PARALLELA.match(testo) else "principale"
+ 
+diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
+index 819a0e7b..9508bc81 100644
+--- a/.claude/hooks/titolo-giallo.py
++++ b/.claude/hooks/titolo-giallo.py
+@@ -60,6 +60,7 @@ import tempfile
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ try:
+     import messaggio  # noqa: E402
++    import mittente  # noqa: E402
+     import titoli as forma_titoli  # noqa: E402
+ except ImportError as guasto:  # kit installato a metà: si scrive il guasto (tools/controlli-rotti.py) e il titolo passa
+     if __name__ != '__main__':
+@@ -376,11 +377,8 @@ def righe_sue(finale, righe):
+ 
+ 
+ def di_macchina(testo):
+-    """Il messaggio che apre il turno l'ha mandato una macchina (notifica, aiutante, altra chat)? L'elenco è in nota-turno.py."""
+-    try:
+-        return bool(nota_turno().MACCHINA.match(str(testo or '')))
+-    except Exception:  # noqa: BLE001  modulo che manca: come prima
+-        return False
++    """Il messaggio che apre il turno l'ha mandato una macchina (notifica, aiutante, altra chat)?"""
++    return bool(str(testo or '').strip()) and not mittente.di_mario(str(testo))
+ 
+ 
+ def inizio(dati):
+diff --git a/.claude/hooks/workflow-mario.py b/.claude/hooks/workflow-mario.py
+index 5f83eaa1..b9b42f75 100644
+--- a/.claude/hooks/workflow-mario.py
++++ b/.claude/hooks/workflow-mario.py
+@@ -18,10 +18,9 @@ import os
+ import re
+ import sys
+ 
+-# Stessi segni di `scorta.py` (AVVISI_DI_SISTEMA): servono solo quando la trascrizione non dice chi ha scritto.
+-NON_MARIO = ('<task-notification', '<system-reminder', '<wake ', '[SYSTEM NOTIFICATION', '[AVVIO]', '<cross-session-message',
+-             '<agent-message', '[MESSAGE FROM NON-USER SOURCE', 'The following was sent by another Claude Code session',
+-             'Stop hook feedback', '⏰')
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++import mittente  # noqa: E402
++
+ ACCENDE = re.compile(r'\bultracode\b|\b(?:usa|usare|lancia|avvia|parti|vai)\b[^\n.?!]{0,30}\bworkflow\b', re.I)
+ SPEGNE = re.compile(r'\b(?:ferma|fermati|niente|senza|spegni|basta|stop|non\s+usare|non\s+voglio)\b[^\n.?!]{0,20}'
+                     r'\b(?:ultracode|workflow)\b|\bno\s+(?:ultracode|workflow)\b', re.I)
+@@ -40,38 +39,10 @@ def cosa_dice(testo):
+     return ''
+ 
+ 
+-def testo_di(contenuto):
+-    if isinstance(contenuto, str):
+-        return contenuto
+-    if isinstance(contenuto, list):
+-        if any(isinstance(b, dict) and b.get('type') == 'tool_result' for b in contenuto):
+-            return ''  # esito di uno strumento, non un messaggio
+-        return '\n'.join(str(b.get('text') or '') for b in contenuto if isinstance(b, dict) and b.get('type') == 'text')
+-    return ''
+-
+-
+ def messaggio_di_mario(voce):
+-    """→ il testo se la voce della trascrizione è un messaggio scritto da una persona, sennò ''."""
+-    if not isinstance(voce, dict) or voce.get('isSidechain') or voce.get('isMeta'):
+-        return ''
+-    if voce.get('type') == 'attachment':  # messaggio arrivato a turno in corso
+-        a = voce.get('attachment') or {}
+-        if a.get('type') != 'queued_command' or (a.get('origin') or {}).get('kind') != 'human':
+-            return ''
+-        testo = testo_di(a.get('prompt'))  # C24 M5: nel registro vero è una lista di blocchi
+-    elif voce.get('type') == 'user':
+-        origine = voce.get('origin')
+-        if isinstance(origine, dict) and origine.get('kind') != 'human':
+-            return ''
+-        if origine is None and voce.get('promptSource') == 'system':
+-            return ''
+-        testo = testo_di((voce.get('message') or {}).get('content'))
+-    else:
+-        return ''
+-    testo = testo.strip()
+-    if not testo or any(segno in testo[:400] for segno in NON_MARIO):
+-        return ''
+-    return testo
++    """→ il testo se la voce della trascrizione è un messaggio scritto da una persona, sennò '' (anche il testo d'avvio e le sveglie)."""
++    testo = mittente.voce_di_mario(voce)
++    return '' if testo.startswith(('[AVVIO]', '⏰')) else testo
+ 
+ 
+ def stato(percorso):
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index c557856b..2a8b804c 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -30,6 +30,7 @@ uguale  .claude/hooks/kit-check.py
+ uguale  .claude/hooks/kit-push.py
+ uguale  .claude/hooks/lingua-check.py
+ uguale  .claude/hooks/messaggio.py
++uguale  .claude/hooks/mittente.py
+ uguale  .claude/hooks/nastro-check.py
+ uguale  .claude/hooks/notifiche-lette.py
+ uguale  .claude/hooks/numeri-doppi.py
+diff --git a/tools/archivio-messaggi.py b/tools/archivio-messaggi.py
+index 44b6a5dd..0c8b8adc 100644
+--- a/tools/archivio-messaggi.py
++++ b/tools/archivio-messaggi.py
+@@ -11,7 +11,8 @@ import argparse, datetime, difflib, os, re, subprocess, sys
+ QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ BASE = os.environ.get("CLAUDE_PROJECT_DIR") or QUI
+ sys.path.insert(0, os.path.join(QUI, ".claude", "hooks"))
+-from scorta import (ARCHIVIO, AVVISI_DI_SISTEMA, FILE_MSG, FILE_REGISTRO, RIAVVIO, chiave, file_archivio,  # noqa: E402
++import mittente  # noqa: E402
++from scorta import (ARCHIVIO, AVVIO, FILE_MSG, FILE_REGISTRO, RIAVVIO, chiave, file_archivio,  # noqa: E402
+                     leggi_voci, ora_voce, scrivi_archivio, senza_domanda, togli_segreti, unisci_voci)
+ 
+ 
+@@ -99,7 +100,7 @@ def di_mario(v, segreti=False):
+     dell'hook sono già coperte e su quelle scritte a mano il filtro scambia i nomi lunghi dei file per chiavi."""
+     testo = RIAVVIO.sub("", v[2]).strip()
+     testo = togli_segreti(testo).strip() if segreti else testo
+-    return (v[0], v[1], testo) if testo and not testo.startswith(AVVISI_DI_SISTEMA) else None
++    return (v[0], v[1], testo) if mittente.di_mario(testo) and not testo.startswith(AVVIO) else None
+ 
+ 
+ def ultima_versione(voci):
 -- 
 2.43.0
 
