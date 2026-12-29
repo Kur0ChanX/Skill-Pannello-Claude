@@ -1,0 +1,63 @@
+diff --git a/.claude/hooks/file-vecchi.py b/.claude/hooks/file-vecchi.py
+index fc68c49a..d9d5a339 100644
+--- a/.claude/hooks/file-vecchi.py
++++ b/.claude/hooks/file-vecchi.py
+@@ -25,7 +25,7 @@ import subprocess
+ import sys
+ import time
+ 
+-TEMPO = 4  # secondi al massimo per ogni comando git (E224: l'hook resta ben sotto il suo limite)
++TEMPO = 4  # secondi al massimo per ogni comando git (E224: l'hook resta ben sotto il suo limite); i confronti con --no-renames: 2,1 s → 0,05 su 6.392 file (RVC, 29/12)
+ PERCORSI_TMP = re.compile(r'''(/tmp/[^\s'"`;|&<>()]+)''')
+ NON_CONTANO = ('docs/', 'archivio/', 'proposte/', '.claude/riassunti/', 'casa/pubblicata.json')  # diari e contatori: non rendono vecchia una copia
+ VOLUTI = re.compile(r'prima|vecchi', re.I)
+@@ -82,7 +82,7 @@ def caso_ramo(progetto, rel):
+     avanti = git(progetto, 'rev-list', '--count', 'HEAD..' + remoto)
+     if not avanti or avanti == '0':
+         return None
+-    cambiati = (git(progetto, 'diff', '--name-only', 'HEAD...' + remoto) or '').splitlines()
++    cambiati = (git(progetto, 'diff', '--name-only', '--no-renames', 'HEAD...' + remoto) or '').splitlines()
+     if rel not in cambiati:
+         return None
+     sha = git(progetto, 'rev-parse', '--short', remoto) or remoto
+@@ -162,7 +162,7 @@ def caso_copia(progetto, cartella):
+         testa = git(progetto, 'rev-parse', 'HEAD')
+         if not sua or not testa or sua == testa or git(progetto, 'cat-file', '-t', sua) != 'commit':
+             return None
+-        diversi = [r for r in (git(progetto, 'diff', '--name-only', sua, testa) or '').splitlines()
++        diversi = [r for r in (git(progetto, 'diff', '--name-only', '--no-renames', sua, testa) or '').splitlines()
+                    if not r.startswith(NON_CONTANO)]
+         cosa = f'è al commit {sua[:9]}, il progetto a {testa[:9]}'
+     else:
+diff --git a/tools/test-file-vecchi.py b/tools/test-file-vecchi.py
+index e2500972..064e466f 100644
+--- a/tools/test-file-vecchi.py
++++ b/tools/test-file-vecchi.py
+@@ -124,8 +124,26 @@ try:
+     git(prog, "merge", "-q", "--ff-only", "origin/lavoro")
+     controlla(edit("app/src/altro.js", "s4") == "", "dopo il merge passa")
+ 
++    vecchio = git(prog, "rev-parse", "HEAD~1")  # per il caso 4
++    # File rinominato dall'altra chat (RVC, 29/12): col riconoscimento dei nomi git dice solo il nome nuovo, e chi lavora sul vecchio non lo sa.
++    scrivi(prog, "app/src/nome-di-prima.js", "".join(f"riga {n}\n" for n in range(40)))
++    git(prog, "add", "-A")
++    git(prog, "commit", "-qm", "file da rinominare")
++    git(prog, "push", "-q")
++    git(altra, "pull", "-q", "--ff-only")
++    git(altra, "mv", "app/src/nome-di-prima.js", "app/src/nome-nuovo.js")
++    git(altra, "commit", "-qm", "rinominato")
++    git(altra, "push", "-q")
++    git(prog, "fetch", "-q")
++    controlla("File vecchio" in edit("app/src/nome-di-prima.js", "s6"), "file rinominato sul remoto: chi tocca il nome di prima è avvisato")
++    git(prog, "merge", "-q", "--ff-only", "origin/lavoro")
++    col_nome = os.path.join(base, "k4", "rinominati")
++    git(prog, "worktree", "add", "-q", "--detach", col_nome, "HEAD~1")
++    m = hook(prog, "Bash", {"command": f"ls {col_nome}/app/src"}, "s6")
++    controlla("nome-di-prima.js" in m and "nome-nuovo.js" in m, "copia vecchia con un file rinominato: dice tutti e due i nomi")
++    git(prog, "worktree", "remove", "--force", col_nome)
++
+     # Caso 4, copia vecchia fuori dal progetto: worktree a un commit vecchio.
+-    vecchio = git(prog, "rev-parse", "HEAD~1")
+     copia = os.path.join(base, "k4", "copia")
+     git(prog, "worktree", "add", "-q", "--detach", copia, vecchio)
+     m = hook(prog, "Bash", {"command": f"cd {copia} && node f.cjs uscita"})
