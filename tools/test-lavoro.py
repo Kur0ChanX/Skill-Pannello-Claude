@@ -318,6 +318,22 @@ with tempfile.TemporaryDirectory() as base:
     # Kit 144: dal giro intero verde cambiano solo le carte del lavoro → basta il giro corto; un programma cambiato, o un giro rosso, vuole quello intero
     corte = lambda: lancia(prog, 'solo-carte')[1]
     segna = lambda *x: lancia(prog, 'prove', lancia(prog, 'impronta')[1], *x)
+    # Kit 145: il diario si salva subito (REGOLE), anche con un programma a metà FUORI dal commit; con codice nell'indice, o indice vuoto (`commit -a`), come prima
+    git(prog, 'reset', '-q')
+    os.remove(esito)
+    controlla(lancia(prog, 'firma', 'diario', env=S)[0] == 1, 'Kit 145: indice vuoto e codice cambiato → rifiuta come prima')
+    git(prog, 'add', CARTELLA)
+    u = lancia(prog, 'firma', 'diario', env=S)
+    controlla(u[0] == 0 and 'Prove: non servono' in open(u[1], encoding='utf-8').read(), 'Kit 145: nell\'indice solo il diario, codice cambiato fuori → passa e lo dice: ' + u[2])
+    git(prog, 'add', 'tools/x.py')
+    controlla(lancia(prog, 'firma', 'diario', env=S)[0] == 1, 'Kit 145: diario e codice nell\'indice → rifiuta come prima')
+    git(prog, 'reset', '-q', '--', 'tools/x.py')
+    os.makedirs(os.path.join(prog, 'archivio'))
+    git(prog, 'mv', 'tools/x.py', 'archivio/x.py')
+    controlla(lancia(prog, 'firma', 'diario', env=S)[0] == 1, 'Kit 145: un programma SPOSTATO in archivio è codice tolto → rifiuta')
+    git(prog, 'mv', 'archivio/x.py', 'tools/x.py')
+    git(prog, 'reset', '-q')
+    segna('5', '0')
     os.remove(esito)
     controlla(corte() == '', 'solo-carte: nessun giro ancora → no')
     segna('5', '0')

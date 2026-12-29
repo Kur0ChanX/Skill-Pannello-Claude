@@ -273,13 +273,15 @@ def prove_a_posto(senza):
     diversi = cambiati()
     if diversi == []:
         return ''
+    indice = git('diff', '--cached', '--name-only', '--no-renames', '-z', 'HEAD')[1]
+    if indice and not [p for p in indice.split('\0') if p and not p.startswith(FUORI_PROVE)]:  # il diario si salva subito (Kit 145); indice vuoto = `commit -a`
+        return 'Prove: non servono, nel commit solo file che le prove non guardano (gli altri cambiati restano fuori)'
     primo = f' (primo: {diversi[0]})' if diversi else ''
     rilancia = 'lancia `python3 -I tools/tutte-le-prove.py` e leggi l\'esito in una variabile'
+    stato = stato_prove()
     try:
-        with open(file_esito(), encoding='utf-8') as f:
-            stato = json.load(f)
         quante, rosse, imp = int(stato['prove']), int(stato['rosse']), str(stato['impronta'])
-    except (OSError, ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError):
         esci(f'file cambiati{primo} e nessun giro di prove in questo contenitore: {rilancia} (E44)')
     if rosse or not quante:
         esci(f'l\'ultimo giro di prove è ROSSO ({rosse} su {quante}): correggi, poi {rilancia}; mai un commit con una '

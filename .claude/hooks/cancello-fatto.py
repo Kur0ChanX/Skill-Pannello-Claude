@@ -113,7 +113,7 @@ def relativo(percorso, progetto):
 
 def ha_prove(progetto):
     nomi = os.listdir(progetto)
-    if any(n.startswith(('playwright.config', 'vitest.config', 'jest.config', 'pytest.ini')) for n in nomi):
+    if prove_mie() or any(n.startswith(('playwright.config', 'vitest.config', 'jest.config', 'pytest.ini')) for n in nomi):
         return True
     if any(os.path.isdir(os.path.join(progetto, d)) for d in ('tests', 'test')):
         return True

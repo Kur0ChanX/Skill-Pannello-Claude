@@ -53,7 +53,6 @@ import datetime as D, json, os, re, subprocess, sys
 ORE_BASE = 12     # senza ora detta: 12 ore dall'ordine
 ORE_MAX = 12      # anche con un'ora detta, mai più di 12 ore dall'ultimo messaggio di Mario
 MAX_GIRI = 30     # ripartenze di fila senza un messaggio di Mario
-OGNI_LIMITE = 5   # partito dal piano: alla 1ª, 6ª, 11ª… ripartenza la chat guarda il limite settimanale (~2 mila token)
 ORE_SFONDO = 4    # un lavoro in sottofondo aperto da più di 4 ore senza notifica non conta più (prima era ORE_BASE)
 SEGNO = "Modo «da solo»"
 SVEGLIA_TESTO = "da solo: riprendi dal punto esatto del lavoro in corso"
@@ -103,12 +102,10 @@ RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:[A-Z]{1,2}\d+\s*[:.]?\s*)?\d+\b|^
 SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si|no|va bene|perfetto|bene)\W*$", I)
 SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod |Permission granted for this exact command)")
 
-# Blocco che chiede a Mario, solo come intestazione a inizio riga (C9, difetto C). Riga uguale in spreco-token.py
-# (prova B4 di tools/test-spreco-token.py). da-solo non lo usa per fermare: dal 21/12 ferma solo il blocco ❓ DOMANDE
-# dell'ultimo messaggio (DOMANDA_FINE, aspetta_mario); 👉 DA FARE TU resta in sospeso e il modo va avanti.
+# Dal 21/12 ferma solo il blocco ❓ DOMANDE dell'ultimo messaggio, intestazione a inizio riga (aspetta_mario); 👉 DA FARE TU resta in
+# sospeso e il modo va avanti.
 DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*DOMANDE")
 TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+(?:[A-Z]{1,2})?\d")
-ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
 # 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata; o «🛑 Ora metti Opus»: Fable ha finito e si ferma del tutto (Mario 25/12).
 DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)]|[\s>*_#]*🛑[\s*_]*Ora metti Opus)")
 ORA_OPUS = re.compile(r"(?m)^[\s>*_#]*🛑[\s*_]*Ora metti Opus")  # ferma anche con lavoro libero nel piano: quel lavoro tocca a Opus
@@ -120,8 +117,6 @@ SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
 RIFIUTO = re.compile(r"lineage[ _]depth|wake_warning.{0,60}won.t run", re.I)
 SENZA_SVEGLIA = ("in questa chat la sveglia non si può mettere (la piattaforma la rifiuta): finché nel piano c'è lavoro libero vai avanti nello "
                  "stesso turno (te lo dice tools/fine-turno.py); mai chiudere facendoti scrivere da Mario di andare avanti")
-LIMITE = (" Guarda prima `get_session` → `rate_limit_info.status`: se non è `allowed` finisci solo il pezzo iniziato, "
-          "niente sveglia, e a Mario una riga (limite settimanale vicino; per proseguire «continua da solo»).")
 SFONDO_NOMI = ("Workflow", "Monitor")
 AIUTANTI = ("Agent", "Task")
 FINITO = re.compile(r"<status>\s*(?:completed|failed|killed|stopped|cancell?ed|error)", I)
@@ -482,8 +477,6 @@ def su_prompt(dati):
                      f"Finito il pezzo, PRIMA del messaggio finale la sveglia (send_later, delay_minutes 1), se tools/fine-turno.py la chiede.")
         voce = voce_del_piano(dati) if acceso(s, ora) and not s.get("in_attesa") else ""
         if voce:
-            if s.get("dal_piano") and k % OGNI_LIMITE == 1:  # il limite settimanale lo vede solo la chat, non un programma
-                testo += LIMITE
             testo += (f" Prima il pezzo già iniziato, poi la voce in testa al piano: {voce}. Un pezzo per turno; a Mario di' "
                       f"quale voce hai preso. Finita → `richieste.py riga … fatta` con la prova; ferma → `aspetta` (Mario) "
                       f"o `dopo` (un'altra voce), e passi alla prossima.")
@@ -830,7 +823,7 @@ def decidi(dati, segna=True):
                   f"rifiutata, quindi non si chiude finché c'è lavoro libero. Nel piano: {voce}. Fallo adesso, nello stesso turno. A Mario intanto una "
                   f"riga su cosa è finito, o la risposta alla sua domanda; il resoconto intero quando ti fermi davvero. "
                   + ("La domanda va PER ULTIMA (Mario 22/12): resta scritta in «Aspetta Mario» e gliela fai quando il lavoro libero è finito. "
-                     if chiede else "") + senno + (LIMITE if s.get("dal_piano") and s.get("giri", 0) % OGNI_LIMITE == 1 else ""))
+                     if chiede else "") + senno)
     elif dove == CERCA:
         motivo = (f"{SEGNO}: nel piano non c'è più una voce libera. Prima di fermarti cerca altro lavoro da fare senza Mario (20/12: «non "
                   f"ragiona da solo in quello che manca»): passi aperti dei lavori, docs/DA-FARE.md, buchi, conflitti, "
