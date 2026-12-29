@@ -593,4 +593,44 @@ r = subprocess.run([sys.executable, "-I", "-c", "import importlib.util as u, sys
                     "s.loader.exec_module(m); print(ascii(m.cartella_git()))", HOOK], capture_output=True, text=True, timeout=30,
                    env=dict(os.environ, CLAUDE_PROJECT_DIR=strano))
 controlla(r.stdout.strip() == ascii(os.path.join(os.path.realpath(strano), ".git")), "F3: cartella col nome non UTF-8", r.stdout + r.stderr)
+# C25 (29/12): allo Stop vero la domanda rimasta indietro la mostra il programma a Mario (systemMessage, visto da lui: B21 = 1 del 25/12).
+# Prima fermava la chat e Mario leggeva due messaggi finali (6 volte su 43 chiusure il 28/12).
+NOTE = os.path.join(GITDIR, "mostrato-s.json")  # un file suo: i controlli dello Stop corrono insieme e in note-turno.json si coprirebbero
+
+
+def stop_vero(messaggio, dopo=(), registro="vero.jsonl"):
+    """Lo Stop com'è dal vivo, senza FORMA_FERMA. `dopo`: righe del registro già lì. → (uscita, cosa vede Mario, errori)"""
+    nome = os.path.join(TMP, registro)
+    with open(nome, "w") as f:
+        f.writelines(json.dumps(r) + "\n" for r in [{"type": "user", "message": {"content": "ok"}}, *dopo, {"type": "assistant", "message": {"content": [
+            {"type": "tool_use", "name": "mcp__x__set_session_title", "input": {"session_id": "session_PROVA", "title": "📗 🧩 Prova r3 ❓1 · lavoro"}}]}}])
+    r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps(
+        {"session_id": "s", "stop_hook_active": False, "last_assistant_message": messaggio, "transcript_path": nome}), capture_output=True, text=True,
+        timeout=30, env=dict({k: v for k, v in os.environ.items() if k != "FORMA_FERMA"}, CLAUDE_PROJECT_DIR=TMP, CLAUDE_CODE_REMOTE_SESSION_ID="cse_PROVA"))
+    try:
+        return r.returncode, json.loads(r.stdout).get("systemMessage", "") if r.stdout.strip() else "", r.stderr
+    except ValueError:
+        return r.returncode, "NON È JSON: " + r.stdout, r.stderr
+
+
+if os.path.exists(NOTE):
+    os.remove(NOTE)
+mario_riscrive()
+c, visto, err = stop_vero(FATTO)
+controlla(c == 0 and not err, "C25: dal vivo la domanda rimasta indietro non ferma più la chat", f"{c} {err}")
+controlla("B90" in visto and "1 · " in visto and "CONTROLLO" not in visto, "C25: … la vede Mario, con le scelte, senza le istruzioni per la chat", visto)
+with open(NOTE, encoding="utf-8") as f:
+    nota = json.load(f)
+controlla(len(nota) == 1 and visto.strip("─\n ") in nota[0]["testo"], "C25: … e la chat la riceve intera al messaggio dopo", nota)
+r = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(HOOK), "nota-turno.py"), "inizio"], input=json.dumps({"session_id": "s", "prompt": "1"}),
+                   capture_output=True, text=True, timeout=30, env=dict(os.environ, CLAUDE_PROJECT_DIR=TMP))
+controlla("B90" in r.stdout and "tu non lo vedevi" in r.stdout and "solo forma" not in r.stdout, "C25: se Mario risponde «1» la chat sa a cosa", r.stdout + r.stderr)
+controlla(not os.path.exists(NOTE), "C25: … e lo legge una volta sola")
+GIA = [{"type": "assistant", "timestamp": "2026-12-29T03:00:00Z", "message": {"content": [{"type": "text", "text": FATTO}]}},
+       {"type": "attachment", "timestamp": "2026-12-29T03:00:01Z", "attachment": {"type": "hook_system_message", "hookEvent": "Stop", "content": visto}},
+       {"type": "user", "message": {"content": "<task-notification><summary>x</summary></task-notification>"}}]
+c, di_nuovo, err = stop_vero(FATTO, GIA)
+controlla(c == 0 and not di_nuovo, "C25: già mostrata e Mario non ha scritto: non esce due volte", di_nuovo)
+c, di_nuovo, err = stop_vero(FATTO, GIA + [{"type": "user", "origin": {"kind": "human"}, "message": {"content": "parliamo d'altro"}}])
+controlla(c == 0 and "B90" in di_nuovo, "C25: Mario scrive d'altro: torna", di_nuovo)
 print(f"OK domande-chiare: {ok_n} controlli")

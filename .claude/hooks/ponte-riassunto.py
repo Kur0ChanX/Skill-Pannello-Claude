@@ -1673,6 +1673,11 @@ def erede(nome):
     pezzi.append('ULTIMI MESSAGGI DELL\'UTENTE ALLA CATENA:\n' + '\n'.join(f'- {q}: {t}' for q, t in msg)
                  if msg else f'MANCA: messaggi → {MESSAGGI}/')
     asp = [x for x in lancia(os.path.join(DIR, '.claude', 'hooks', 'avvio-check.py'), '--aspettano', nome).splitlines() if x.strip()][:6]
+    mie = ', '.join(m[1] for x in asp for m in [re.match(r'- ([A-Z]{1,2}\d+) · ', x)] if m)
+    # E127 (29/12): 4 schede erano rimaste alla chat finita. In testa: una risposta di Mario può arrivare fra un minuto
+    pezzi.insert(1, 'DA PASSARE A TE ADESSO (skill `compattazione` «Avvio»: la risposta di Mario va alla chat scritta nella scheda): ' +
+                 (f'{mie}, e ' if mie else '') + 'nella pagina delle domande ogni scheda di questo progetto aperta, sospesa o con risposta '
+                 'intestata a una chat finita. Già decisa altrove? Si chiude, non si passa.')
     pezzi.append('\n'.join(asp) if asp else f'MANCA: «Aspettano te» → `python3 -I .claude/hooks/avvio-check.py --aspettano {nome}`')
     prom = [taglia(x, 200) for x in lancia(os.path.join(DIR, '.claude', 'hooks', 'promesse.py'), '--aperte').splitlines() if nome in x][:5]
     if prom:

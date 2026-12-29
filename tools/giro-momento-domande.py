@@ -90,6 +90,7 @@ class Domanda:
             self.sfondo(aiutante, 'Agent', {'description': 'prova', 'prompt': 'prova', 'model': 'opus', 'run_in_background': True}, 'Async agent launched. agentId: a1')
         c.io(testo, 50000, *strumenti)
         _, fermate = c.scatta(self.nome, 'Stop', stop_hook_active=False, last_assistant_message=testo, **altro)
+        self.mostrata = c.mostrati.get('domande-chiare', '')  # la domanda rimasta indietro, scritta dal programma (C25)
         if fermate:
             _, ancora = c.scatta(self.nome, 'Stop', stop_hook_active=True, last_assistant_message=testo)
             for x in ancora:
@@ -177,8 +178,8 @@ def senza_riga(d):
 def altro(d):
     n = d.fatta('il colore del bottone')
     d.mario('Intanto metti la foto nuova in alto')
-    fermate = d.finisce('Ho messo la foto.')
-    d.vuole('Mario parla d\'altro e la domanda resta indietro', fermate.get('domande-chiare', ''), f'{nome_domanda(n)}')
+    d.passa('la domanda resta indietro', d.finisce('Ho messo la foto.'))
+    d.vuole('Mario parla d\'altro e la domanda resta indietro', d.mostrata, f'{nome_domanda(n)}')
     d.mario('E togli il bordo')
     fondo, titolo = d.fondo()
     d.vuole('il fondo la ripropone', fondo, f'{nome_domanda(n)}', 'colore del bottone', 'Verde', 'Blu')
@@ -288,8 +289,8 @@ def nata_dopo(d):
     d.macchina(finito='toolu_giro2')
     fondo, titolo = d.fondo()
     d.intera('alla fermata dopo', fondo, [seconda], [prima])
-    fermate = d.finisce('L\'aiutante ha finito, mi fermo qui.', titolo)
-    d.vuole('senza il fondo lo Stop la chiede', fermate.get('domande-chiare', ''), f'DOMANDA {nome_domanda(seconda)}')
+    d.passa('senza il fondo', d.finisce('L\'aiutante ha finito, mi fermo qui.', titolo))
+    d.vuole('senza il fondo la mostra il programma', d.mostrata, f'DOMANDA {nome_domanda(seconda)}')
 
 
 def piu_di_tre(d):
@@ -323,8 +324,8 @@ def non_finisce(d):
     d.mario('Intanto metti la foto nuova in alto')
     d.sfondo('toolu_srv', 'Bash', {'command': 'npm run dev', 'run_in_background': True}, 'Command running in background with ID: bsrv1')
     d.chiesta('con un server acceso', d.fondo()[0], n)
-    fermate = d.finisce('Ho messo la foto.', background_tasks=acceso)
-    d.chiesta('con un server acceso lo Stop la chiede', fermate.get('domande-chiare', ''), n)
+    d.passa('con un server acceso', d.finisce('Ho messo la foto.', background_tasks=acceso))
+    d.chiesta('con un server acceso la mostra il programma', d.mostrata, n)
     d.mario('Intanto guarda la PR ogni ora')
     fra = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=60)).isoformat()
     d.sfondo('toolu_ora', 'mcp__claude-code-remote__send_later', {'delay_minutes': 60, 'message': 'guarda la PR'}, json.dumps({'fire_at': fra, 'trigger_id': 't9'}))
@@ -357,7 +358,8 @@ def finito(d):
         d.guasto('fine-turno.py chiede la sveglia insieme alla domanda intera')
     fondo, titolo = d.fondo('--cercato', 'piano, Da fare, prove mancanti: resta solo lavoro che aspetta la risposta di Mario')
     d.chiesta('cercato, la chat si ferma', fondo, n)
-    d.chiesta('lavoro finito senza la domanda', d.finisce('Ho finito.').get('domande-chiare', ''), n)
+    d.finisce('Ho finito.')
+    d.chiesta('lavoro finito senza la domanda', d.mostrata, n)
     d.passa('col fondo di fine-turno.py', d.finisce(f'Le prove sono verdi.\n\n{fondo}', titolo))
 
 
