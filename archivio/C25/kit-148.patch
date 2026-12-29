@@ -553,7 +553,7 @@ index 7fa2e2d5..aed3eadd 100644
 +        return set()
 +    return trovate
 diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
-index 3655bb8a..0ae5f826 100644
+index 3655bb8a..bf21e915 100644
 --- a/.claude/hooks/ponte-riassunto.py
 +++ b/.claude/hooks/ponte-riassunto.py
 @@ -371,7 +371,7 @@ def suona(nata, inp):
@@ -596,6 +596,83 @@ index 3655bb8a..0ae5f826 100644
  PESO_IMPRONTA = 64 * 1024
  
  
+@@ -1049,12 +1049,6 @@ def porta_misura(percorso):
+     return riga[:120] if r.returncode == 0 and ' scritto' in riga else ''
+ 
+ 
+-def metodo_riassunto(nome):
+-    """Ogni catena lavora col riassunto (Mario 21/12: niente più passaggi a una chat nuova): sempre vero, anche se
+-    .claude/riassunto.json ha ancora una chiave «metodo». Resta per chi la chiama (titolo-forma.py)."""
+-    return True
+-
+-
+ def _versioni(nome):
+     """B311: contatore delle versioni «r<N>» della catena, .claude/riassunti/<Nome>.json = {r: l'ultima data, prossima: N
+     riservata alla chat nuova o null, sessioni: {id: {base, r}}}; legge anche il file di prima {sessione, base, r}.
+@@ -1373,7 +1367,7 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
+                   (' Dopo ne sono arrivate altre: sezione «ARRIVATO DURANTE IL RIASSUNTO».' if nuovi and nuovi[-1][1] != ultimi[-1][1] else ''))
+     quiz = [T_QUIZ] if quiz_previsto(p.get('catena') or '') else []
+ 
+-    vr = versione_r(p.get('catena') or '', p.get('n')) if metodo_riassunto(p.get('catena') or '') else None
++    vr = versione_r(p.get('catena') or '', p.get('n'))
+     porta = ''
+     if vr and os.path.isfile(os.path.join(DIR, 'tools', 'registro.py')):
+         esito = porta_misura(percorso)
+@@ -1385,14 +1379,15 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
+ def parte_b(cc, percorso, p, ripiego, sacco=None):
+     manca, _, altre = sacco[:3] if sacco else ([], [], [])
+     tardi = orologio(manca)
+-    scritti = set(p['scritti'])
++    scritti, del_tratto = set(p['scritti']), set(p['scritti_tratto'])
+     firma, da = mia_firma(), p.get('da')
+     if tardi('salvataggi', '`git log --oneline -12`'):
+         righe, nota = [], ''
+     elif da and len(firma) >= 10:
+         righe, nota = git('log', f'--since={da}', f'--grep={firma}', '--format=%h %s').splitlines(), ''
+         for h in [r.split()[0] for r in righe[:12]]:
+-            scritti.update(git('show', '--name-only', '--format=', h).splitlines())
++            del_tratto.update(git('show', '--name-only', '--format=', h).splitlines())
++        scritti |= del_tratto
+     elif da and scritti:
+         righe = git('log', f'--since={da}', '--format=%h %s', '--', *sorted(scritti)[:40]).splitlines()
+         nota = '\n(senza firma della sessione: commit che toccano i miei file, forse anche di altre chat)'
+@@ -1405,8 +1400,13 @@ def parte_b(cc, percorso, p, ripiego, sacco=None):
+                       (f'\n… e altri {len(righe) - 6}' if len(righe) > 6 else ''), 1100))
+     lavoro = sorted((n for n in scritti if n.startswith('docs/lavori-in-corso/') and n.endswith('.md')
+                      and os.path.exists(os.path.join(DIR, n))), key=lambda n: os.path.getmtime(os.path.join(DIR, n)))
+-    scelti = list(reversed(lavoro[-2:])) if not tardi(
+-        'coda del file del lavoro', '`tail -c 1200 docs/lavori-in-corso/<C>.md`') else []
++    scelti = []
++    if not tardi('coda del file del lavoro', '`tail -c 1200 docs/lavori-in-corso/<C>.md`'):
++        # C25 (29/12): i file di questo tratto; un lavoro di un tratto di prima è finito o fermo, e il suo «prossimo passo» inganna
++        scelti = list(reversed([n for n in lavoro if n in del_tratto][-2:]))
++        if not scelti and lavoro:  # nessuno: il solo ultimo salvato, chiesto a git (nel contenitore nuovo le date del disco sono tutte uguali)
++            salvati = git('log', '-1', '--format=', '--name-only', '--', *lavoro).splitlines()
++            scelti = [n for n in lavoro if n in salvati][-1:] or lavoro[-1:]
+     for i, n in enumerate(scelti):
+         try:
+             coda = coda_lavoro(open(os.path.join(DIR, n), encoding='utf-8').read(), 1800 // len(scelti))
+@@ -1448,7 +1448,7 @@ def parte_b(cc, percorso, p, ripiego, sacco=None):
+         if promesse:
+             altre.append((2, 60, 'PROMESSE APERTE DI QUESTA CATENA (👁):\n' + '\n'.join(taglia(x, 200) for x in promesse), 1100))
+     regole = [] if tardi('regole di zona', 'rileggi con Read le regole di .claude/rules/ della zona che tocchi') \
+-        else regole_di_zona(set(p['scritti_tratto']) | set(p['letti_tratto']))
++        else regole_di_zona(del_tratto | set(p['letti_tratto']))  # C25: anche i file cambiati con un comando, dai miei salvataggi
+     if regole:
+         altre.append((0, 70, 'REGOLE DI ZONA: il riassunto le ha tolte dalla memoria. Tornano da sole quando apri un file '
+                       'della zona con Read (provato); con il solo Bash NO. Prima di scrivere o lanciare prove in una zona '
+@@ -1560,11 +1560,6 @@ def catena_vera(nome):
+     return (trovate[0][0], list(dict.fromkeys(i for _, ids in trovate for i in ids))) if trovate else (None, None)
+ 
+ 
+-def sessioni_catena(nome):
+-    """Id corti (12) delle sessioni della riga di <nome>; None se la riga non c'è."""
+-    return catena_vera(nome)[1]
+-
+-
+ def da_riprendere(mia):
+     """Per avvio-check (Mario 21/12: niente più passaggi a una chat nuova): la sessione <mia> (id corto, 12 caratteri)
+     non è in nessuna riga della tabella «## Catene» → UNA riga «CHAT NUOVA» coi nomi delle catene (al massimo 6);
 diff --git a/.claude/hooks/regole-prove.py b/.claude/hooks/regole-prove.py
 index 421617ab..b431b80e 100644
 --- a/.claude/hooks/regole-prove.py
@@ -852,6 +929,19 @@ index ab004263..83030662 100644
      scrivi_stato(dati, st)
      return 0
  
+diff --git a/.claude/hooks/titolo-forma.py b/.claude/hooks/titolo-forma.py
+index 9a27c928..a834d82e 100644
+--- a/.claude/hooks/titolo-forma.py
++++ b/.claude/hooks/titolo-forma.py
+@@ -158,8 +158,6 @@ def versione_attesa(titolo, progetto, nuova, bersaglio):
+         pr = importlib.util.module_from_spec(spec)
+         spec.loader.exec_module(pr)
+         pr.DIR = progetto
+-        if not pr.metodo_riassunto(m.group(1)):
+-            return None
+         if not nuova:
+             return pr.versione_chat(m.group(1), sid)[0]
+         mia, dentro = '', False  # la mia catena: riga della tabella «## Catene» con la mia sessione
 diff --git a/.claude/kit-plugin.json b/.claude/kit-plugin.json
 deleted file mode 100644
 index 1c3d33f7..00000000
@@ -983,10 +1073,64 @@ index fc43b61f..41960edd 100644
  RESTANO = ('.mcp.json', '.claude/kit/guscio.py')         # servono prima che il kit ci sia: restano file veri del progetto
  GUSCIO, INSTALLATO = '.claude/kit/guscio.py', 'docs/kit-progetto/INSTALLATO.txt'
 diff --git a/casa/modelli/.claude/settings.json.modello b/casa/modelli/.claude/settings.json.modello
-index 3bef7095..8627d9ed 100644
+index 3bef7095..d9d92785 100644
 --- a/casa/modelli/.claude/settings.json.modello
 +++ b/casa/modelli/.claude/settings.json.modello
-@@ -420,6 +420,17 @@
+@@ -255,7 +255,7 @@
+         ]
+       },
+       {
+-        "matcher": "Artifact",
++        "matcher": "Artifact|mcp__claude-artifacts__publish_version|mcp__claude-artifacts__publish_files|mcp__claude-artifacts__edit_version",
+         "hooks": [
+           {
+             "type": "command",
+@@ -265,7 +265,7 @@
+         ]
+       },
+       {
+-        "matcher": "Bash|WebFetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request",
++        "matcher": "Bash|WebFetch|mcp__Parallel_Search__web_fetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request",
+         "hooks": [
+           {
+             "type": "command",
+@@ -373,11 +373,6 @@
+       {
+         "matcher": "Edit|Write",
+         "hooks": [
+-          {
+-            "type": "command",
+-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
+-            "timeout": 30
+-          },
+           {
+             "type": "command",
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/piano.py\" scritto 2>/dev/null || true",
+@@ -388,6 +383,11 @@
+       {
+         "matcher": "Edit|Write|Bash",
+         "hooks": [
++          {
++            "type": "command",
++            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
++            "timeout": 30
++          },
+           {
+             "type": "command",
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-snelli.py\" 2>/dev/null || true",
+@@ -407,6 +407,11 @@
+             "type": "command",
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/ora-futura.py\" 2>/dev/null || true",
+             "timeout": 10
++          },
++          {
++            "type": "command",
++            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-vecchi.py\" dopo 2>/dev/null || true",
++            "timeout": 10
+           }
+         ]
+       },
+@@ -420,6 +425,17 @@
            }
          ]
        }
@@ -3434,10 +3578,113 @@ index 31ccd164..00000000
 -shutil.rmtree(CART, ignore_errors=True)
 -print(f"ok {ok_n} controlli · ERRORI: 0 · tempo aggiunto dal lanciatore: {aggiunto:.0f} ms (mediana di 15; hook da solo {statistics.median(soli):.0f} ms)")
 diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
-index 141bf7f6..6bb03cdb 100644
+index 141bf7f6..197f442f 100644
 --- a/tools/test-ponte-riassunto.py
 +++ b/tools/test-ponte-riassunto.py
-@@ -1550,8 +1550,13 @@ s1 = [CONF('10:00'), U('10:01', 'vai'),
+@@ -197,6 +197,29 @@ controlla('nessun file di docs/lavori-in-corso/' not in t and 'CODA DI docs/lavo
+           '03-3: heredoc su un file del lavoro + «git add -A» → niente avviso «nessun file», e la coda del file c\'è')
+ t = ponte_di(chiamate(20) + BASH('cat docs/lavori-in-corso/C1-mio.md | head -3 > /tmp/x.txt'))
+ controlla('nessun file di docs/lavori-in-corso/' in t and 'CODA DI' not in t, '03-3: file del lavoro solo letto con Bash → l\'avviso resta')
++# C25 (29/12): il ponte rimetteva davanti il «prossimo passo» di un lavoro finito in un tratto di prima (13 volte su 19), e per
++# fargli posto tagliava a metà quello giusto: solo i file del lavoro di QUESTO tratto; se non ce n'è, il solo ultimo salvato
++FINITO = d / 'docs' / 'lavori-in-corso' / 'C3-finito.md'
++FINITO.write_text('# C3\nPUNTO ESATTO: LAVORO FINITO IERI\n', encoding='utf-8')
++subprocess.run(G + ['add', str(FINITO)], check=True); subprocess.run(G + ['commit', '-qm', 'C3', str(FINITO)], check=True)
++(d / 'docs' / 'lavori-in-corso' / 'C1-mio.md').write_text('# C1\nPUNTO ESATTO: LAVORO DI ADESSO\n', encoding='utf-8')
++subprocess.run(G + ['add', '-A', 'docs'], check=True); subprocess.run(G + ['commit', '-qm', 'C1', 'docs'], check=True)
++os.utime(FINITO)  # il contenitore nuovo rimette le date dei file: l'ora del disco non dice qual è l'ultimo
++SCRIVE = lambda m, i, n: {'type': 'assistant', 'timestamp': T(m), 'message': {'content': [
++    {'type': 'tool_use', 'id': i, 'name': 'Bash', 'input': {'command': f"cat >> docs/lavori-in-corso/{n} <<'EOF'\nriga\nEOF"}}]}}
++FERMO = lambda m: {'compactMetadata': {'trigger': 'auto'}, 'timestamp': T(m)}
++# tre righe per tratto: sotto le 3 un confine non apre un tratto (la regola di `ultimo_tratto`)
++due = [U('10:01', 'primo'), SCRIVE('10:02', 'q1', 'C3-finito.md'), IO('10:03', 'uno'), FERMO('10:20'),
++       U('10:21', 'secondo'), SCRIVE('10:22', 'q2', 'C1-mio.md'), IO('10:23', 'due'), FERMO('10:40')]
++def code_di(voci):
++    (d / 'c25.jsonl').write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in voci) + '\n', encoding='utf-8')
++    return lancia('dopo2', json.dumps({'transcript_path': str(d / 'c25.jsonl')}))[1]
++t = code_di(due)
++controlla('LAVORO DI ADESSO' in t and 'LAVORO FINITO IERI' not in t, 'C25: solo il file del lavoro scritto in questo tratto, non quello di un tratto di prima')
++t = code_di(due + [U('10:41', 'terzo')] + [{**c, 'timestamp': T('10:42')} for c in chiamate(2)] + [FERMO('10:50')])
++controlla('LAVORO DI ADESSO' in t and 'LAVORO FINITO IERI' not in t, 'C25: tratto senza file del lavoro → il solo ultimo salvato (git), non il più nuovo sul disco')
++controlla('.claude/rules/codice.md' in t, 'C25: regole di zona anche per i file cambiati con un comando (li dicono i miei salvataggi del tratto)')
++FINITO.unlink(); (d / 'docs' / 'lavori-in-corso' / 'C1-mio.md').write_text('lungo ' * 3000, encoding='utf-8')  # com'era: non salvato
+ def scritti_con(cmd):
+     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys,json; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
+                         'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); '
+@@ -466,7 +489,7 @@ shutil.rmtree(q)
+ def versione(nome, n, sid):
+     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
+                         'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); v=m.versione_r(sys.argv[2], sys.argv[3]); '
+-                        'print(v[0] if v else None, m.metodo_riassunto(sys.argv[2]))', str(HOOK), nome, str(n)],
++                        'print(v[0] if v else None)', str(HOOK), nome, str(n)],
+                        capture_output=True, text=True, env=dict(AMB, CLAUDE_CODE_REMOTE_SESSION_ID=sid), cwd=d)
+     return r.stdout.strip() or r.stderr[-300:]
+ 
+@@ -476,10 +499,10 @@ def versione(nome, n, sid):
+ vfile = d / '.claude' / 'riassunti' / 'Cucina.json'
+ if vfile.exists():
+     vfile.unlink()
+-controlla(versione('Cucina', 1, 'cse_A') == '1 True', 'B311: primo riassunto della catena → r1')
+-controlla(versione('Cucina', 3, 'cse_A') == '3 True', 'B311: stessa sessione, riassunto 3 → r3')
+-controlla(versione('Cucina', 3, 'cse_A') == '3 True', 'B311: lo stesso riassunto rifatto → ancora r3')
+-controlla(versione('Cucina', 1, 'cse_B') == '4 True', 'B311: sessione nuova della catena → riparte da r4, mai da r1')
++controlla(versione('Cucina', 1, 'cse_A') == '1', 'B311: primo riassunto della catena → r1')
++controlla(versione('Cucina', 3, 'cse_A') == '3', 'B311: stessa sessione, riassunto 3 → r3')
++controlla(versione('Cucina', 3, 'cse_A') == '3', 'B311: lo stesso riassunto rifatto → ancora r3')
++controlla(versione('Cucina', 1, 'cse_B') == '4', 'B311: sessione nuova della catena → riparte da r4, mai da r1')
+ controlla(json.loads(vfile.read_text(encoding='utf-8')) == {'r': 4, 'prossima': None, 'sessioni': {'A': {'base': 0, 'r': 3}, 'B': {'base': 3, 'r': 4}}},
+           'B311: contatore salvato nel file della catena')
+ # B311 dalla radice (Mario 10/12 «perché ti chiami ancora con il numero»): la versione c'è da quando la chat nasce
+@@ -506,13 +529,13 @@ controlla(funz("m.versione_chat('Cucina')", 'cse_D') == '6', 'B311 radice: chi h
+ controlla(funz("m.versione_chat('Cucina')", 'cse_E') == '7', 'B311 radice: la chat nuova prende la riservata r7')
+ # giro del kit (23/12): la chat vecchia torna viva quando l'erede c'è già → mai due chat con lo stesso numero
+ controlla([funz("m.versione_chat('Forno')", x) for x in ('cse_V', 'cse_E')] == ['1', '2'], 'Forno: la chat vecchia r1, l\'erede r2')
+-controlla(versione('Forno', 1, 'cse_V') == '3 True', 'chat vecchia (r1) riassunta con l\'erede viva (r2) → r3, non r2')
+-controlla(versione('Forno', 1, 'cse_V') == '3 True', 'lo stesso riassunto rifatto → ancora r3')
+-controlla(versione('Forno', 1, 'cse_E') == '4 True', 'l\'erede (r2) si riassume → r4, non r3')
+-controlla(versione('Forno', 2, 'cse_E') == '5 True' and versione('Forno', 2, 'cse_V') == '6 True', 'riassunti incrociati → sempre numeri nuovi')
++controlla(versione('Forno', 1, 'cse_V') == '3', 'chat vecchia (r1) riassunta con l\'erede viva (r2) → r3, non r2')
++controlla(versione('Forno', 1, 'cse_V') == '3', 'lo stesso riassunto rifatto → ancora r3')
++controlla(versione('Forno', 1, 'cse_E') == '4', 'l\'erede (r2) si riassume → r4, non r3')
++controlla(versione('Forno', 2, 'cse_E') == '5' and versione('Forno', 2, 'cse_V') == '6', 'riassunti incrociati → sempre numeri nuovi')
+ forno = d / '.claude' / 'riassunti' / 'Forno.json'
+ controlla(json.loads(forno.read_text(encoding='utf-8'))['sessioni']['V'] == {'base': 1, 'r': 6, 'salti': [2, 4, 5]}, 'i numeri degli altri restano in «salti»')
+-controlla(funz("m.riserva_prossima('Forno', None, 'Forno')", 'cse_V') == '7' and versione('Forno', 3, 'cse_V') == '8 True'
++controlla(funz("m.riserva_prossima('Forno', None, 'Forno')", 'cse_V') == '7' and versione('Forno', 3, 'cse_V') == '8'
+           and funz("m.versione_chat('Forno')", 'cse_N') == '7', 'riservata r7 a una chat che deve nascere: il mio riassunto fa r8, lei prende r7')
+ # C24 F1b (rilettura del Kit 125): il ponte salta un riassunto della chat vecchia mentre l'erede c'è già → il numero dell'erede
+ # resta in «salti» anche se il mio numero nuovo cade più su. Prima restava «mio», e con lui le domande dell'altra chat.
+@@ -525,23 +548,23 @@ def mie(titolo, righe, sid):
+ 
+ 
+ controlla([funz("m.versione_chat('Griglia')", x) for x in ('cse_V', 'cse_E')] == ['1', '2'], 'Griglia: la chat vecchia r1, l\'erede r2')
+-controlla(versione('Griglia', 2, 'cse_V') == '4 True', 'C24 F1b: riassunto 1 saltato dal ponte, arriva il 2 → r4 (r2 è dell\'erede, r3 era del riassunto saltato)')
+-controlla(versione('Griglia', 2, 'cse_V') == '4 True', 'C24 F1b: lo stesso riassunto rifatto → ancora r4')
++controlla(versione('Griglia', 2, 'cse_V') == '4', 'C24 F1b: riassunto 1 saltato dal ponte, arriva il 2 → r4 (r2 è dell\'erede, r3 era del riassunto saltato)')
++controlla(versione('Griglia', 2, 'cse_V') == '4', 'C24 F1b: lo stesso riassunto rifatto → ancora r4')
+ griglia = json.loads((d / '.claude' / 'riassunti' / 'Griglia.json').read_text(encoding='utf-8'))['sessioni']['V']
+ controlla(griglia == {'base': 1, 'r': 4, 'salti': [2]}, f'C24 F1b: il numero dell\'erede resta in «salti» anche col riassunto saltato: {griglia}')
+ righe_g = ['- 23/12 · 🟢 Griglia r2 · 📮 B9 · ❓ domanda dell\'altra chat', '- 23/12 · 🟢 Griglia r4 · 📮 B10 · ❓ domanda mia']
+ controlla(mie('🏠 🟢 Griglia r4 · lavoro', righe_g, 'cse_V') == json.dumps(righe_g[1:], ensure_ascii=False),
+           f"C24 F1b: la domanda dell'altra chat (r2) non torna «mia»: {mie('🏠 🟢 Griglia r4 · lavoro', righe_g, 'cse_V')[:200]}")
+-controlla(versione('Griglia', 1, 'cse_E') == '5 True' and versione('Griglia', 3, 'cse_V') == '6 True', 'C24 F1b: dopo il salto i numeri restano tutti nuovi (erede r5, vecchia r6)')
++controlla(versione('Griglia', 1, 'cse_E') == '5' and versione('Griglia', 3, 'cse_V') == '6', 'C24 F1b: dopo il salto i numeri restano tutti nuovi (erede r5, vecchia r6)')
+ forno.unlink()
+-controlla(versione('Cucina', 1, 'cse_E') == '8 True', 'B311 radice: dopo il suo primo riassunto la chat r7 diventa r8')
++controlla(versione('Cucina', 1, 'cse_E') == '8', 'B311 radice: dopo il suo primo riassunto la chat r7 diventa r8')
+ controlla(funz("m.riserva_prossima('Cucina', None, 'Altra')", 'cse_F') == '9'
+           and json.loads(vfile.read_text(encoding='utf-8'))['prossima'] == 9, 'B311 radice: chat di un\'altra catena apre una Cucina → r9 riservata')
+-controlla(versione('Cucina', 2, 'cse_G') == '11 True', 'B311 radice: chat nuova senza titolo al riassunto 2 → prende la riservata (9 + 2)')
++controlla(versione('Cucina', 2, 'cse_G') == '11', 'B311 radice: chat nuova senza titolo al riassunto 2 → prende la riservata (9 + 2)')
+ vfile.write_text(json.dumps({'sessione': 'X', 'base': 0, 'r': 20}), encoding='utf-8')
+ controlla(funz("m.versione_chat('Cucina')", 'cse_X') == '20' and funz("m.versione_chat('Cucina')", 'cse_Y') == '21',
+           'B311 radice: file di prima {sessione, base, r} letto (X resta r20, nuova r21)')
+-controlla(versione('Altra', 1, 'cse_A') == '1 True', 'B311: ogni catena col riassunto, chiavi vecchie «metodo» e «rete» ignorate')
++controlla(versione('Altra', 1, 'cse_A') == '1', 'B311: ogni catena col riassunto, chiavi vecchie «metodo» e «rete» ignorate')
+ controlla(versione('../x', 1, 'cse_A').startswith('None'), 'B311: nome strano → nessun file')
+ # C18 (Mario 18/12 «Casa del Kit»): nome di più parole → file col trattino; «r2» non è una parola del nome
+ controlla(funz("m._versioni('Casa del Kit')", 'cse_A') == '.claude/riassunti/Casa-del-Kit.json', 'C18: più parole → Casa-del-Kit.json')
+@@ -1550,8 +1573,13 @@ s1 = [CONF('10:00'), U('10:01', 'vai'),
        SV('10:05', 'sv3', LONTANO, 'SVEGLIA ANNULLATA'), RIS('10:05', 'sv3', '{"trigger_id":"trig_abc123"}'),
        SV('10:06', 'sv4', LONTANO, 'SVEGLIA RIFIUTATA'), RIS('10:06', 'sv4', 'no', True),
        CHB('10:07', 'del', 'mcp__claude-code-remote__delete_trigger', {'trigger_id': 'trig_abc123'}),
@@ -3452,7 +3699,7 @@ index 141bf7f6..6bb03cdb 100644
  s3 = [U('10:31', 'ancora'), IO('10:32', 'terzo'), CONF('10:59')]
  fatte = []
  for tratto, confine in ((s1[:-1], s1[-1]), (s2[:-1], s2[-1]), (s3[:-1], s3[-1])):  # `prima` gira col confine non ancora scritto
-@@ -1565,6 +1570,7 @@ controlla('COPIONE APERTO' in u and 'SVEGLIA CHE ASPETTA' in u and 'sveglia' in
+@@ -1565,6 +1593,7 @@ controlla('COPIONE APERTO' in u and 'SVEGLIA CHE ASPETTA' in u and 'sveglia' in
            f'B512: copione e sveglia di due tratti prima ancora elencati: {u[u.find("IN SOSPESO"):][:400]!r}')
  controlla(not any(x in u for x in ('SVEGLIA SUONATA', 'SVEGLIA ANNULLATA', 'SVEGLIA RIFIUTATA')),
            'B512: suonate, annullate e rifiutate non si elencano')
@@ -3460,6 +3707,25 @@ index 141bf7f6..6bb03cdb 100644
  shutil.rmtree(o)
  shutil.rmtree(c.parent)
  shutil.rmtree(d)
+diff --git a/tools/test-prove-nel-finto.py b/tools/test-prove-nel-finto.py
+index eed70f9e..dd174845 100644
+--- a/tools/test-prove-nel-finto.py
++++ b/tools/test-prove-nel-finto.py
+@@ -201,5 +201,14 @@ for nome, codice, atteso in (('lenta ma viva', piano, (0, 'finita')), ('bloccata
+ if sorted(p for p, _ in finta) != ['.git/segno-finto', *guaste]:
+     rosse.append(('guasto finto', 'una prova che legge casa/, legge i file del progetto o lascia un segno non è uscita rossa'))
+     print('FALLITA: una prova che legge casa/, legge i file del progetto o lascia un segno doveva uscire nel progetto finto:', finta)
++# C25 (29/12): i controlli accesi stanno in due copie, la casa e il modello per i progetti: una cura accesa solo nella prima, nei
++# progetti restava spenta. Le due copie devono avere gli stessi «hooks»; il resto (permessi, skill) può essere diverso
++with open(os.path.join(RADICE, '.claude/settings.json'), encoding='utf-8') as f, \
++        open(os.path.join(RADICE, 'casa/modelli/.claude/settings.json.modello'), encoding='utf-8') as g:
++    casa_, progetti = json.load(f)['hooks'], json.load(g)['hooks']
++diversi = [ev for ev in {**casa_, **progetti} if casa_.get(ev) != progetti.get(ev)]
++if diversi:
++    print(f'ROSSA: «hooks» diversi fra .claude/settings.json e il suo modello per i progetti ({", ".join(diversi)}): copiali nel modello')
++    rosse.append('hooks del modello')
+ print(f'ERRORI: {len(rosse)}' if rosse else f'OK: {len(prove)} prove cambiate guardate nel progetto finto, più i 3 guasti finti')
+ sys.exit(1 if rosse else 0)
 diff --git a/tools/test-regole-prove.py b/tools/test-regole-prove.py
 index 8869536d..323ec42f 100644
 --- a/tools/test-regole-prove.py
