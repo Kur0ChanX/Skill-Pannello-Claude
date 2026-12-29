@@ -1,0 +1,21 @@
+❓ DOMANDE
+DOMANDA MC523
+📌 Di cosa parliamo: **il Kit 147**, la prossima versione delle regole e dei programmi che uso in tutti i tuoi progetti. È pronto e provato in una copia: 121 prove su 121.
+
+Il cambio che vedi tu: quando dimentico una domanda ancora aperta, **la scrive il programma sotto il mio messaggio**. Oggi invece il controllo mi ferma, e tu ricevi **due messaggi finali di fila**: 6 volte in un giorno.
+
+Gli altri quattro cambi:
+- una chat nuova si prende da sola le domande di quella finita;
+- un progetto non si porta più dietro le prove del kit, che su GitHub diventavano rosse;
+- il mio punto di ripresa non si perde più se sbaglio a scriverlo;
+- tolto un vecchio esperimento finito.
+
+**Non provato**: come appare quella riga sul telefono. Si vede solo dal vero.
+Se non rispondi: resta il Kit 146, funziona tutto, ma i messaggi doppi continuano.
+
+Lo faccio uscire?
+1 · **Sì, esce tutto**. Arriva da solo nei progetti che usano già il kit unico. Per tornare indietro basta un comando.
+2 · **Sì, ma senza la riga del programma**: escono gli altri quattro cambi, i messaggi doppi restano.
+3 · **No, per ora resta il 146**.
+
+Consiglio la 1: toglie la causa dei messaggi doppi, non aggiunge un'altra regola.

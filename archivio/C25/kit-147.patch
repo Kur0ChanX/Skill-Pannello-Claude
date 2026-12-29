@@ -93,6 +93,22 @@ index 896f43b9..647dd933 100644
      note = leggi(file)
      mie = [n for n in note if n.get('sessione') in ('', mia)]
      if mie:
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 312b339e..3655bb8a 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -1673,6 +1673,11 @@ def erede(nome):
+     pezzi.append('ULTIMI MESSAGGI DELL\'UTENTE ALLA CATENA:\n' + '\n'.join(f'- {q}: {t}' for q, t in msg)
+                  if msg else f'MANCA: messaggi → {MESSAGGI}/')
+     asp = [x for x in lancia(os.path.join(DIR, '.claude', 'hooks', 'avvio-check.py'), '--aspettano', nome).splitlines() if x.strip()][:6]
++    mie = ', '.join(m[1] for x in asp for m in [re.match(r'- ([A-Z]{1,2}\d+) · ', x)] if m)
++    # E127 (29/12): 4 schede erano rimaste alla chat finita. In testa: una risposta di Mario può arrivare fra un minuto
++    pezzi.insert(1, 'DA PASSARE A TE ADESSO (skill `compattazione` «Avvio»: la risposta di Mario va alla chat scritta nella scheda): ' +
++                 (f'{mie}, e ' if mie else '') + 'nella pagina delle domande ogni scheda di questo progetto aperta, sospesa o con risposta '
++                 'intestata a una chat finita. Già decisa altrove? Si chiude, non si passa.')
+     pezzi.append('\n'.join(asp) if asp else f'MANCA: «Aspettano te» → `python3 -I .claude/hooks/avvio-check.py --aspettano {nome}`')
+     prom = [taglia(x, 200) for x in lancia(os.path.join(DIR, '.claude', 'hooks', 'promesse.py'), '--aperte').splitlines() if nome in x][:5]
+     if prom:
 diff --git a/.claude/hooks/turno-breve.py b/.claude/hooks/turno-breve.py
 index a149b84f..23619cb3 100644
 --- a/.claude/hooks/turno-breve.py
@@ -157,6 +173,19 @@ index 9448bbb3..258081c8 100644
    "avviso_meccanica": true,
    "avviso_telefono": true,
    "titoli": {
+diff --git a/.claude/skills/compattazione/SKILL.md b/.claude/skills/compattazione/SKILL.md
+index fbc16fe3..aef914be 100644
+--- a/.claude/skills/compattazione/SKILL.md
++++ b/.claude/skills/compattazione/SKILL.md
+@@ -21,7 +21,7 @@ Il «come» delle righe di `REGOLE.md` «🔒 Sessioni e Compattazione Ynoy». R
+ 
+ ## Avvio
+ - Anche per una chat aperta a mano: faccio quello che scrivono gli hook `avvio-check.py` e `kit-check.py` (ATTENZIONE → faccio ciò che dice; mi fermo se dice «non lavorare»; SCORTA → unisco solo la mia; le altre scorte già unite le toglie il giro notturno «Pulisci le scorte»; SPAZZATURA DEL KIT → la tolgo); leggo `docs/ERRORI.md`; fetch e merge riusciti → mi rinomino col verde della mia catena (sempre, anche con righe mie in «Aspetta Mario»), sennò avviso Mario. Poi continuo dal punto esatto del file del lavoro. Sessione senza repo: niente `add_repo` né lavoro; dico a Mario di aprirla in Claude Code (E268).
+-- Chat nuova di una catena che c'era: scrivo la mia sessione nella riga della catena in «## Catene» di `docs/CHI-FA-COSA.md` (la vecchia resta nella storia della riga); versione «r<N>» +1 (qui sotto, «Titoli»); passo a me le schede della catena: per ogni `📮 <lettera><n>` delle sue righe in «## 0. Aspetta Mario», `ArtifactData get` di `<progetto>--<lettera><n>`, poi `update` con `if_version` del solo campo `chat` (id, titolo, link della chat nuova; `chat_nata` resta; skill `domande` «Scheda della pagina»). Sveglie (E248): PRIMA rifaccio mie (`send_later`) quelle che servono ancora, una per lavoro; POI con `list_triggers` cancello (`delete_trigger`; negato dal controllo di sicurezza → `update_trigger` `enabled: false`) solo quelle legate alla chat vecchia (`persistent_session_id` = id della vecchia), mai quelle delle altre chat; a 8 di 8 `send_later` è bloccato: le vecchie restano.
++- Chat nuova di una catena che c'era: scrivo la mia sessione nella riga della catena in «## Catene» di `docs/CHI-FA-COSA.md` (la vecchia resta nella storia della riga); versione «r<N>» +1 (qui sotto, «Titoli»); passo a me le schede della catena: per ognuna che `erede` elenca, `ArtifactData get` di `<progetto>--<lettera><n>`, poi `update` con `if_version` del solo campo `chat` (id, titolo, link della chat nuova; `chat_nata` resta; skill `domande` «Scheda della pagina»). Sveglie (E248): PRIMA rifaccio mie (`send_later`) quelle che servono ancora, una per lavoro; POI con `list_triggers` cancello (`delete_trigger`; negato dal controllo di sicurezza → `update_trigger` `enabled: false`) solo quelle legate alla chat vecchia (`persistent_session_id` = id della vecchia), mai quelle delle altre chat; a 8 di 8 `send_later` è bloccato: le vecchie restano.
+ - In fondo al primo messaggio il blocco «⚠️ Aspettano te» (mia catena prima, poi le altre; skill `domande`); quando Mario scrive la domanda intera che dà `tools/fine-turno.py`, con la sua foto, la successiva appena risponde (E282, E292).
+ - **Piano di lavoro** (C16): letti diario e file del lavoro, `python3 -I tools/richieste.py piano`: riparto dalla prima riga della coda (ciò che è a metà prima del nuovo); `mancano` = messaggi di Mario ancora senza esito (skill `domande` «Piano di lavoro»).
+ - **Motore e pensiero** li sceglie solo Mario (`REGOLE.md`); con Fable → skill `fable-opus`.
 diff --git a/tools/giro-momento-domande.py b/tools/giro-momento-domande.py
 index ad1dc90d..4d56244a 100644
 --- a/tools/giro-momento-domande.py
@@ -279,6 +308,84 @@ index 9431801c..a9a2aace 100644
              c.guasti.extend(f'{quando}: nota di {n} al messaggio {volta}: {x[:160]}' for n, x in note if x not in giuste)
          guasti.extend(c.guasti)
      return guasti
+diff --git a/tools/lavoro.py b/tools/lavoro.py
+index fdd6a6c6..f4543550 100644
+--- a/tools/lavoro.py
++++ b/tools/lavoro.py
+@@ -356,6 +356,8 @@ def salvato():
+ 
+ 
+ def testo_di(arg):
++    if os.path.isfile(arg):  # RVC 28/12: il punto diventava il nome del file, e quello di prima si perdeva
++        esci(f'«{arg}» è un file: per scriverne il testo usa «- < {arg}»')
+     return sys.stdin.read() if arg == '-' else arg
+ 
+ 
+@@ -365,7 +367,7 @@ def main(a):
+         os.chdir(radice)
+     if a[:1] == ['riga'] and (len(a) == 3 or len(a) == 5 and a[3] == '--punto'):
+         testo = testo_di(a[2])
+-        punto = a[4] if len(a) == 5 else None
++        punto = testo_di(a[4]) if len(a) == 5 else None
+         if a[2] == '-':
+             testo, segno, resto = ('\n' + testo).partition('\nPUNTO:')
+             punto = resto if segno else punto
+diff --git a/tools/passa-al-kit-unico.py b/tools/passa-al-kit-unico.py
+index 111837d8..d2c56972 100644
+--- a/tools/passa-al-kit-unico.py
++++ b/tools/passa-al-kit-unico.py
+@@ -55,13 +55,17 @@ CODICE = ('.js', '.mjs', '.cjs', '.ts', '.tsx', '.py', '.sh', '.json', '.yml', '
+ 
+ def servono(kit, tracciati):
+     """I file del kit che servono dove il kit unico non c'è (GitHub, il PC delle prove): quelli nominati dai lavori automatici o
+-    dal codice del progetto, e i pezzi che quelli caricano. Uno di troppo non fa danno: resta una copia vera, tenuta pari."""
+-    nomi = {os.path.basename(p): p for p in kit}
+-    testi = []
+-    for p in tracciati - set(kit):
++    dal codice del progetto, e i pezzi che quelli caricano. Le prove del kit no: le fa la Casa prima di ogni uscita, e qui si
++    portavano dietro mezzo kit e restavano rosse lo stesso (RVC 28/12). → (i file, {file del progetto: prove del kit che lancia})"""
++    prova = [p for p in kit if re.search(r'(^|/)test-[^/]+$', p)]
++    nomi = {os.path.basename(p): p for p in kit if p not in prova}
++    parole, lanciate = set(), {}
++    for p in sorted(tracciati - set(kit)):
+         if p.endswith(CODICE) and not p.startswith(('.claude/', 'docs/', 'archivio/')) and os.path.isfile(p) and os.path.getsize(p) < 1_000_000:
+-            testi.append(leggi(p))
+-    parole = set(re.findall(r'[\w-]+\.\w+', '\n'.join(testi)))
++            sue = set(re.findall(r'[\w-]+\.\w+', leggi(p)))
++            parole |= sue
++            if sue & set(map(os.path.basename, prova)):
++                lanciate[p] = sorted(sue & set(map(os.path.basename, prova)))
+     trovati, coda = set(), [p for n, p in nomi.items() if n in parole]
+     while coda:
+         p = coda.pop()
+@@ -78,7 +82,7 @@ def servono(kit, tracciati):
+                          [a.name + '.py' for a in n.names] if isinstance(n, ast.Import) else
+                          [(n.module or '') + '.py'] if isinstance(n, ast.ImportFrom) else [])
+                 coda += [nomi[x] for x in pezzi if x in nomi]
+-    return trovati
++    return trovati, lanciate
+ 
+ 
+ def metti(p, testo):
+@@ -143,7 +147,7 @@ def main(prova):
+             fermo('il contenitore unico non risponde: riprova più tardi, non ho toccato niente')
+ 
+     tracciati = set((git('ls-files') or '').split('\n'))
+-    lavori = servono([p for p in installati if p in tracciati and not p.startswith(('.github/', 'docs/'))], tracciati)
++    lavori, lanciate = servono([p for p in installati if p in tracciati and not p.startswith(('.github/', 'docs/'))], tracciati)
+     via, suoi, notte = [], [], []
+     for p, h in sorted(installati.items()):
+         if p not in tracciati or p in (GUSCIO, '.mcp.json', IMPOSTAZIONI, 'CLAUDE.md') or p.startswith('.github/'):
+@@ -182,6 +186,9 @@ def main(prova):
+         print(f'Restano {len(suoi)} file con righe del progetto (vincono loro, non si aggiornano più da soli): ' + ', '.join(suoi))
+     if notte:
+         print(f'Restano veri {len(notte)} file usati su GitHub o dal codice del progetto (il guscio li tiene pari al kit): ' + ', '.join(notte))
++    for p, quali in lanciate.items():
++        print(f'DA TOGLIERE A MANO, nello stesso commit: {p} nomina prove del kit che qui non ci sono più ({", ".join(quali)}). Le fa la Casa '
++              'del Kit prima di ogni uscita; se quelle righe restano, su GitHub il lavoro diventa rosso.')
+     print(CHI_DECIDE)
+     if prova:
+         print('Prova: non ho toccato niente.')
 diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
 index 48a25d42..1ec797f5 100644
 --- a/tools/test-domande-chiare.py
@@ -344,6 +451,61 @@ index 7f3ab750..f1a8ca93 100644
      lancia(CASI)
  
  if __name__ == '__main__':
+diff --git a/tools/test-guscio.py b/tools/test-guscio.py
+index e74a7b88..f877962c 100644
+--- a/tools/test-guscio.py
++++ b/tools/test-guscio.py
+@@ -625,6 +625,7 @@ try:
+         with open(V + '/tools/archivio-messaggi.py', 'a', encoding='utf-8') as f:
+             f.write('# riga del progetto in un file di notte\n')
+         scrivi(V + '/package.json', '{"scripts": {"misura": "node tools/allineamenti.mjs", "giri": "python3 tools/giri-fermi.py"}}\n')
++        scrivi(V + '/.github/workflows/mie-prove.yml', 'jobs:\n  prove:\n    steps:\n      - run: python3 -I tools/test-kit-check.py\n')
+         s = json.loads(leggi(V + '/.claude/settings.json'))
+         s['hooks'].setdefault('Stop', []).append({'hooks': [{'type': 'command', 'command': 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/solo-mio.py"'}]})
+         scrivi(V + '/.claude/settings.json', json.dumps(s, indent=2))
+@@ -642,6 +643,9 @@ try:
+         ok('passaggio senza rete: si ferma e non tocca niente', r.returncode == 1 and 'contenitore' in r.stdout and pulito(V), r.stdout + r.stderr)
+         r = passa()
+         ok('passaggio: fatto', r.returncode == 0 and 'FATTO' in r.stdout, r.stdout + r.stderr)
++        # RVC 28/12: una prova del kit nominata da un lavoro automatico restava senza i file che legge, e su GitHub era rossa (14 su 85)
++        ok('passaggio: le prove del kit non restano nel progetto, e dice quale lavoro le lancia ancora', 'mie-prove.yml' in r.stdout
++           and 'test-kit-check.py' in r.stdout and 'tools/test-' not in git(V, 'ls-files').stdout, (r.stdout, git(V, 'ls-files', 'tools/test-*').stdout))
+         git(V, 'commit', '-qm', 'Passo al kit unico')
+         s, veri = tab_di(V), git(V, 'ls-files').stdout
+         ok('passaggio: git pulito e molte copie in meno', pulito(V) and len(veri.split('\n')) < quanti_file - 80, (git(V, 'status', '-s').stdout, len(veri.split('\n')), quanti_file))
+diff --git a/tools/test-lavoro.py b/tools/test-lavoro.py
+index 6ef408e9..7c749c3f 100644
+--- a/tools/test-lavoro.py
++++ b/tools/test-lavoro.py
+@@ -158,6 +158,11 @@ with tempfile.TemporaryDirectory() as base:
+     t = leggi(prog, 'C7-prova.md')
+     controlla(u3[0] == 0 and t.count('PUNTO ESATTO (19/12 1') == 1 and t.endswith('(19/12 14:03): terzo\n'),
+               'punto: due righe dello strumento (merge di due chat) → ne resta una')
++    # RVC 28/12: col nome di un file il punto diventava quel nome, e quello di prima si perdeva senza dirlo
++    for args in (('punto', 'C7', f'{CARTELLA}/C7-prova.md'), ('riga', 'C7', f'{CARTELLA}/C7-prova.md'), ('riga', 'C7', 'fatto', '--punto', f'{CARTELLA}/C7-prova.md')):
++        prima = leggi(prog, 'C7-prova.md')
++        u5 = lancia(prog, *args)
++        controlla(u5[0] == 1 and '- <' in u5[2] and leggi(prog, 'C7-prova.md') == prima, f'{args[0]} col nome di un file: errore, niente cambiato {u5}')
+     u4 = lancia(prog, 'punto', 'C7', 'x' * 1200)
+     controlla(u4[0] == 0 and 'ponte' in u4[1], 'punto lungo: avviso che il ponte mostra solo la coda')
+ u, o, e, t = caso({'C7-prova.md': '# C7\n## Piano x\nSigillo: 0123456789ab · Fable · 19/12 10:00 · base abc1234 · 1 passi\n'
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 18287c25..141bf7f6 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -596,6 +596,12 @@ controlla(ses_['NUOVA00000001'] == {'base': 5, 'r': 6, 'erede': True}, f'C24-z:
+ conta_.unlink() if prima_ is None else conta_.write_text(prima_, encoding='utf-8')
+ rc_m = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Muta'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+ controlla('MANCA: messaggi → archivio/messaggi-mario/' in rc_m.stdout, '21/12: catena senza messaggi nell\'archivio → riga MANCA')
++# E127 (29/12): 4 domande della pagina erano rimaste intestate alla chat finita: il passo lo elenca `erede`, non la memoria
++controlla('DA PASSARE A TE' in rc_e.stdout and rc_e.stdout.index('DA PASSARE A TE') < rc_e.stdout.index('ULTIMI COMMIT'), 'E127: erede → le domande da passare alla chat nuova, in testa')
++(d / '.claude' / 'hooks' / 'avvio-check.py').write_text("print('⚠️ Aspettano te: 2\\n- MC463 · secondo giro · è in questa chat\\n- 👉 prova · B9 no')\n", encoding='utf-8')
++rc_m = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
++controlla('DA PASSARE A TE' in rc_m.stdout and 'chat scritta nella scheda): MC463, e nella pagina' in rc_m.stdout, f'E127: coi nomi delle domande ({rc_m.stdout[:400]!r})')
++(d / '.claude' / 'hooks' / 'avvio-check.py').unlink()
+ scorta_t = f'scorta-parallela-20261209-ABC123DE/{ramo_t}'
+ subprocess.run(G + ['checkout', '-qb', scorta_t], check=True)
+ (d / 'app' / 'a.js').write_text('lavoro nella scorta', encoding='utf-8')
 diff --git a/tools/test-turno-breve.py b/tools/test-turno-breve.py
 index 2ea8af61..ee7e5f44 100644
 --- a/tools/test-turno-breve.py
