@@ -1,0 +1,26 @@
+❓ DOMANDE
+DOMANDA MC524
+📌 Di cosa parliamo: **il Kit 148**, la versione dopo il 147 delle regole e dei programmi che uso in tutti i tuoi progetti. Nasce dalla tua richiesta del 28/12: «deve sempre automigliorarsi senza conflitti». Ho riletto tutti i controlli e tutte le istruzioni, uno per uno. È pronto e provato in una copia: 117 prove su 117.
+
+Cosa cambia per te:
+- **Le risposte non si perdono più**: se pubblico una pagina dove risponde chi non ha un account Claude, un controllo mi ferma prima. Nel cloud quel controllo era spento senza che nessuno lo sapesse.
+- **I tuoi ordini passano subito**: due controlli fermavano anche te, per esempio «apri una chat con Sonnet».
+- **Due chat non si aspettano più a vicenda**: a RVC era successo, un pezzo fermo 5 giorni.
+- **Il conto dei consumi è giusto**: ne perdeva un terzo. Nei primi giorni vedrai numeri più alti, ma il consumo è lo stesso.
+- **Meno istruzioni da rileggere**: quella delle domande è quasi dimezzata, senza togliere regole.
+
+Tre cose da sapere, perché toccano parti bloccate 🔒:
+- la **guardia** (il programma che ferma i comandi pericolosi) riceve un divieto in più, sulla lettura di Pocket; nessuno viene tolto;
+- tolgo un **plugin mai usato**, con dentro una vecchia copia della guardia; quella vera resta com'è;
+- nella regola 🔒 sul riassunto cambia **solo il nome di uno strumento**.
+
+**Non provato**: come va nei progetti veri; lì l'ho provato solo in un progetto finto.
+Se dici sì qui e alla MC523, escono **insieme**: un aggiornamento solo per i progetti.
+Se non rispondi: resta tutto com'è adesso.
+
+Lo faccio uscire?
+1 · **Sì, tutto**. Per tornare indietro basta un comando.
+2 · **Sì, ma senza le tre cose 🔒**: quelle le vediamo un'altra volta.
+3 · **No, aspetta**.
+
+Consiglio la 1: toglie cause di errori vere, trovate con le prove, e non aggiunge regole nuove.
