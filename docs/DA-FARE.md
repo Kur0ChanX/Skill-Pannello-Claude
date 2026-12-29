@@ -9,8 +9,6 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json, lancia python3 -I tools/pagina-kit.py e metti la pagina online (C33) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 29/12 · 📒 Casa del Kit r173 · 📮 MC524 · ❓ C25, il Kit 148 , la versione dopo il 147 delle regole e dei programmi che uso in tutti i tuoi progetti: 1 · Sì, tutto . Per tornare indietro basta un comando (consiglio) · 2 · Sì, ma senza le tre cose 🔒 : quelle le vediamo un'altra volta · 3 · No, aspetta 
-- 29/12 · ❗ · 📒 Casa del Kit r169 · 📮 MC523 · ❓ C25, il Kit 147: corregge il difetto del 146 (copia notturna dei messaggi ferma nei progetti col kit unico) e i messaggi finali doppi · 1 · Sì, esce tutto (consiglio) · 2 · Sì, ma senza la riga scritta dal programma · 3 · No, per ora resta il 146
 - 26/12 · 📒 Casa del Kit r144 · 📮 MC506 · 👉 C29: dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita (il kit nuovo in RVC c'è dal 28/12)
 - 25/12 · 📒 Casa del Kit r113 · 📮 MC488 · 👉 C26, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r105 · 📮 MC470 · 👉 [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): aggiungere «richiesta di modifica obbligatoria» (tuo sì del 25/12 01:15, passi nella scheda) · 27/12: c'è solo il blocco di cancellazione e riscrittura
