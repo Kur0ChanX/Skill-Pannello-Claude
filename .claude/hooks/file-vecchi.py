@@ -25,7 +25,7 @@ import subprocess
 import sys
 import time
 
-TEMPO = 4  # secondi al massimo per ogni comando git (E224: l'hook resta ben sotto il suo limite)
+TEMPO = 4  # secondi al massimo per ogni comando git (E224: l'hook resta ben sotto il suo limite); i confronti con --no-renames: 2,1 s → 0,05 su 6.392 file (RVC, 29/12)
 PERCORSI_TMP = re.compile(r'''(/tmp/[^\s'"`;|&<>()]+)''')
 NON_CONTANO = ('docs/', 'archivio/', 'proposte/', '.claude/riassunti/', 'casa/pubblicata.json')  # diari e contatori: non rendono vecchia una copia
 VOLUTI = re.compile(r'prima|vecchi', re.I)
@@ -82,7 +82,7 @@ def caso_ramo(progetto, rel):
     avanti = git(progetto, 'rev-list', '--count', 'HEAD..' + remoto)
     if not avanti or avanti == '0':
         return None
-    cambiati = (git(progetto, 'diff', '--name-only', 'HEAD...' + remoto) or '').splitlines()
+    cambiati = (git(progetto, 'diff', '--name-only', '--no-renames', 'HEAD...' + remoto) or '').splitlines()
     if rel not in cambiati:
         return None
     sha = git(progetto, 'rev-parse', '--short', remoto) or remoto
@@ -162,7 +162,7 @@ def caso_copia(progetto, cartella):
         testa = git(progetto, 'rev-parse', 'HEAD')
         if not sua or not testa or sua == testa or git(progetto, 'cat-file', '-t', sua) != 'commit':
             return None
-        diversi = [r for r in (git(progetto, 'diff', '--name-only', sua, testa) or '').splitlines()
+        diversi = [r for r in (git(progetto, 'diff', '--name-only', '--no-renames', sua, testa) or '').splitlines()
                    if not r.startswith(NON_CONTANO)]
         cosa = f'è al commit {sua[:9]}, il progetto a {testa[:9]}'
     else:
