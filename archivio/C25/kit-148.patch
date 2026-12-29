@@ -418,6 +418,72 @@ index a7b843ea..d9737990 100644
      if nome == "Bash":
          controlla_bash(str(ingresso.get("command") or ""))
          controlla_progetto(nome, ingresso)  # C469 B1: dopo le regole del kit
+diff --git a/.claude/hooks/kit-sentinella.py b/.claude/hooks/kit-sentinella.py
+deleted file mode 100644
+index c6ae08bc..00000000
+--- a/.claude/hooks/kit-sentinella.py
++++ /dev/null
+@@ -1,60 +0,0 @@
+-#!/usr/bin/env python3
+-"""Sentinella «kit non caricato» (C10 C5, «Già deciso» 14). Hook UserPromptSubmit; resta nel progetto anche a regime: è
+-l'unico che non può stare nel kit, perché deve accorgersi che il kit manca.
+-Al primo messaggio di una sessione legge `.claude/kit-plugin.json` › `dal_plugin`: i nomi degli hook che questo progetto
+-ha tolto perché li porta il plugin «kit». Elenco non vuoto e segno del kit assente (`.git/kit/<sessione>/visto`, lo lascia
+-`kit/hooks/lancia.py`) → lo dice alla chat (additionalContext). Una volta per sessione: segno `.git/kit/<sessione>/sentinella`.
+-Silenzio, uscita 0: elenco vuoto, file assente o rotto, progetto senza cartella `.git` (lì il kit non lascia segni),
+-evento senza `session_id`, qualunque errore. Non scrive mai in un file del repo.
+-Prova: python3 -I tools/test-kit-sentinella.py"""
+-import json
+-import os
+-import sys
+-
+-
+-def pulito(testo, lungo=80):
+-    """La stessa regola di kit/hooks/lancia.py: il percorso del segno dev'essere lo stesso."""
+-    return ''.join(c if (c.isascii() and c.isalnum()) or c in '-_' else '_' for c in str(testo))[:lungo]
+-
+-
+-def main():
+-    dati = json.load(sys.stdin)
+-    progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+-    with open(os.path.join(progetto, '.claude', 'kit-plugin.json'), encoding='utf-8') as f:
+-        elenco = json.load(f).get('dal_plugin')
+-    if not isinstance(elenco, list):
+-        return
+-    nomi = [n[:-3] if n.endswith('.py') else n for n in elenco if isinstance(n, str) and n.strip()]
+-    sessione = pulito(dati.get('session_id') or '')
+-    git = os.path.join(progetto, '.git')
+-    if not nomi or not sessione or not os.path.isdir(git):
+-        return
+-    segni = os.path.join(git, 'kit', sessione)
+-    if os.path.exists(os.path.join(segni, 'sentinella')):
+-        return
+-    caricato = os.path.exists(os.path.join(segni, 'visto'))
+-    try:                                    # il segno «ho già guardato»: se non si può scrivere, meglio ripetere che tacere
+-        os.makedirs(segni, exist_ok=True)
+-        open(os.path.join(segni, 'sentinella'), 'a').close()
+-    except OSError:
+-        pass
+-    if caricato:
+-        return
+-    quante = f'mancano {len(nomi)} regole automatiche' if len(nomi) > 1 else 'manca 1 regola automatica'
+-    testo = (f'⚠️ ATTENZIONE: il kit non è caricato in questa chat: {quante} ({", ".join(nomi)}). Dillo a Mario nella prima '
+-             'riga. Per rimetterle subito: `git log --oneline -1 -- .claude/kit-plugin.json` dà il commit da annullare con '
+-             '`git revert`.')
+-    print(json.dumps({'hookSpecificOutput': {'hookEventName': 'UserPromptSubmit', 'additionalContext': testo}},
+-                     ensure_ascii=False))
+-
+-
+-if __name__ == '__main__':
+-    try:
+-        main()
+-    except Exception as guasto:  # noqa: BLE001
+-        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+-            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+-                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+-        except Exception:  # noqa: BLE001
+-            pass
+-    sys.exit(0)
 diff --git a/.claude/hooks/mittente.py b/.claude/hooks/mittente.py
 index 7fa2e2d5..aed3eadd 100644
 --- a/.claude/hooks/mittente.py
@@ -719,11 +785,30 @@ index ab004263..83030662 100644
      scrivi_stato(dati, st)
      return 0
  
+diff --git a/.claude/kit-plugin.json b/.claude/kit-plugin.json
+deleted file mode 100644
+index 1c3d33f7..00000000
+--- a/.claude/kit-plugin.json
++++ /dev/null
+@@ -1 +0,0 @@
+-{"dal_plugin": []}
 diff --git a/.claude/settings.json b/.claude/settings.json
-index 131dc82d..4800254b 100644
+index 131dc82d..46622584 100644
 --- a/.claude/settings.json
 +++ b/.claude/settings.json
-@@ -260,7 +260,7 @@
+@@ -38,11 +38,6 @@
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/da-solo.py\" prompt 2>/dev/null || true",
+             "timeout": 10
+           },
+-          {
+-            "type": "command",
+-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/kit-sentinella.py\" 2>/dev/null || true",
+-            "timeout": 10
+-          },
+           {
+             "type": "command",
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/kit-aggiorna.py\" 2>/dev/null || true",
+@@ -260,7 +255,7 @@
          ]
        },
        {
@@ -732,7 +817,7 @@ index 131dc82d..4800254b 100644
          "hooks": [
            {
              "type": "command",
-@@ -270,7 +270,7 @@
+@@ -270,7 +265,7 @@
          ]
        },
        {
@@ -741,7 +826,7 @@ index 131dc82d..4800254b 100644
          "hooks": [
            {
              "type": "command",
-@@ -378,11 +378,6 @@
+@@ -378,11 +373,6 @@
        {
          "matcher": "Edit|Write",
          "hooks": [
@@ -753,7 +838,7 @@ index 131dc82d..4800254b 100644
            {
              "type": "command",
              "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/piano.py\" scritto 2>/dev/null || true",
-@@ -393,6 +388,11 @@
+@@ -393,6 +383,11 @@
        {
          "matcher": "Edit|Write|Bash",
          "hooks": [
@@ -765,7 +850,7 @@ index 131dc82d..4800254b 100644
            {
              "type": "command",
              "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-snelli.py\" 2>/dev/null || true",
-@@ -412,6 +412,11 @@
+@@ -412,6 +407,11 @@
              "type": "command",
              "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/ora-futura.py\" 2>/dev/null || true",
              "timeout": 10
@@ -777,7 +862,7 @@ index 131dc82d..4800254b 100644
            }
          ]
        },
-@@ -425,6 +430,17 @@
+@@ -425,6 +425,17 @@
            }
          ]
        }
@@ -795,6 +880,41 @@ index 131dc82d..4800254b 100644
      ]
    },
    "permissions": {
+diff --git a/casa/fuori-dal-kit.txt b/casa/fuori-dal-kit.txt
+index a00b3e62..46f6496c 100644
+--- a/casa/fuori-dal-kit.txt
++++ b/casa/fuori-dal-kit.txt
+@@ -1,17 +1,12 @@
+ # File delle 5 cartelle guardate (.claude/hooks, .claude/skills, .claude/agents, tools, .github/workflows)
+ # che restano SOLO in questo progetto (C17, GD 9): un percorso per riga.
+-.claude/hooks/kit-sentinella.py
+ tools/classe-cambio.py
+ tools/manifesto-kit.py
+ tools/pubblica-kit.py
+ tools/test-classe-cambio.py
+ tools/test-file-del-si.py
+-tools/test-kit-guardia.py
+ tools/test-kit-pulito.py
+-tools/test-kit-sentinella.py
+-tools/test-kit-uguale.py
+ tools/test-testi-veri.py
+-tools/test-lancia.py
+ tools/test-manifesto-kit.py
+ tools/test-pubblica-kit.py
+ .github/workflows/pubblica-kit.yml
+diff --git a/casa/guscio/impacchetta.py b/casa/guscio/impacchetta.py
+index fc43b61f..41960edd 100644
+--- a/casa/guscio/impacchetta.py
++++ b/casa/guscio/impacchetta.py
+@@ -13,7 +13,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
+ RADICE = os.path.dirname(os.path.dirname(QUI))
+ SEGNALE = '.claude/kit-unico.json'
+ # col kit unico non c'è niente da installare: questi due controlli non servono più
+-INUTILI = ('kit-aggiorna.py', 'kit-sentinella.py')
++INUTILI = ('kit-aggiorna.py',)
+ PROVE_CHE_SERVONO = ('tools/test-guardia.py',)          # la lanciano i progetti con le loro «difese»
+ RESTANO = ('.mcp.json', '.claude/kit/guscio.py')         # servono prima che il kit ci sia: restano file veri del progetto
+ GUSCIO, INSTALLATO = '.claude/kit/guscio.py', 'docs/kit-progetto/INSTALLATO.txt'
 diff --git a/casa/modelli/.claude/settings.json.modello b/casa/modelli/.claude/settings.json.modello
 index 3bef7095..8627d9ed 100644
 --- a/casa/modelli/.claude/settings.json.modello
@@ -817,33 +937,1392 @@ index 3bef7095..8627d9ed 100644
      ]
    },
    "permissions": {
+diff --git a/kit/.claude-plugin/plugin.json b/kit/.claude-plugin/plugin.json
+deleted file mode 100644
+index e3b90c7a..00000000
+--- a/kit/.claude-plugin/plugin.json
++++ /dev/null
+@@ -1 +0,0 @@
+-{"name": "kit", "description": "Kit Ynoy: regole automatiche, skill e aiutanti uguali in tutti i progetti"}
+diff --git a/kit/hooks/foto-check.py b/kit/hooks/foto-check.py
+deleted file mode 100644
+index 16c9282c..00000000
+--- a/kit/hooks/foto-check.py
++++ /dev/null
+@@ -1,284 +0,0 @@
+-#!/usr/bin/env python3
+-"""Guardia delle foto a Mario (E294, Mario 04/11 18:2x: «mi stai rimandando le foto con lo scroll … a bassa risoluzione»).
+-PreToolUse su SendUserFile: ogni foto (PNG, JPG, WebP: C21-foto) mandata a Mario dev'essere in alta risoluzione (larghezza almeno 700 px, cioè
+-telefono a 2x) e NON una foto lunga da scroll (altezza oltre 2,2 volte la larghezza): quelle si tagliano con
+-tools/taglia-foto.py (skill `foto`). Le foto delle prove (`fullPage: true`) sono per le prove, non per Mario.
+-E313 (Mario 09/11 19:11 «le foto porter mi sembrano uguali … fai in modo che vedi il cambiamento più chiaro»):
+-una foto «prima» e una «dopo» mandate separate si bloccano: si manda UN confronto fatto con
+-tools/confronta-foto.py (zona cambiata ingrandita, PRIMA e DOPO con l'etichetta, riquadro rosso).
+-E433 (Mario 13/11 «tu guardi le immagini piccole … attenzione ai token»): PreToolUse su Read di un'immagine troppo grande
+-→ blocca. E454 (Giri 70, Mario 13/11 20:2x «mettiamo la regola»): il costo di un'immagine sono i PIXEL, non i KB
+-(documentazione Claude «Vision», letta 13/11/2026: ⌈larghezza/28⌉ × ⌈altezza/28⌉ token; misurato nel registro della
+-sessione: 1092×1092 px da 22 KB = ~1.500 token). Si blocca sopra TETTO_TOKEN; i KB contano solo se i pixel non si leggono.
+-B77 (Mario 10/12 «1», C531): una foto NUOVA (non in git o cambiata) fatta DOPO l'ultimo cambio della grafica
+-(`file_grafica`: la voce «grafica» di `.claude/progetto.json`, sennò `app/src`, sennò stile e pagine dovunque; ora in cui il file è cambiato sul disco) si blocca se l'ultima misura
+-di `tools/allineamenti.mjs` (`.git/allineamenti.json` › `ultima`, la scrivono anche le prove `centrature`) è più vecchia
+-di quel cambio. Foto che non è dell'app: «nonapp» nel nome del file.
+-Zero dipendenze: legge solo l'intestazione della foto, la grandezza del file e i nomi. Esce 2 (blocca) con il motivo."""
+-import json
+-import os
+-import re
+-import struct
+-import subprocess
+-import sys
+-import time
+-
+-LARGHEZZA_MIN = 700
+-RAPPORTO_MAX = 2.2
+-PRIMA = re.compile(r'(^|[-_. ])(prima|before)([-_. ]|$)', re.I)
+-DOPO = re.compile(r'(^|[-_. ])(dopo|after)([-_. ]|$)', re.I)
+-CONFRONTO = re.compile(r'confronto|compare', re.I)
+-IMMAGINI = ('.png', '.jpg', '.jpeg', '.webp', '.gif')
+-LETTURA_MAX = 40_000  # byte: solo se le misure non si leggono (E433)
+-TETTO_TOKEN = 1600  # token visivi: ~1100×1100 px o 800×1500 (E454)
+-
+-
+-def misura_png(percorso):
+-    try:
+-        with open(percorso, 'rb') as f:
+-            testa = f.read(24)
+-        if testa[:8] != b'\x89PNG\r\n\x1a\n':
+-            return None
+-        return struct.unpack('>II', testa[16:24])
+-    except OSError:
+-        return None
+-
+-
+-def misura_jpeg(percorso):
+-    try:
+-        with open(percorso, 'rb') as f:
+-            b = f.read(262_144)
+-    except OSError:
+-        return None
+-    if b[:2] != b'\xff\xd8':
+-        return None
+-    i = 2
+-    while i + 9 < len(b):
+-        if b[i] != 0xFF:
+-            return None
+-        m = b[i + 1]
+-        if m in (0xD8, 0x01) or 0xD0 <= m <= 0xD7:
+-            i += 2
+-            continue
+-        n = struct.unpack('>H', b[i + 2:i + 4])[0]
+-        if 0xC0 <= m <= 0xCF and m not in (0xC4, 0xC8, 0xCC):
+-            h, w = struct.unpack('>HH', b[i + 5:i + 9])
+-            return w, h
+-        i += 2 + n
+-    return None
+-
+-
+-def misura_webp(percorso):
+-    """I tre modi di scrivere un WebP (VP8 con perdita, VP8L senza, VP8X esteso)."""
+-    try:
+-        with open(percorso, 'rb') as f:
+-            b = f.read(30)
+-    except OSError:
+-        return None
+-    if len(b) < 30 or b[:4] != b'RIFF' or b[8:12] != b'WEBP':
+-        return None
+-    if b[12:16] == b'VP8 ':
+-        w, h = struct.unpack('<HH', b[26:30])
+-        return w & 0x3FFF, h & 0x3FFF
+-    if b[12:16] == b'VP8L':
+-        n = int.from_bytes(b[21:25], 'little')
+-        return (n & 0x3FFF) + 1, (n >> 14 & 0x3FFF) + 1
+-    if b[12:16] == b'VP8X':
+-        return int.from_bytes(b[24:27], 'little') + 1, int.from_bytes(b[27:30], 'little') + 1
+-    return None
+-
+-
+-def misura(percorso):
+-    return misura_png(percorso) or misura_jpeg(percorso) or misura_webp(percorso)
+-
+-
+-def token_immagine(w, h):
+-    """Token visivi (documentazione Claude «Vision»): un token ogni 28×28 px, al massimo 4784 (lato lungo 2576)."""
+-    return min(4784, -(-w // 28) * -(-h // 28))
+-
+-
+-GRAFICA = ('app/src/*.css', 'app/src/**/*.css', 'app/src/ui', 'app/src/ospite')
+-# C21-foto: i progetti che non tengono l'app in `app/src`: stile e pagine dovunque, fuori da documenti, prove e attrezzi
+-GRAFICA_OVUNQUE = (*('*.' + x for x in ('css', 'scss', 'less', 'html', 'jsx', 'tsx', 'vue', 'svelte')),
+-                   *(f':(exclude,glob)**/{x}/**' for x in ('docs', 'archivio', 'tests', 'test', 'tools', 'proposte', '.claude',
+-                                                          'node_modules', 'dist', 'build')),
+-                   ':(exclude)*.test.*', ':(exclude)*.spec.*')
+-NON_APP = re.compile(r'non-?app', re.I)
+-
+-
+-def _git(radice, *argomenti):
+-    try:
+-        r = subprocess.run(['git', '-c', 'core.quotepath=off', '-C', radice, *argomenti], capture_output=True, text=True, errors='replace', timeout=10)
+-        return r.stdout if r.returncode == 0 else None
+-    except (OSError, subprocess.SubprocessError):
+-        return None
+-
+-
+-def voce_grafica(radice):
+-    """→ (elenco, avviso): la voce «grafica» di `.claude/progetto.json`. Un testo solo vale come elenco di una voce; una voce
+-    che non è testo né elenco di testi non vale, e si dice (C24 F1: era ignorata in silenzio)."""
+-    try:
+-        with open(os.path.join(radice, '.claude', 'progetto.json'), encoding='utf-8') as f:
+-            sue = json.load(f).get('grafica')
+-    except (OSError, ValueError, AttributeError):
+-        sue = None
+-    if isinstance(sue, str):
+-        sue = [sue]
+-    if sue is not None and not (isinstance(sue, list) and all(isinstance(x, str) for x in sue)):
+-        return [], (f'⚠️ .claude/progetto.json › "grafica" è scritta male ({json.dumps(sue, ensure_ascii=False)[:80]}) e non vale: '
+-                    'uso le cartelle di serie. Forma giusta, un elenco di cartelle o file: "grafica": ["web", "public/css"]')
+-    return [x for x in sue or [] if x.strip()], ''
+-
+-
+-def file_grafica(radice):
+-    """I file della grafica: la voce «grafica» di `.claude/progetto.json` (elenco di cartelle o file), sennò `app/src`,
+-    sennò stile e pagine dovunque siano."""
+-    for dove in (voce_grafica(radice)[0], GRAFICA, GRAFICA_OVUNQUE):
+-        elenco = dove and _git(radice, 'ls-files', '-com', '--exclude-standard', '--', *dove)
+-        if elenco:
+-            return set(elenco.splitlines())
+-    return set()
+-
+-
+-def ultimo_cambio_grafica(radice):
+-    """Secondi: l'ora più recente in cui un file della grafica è cambiato sul disco (lavoro, merge di un'altra chat).
+-    Non l'ora del commit: si misura PRIMA del commit, e il commit non cambia il file."""
+-    t = 0.0
+-    for nome in file_grafica(radice):
+-        try:
+-            t = max(t, os.path.getmtime(os.path.join(radice, nome)))
+-        except OSError:
+-            pass
+-    return t
+-
+-
+-def ultima_misura(radice):
+-    try:
+-        with open(os.path.join(radice, '.git', 'allineamenti.json'), encoding='utf-8') as f:
+-            return float(json.load(f).get('ultima') or 0) / 1000
+-    except (OSError, ValueError, AttributeError, TypeError):
+-        return 0.0
+-
+-
+-def foto_nuova(radice, percorso):
+-    """Vera se la foto non è in git o è cambiata (le foto vecchie dell'archivio passano)."""
+-    if not os.path.isabs(percorso):
+-        percorso = os.path.join(radice, percorso)
+-    rel = os.path.relpath(percorso, radice)
+-    if rel.startswith('..'):
+-        return True
+-    if _git(radice, 'ls-files', '--error-unmatch', '--', rel) is None:
+-        return True
+-    return bool((_git(radice, 'status', '--porcelain', '--', rel) or '').strip())
+-
+-
+-def foto_non_misurate(file, radice):
+-    """B77: nomi delle foto nuove dell'app fatte dopo un cambio della grafica mai misurato."""
+-    cambio = None
+-    fuori = []
+-    for p in file:
+-        p = str(p)
+-        if not p.lower().endswith(IMMAGINI) or NON_APP.search(os.path.basename(p)):
+-            continue
+-        pieno = p if os.path.isabs(p) else os.path.join(radice, p)
+-        try:
+-            quando = os.path.getmtime(pieno)
+-        except OSError:
+-            continue
+-        if cambio is None:
+-            cambio = ultimo_cambio_grafica(radice)
+-            if not cambio or ultima_misura(radice) >= cambio:
+-                return []
+-        if quando >= cambio and foto_nuova(radice, pieno):
+-            fuori.append(os.path.basename(p))
+-    return fuori
+-
+-
+-def main():
+-    try:
+-        dati = json.load(sys.stdin)
+-    except ValueError:
+-        return 0
+-    entrata = dati.get('tool_input') or {}
+-    if dati.get('tool_name') == 'Read':
+-        p = str(entrata.get('file_path') or '')
+-        if not p.lower().endswith(IMMAGINI):
+-            return 0
+-        m = misura(p)
+-        if m:
+-            t = token_immagine(*m)
+-            if t > TETTO_TOKEN:
+-                print(f'IMMAGINE TROPPO GRANDE DA LEGGERE (E454): {os.path.basename(p)} è {m[0]}×{m[1]} px = ~{t} token, '
+-                      f'il tetto è {TETTO_TOKEN} (contano i pixel, non i KB). Fai una copia nella scratchpad: '
+-                      'convert <foto> -resize 1000x1000 <copia.jpg> e leggi quella. A Mario le foto buone con lo strumento dei file.',
+-                      file=sys.stderr)
+-                return 2
+-            return 0
+-        try:
+-            peso = os.path.getsize(p)
+-        except OSError:
+-            return 0
+-        if peso > LETTURA_MAX:
+-            print(f'IMMAGINE TROPPO GRANDE DA LEGGERE (E433): {os.path.basename(p)} pesa {peso // 1000} KB, il tetto è '
+-                  f'{LETTURA_MAX // 1000} KB. Fai una copia nella scratchpad: convert <foto> -resize 600x -quality 60 <copia.jpg> '
+-                  '(o più piccola) e leggi quella. A Mario le foto buone con lo strumento dei file.', file=sys.stderr)
+-            return 2
+-        return 0
+-    file = entrata.get('files') or []
+-    problemi = []
+-    for p in file:
+-        if not str(p).lower().endswith(('.png', '.jpg', '.jpeg', '.webp')):
+-            continue
+-        m = misura(p)
+-        if not m:
+-            continue
+-        w, h = m
+-        nome = os.path.basename(p)
+-        if w < LARGHEZZA_MIN and nome.lower().endswith('.png'):
+-            # Un PNG lo facciamo noi (schermata, grafico): si rifà, e «nonapp» nel nome non lo salva. L'avviso propone solo
+-            # rimedi che funzionano (C24 F1b: proponeva «nonapp» anche qui, e la chat rinominava a vuoto).
+-            jpg = os.path.splitext(nome)[0] + ('' if NON_APP.search(nome) else '-nonapp') + '.jpg'
+-            problemi.append(f'{nome}: {w}×{h}, bassa risoluzione (serve deviceScaleFactor 2: almeno {LARGHEZZA_MIN} px di larghezza; '
+-                            'un grafico o un disegno si rifà più grande; nei PNG «nonapp» nel nome non basta: una foto non nostra, '
+-                            f'che non si può rifare, va in JPG: convert {nome} {jpg})')
+-        elif w < LARGHEZZA_MIN and not NON_APP.search(nome):
+-            problemi.append(f'{nome}: {w}×{h}, bassa risoluzione (serve deviceScaleFactor 2: almeno {LARGHEZZA_MIN} px di larghezza; '
+-                            'foto di un prodotto o di un sito, non nostra: «nonapp» nel nome del file)')
+-        elif h > RAPPORTO_MAX * w:
+-            problemi.append(f'{nome}: {w}×{h}, foto lunga da scroll: tagliala con python3 -I tools/taglia-foto.py e manda i pezzi')
+-    nomi = [os.path.splitext(os.path.basename(str(p)))[0] for p in file
+-            if str(p).lower().endswith(('.png', '.jpg', '.jpeg', '.webp'))]
+-    sciolte = [n for n in nomi if not CONFRONTO.search(n)]
+-    if any(PRIMA.search(n) for n in sciolte) and any(DOPO.search(n) for n in sciolte):
+-        problemi.append('foto «prima» e «dopo» separate: sul telefono sembrano uguali (E313). Manda UN confronto: '
+-                        'python3 -I tools/confronta-foto.py <prima> <dopo> [uscita] --testo "cosa guardare"')
+-    radice = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+-    avviso = ''
+-    if os.path.isdir(os.path.join(radice, '.git')):
+-        if any(not NON_APP.search(n) for n in nomi):
+-            avviso = voce_grafica(radice)[1]
+-        storte = foto_non_misurate(file, radice)
+-        if storte:
+-            cambio = time.strftime('%d/%m %H:%M', time.localtime(ultimo_cambio_grafica(radice)))
+-            problemi.append(f'foto dell\'app non misurate ({", ".join(storte)}): la grafica è cambiata il {cambio}, dopo '
+-                            'l\'ultima misura degli allineamenti (B77, C531). Prima: node tools/allineamenti.mjs <pagina> '
+-                            '(o le prove centrature), correggi gli storti, rifai la foto. Non è una foto dell\'app: '
+-                            '«nonapp» nel nome del file. La grafica sta in altre cartelle: elencale in .claude/progetto.json › "grafica"')
+-    if problemi:
+-        print('FOTO BLOCCATA (skill foto, E294 E313): ' + ' · '.join(problemi + [avviso] * bool(avviso)), file=sys.stderr)
+-        return 2
+-    if avviso:  # la foto parte: l'avviso arriva alla chat senza fermarla
+-        print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'additionalContext': avviso}}, ensure_ascii=False))
+-    return 0
+-
+-
+-if __name__ == '__main__':
+-    try:
+-        sys.exit(main())
+-    except Exception as guasto:  # noqa: BLE001
+-        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+-            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+-                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+-        except Exception:  # noqa: BLE001
+-            pass
+-        sys.exit(0)
 diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
-index a7b843ea..d9737990 100644
+deleted file mode 100644
+index a7b843ea..00000000
 --- a/kit/hooks/guardia.py
-+++ b/kit/hooks/guardia.py
-@@ -558,6 +558,9 @@ def main():
-         return
-     nome = dati.get("tool_name") or ""
-     ingresso = dati.get("tool_input") or {}
-+    if nome.endswith("__web_fetch"):  # Kit 148: nel cloud si legge il web col connettore (campo «urls»): stesse regole di WebFetch
-+        voci = ingresso.get("urls") or ingresso.get("url") or ""
-+        nome, ingresso = "WebFetch", {"url": " ".join(map(str, voci)) if isinstance(voci, list) else str(voci)}
-     if nome == "Bash":
-         controlla_bash(str(ingresso.get("command") or ""))
-         controlla_progetto(nome, ingresso)  # C469 B1: dopo le regole del kit
++++ /dev/null
+@@ -1,594 +0,0 @@
+-#!/usr/bin/env python3
+-# Guardia (hook PreToolUse): blocca da sola gli errori già noti del diario, così non serve ricordarli.
+-#   - Bash: comandi vietati anche dentro comandi composti (dopo ; && || | $( ), prove + commit nello
+-#     stesso comando (E20), prove + push nello stesso comando (E310), script + commit mentre un merge è a metà (E286),
+-#     «-- …» dopo `npm run prove:e2e` (E58), «playwright install», variabile
+-#     CLAUDE_CODE_EFFORT_LEVEL. C6: i vietati anche scritti in un altro modo (`command rm -rf`, `bash -c "…"`,
+-#     `git -C . push -f`: forma_normale) e i rami cancellati o rinominati a mano (REGOLE 🔒 «Rami e PR»).
+-#   - list_sessions senza limit o con limit oltre 4 (E23).
+-#   - add_repo di un repo diverso da questo: chiede conferma a Mario (spegne gli hook, E28).
+-#   - merge_pull_request senza commit_message o con «[skip ci]» (E132: GitHub incolla i messaggi di tutti i
+-#     commit nello squash; un «[skip ci]» di un commit di documenti ferma la pubblicazione su main).
+-#   - git commit (e push_files, create_or_update_file di GitHub) con «[skip ci]» nel messaggio (F04: i workflow su push
+-#     hanno già `paths`, un commit di soli documenti non fa partire niente; nello squash GitHub lo incolla e main non pubblica).
+-#   - create_pull_request non in bozza e update_pull_request con draft false: se l'ultimo commit del ramo di partenza su
+-#     GitHub dice «[skip ci]» il giro delle prove non partirebbe (C413, Mario «si» 02/11; E257: v136 aperta così, 50 minuti persi).
+-#   - le stesse cose, e i rami cancellati, rinominati o forzati, fatte con `gh api` nel terminale (C21-pr);
+-#   - merge_pull_request con la pubblicità di app esterne nel corpo della PR (riquadro «codesmith» di Blacksmith,
+-#     Mario #295: «toglila … se no sporca o ci dimentichiamo»).
+-#   - 5stelle Pocket (C97 A): comandi di rete verso Pocket fuori dal lettore guardato, utente/password di Pocket,
+-#     stampa di tutte le variabili (env, printenv, set), WebFetch verso Pocket; «sblocca» del lettore chiede conferma a Mario.
+-#   - Difese di QUESTO progetto (C469 B1, Kit 73): voci di .claude/progetto.json › "difese" (dati, mai codice; non viaggiano
+-#     col kit), solo su Bash e WebFetch, lette DOPO le regole del kit e solo per AGGIUNGERE un blocco («deny» o «ask»).
+-#     Voce rotta: saltata (le altre valgono); regex lenta: fermata dopo 0,3 s. Lo dicono kit-check.py e test-guardia.py.
+-# Se qualcosa va storto la guardia lascia passare (|| true nelle impostazioni): non blocca mai il lavoro per un suo errore.
+-# Prova: python3 -I tools/test-guardia.py
+-import importlib.util, json, os, re, shlex, signal, subprocess, sys
+-from urllib.parse import quote
+-
+-INIZIO = (r"(?:^|[;&|(`\n]|\$\()\s*(?:sudo\s+)?(?:env\s+\S+=\S*\s+)*"
+-          r"(?:flock\s+(?:-\w+\s+)*\S+\s+)?(?:timeout\s+\S+\s+)?")
+-VIETATI = [
+-    (INIZIO + r"git\s+push\b[^;&|\n]*\s(?:-f\b|--force\b|-[a-zA-Z]*f[a-zA-Z]*\b|\+\S)", "push forzato"),
+-    (INIZIO + r"git\s+reset\s+(?:[^;&|\n]*\s)?--hard\b", "git reset --hard"),
+-    (INIZIO + r"git\s+clean\s+(?:[^;&|\n]*\s)?-[a-zA-Z]*f", "git clean -f"),
+-    (INIZIO + r"rm\b(?=[^;&|\n]*(?:\s-[a-zA-Z]*[rR]|\s--recursive\b))(?=[^;&|\n]*(?:\s-[a-zA-Z]*f|\s--force\b))", "rm ricorsivo forzato"),
+-    (INIZIO + r"(?:kill|pkill|killall)\b", "kill / pkill / killall"),
+-]
+-# E627 (B233, Mario 04/12 «1»): file di sistema del contenitore. Cancellarli o scriverci lo guasta (E153: un
+-# `rm -f /dev/null`, sessione persa). Leggerli resta libero, come mandare l'uscita in /dev/null; /usr/local è degli strumenti.
+-SISTEMA = r"/(?:dev|etc|proc|sys|boot|bin|sbin|lib|lib32|lib64|usr(?!/local/))(?=[/'\"\s;&|)]|$)"
+-DEV_LIBERI = r"(?:(?:null|zero|stdout|stderr|tty|fd/\d+)(?![\w./-])|shm/)"
+-SISTEMA_SCRITTO = r"/(?!dev/" + DEV_LIBERI + r")" + SISTEMA[1:]
+-FILE_DI_SISTEMA = [
+-    (INIZIO + r"(?:rm|rmdir|unlink|mv|shred|truncate|chmod|chown|chgrp|chattr)\b(?:[^;&|\n]*[^<>\s])?\s+['\"]?" + SISTEMA,
+-     "cancellarli, spostarli o cambiarli"),
+-    (INIZIO + r"(?:cp|install|ln)\b[^;&|\n]*\s['\"]?" + SISTEMA_SCRITTO + r"[^\s;&|)]*['\"]?\s*(?:$|[;&|)\n]|\d?>)",
+-     "copiarci sopra"),
+-    (INIZIO + r"dd\b[^;&|\n]*\bof=['\"]?" + SISTEMA_SCRITTO, "scriverci con dd"),
+-    (INIZIO + r"tee\b[^;&|\n]*\s['\"]?" + SISTEMA_SCRITTO, "scriverci con tee"),
+-    (r"(?<![-=])>>?\|?\s*['\"]?" + SISTEMA_SCRITTO, "scriverci con «>»"),
+-]
+-PROVE = INIZIO + (r"(?:npm\s+(?:run\s+)?(?:prove|test)\b|npx\s+(?:vitest|playwright\s+test|firebase\s+emulators:exec)\b"
+-                  r"|vitest\b|playwright\s+test\b|firebase\s+emulators:exec\b)")
+-COMMIT = INIZIO + r"git\s+commit\b"
+-PUSH = INIZIO + r"git\s+push\b"
+-SCRIPT = INIZIO + r"(?:python3?|node|bash|sh)\s"
+-# 5stelle Pocket (C97 A, Mario #127): si parla con Pocket SOLO dal lettore guardato, mai a mano.
+-LETTORE = r"^\s*node\s+tools/pocket/lettore\.mjs\s+(?!sblocca\b)[a-z]+\b[^;&|`$<>()\n]*$"
+-SBLOCCA = r"^\s*node\s+tools/pocket/lettore\.mjs\s+sblocca\s*$"
+-POCKET = r"hotelcinquestelle|POCKET_URL"
+-CHIAVI_POCKET = r"POCKET_(?:PASSWORD|UTENTE)"
+-# Cloudflare (C205, Mario #294): la chiave di sola lettura la usa SOLO il lettore guardato, mai a mano.
+-LETTORE_CF = r"^\s*(?:cd\s+[\w./-]+\s*&&\s*)?node\s+tools/cloudflare/lettore\.mjs\s+[a-z]+\s*(?:2>&1\s*)?$"
+-CHIAVE_CF = r"CLOUDFLARE_LETTURA"
+-RETE = (r"(?:^|[\s;&|(`/=])(?:curl|wget|https?|nc|ncat|netcat|socat|openssl|telnet|ssh|python3?|node|npx|deno|bun"
+-        r"|chromium|chrome|google-chrome|playwright|lynx|w3m|links|aria2c)\b")
+-STAMPA_AMBIENTE = INIZIO + r"(?<![\w.]\()(?:env|printenv|export\s+-p|declare\s+-[a-zA-Z]*x|set)\s*(?:$|[|;&>)])"   # non «nome(set)» di Python
+-# Parole che fanno saltare i workflow di un push (documentazione di GitHub Actions, «Skipping workflow runs»).
+-SALTA_CI = r"\[(?:skip ci|ci skip|no ci|skip actions|actions skip)\]|skip-checks:\s*true"
+-
+-
+-def esito(decisione, motivo):
+-    print(json.dumps({"hookSpecificOutput": {
+-        "hookEventName": "PreToolUse", "permissionDecision": decisione,
+-        "permissionDecisionReason": "Guardia: " + motivo}}))
+-    sys.exit(0)
+-
+-
+-PUBBLICITA = r"<!--\s*codesmith:footer|app\.blacksmith\.sh/[^\s\"')]*codesmith"
+-
+-
+-def corpo_della_pr(ingresso):
+-    """Corpo della PR da unire (CORPO_PR_PROVA solo per le prove). Errore o rete giù: vuoto, la guardia lascia passare."""
+-    if "CORPO_PR_PROVA" in os.environ:
+-        return os.environ["CORPO_PR_PROVA"]
+-    try:
+-        r = subprocess.run(["gh", "api", f"repos/{ingresso.get('owner')}/{ingresso.get('repo')}/pulls/{ingresso.get('pullNumber')}",
+-                            "--jq", ".body // \"\""], capture_output=True, text=True, timeout=8)
+-        return r.stdout if r.returncode == 0 else ""
+-    except Exception:
+-        return ""
+-
+-
+-def ramo_della_pr(ingresso):
+-    """Ramo di partenza (head) della PR: dal tool (create) o da GitHub (update). RAMO_PR_PROVA solo per le prove."""
+-    if ingresso.get("head"):
+-        return str(ingresso["head"])
+-    if "RAMO_PR_PROVA" in os.environ:
+-        return os.environ["RAMO_PR_PROVA"]
+-    try:
+-        r = subprocess.run(["gh", "api", f"repos/{ingresso.get('owner')}/{ingresso.get('repo')}/pulls/{ingresso.get('pullNumber')}",
+-                            "--jq", ".head.ref // \"\""], capture_output=True, text=True, timeout=8)
+-        return r.stdout.strip() if r.returncode == 0 else ""
+-    except Exception:
+-        return ""
+-
+-
+-def ultimo_commit_del_ramo(ingresso, ramo):
+-    """Messaggio dell'ultimo commit del ramo su GitHub (la verità che conta, E41). MESSAGGIO_HEAD_PROVA solo per le prove."""
+-    if "MESSAGGIO_HEAD_PROVA" in os.environ:
+-        return os.environ["MESSAGGIO_HEAD_PROVA"]
+-    try:
+-        r = subprocess.run(["gh", "api", f"repos/{ingresso.get('owner')}/{ingresso.get('repo')}/commits/{quote(ramo, safe='')}",
+-                            "--jq", ".commit.message // \"\""], capture_output=True, text=True, timeout=8)
+-        return r.stdout if r.returncode == 0 else ""
+-    except Exception:
+-        return ""
+-
+-
+-def merge_a_meta():
+-    """True se c'è un merge a metà (MERGE_HEAD). MERGE_A_META_PROVA solo per le prove. Errore: False, la guardia lascia passare."""
+-    if "MERGE_A_META_PROVA" in os.environ:
+-        return os.environ["MERGE_A_META_PROVA"] == "1"
+-    try:
+-        r = subprocess.run(["git", "rev-parse", "-q", "--verify", "MERGE_HEAD"], capture_output=True, text=True, timeout=5,
+-                           cwd=os.environ.get("CLAUDE_PROJECT_DIR") or None)
+-        return r.returncode == 0
+-    except Exception:
+-        return False
+-
+-
+-def repo_di_questo_progetto():
+-    try:
+-        url = subprocess.run(["git", "remote", "get-url", "origin"], capture_output=True, text=True, timeout=5,
+-                             cwd=os.environ.get("CLAUDE_PROJECT_DIR") or None).stdout.strip()
+-    except Exception:
+-        return ""
+-    pezzi = [p for p in re.split(r"[/:]", url.removesuffix(".git")) if p]
+-    return "/".join(pezzi[-2:]).lower() if len(pezzi) >= 2 else ""
+-
+-
+-def controlla_pocket(cmd):
+-    if re.match(SBLOCCA, cmd):
+-        esito("ask", "togliere il blocco del lettore di 5stelle Pocket. Mario, tocca Sì solo se l'hai chiesto tu dopo aver letto il motivo dello stop.")
+-    if re.match(LETTORE, cmd):
+-        return
+-    if re.search(CHIAVI_POCKET, cmd):
+-        esito("deny", "utente e password di Pocket non si leggono né si stampano: li usa solo il lettore (tools/pocket/lettore.mjs).")
+-    if re.search(POCKET, cmd, re.I) and re.search(RETE, cmd):
+-        esito("deny", "5stelle Pocket solo dal lettore guardato (node tools/pocket/lettore.mjs <modo> …), mai a mano.")
+-    if re.search(STAMPA_AMBIENTE, cmd):
+-        esito("deny", "stamperebbe tutte le variabili, password di Pocket compresa. Per sapere se una c'è: [ -n \"$NOME\" ] && echo sì.")
+-
+-
+-def controlla_cloudflare(cmd):
+-    if re.search(CHIAVE_CF, cmd) and not re.match(LETTORE_CF, cmd):
+-        esito("deny", "la chiave di Cloudflare non si legge né si stampa: la usa solo il lettore (node tools/cloudflare/lettore.mjs <modo>).")
+-
+-
+-# C6 10-1: le regole sopra vedono solo il comando scritto pulito a inizio riga (45 forme vietate su 65 passavano:
+-# `command rm -rf`, `bash -c "…"`, `git -C . push -f`…). forma_normale() riscrive il testo come lo legge la shell e le
+-# regole si cercano anche lì. Il testo com'è resta guardato come prima: qui si AGGIUNGONO blocchi, non se ne toglie nessuno.
+-GIT = r"git(?:\s+(?:-C|-c|--git-dir|--work-tree|--namespace)\s+(?:'[^']*'|\"[^\"]*\"|\S+)|\s+--[\w-]+(?:=\S+)?)*\s+"
+-VIETATI_N = [
+-    (INIZIO + GIT + r"push\b[^;&|\n]*(?:\s(?:-f\b|--force\b|--mirror\b|-[a-zA-Z]*f[a-zA-Z]*\b)|[\s:]['\"]?\+\S)", "push forzato"),
+-    (INIZIO + GIT + r"reset\s+(?:[^;&|\n]*\s)?--hard\b", "git reset --hard"),
+-    (INIZIO + GIT + r"clean\s+(?:[^;&|\n]*\s)?(?:-[a-zA-Z]*f|--force\b)", "git clean -f"),
+-    (INIZIO + r"fuser\b[^;&|\n]*\s-[a-zA-Z]*k", "kill / pkill / killall"),
+-    (INIZIO + r"git\b[^;&|\n]*\s(?:-c|config\b[^;&|\n]*)\s+['\"]?alias\.[^\n]*(?:push[^\n]*(?:\s-f\b|--force|\s\+)|reset[^\n]*--hard"
+-              r"|clean[^\n]*(?:\s-[a-zA-Z]*f|--force)|[=\s]['\"]?!)", "alias di git che nasconde un comando vietato"),
+-]
+-# Codice scritto nel comando (python3 -c, node -e): solo a inizio comando, perché la frase «python -c» dentro un testo
+-# (heredoc di appunti, messaggio di commit) non è codice in linea (falso allarme misurato sul comando vero del 13/12 07:00).
+-IN_LINEA = INIZIO + r"(?:[\w./~-]*/)?(?:python3?|node|perl|ruby)\b[^\n;&|]*\s-[a-zA-Z]*[ce]\b"
+-# C6 10-6: cercato SOLO nel codice in linea. Su tutto il testo negava anche chi cerca la parola (grep, un heredoc che legge
+-# un registro).
+-CODICE_VIETATO = r"\bshutil\.rmtree\b|\brm(?:dir)?Sync\s*\([^)]*recursive\s*:\s*true|\bremove_tree\b"
+-# C6 10-2: REGOLE 🔒 «Rami e PR»: nessun ramo si cancella o si rinomina mai a mano (prima non c'era un blocco: 5 forme su 5
+-# passavano). tools/pulisci-scorte.py cancella le scorte da dentro Python: la guardia vede solo il suo lancio, non lo ferma.
+-RAMI_A_MANO = (INIZIO + GIT + r"(?:push\b[^;&|\n]*(?:\s--delete\b|\s-d\b|\s['\"]?:(?!refs/tags/)[\w/.-]+)"
+-               r"|branch\s+(?:[^;&|\n]*\s)?-(?:[dDmM]|-delete|-move)\b|update-ref\s+(?:[^;&|\n]*\s)?-d\b)")
+-
+-
+-RAMO_A_MANO = ("ramo cancellato o rinominato a mano. Regola 🔒 «Rami e PR»: nessun ramo si cancella o si rinomina mai a mano "
+-               "(le scorte le pulisce tools/pulisci-scorte.py). Se serve davvero: fermati e chiedi a Mario.")
+-
+-
+-def forma_normale(cmd):
+-    """Il comando senza i trucchi di scrittura e con «; » al posto delle parole che lanciano un altro comando
+-    (then, command, xargs, bash -c…): così INIZIO lo vede come un comando che comincia lì."""
+-    s = cmd.replace("\\\n", " ")                                            # a capo con la barra
+-    s = re.sub(r"(?<=\w)(?:''|\"\")(?=\w)", "", s)                          # r''m
+-    s = re.sub(r"\\(?=[A-Za-z])", "", s)                                    # \rm
+-    s = re.sub(r"(?<![\w/.-])(?:/usr(?:/local)?)?/s?bin/(?=[a-z])", "", s)  # /bin/rm
+-    s = re.sub(r"(?<![\w-])['\"]([a-z]+)['\"](?=\s)", r"\1", s)             # "rm" -rf
+-    s = re.sub(r"(?<![\w.-])(?:then|do|else|elif|if|while|until|command|builtin|exec|nohup|time|-exec(?:dir)?|eval)"
+-               r"\s+['\"]?", "; ", s)
+-    s = re.sub(r"(?<![\w.$-])[{!]\s+", "; ", s)                             # { rm -rf x; }   ! rm -rf x
+-    s = re.sub(r"(?<![\w.-])nice(?:\s+-n)?(?:\s+-?\d+)?\s+", "; ", s)
+-    s = re.sub(r"(?<![\w.-])xargs(?:\s+-[a-zA-Z0-9]+(?:\s+(?:\d+|\{\}|%))?|\s+--[\w-]+(?:=\S+)?)*\s+", "; ", s)
+-    s = re.sub(r"(?<![\w.-])sudo(?:\s+-[ugCDhpRrT]\s+\S+|\s+-[a-zA-Z]+)*\s+", "; ", s)
+-    s = re.sub(r"(?<![\w.-])env(?:\s+-\S+|\s+\w+=\S*)*\s+(?=[a-z])", "; ", s)
+-    s = re.sub(r"(?<![\w.-])(?:ba|z|da)?sh\s+(?:-[a-z]+\s+)*-[a-z]*c[a-z]*\s+['\"]?", "; ", s)  # bash -c "…", sh -lc '…'
+-    # A=b rm -rf x: variabili davanti al comando (per ultime: così valgono anche dopo sudo, then…); il testo resta, si aggiunge «; »
+-    s = re.sub(r"((?:^|[;&|(`\n]|\$\()\s*(?:[A-Za-z_]\w*=(?:'[^']*'|\"[^\"]*\"|[^\s;&|]*)\s+)+)(?=\S)", r"\1; ", s)
+-    return s
+-
+-
+-def chiamate_gh(cmd):
+-    """C21-pr (23/12): ogni `gh api` del comando → {metodo, percorso, campi}. Nel cloud le PR si aprono e si uniscono da lì: lo
+-    strumento mcp__github__ non c'è, e le regole sulle PR guardavano solo quello. Il corpo da `--input -` non si legge."""
+-    import shlex
+-    fuori = []
+-    testi = (cmd.replace("\\\n", " "), forma_normale(cmd))  # com'è scritto (per «x=$(gh api …)») e senza trucchi di scrittura
+-    for testo, i in [(x, m.end()) for x in testi for m in re.finditer(INIZIO + r"gh\s+api\s+", x)]:
+-        fine, apice, dentro = i, "", 0
+-        while fine < len(testo):  # fino alla fine del comando: «;», «|», «&», a capo, o la parentesi che lo chiude
+-            c = testo[fine]
+-            if apice:
+-                fine += c == "\\" and apice == '"'
+-                apice = "" if c == apice else apice
+-            elif c in "'\"":
+-                apice = c
+-            elif c == "(":
+-                dentro += 1
+-            elif c == ")" and dentro:
+-                dentro -= 1
+-            elif c in ";|&\n)`" and not dentro:
+-                break
+-            fine += 1
+-        try:
+-            parole = shlex.split(testo[i:fine])
+-        except ValueError:
+-            parole = testo[i:fine].split()
+-        metodo, percorso, campi = "", "", {}
+-        while parole:
+-            x = parole.pop(0)
+-            opzione = re.match(r"(--[\w-]+)=(.*)|(-[XfFHqtp])(.+)", x, re.S)
+-            nome, valore = (opzione[1] or opzione[3], opzione[2] if opzione[1] else opzione[4]) if opzione else (x, None)
+-            if nome in ("-X", "--method", "-f", "--raw-field", "-F", "--field", "--input", "-H", "--header", "-q", "--jq", "-t", "--template",
+-                        "--hostname", "--cache", "-p", "--preview"):
+-                valore = valore if valore is not None else parole.pop(0) if parole else ""
+-                if nome in ("-X", "--method"):
+-                    metodo = valore.upper()
+-                elif nome in ("-f", "--raw-field", "-F", "--field"):
+-                    chiave, _, cosa = valore.partition("=")
+-                    campi[chiave] = cosa
+-                elif nome == "--input":
+-                    try:
+-                        with open(os.path.join(os.environ.get("CLAUDE_PROJECT_DIR") or ".", valore), encoding="utf-8") as f:
+-                            campi.update({k: v if isinstance(v, str) else json.dumps(v) for k, v in json.load(f).items()})
+-                    except Exception:  # noqa: BLE001
+-                        campi["?"] = "corpo che non si legge"
+-            elif not x.startswith("-") and not percorso:
+-                percorso = x.split("?")[0].rstrip("/")
+-        chiamata = {"metodo": metodo or ("POST" if campi else "GET"), "percorso": percorso, "campi": campi}
+-        if chiamata not in fuori:
+-            fuori.append(chiamata)
+-    return fuori
+-
+-
+-def controlla_gh(cmd):
+-    """Le regole delle PR e dei rami per chi passa da `gh api`: le stesse dello strumento e di `git push`."""
+-    try:
+-        chiamate = chiamate_gh(cmd) if "gh" in cmd and "api" in cmd else []
+-    except Exception:  # noqa: BLE001 — un comando che non si sa leggere passa
+-        return
+-    for x in chiamate:
+-        metodo, percorso, campi = x["metodo"], x["percorso"], x["campi"]
+-        repo = re.search(r"repos/([\w.-]+)/([\w.-]+)/", percorso)
+-        owner, nome = repo.groups() if repo else (repo_di_questo_progetto().split("/") + ["", ""])[:2]
+-        pr = re.search(r"/pulls/(\d+)/", percorso)
+-        ingresso = {**campi, "owner": owner, "repo": nome, "pullNumber": pr[1] if pr else ""}
+-        if metodo == "PUT" and re.search(r"/pulls/[^/]+/(?:merge|ccr/auto_merge)$", percorso):
+-            if "?" not in campi:
+-                controlla_unione(ingresso)
+-        elif metodo == "POST" and re.search(r"(?:^|/)pulls$", percorso):
+-            if "?" not in campi and campi.get("draft") != "true":
+-                controlla_pronta({**ingresso, "head": campi.get("head", "").split(":")[-1]})
+-        elif metodo == "POST" and re.search(r"/pulls/[^/]+/ccr/ready_for_review$", percorso):
+-            controlla_pronta({**ingresso, "head": ""})
+-        elif metodo in ("PUT", "POST", "DELETE") and re.search(r"/contents/|/git/commits$", percorso):
+-            controlla_messaggio(campi.get("message"))
+-        elif (metodo == "DELETE" and re.search(r"/git/refs/(?!tags/)", percorso)
+-              or metodo == "POST" and re.search(r"/branches/.+/rename$", percorso)):
+-            esito("deny", RAMO_A_MANO)
+-        elif metodo == "PATCH" and re.search(r"/git/refs/(?!tags/)", percorso) and campi.get("force") == "true":
+-            esito("deny", "comando vietato (push forzato, da `gh api` con force=true). Regola «Divieti» di REGOLE.md: usa un modo "
+-                          "normale e sicuro o fermati e spiega a Mario.")
+-
+-
+-def controlla_unione(ingresso):
+-    testo = f"{ingresso.get('commit_title') or ''}\n{ingresso.get('commit_message') or ''}"
+-    if not str(ingresso.get("commit_message") or "").strip():
+-        esito("deny", "unione senza commit_message (E132): GitHub incollerebbe i messaggi di tutti i commit, "
+-                      "anche i «[skip ci]» dei commit automatici, e la pubblicazione su main non partirebbe. "
+-                      "Passa commit_title e un commit_message corto con cosa cambia.")
+-    if re.search(SALTA_CI, testo, re.I):
+-        esito("deny", "il messaggio dell'unione contiene «[skip ci]» o simili (E132): su main non partirebbe la pubblicazione.")
+-    if re.search(PUBBLICITA, corpo_della_pr(ingresso)):
+-        esito("deny", "il corpo della PR ha ancora la pubblicità di Blacksmith («codesmith»): toglila con update_pull_request "
+-                      "(body senza il blocco <!-- codesmith:footer -->), poi riunisci.")
+-
+-
+-def controlla_messaggio(testo):
+-    if re.search(SALTA_CI, str(testo or ""), re.I):
+-        esito("deny", "«[skip ci]» nel messaggio del commit (F04): non serve e nello squash ferma la pubblicazione su main (E132). Toglilo.")
+-
+-
+-def controlla_pronta(ingresso):
+-    # C413 (Mario «si» 02/11): PR aperta non in bozza, o segnata pronta, con «[skip ci]» in cima al ramo = nessun giro (E257, v136).
+-    ramo = ramo_della_pr(ingresso)
+-    if ramo and re.search(SALTA_CI, ultimo_commit_del_ramo(ingresso, ramo), re.I):
+-        esito("deny", f"l'ultimo commit di «{ramo}» su GitHub dice «[skip ci]»: GitHub non farebbe partire il giro delle prove "
+-                      "(C413, E257: v136 ferma 50 minuti). Fai un commit vero senza «[skip ci]» su quel ramo, push, poi riprova.")
+-
+-
+-def codice_in_linea(normale):
+-    """Dal primo `python3 -c` / `node -e` in poi (vuoto se non c'è): lì un comando può stare dentro una stringa."""
+-    m = re.search(IN_LINEA, normale)
+-    return normale[m.start():] if m else ""
+-
+-
+-GIT = r"\bgit\s+(?:-[Cc]\s+\S+\s+|-\S+\s+)*"
+-
+-
+-def file_in_partenza(cmd):
+-    """I file che questo comando mette in un commit o manda su GitHub (C21): pronti, presi da `git add`, nei commit non mandati."""
+-    radice = os.environ.get("CLAUDE_PROJECT_DIR") or None
+-
+-    def elenco(*x):
+-        r = subprocess.run(["git", "-c", "core.quotepath=off", *x], capture_output=True, text=True, errors="replace", timeout=10, cwd=radice)
+-        return [p for p in r.stdout.split("\0") if p] if r.returncode == 0 else []
+-    # --no-renames: un file rinominato e riempito con una chiave git lo segna R, e il filtro lo saltava (C24 D1)
+-    file = set(elenco("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", "HEAD"))
+-    for pezzo in re.findall(GIT + r"add\s+([^;&|\n]+)", cmd):
+-        try:
+-            cosa = shlex.split(pezzo)
+-        except ValueError:
+-            cosa = pezzo.split()
+-        dove = [x for x in cosa if not x.startswith("-")]
+-        file.update(elenco("ls-files", "-m", "-o", "--exclude-standard", "-z", "--", *dove))
+-    if re.search(GIT + r"commit\b[^;&|\n]*?\s-(?:-all\b|[b-zA-Z]*a)", cmd):
+-        file.update(elenco("ls-files", "-m", "-z"))
+-    if re.search(GIT + r"push\b", cmd):
+-        file.update(p.strip("\n") for p in elenco("log", "--no-renames", "--name-only", "-z", "--diff-filter=AMT", "--format=", "HEAD", *NON_MANDATI))
+-    return sorted(p for p in file if p)
+-
+-
+-NON_MANDATI = ("--not", "--remotes")  # i commit che GitHub non ha ancora, anche in un ramo mai mandato
+-
+-
+-def chiavi_nella_storia(scorta):
+-    """Una chiave messa in un commit e tolta in quello dopo: nei file non c'è più, col push nella storia arriva lo stesso (C24-zs)."""
+-    r = subprocess.run(["git", "-c", "core.quotepath=off", "log", "-p", "-U0", "--no-renames", "--no-ext-diff", "--format=commit %h", "HEAD", *NON_MANDATI],
+-                       capture_output=True, text=True, errors="replace", timeout=8, cwd=os.environ.get("CLAUDE_PROJECT_DIR") or None)
+-    commit = file = ""
+-    aggiunte = {}
+-    for riga in r.stdout.splitlines():
+-        if riga.startswith("commit "):
+-            commit = riga[7:]
+-        elif riga.startswith("+++ "):
+-            file = riga[6:].rstrip("\t")
+-        elif riga.startswith("+"):
+-            aggiunte.setdefault((file, commit), []).append(riga[1:])
+-    trovati, tenuti = {}, scorta.voluti()
+-    for (file, commit), righe in aggiunte.items():
+-        testo = "\n".join(righe)
+-        if file in tenuti or not scorta.CHIAVI_DENTRO.search(testo):
+-            continue
+-        try:  # il file intero dice se la chiave è quella pubblica di Firebase, anche quando cambia solo la sua riga
+-            with open(os.path.join(scorta.CWD, file), encoding="utf-8", errors="replace") as f:
+-                intero = f.read(scorta.TETTO_LETTURA)
+-        except OSError:
+-            intero = ""
+-        gia = scorta.git("show", "@{upstream}:" + file)
+-        if any(k in testo and k not in gia for k in scorta.chiave_dentro(testo + "\n" + intero)):
+-            trovati.setdefault(file, f"contiene una chiave nel commit {commit}")
+-    return trovati
+-
+-
+-def controlla_chiavi(cmd):
+-    """C21 (23/12, giro di prova): un file di chiavi in un commit o in un push. Ogni errore di questo controllo lascia passare."""
+-    if not re.search(GIT + r"(?:add|commit|push)\b", cmd):
+-        return
+-    try:
+-        spec = importlib.util.spec_from_file_location("scorta", os.path.join(os.path.dirname(os.path.abspath(__file__)), "scorta.py"))
+-        scorta = importlib.util.module_from_spec(spec)
+-        spec.loader.exec_module(scorta)
+-        manda = re.search(GIT + r"push\b", cmd)
+-        cartella = subprocess.run(["git", "rev-parse", "--absolute-git-dir"], capture_output=True, text=True, timeout=5,
+-                                  cwd=os.environ.get("CLAUDE_PROJECT_DIR") or None).stdout.strip()
+-        trovati = scorta.file_pericolosi(file_in_partenza(cmd), "@{upstream}" if manda else "HEAD",
+-                                         os.path.join(cartella, "guardia-guardati") if cartella else None)
+-        if manda:
+-            trovati = {**chiavi_nella_storia(scorta), **trovati}
+-    except Exception:  # noqa: BLE001
+-        return
+-    da_guardare = [p for p, x in trovati.items() if x == scorta.NON_GUARDATO]
+-    trovati = {p: x for p, x in trovati.items() if x != scorta.NON_GUARDATO}
+-    if da_guardare and not trovati:
+-        esito("deny", f"C21: {len(da_guardare)} file non ancora guardati in cerca di chiavi (tempo finito, es. {da_guardare[0]}): rilancia lo "
+-                      "stesso comando, riparte da dove si è fermato.")
+-    if trovati:
+-        esito("deny", "file che non devono andare su GitHub (C21): " + " · ".join(f"{p} {x}" for p, x in list(trovati.items())[:5]) +
+-                      ". Le chiavi non stanno nei file: mettilo in .gitignore o fuori dalla cartella. Già in un commit non mandato: "
+-                      "`git reset --soft @{upstream}`, poi rifai il commit senza. Chiave finta di una prova: spezzala in due pezzi. "
+-                      "File voluto: il suo percorso in .claude/progetto.json › \"chiavi_ok\", col sì di Mario.")
+-
+-
+-def controlla_bash(cmd):
+-    normale = forma_normale(cmd)
+-    codice = codice_in_linea(normale)
+-    # C6 10-1: il testo com'è (come prima), la forma normale e, nel codice in linea, anche dentro apici e parentesi
+-    testi = [cmd, normale] + ([re.sub(r"['\"(\[]", ";", codice)] if codice else [])
+-    for schema, nome in VIETATI + VIETATI_N + [(CODICE_VIETATO, "rm ricorsivo forzato")]:
+-        if any(re.search(schema, t) for t in ([codice] if schema == CODICE_VIETATO else testi)):
+-            esito("deny", f"comando vietato ({nome}). Regola «Divieti» di REGOLE.md: usa un modo normale e sicuro o fermati e spiega a Mario.")
+-    if any(re.search(RAMI_A_MANO, t) for t in testi):
+-        esito("deny", RAMO_A_MANO)
+-    for schema, nome in FILE_DI_SISTEMA:
+-        if re.search(schema, cmd):
+-            esito("deny", f"file di sistema del contenitore (E627: {nome}). Guasta il contenitore e la sessione si perde (E153). "
+-                          "Leggerli va bene, e anche mandare l'uscita in /dev/null; strumenti in /usr/local/bin o ~/.local/bin; "
+-                          "file temporanei nella scratchpad. Se è solo testo (grep, documenti): Grep, Read o Edit. Se serve davvero: "
+-                          "fermati e chiedi a Mario.")
+-    controlla_pocket(cmd)
+-    controlla_cloudflare(cmd)
+-    controlla_chiavi(cmd)
+-    if re.search(PROVE, cmd) and re.search(COMMIT, cmd):
+-        esito("deny", "prove e commit nello stesso comando (E20). Prima guarda l'esito delle prove, poi fai il commit in un comando a parte.")
+-    if re.search(PROVE, cmd) and re.search(PUSH, cmd):
+-        esito("deny", "prove e push nello stesso comando (E310: prova rossa, push partito lo stesso). Prima leggi l'esito delle prove, "
+-                      "poi il push in un comando a parte.")
+-    if re.search(COMMIT, cmd) and re.search(SCRIPT, cmd) and merge_a_meta():
+-        esito("deny", "script e commit nello stesso comando con un merge a metà (E286: lo script è fallito e i segni «<<<<<<<» "
+-                      "sono finiti su GitHub). Prima lo script, poi `git diff --check` o `grep -c '^<<<<<<<'` = 0, SOLO dopo il commit.")
+-    if re.search(COMMIT, cmd) and re.search(SALTA_CI, cmd, re.I):
+-        esito("deny", "«[skip ci]» nel messaggio del commit (F04): non serve (i workflow su push hanno già i percorsi, un commit di soli "
+-                      "documenti non fa partire niente) e fa danno (nello squash GitHub lo incolla e main non pubblica, E132). "
+-                      "Rifai il commit senza «[skip ci]».")
+-    controlla_gh(cmd)
+-    if re.search(r"npm\s+run\s+prove:e2e\s+--(?:\s|$)", cmd):
+-        esito("deny", "mai «-- …» dopo `npm run prove:e2e` (E58): le opzioni vanno dentro il comando delle prove (vedi il diario).")
+-    if re.search(INIZIO + r"(?:npx\s+)?playwright\s+install\b", cmd):
+-        esito("deny", "mai «playwright install»: Chromium è già in /opt/pw-browsers (WebKit nel contenitore non c'è).")
+-    if re.search(r"(?:^|[\s;&|(])(?:export\s+)?CLAUDE_CODE_EFFORT_LEVEL=", cmd):
+-        esito("deny", "mai la variabile CLAUDE_CODE_EFFORT_LEVEL: l'impegno lo sceglie Mario dal selettore.")
+-
+-
+-# C469 B1 (G6–G9): difese del progetto. Voce: {"id", "schema" (regex Python), "messaggio", "strumento" (Bash · WebFetch),
+-# "decisione" (deny · ask), "blocca": [esempi], "passa": [esempi]}; gli esempi li prova tools/test-guardia.py.
+-STRUMENTI_DIFESE = {"Bash": "command", "WebFetch": "url"}  # testo guardato: i primi 20.000 caratteri
+-DECISIONI_DIFESE = ("deny", "ask")
+-TEMPO_DIFESE = 0.3  # secondi: oltre, la guardia lascia passare (timer provato il 04/12 su «(a+)+$»)
+-PROVE_LENTE = ("a" * 40 + "!", " " * 5000 + "x", "ab" * 2500 + "!")
+-
+-
+-class DifesaLenta(Exception):
+-    pass
+-
+-
+-def _scaduto(*_):
+-    raise DifesaLenta()
+-
+-
+-def difese_del_progetto(radice=None):
+-    """→ (buone, errori): le voci valide di .claude/progetto.json › "difese" (con «re» compilata e «n» = posizione) e
+-    una riga per ogni voce saltata. File assente o senza "difese" → ([], [])."""
+-    radice = radice or os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+-    percorso = os.path.join(radice, ".claude", "progetto.json")
+-    if not os.path.exists(percorso):
+-        return [], []
+-    try:
+-        with open(percorso, encoding="utf-8") as f:
+-            dati = json.load(f)
+-    except Exception:
+-        return [], [".claude/progetto.json non si legge (JSON rotto): nessuna difesa del progetto è attiva"]
+-    if not isinstance(dati, dict) or "difese" not in dati:
+-        return [], []
+-    if not isinstance(dati["difese"], list):
+-        return [], ["«difese» non è un elenco: nessuna difesa del progetto è attiva"]
+-    buone, errori = [], []
+-    for n, voce in enumerate(dati["difese"], 1):
+-        if not isinstance(voce, dict):
+-            errori.append(f"difesa {n}: non è un oggetto {{…}}")
+-            continue
+-        ident = voce["id"] if isinstance(voce.get("id"), str) and voce["id"].strip() else "?"
+-        mancano = [c for c in ("id", "schema", "messaggio") if not (isinstance(voce.get(c), str) and voce[c].strip())]
+-        strumento, decisione = voce.get("strumento", "Bash"), voce.get("decisione", "deny")
+-        perche, regex = "", None
+-        if mancano:
+-            perche = "manca " + ", ".join(mancano)
+-        elif not isinstance(strumento, str) or strumento not in STRUMENTI_DIFESE:  # collaudo E2: una lista qui spegneva tutte le difese
+-            perche = f"strumento «{strumento}» non ammesso (solo Bash o WebFetch)"
+-        elif decisione not in DECISIONI_DIFESE:
+-            perche = f"decisione «{decisione}» non ammessa (solo deny o ask)"
+-        else:
+-            try:
+-                regex = re.compile(voce["schema"])
+-            except Exception as e:
+-                perche = f"schema che non si compila ({e})"
+-        if perche:
+-            errori.append(f"difesa {n} ({ident}): {perche}")
+-            continue
+-        buone.append({**voce, "strumento": strumento, "decisione": decisione, "re": regex, "n": n})
+-    return buone, errori
+-
+-
+-def difese_lente(buone):
+-    """→ righe d'errore per gli schemi lenti: ognuno provato sotto il timer su PROVE_LENTE. Senza timer (Windows) niente
+-    prova: una regex lenta lì non si fermerebbe."""
+-    if not hasattr(signal, "setitimer"):
+-        return []
+-    errori = []
+-    for voce in buone:
+-        try:
+-            signal.signal(signal.SIGALRM, _scaduto)
+-            signal.setitimer(signal.ITIMER_REAL, TEMPO_DIFESE)
+-            for testo in PROVE_LENTE:
+-                voce["re"].search(testo)
+-        except DifesaLenta:
+-            errori.append(f"difesa {voce['n']} ({voce['id']}): schema lento, la guardia lo salta dopo 0,3 secondi a ogni "
+-                          "comando: riscrivilo")
+-        except Exception:
+-            pass
+-        finally:
+-            signal.setitimer(signal.ITIMER_REAL, 0)
+-    return errori
+-
+-
+-def controlla_progetto(nome, ingresso):
+-    """Difese del progetto per Bash e WebFetch, DOPO le regole del kit: la prima voce che trova lo schema decide. Ogni
+-    errore o il timer scaduto → lascia passare (G8)."""
+-    timer = hasattr(signal, "setitimer")
+-    try:
+-        buone, _ = difese_del_progetto()
+-        testo = str(ingresso.get(STRUMENTI_DIFESE.get(nome, "")) or "")[:20000]
+-        if timer:
+-            signal.signal(signal.SIGALRM, _scaduto)
+-            signal.setitimer(signal.ITIMER_REAL, TEMPO_DIFESE)
+-        for voce in buone:
+-            if voce["strumento"] == nome and voce["re"].search(testo):
+-                esito(voce["decisione"], f"difesa del progetto {voce['id']}: {voce['messaggio']}")
+-    except SystemExit:
+-        raise
+-    except Exception:
+-        return
+-    finally:
+-        if timer:
+-            signal.setitimer(signal.ITIMER_REAL, 0)
+-
+-
+-def main():
+-    try:
+-        dati = json.load(sys.stdin)
+-    except Exception:
+-        return
+-    nome = dati.get("tool_name") or ""
+-    ingresso = dati.get("tool_input") or {}
+-    if nome == "Bash":
+-        controlla_bash(str(ingresso.get("command") or ""))
+-        controlla_progetto(nome, ingresso)  # C469 B1: dopo le regole del kit
+-    elif nome == "WebFetch":
+-        if re.search(POCKET, str(ingresso.get("url") or ""), re.I):
+-            esito("deny", "5stelle Pocket solo dal lettore guardato (tools/pocket/lettore.mjs), mai con WebFetch.")
+-        controlla_progetto(nome, ingresso)  # C469 B1: dopo le regole del kit
+-    elif nome.endswith("__list_sessions"):
+-        limite = ingresso.get("limit")
+-        if not isinstance(limite, int) or limite > 4:
+-            esito("deny", "list_sessions solo con limit 4 o meno (E23: ogni riga è un JSON enorme).")
+-    elif nome.endswith("__merge_pull_request"):
+-        controlla_unione(ingresso)
+-    elif nome.endswith("__push_files") or nome.endswith("__create_or_update_file"):
+-        controlla_messaggio(ingresso.get("message"))
+-    elif nome.endswith("__create_pull_request") or nome.endswith("__update_pull_request"):
+-        bozza = ingresso.get("draft")
+-        if bozza is not True if nome.endswith("__create_pull_request") else bozza is False:
+-            controlla_pronta(ingresso)
+-    elif nome.endswith("__add_repo"):
+-        chiesto = f"{ingresso.get('owner', '')}/{ingresso.get('repo', '')}".lower()
+-        mio = repo_di_questo_progetto()
+-        # C511 p.16: ponte solo in lettura; p.17 (collaudo): ogni accesso che non è «read» («PUSH», «write»…) è negato
+-        if mio and chiesto != mio and str(ingresso.get("access") or "read").strip().lower() != "read":
+-            esito("deny", f"add_repo di {chiesto} con access «push»: fra progetti solo il ponte in lettura (skill chat-parallela "
+-                          "«Ponte tra progetti»: access read, clone sparso in /home/user/ponte/<repo>, niente push).")
+-        elif mio and chiesto != mio:
+-            esito("ask", f"add_repo di {chiesto}: un secondo repo spegne in silenzio gli hook di questa sessione (E28). "
+-                         "Ponte tra progetti (skill chat-parallela): solo lettura, clone sparso in /home/user/ponte/<repo>, "
+-                         "niente push. Mario, tocca Sì solo se l'hai chiesto tu.")
+-
+-
+-if __name__ == "__main__":
+-    main()
 diff --git a/kit/hooks/hooks.json b/kit/hooks/hooks.json
-index 705f413f..8e6d7347 100644
+deleted file mode 100644
+index 705f413f..00000000
 --- a/kit/hooks/hooks.json
-+++ b/kit/hooks/hooks.json
-@@ -7,7 +7,7 @@
-       {"hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" lingua-check", "timeout": 10}]}
-     ],
-     "PreToolUse": [
++++ /dev/null
+@@ -1,17 +0,0 @@
+-{
+-  "hooks": {
+-    "SessionStart": [
+-      {"hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" segno", "timeout": 10}]}
+-    ],
+-    "Stop": [
+-      {"hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" lingua-check", "timeout": 10}]}
+-    ],
+-    "PreToolUse": [
 -      {"matcher": "Bash|WebFetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request", "hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" guardia", "timeout": 20}]},
-+      {"matcher": "Bash|WebFetch|mcp__Parallel_Search__web_fetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request", "hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" guardia", "timeout": 20}]},
-       {"matcher": "SendUserFile|Read", "hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" foto-check"}]}
-     ],
-     "PostToolUse": [
+-      {"matcher": "SendUserFile|Read", "hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" foto-check"}]}
+-    ],
+-    "PostToolUse": [
+-      {"matcher": "Bash", "hooks": [{"type": "command", "command": "python3 -I \"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\" ora-futura 2>/dev/null || true", "timeout": 10}]}
+-    ]
+-  }
+-}
+diff --git a/kit/hooks/lancia.py b/kit/hooks/lancia.py
+deleted file mode 100644
+index c96803e6..00000000
+--- a/kit/hooks/lancia.py
++++ /dev/null
+@@ -1,184 +0,0 @@
+-#!/usr/bin/env python3
+-"""Lanciatore comune degli hook del plugin «kit» (C10 C1). Solo libreria standard; non ferma mai la chat per colpa sua.
+-Uso (da hooks.json):  f="${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py"; [ -f "$f" ] || exit 1; python3 -I "$f" <nome> [argomenti]
+-(il controllo `[ -f ]` serve: se questo file manca Python esce con 2, che per Claude Code è un blocco; E32)
+-Progetto = CLAUDE_PROJECT_DIR, sennò la cartella corrente. Kit = CLAUDE_PLUGIN_ROOT, sennò la cartella sopra questo file.
+-Regole, in quest'ordine:
+- 0. segno «il kit è caricato in questa chat»: file vuoto <progetto>/.git/kit/<sessione>/visto (lo legge la sentinella).
+-    Col nome speciale `segno` fa solo questo.
+- 1. interruttore: se <progetto>/.claude/hooks/<nome>.py esiste lavora la copia del progetto → uscita 0 in silenzio.
+-    Non vale per gli hook di SEMPRE (la guardia): quella del kit è la SECONDA guardia e gira anche dove il progetto ha
+-    la sua, così ne resta una quando gli hook del progetto si spengono (C10 «Già deciso» 13). La regola 2 vale anche per lei.
+- 2. kit caricato due volte nella stessa chat: ogni copia lascia il suo percorso in <progetto>/.git/kit/<sessione>/copie/
+-    e lavora solo quella col percorso che viene prima in ordine alfabetico; l'altra tace. Un segno vale finché quella
+-    copia chiama ancora (vedi `viva`): una copia tolta o non più caricata non spegne le altre.
+- 3. lancia `python3 -I <kit>/hooks/<nome>.py [argomenti]` con lo stesso stdin: uscita, errori e codice tornano uguali.
+-Senza .git, senza sessione o con la cartella dei segni non scrivibile: salta 0 e 2 e lancia (non è un guasto).
+-Guasto del lanciatore (nome non valido, hook del kit che manca o non si legge, errore suo): uscita 0 e, se può, una riga in
+-<progetto>/.git/kit/errori.txt.
+-Avaria di un hook di SEMPRE (manca, non si legge, esce con un errore, errore del lanciatore): il comando PASSA, perché la
+-prima guardia è quella del progetto e una seconda in avaria non deve fermare ogni comando di ogni chat (C10 C3); in più lo
+-dice alla chat, una volta per sessione (`additionalContext`; segno <progetto>/.git/kit/<sessione>/avaria-<nome>)."""
+-import os
+-import sys
+-import time
+-
+-SCARTO = 15                 # secondi: due copie chiamate per lo stesso evento non partono nello stesso istante
+-TETTO_ERRORI = 64 * 1024    # byte: oltre, errori.txt non cresce più
+-SEMPRE = ('guardia',)       # girano anche se il progetto ha la sua copia (regola 1); la loro avaria si dice alla chat
+-STATO = {}                  # segni, nome e dati della chiamata: servono all'avviso se il lanciatore si rompe a metà
+-
+-
+-def pulito(testo, lungo=80):
+-    """Solo lettere, cifre, «-» e «_»: un session_id o un nome di hook non diventano mai un percorso."""
+-    return ''.join(c if (c.isascii() and c.isalnum()) or c in '-_' else '_' for c in str(testo))[:lungo]
+-
+-
+-def cartella_segni(progetto):
+-    """<progetto>/.git/kit, solo se .git è una cartella vera: in un progetto senza git la cartella .git non nasce."""
+-    git = os.path.join(progetto, '.git')
+-    return os.path.join(git, 'kit') if os.path.isdir(git) else None
+-
+-
+-def guasto(progetto, sessione, nome, cosa):
+-    try:
+-        base = cartella_segni(progetto)
+-        if not base:
+-            return
+-        os.makedirs(base, exist_ok=True)
+-        f = os.path.join(base, 'errori.txt')
+-        if os.path.exists(f) and os.path.getsize(f) > TETTO_ERRORI:
+-            return
+-        with open(f, 'a', encoding='utf-8') as fh:
+-            fh.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} · {sessione or '-'} · {pulito(nome) or '-'} · "
+-                     f"{str(cosa)[:300]}\n")
+-    except Exception:
+-        pass
+-
+-
+-def sessione_di(dati):
+-    """Il session_id dell'evento (la chiave in cima al JSON, non una con lo stesso nome dentro `tool_input`)."""
+-    try:
+-        import json
+-        evento = json.loads(dati.decode('utf-8', 'replace'))
+-        return pulito(evento.get('session_id') or '') if isinstance(evento, dict) else ''
+-    except Exception:
+-        return ''
+-
+-
+-def avvisa(segni, nome, dati, cosa):
+-    """Avaria di un hook di SEMPRE: lo dice alla chat una volta per sessione e torna True se l'ha scritto (allora il
+-    lanciatore esce con 0, sennò il testo non viene letto). Senza un posto per il segno tace: un avviso a ogni comando
+-    costerebbe più del guasto, che resta scritto in errori.txt."""
+-    if nome not in SEMPRE or not segni:
+-        return False
+-    try:
+-        import json
+-        segno = os.path.join(segni, 'avaria-' + nome)
+-        if os.path.exists(segno):
+-            return False
+-        open(segno, 'a').close()
+-        try:
+-            evento = json.loads(dati.decode('utf-8', 'replace')).get('hook_event_name') or 'PreToolUse'
+-        except Exception:
+-            evento = 'PreToolUse'
+-        testo = (f'⚠️ ATTENZIONE: la seconda guardia (quella del plugin «kit») è in avaria in questa chat: {cosa}. Questo '
+-                 'comando passa lo stesso: resta la guardia del progetto, se i suoi hook sono accesi. Dillo a Mario nel '
+-                 'prossimo messaggio. Dettagli: `.git/kit/errori.txt`.')
+-        print(json.dumps({'hookSpecificOutput': {'hookEventName': evento, 'additionalContext': testo}}, ensure_ascii=False))
+-        return True
+-    except Exception:
+-        return False
+-
+-
+-def altra_copia_viva(copie, kit):
+-    """Lascia il mio segno e dice se lavora un'altra copia: una col percorso che viene prima del mio e ancora viva.
+-    Viva = il suo lanciatore è sul disco e il suo segno non è più vecchio della mia chiamata di prima (le copie sono
+-    chiamate per gli stessi eventi: i segni invecchiano insieme, anche in una pausa lunga)."""
+-    import zlib
+-    os.makedirs(copie, exist_ok=True)
+-    mio = os.path.join(copie, '%08x' % zlib.crc32(kit.encode('utf-8', 'surrogateescape')))
+-    adesso = time.time()
+-    try:
+-        prima = os.path.getmtime(mio)
+-        os.utime(mio, None)
+-    except OSError:
+-        prima = adesso
+-        provvisorio = f'{mio}.{os.getpid()}.tmp'
+-        with open(provvisorio, 'w', encoding='utf-8', errors='surrogateescape') as fh:
+-            fh.write(kit)
+-        os.replace(provvisorio, mio)
+-    soglia = min(prima, adesso) - SCARTO
+-    for n in os.listdir(copie):
+-        f = os.path.join(copie, n)
+-        if f == mio or n.endswith('.tmp'):
+-            continue
+-        try:
+-            with open(f, encoding='utf-8', errors='surrogateescape') as fh:
+-                altra = fh.read()
+-            viva = os.path.getmtime(f) >= soglia and os.path.isfile(os.path.join(altra, 'hooks', 'lancia.py'))
+-        except OSError:
+-            continue
+-        if altra and altra < kit and viva:
+-            return True
+-    return False
+-
+-
+-def main():
+-    dati = b'' if sys.stdin is None or sys.stdin.isatty() else sys.stdin.buffer.read()
+-    progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+-    kit = os.path.abspath(os.environ.get('CLAUDE_PLUGIN_ROOT') or os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+-    grezzo = sys.argv[1] if len(sys.argv) > 1 else ''
+-    nome = grezzo[:-3] if grezzo.endswith('.py') else grezzo
+-    sessione = sessione_di(dati) if dati.strip() else ''
+-    base = cartella_segni(progetto) if sessione else None
+-    segni = os.path.join(base, sessione) if base else None
+-    if segni:                                                    # regola 0
+-        try:
+-            os.makedirs(segni, exist_ok=True)
+-            visto = os.path.join(segni, 'visto')
+-            if not os.path.exists(visto):
+-                open(visto, 'a').close()
+-        except OSError:
+-            segni = None                                         # non scrivibile: salta 0 e 2
+-    STATO.update(segni=segni, nome=nome, dati=dati)
+-    if nome == 'segno':
+-        return 0
+-    if not nome or nome != pulito(nome, 200):
+-        guasto(progetto, sessione, grezzo, 'nome di hook mancante o non valido')
+-        return 0
+-    if nome not in SEMPRE and os.path.isfile(os.path.join(progetto, '.claude', 'hooks', nome + '.py')):     # regola 1
+-        return 0
+-    hook = os.path.join(kit, 'hooks', nome + '.py')
+-    if not os.path.isfile(hook):                                 # prima della regola 2: chi non ha l'hook non lascia il segno
+-        guasto(progetto, sessione, nome, 'hook del kit non trovato: ' + hook)
+-        avvisa(segni, nome, dati, 'il suo file manca')
+-        return 0
+-    if segni:                                                    # regola 2
+-        try:
+-            if altra_copia_viva(os.path.join(segni, 'copie'), kit):
+-                return 0
+-        except OSError:
+-            pass                                                 # non scrivibile: come una copia sola
+-    import subprocess                                            # regola 3
+-    codice = subprocess.run([sys.executable or 'python3', '-I', hook] + sys.argv[2:], input=dati).returncode
+-    if codice == 2 and not os.access(hook, os.R_OK):             # E32: Python esce con 2 anche se non apre il file, e 2 è
+-        guasto(progetto, sessione, nome, 'hook del kit non leggibile dopo il lancio: ' + hook)    # un blocco: qui è un guasto
+-        avvisa(segni, nome, dati, 'il suo file non si legge')
+-        return 0
+-    if nome in SEMPRE and codice not in (0, 2):                  # la guardia risponde con 0 (e il suo JSON): il resto è un'avaria
+-        guasto(progetto, sessione, nome, f'hook del kit uscito con il codice {codice}')
+-        if avvisa(segni, nome, dati, f'è uscita con un errore (codice {codice})'):
+-            return 0
+-    return codice if codice >= 0 else 128 - codice
+-
+-
+-if __name__ == '__main__':
+-    try:
+-        esito = main()
+-    except Exception as e:                                       # un guasto del lanciatore non ferma mai la chat
+-        guasto(os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd(), '', sys.argv[1] if len(sys.argv) > 1 else '',
+-               f'{type(e).__name__}: {e}')
+-        avvisa(STATO.get('segni'), STATO.get('nome') or '', STATO.get('dati') or b'', 'il lanciatore ha avuto un errore')
+-        esito = 0
+-    sys.exit(esito)
+diff --git a/kit/hooks/lingua-check.py b/kit/hooks/lingua-check.py
+deleted file mode 100644
+index fef3e5a9..00000000
+--- a/kit/hooks/lingua-check.py
++++ /dev/null
+@@ -1,111 +0,0 @@
+-#!/usr/bin/env python3
+-"""Messaggi a Mario solo in italiano (hook Stop, E139; Mario, parallela C227 P9: «perché in inglese ?!?!» → «hook lingua sì»).
+-
+-Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se il messaggio finale è in inglese:
+-  - si tolgono codice (``` e `…`), indirizzi, percorsi e nomi di file, citazioni «…» e "…" (testi d'altri);
+-  - si contano le parole che ci sono solo in inglese (the, and, will, I'm…) e quelle solo in italiano (il, che, è…);
+-  - inglese se le parole inglesi sono almeno 2 e almeno il triplo di quelle italiane.
+-Parole uguali nelle due lingue o usate anche in italiano (a, in, come, test, merge, push…) non contano.
+-Avvisa (nota al messaggio dopo, mai un fermo: nota-turno.py) se rimando a «domani» senza scrivere il perché nella stessa riga:
+-Mario 22/12 22:00 e 23:53, 23/12 00:46 «quando un lavoro si può fare subito non si aspetta» (E93; 11 volte in 475 messaggi).
+-Secondo giro (`stop_hook_active`), messaggio vuoto o illeggibile, qualunque errore: silenzio, uscita 0.
+-Prova: python3 -I tools/test-lingua-check.py
+-"""
+-import importlib.util
+-import json
+-import os
+-import re
+-import sys
+-
+-INGLESE = set('''
+-the and is are was were be been being to of for with this that these those will would should could can't cannot
+-you your yours we our my it's its not have has had does did don't doesn't didn't won't isn't aren't wasn't
+-when what which who where why how there here than then now still already only just also after before until yet
+-about into over from or on at if all any some every each nothing something everything
+-waiting wait ready done resume resuming merged running sorry thanks please yes i'll i'm i've i'd let's you're we're
+-that's there's what's
+-'''.split())
+-ITALIANO = set('''
+-il lo la gli le un una uno di da che e è non per con su del della dello dei degli delle al alla allo ai alle
+-nel nella nei nelle sul sulla sui dal dalla dai l dell nell dall sull c o
+-sono ho hai ha abbiamo hanno mi ti ci si ma se anche più già poi ora quando questo questa questi queste
+-solo tutto tutti tutte fatto fatta ancora dopo prima perché cosa dove così sì va fa sta stato stata ogni tra fra
+-io tu noi voi loro mio mia tuo tua suo sua ecco dice scrivi
+-'''.split())
+-CODICE = re.compile(r'```.*?```|`[^`\n]*`', re.S)
+-CITAZIONI = re.compile(r'«[^»]*»|"[^"\n]*"|“[^”\n]*”')
+-INDIRIZZI = re.compile(r'https?://\S+|\S*[/\\]\S*|\b\w+\.\w+(?:\.\w+)*\b')
+-ATTESA = re.compile(r'\b(?:domani|domattina|dopodomani)\b', re.I)
+-PERCHE = re.compile(r'perch[éè]|\bserv(?:e|ono)\b|finché', re.I)
+-PEZZI = re.compile(r'\n\s*\n|^\s*─{3,}\s*$', re.M)
+-PAROLE = re.compile(r"[A-Za-zÀ-ÿ]+(?:'[A-Za-z]+)?")
+-
+-
+-def conta(testo):
+-    """→ (parole solo inglesi, parole solo italiane) nel testo, senza codice, indirizzi e citazioni."""
+-    pulito = CODICE.sub(' ', testo.replace('’', "'"))
+-    pulito = INDIRIZZI.sub(' ', CITAZIONI.sub(' ', pulito))
+-    en = it = 0
+-    for parola in PAROLE.findall(pulito):
+-        p = parola.lower()
+-        if p in INGLESE:
+-            en += 1
+-            continue
+-        pezzi = p.split("'")  # «dell'app», «c'è», «l'ho» contano come italiano
+-        if any(x in ITALIANO for x in pezzi):
+-            it += 1
+-    return en, it
+-
+-
+-def in_inglese(testo):
+-    """Il messaggio intero, o un suo pezzo (C24-u): una riga in inglese non passa perché sotto c'è una domanda in italiano.
+-    Misura 24/12: 1.713 messaggi veri, 5.201 pezzi, nessun falso."""
+-    en, it = conta(testo)
+-    return en >= 2 and en >= 3 * it or any(e >= 3 and e >= 3 * i for e, i in map(conta, PEZZI.split(testo)))
+-
+-
+-def rimanda(testo):
+-    """→ la prima riga che rimanda a domani senza un perché, '' se non c'è."""
+-    for riga in CITAZIONI.sub(' ', CODICE.sub(' ', testo)).split('\n'):
+-        if ATTESA.search(riga) and not PERCHE.search(riga):
+-            return ' '.join(riga.split())
+-    return ''
+-
+-
+-def nota(testo, sessione):
+-    """→ True se il turno si ferma lo stesso (FORMA_FERMA=1: prove e pre-volo)."""
+-    s = importlib.util.spec_from_file_location('nota_turno', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
+-    m = importlib.util.module_from_spec(s)
+-    s.loader.exec_module(m)
+-    return m.ferma('lingua-check', testo, sessione)
+-
+-
+-def main():
+-    try:
+-        dati = json.load(sys.stdin)
+-    except Exception:
+-        return 0
+-    if dati.get('stop_hook_active'):
+-        return 0
+-    finale = dati.get('last_assistant_message')
+-    if not isinstance(finale, str) or not finale.strip():
+-        return 0
+-    if not in_inglese(finale):
+-        riga = rimanda(finale)
+-        return 2 if riga and nota(f'Rimandi a domani senza un perché: «{riga[:90]}». Si può fare subito? Fallo adesso. Sennò scrivi '
+-                                  'il motivo nella stessa riga (REGOLE.md «Prova»).', str(dati.get('session_id') or '')) else 0
+-    print('Messaggio per Mario in inglese (E139): riscrivilo tutto in italiano, frasi corte. '
+-          'Codice, comandi e nomi tecnici possono restare come sono.', file=sys.stderr)
+-    return 2
+-
+-
+-if __name__ == '__main__':
+-    try:
+-        sys.exit(main())
+-    except Exception as guasto:  # noqa: BLE001
+-        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+-            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+-                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+-        except Exception:  # noqa: BLE001
+-            pass
+-        sys.exit(0)
+diff --git a/kit/hooks/ora-futura.py b/kit/hooks/ora-futura.py
+deleted file mode 100644
+index a839ca96..00000000
+--- a/kit/hooks/ora-futura.py
++++ /dev/null
+@@ -1,153 +0,0 @@
+-#!/usr/bin/env python3
+-"""Ora nel futuro (kit 38.30, E399).
+-
+-PostToolUse (Bash): dopo un `git commit` guarda le righe AGGIUNTE dal commit appena fatto nei file di testo di `docs/`
+-e `archivio/` e avvisa (additionalContext, mai un blocco) se un'ora scritta è più avanti dell'ora italiana vera di
+-oltre 5 minuti: un'ora messa «a stima» in un documento come se fosse un fatto (Giri 37: scritto 23:30, erano le 23:13).
+-- Ora con la data di oggi davanti («11/11 23:30», «11/11/2026 alle 23:30»): avvisa a qualunque distanza in avanti.
+-- Ora con la data di domani davanti (alle 23:40 «24/12 00:20»): avvisa solo fino a 2 ore avanti (più in là è un programma).
+-- Ora senza data: avvisa solo fino a 2 ore avanti (più in là è un'ora di ieri o un programma).
+-- Niente avviso per: altre date (l'anno, se c'è, conta), «parte…» dopo un'ora di domani, la stessa ora nel secondo passaggio dell'ora doppia di ottobre, ora dei registri («T22:41:09Z»), parole di futuro o di stima subito prima
+-  («entro le», «fino alle», «sveglia», «programmata», «stima», «circa»…) o «(stima)» subito dopo, citazioni («> », ore dentro «…»), registri dei
+-  messaggi di Mario, copie del kit (`docs/kit-progetto/`), un'ora che stava già in una riga tolta dallo stesso commit (riga spostata o ritoccata).
+-Qualunque errore: silenzio, uscita 0. Prova: python3 -I tools/test-ora-futura.py
+-"""
+-import datetime
+-import json
+-import os
+-import re
+-import subprocess
+-import sys
+-import time
+-
+-COMMIT = re.compile(r'(^|[;&|(]\s*)git\s+commit\b')  # solo il comando vero, non la parola dentro un testo
+-CARTELLE = ('docs/', 'archivio/')
+-ESTENSIONI = ('.md', '.txt')
+-SALTA = ('archivio/messaggi-mario/', 'docs/MESSAGGI-MARIO', 'docs/ULTIMO-MESSAGGIO', 'docs/ULTIMA-RISPOSTA',
+-         'docs/kit-progetto/')  # il kit: regole e copie del codice, le ore lì sono esempi
+-MARGINE, FINESTRA, MASSIMO, FRESCO = 5, 120, 3, 120  # minuti · minuti · avvisi per commit · secondi dal commit
+-ORA = re.compile(r'(?<![\d:.,/T])([01]?\d|2[0-3]):([0-5](?:\d|x))(?!\d)')  # anche «16:2x» (decina a stima, E20 del 14/12): conta come :20
+-DATA = re.compile(r'(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
+-ISO = re.compile(r'(\d{4}-\d\d-\d\d)[\s,·(]*(?:(?:alle|ore|h)\s*)?$')
+-PARTE = re.compile(r'[\s·:,]*(parte|partono|partir\w*)\b', re.I)  # dopo un'ora di domani: è un programma
+-FUTURO = re.compile(r'\b(entro|fino a\w*|non prima|prima delle|dopo le|sveglia|stima\w*|circa|verso|scad\w*|previst\w*'
+-                    r'|prossim\w*|domani|ripart\w*|riprov\w*|programmat\w*)\b|⏰|~|≈', re.I)
+-DOPO = re.compile(r'\s*[(\[]?\s*(stima|circa|previst)', re.I)
+-
+-
+-def adesso_italiano():
+-    finta = os.environ.get('ORA_FUTURA_ADESSO')  # solo per la prova: «2026-06-15T15:00»
+-    if finta:
+-        return datetime.datetime.strptime(finta, '%Y-%m-%dT%H:%M')
+-    try:
+-        from zoneinfo import ZoneInfo
+-        return datetime.datetime.now(ZoneInfo('Europe/Rome')).replace(tzinfo=None)
+-    except Exception:  # noqa: BLE001
+-        os.environ['TZ'] = 'Europe/Rome'
+-        time.tzset()
+-        return datetime.datetime.now()
+-
+-
+-def chiave(riga, m):
+-    return riga[max(0, m.start() - 12):m.start()].strip() + '|' + m.group(0)
+-
+-
+-def chiavi(righe):
+-    return {chiave(r, m) for r in righe for m in ORA.finditer(r)}
+-
+-
+-def sospette(aggiunte, tolte, adesso):
+-    """aggiunte: [(file, riga)] · tolte: chiavi delle ore nelle righe tolte → [(file, 'HH:MM', minuti in avanti)]."""
+-    oggi, minuti, out = (adesso.day, adesso.month), adesso.hour * 60 + adesso.minute, []
+-    poi = adesso + datetime.timedelta(days=1)
+-    domani = (poi.day, poi.month)
+-    for nome, riga in aggiunte:
+-        if riga.lstrip(' -*').startswith('>'):
+-            continue
+-        for m in ORA.finditer(riga):
+-            s = m.start()
+-            if chiave(riga, m) in tolte or FUTURO.search(riga[max(0, s - 28):s]) or DOPO.match(riga[m.end():m.end() + 14]):
+-                continue
+-            if riga.count('«', 0, s) > riga.count('»', 0, s):  # C6 01-5: dentro «…» = parole riportate, non un fatto
+-                continue
+-            t = int(m.group(1)) * 60 + int(m.group(2).replace('x', '0'))
+-            if adesso.fold and t // 60 == adesso.hour:  # ora doppia di ottobre: può essere quella del primo passaggio
+-                continue
+-            i = ISO.search(riga[max(0, s - 24):s])
+-            if i and not f'{adesso:%Y-%m-%d %H:%M}' < f'{i.group(1)} {t // 60:02}:{t % 60:02}' <= f'{poi:%Y-%m-%d %H:%M}':
+-                continue
+-            d = DATA.search(riga[max(0, s - 24):s])
+-            if d:
+-                giorno, avanti = (int(d.group(1)), int(d.group(2))), t - minuti
+-                if d.group(3) and int(d.group(3)) % 100 != (poi if giorno == domani else adesso).year % 100:
+-                    continue
+-                if giorno == domani:  # C24 A: a cavallo della mezzanotte vale la finestra delle ore senza data
+-                    avanti += 1440
+-                    if avanti > FINESTRA or PARTE.match(riga[m.end():]):
+-                        continue
+-                elif giorno != oggi:
+-                    continue
+-                if avanti <= MARGINE:
+-                    continue
+-            else:
+-                avanti = (t - minuti) % 1440
+-                if not MARGINE < avanti <= FINESTRA:
+-                    continue
+-            out.append((nome, m.group(0), avanti))
+-    return out
+-
+-
+-def del_commit(cartella):
+-    """Righe aggiunte e tolte dall'ultimo commit nei file guardati; ([], set()) se è un merge o non è appena fatto."""
+-    r = subprocess.run(['git', '-c', 'core.quotepath=off', 'show', 'HEAD', '-U0', '--no-color', '--format=%P|%ct', '--',
+-                        *[c.rstrip('/') for c in CARTELLE]], cwd=cartella, capture_output=True, text=True, errors='replace', timeout=8)
+-    testa, _, corpo = r.stdout.partition('\n')
+-    genitori, _, quando = testa.partition('|')
+-    if r.returncode or len(genitori.split()) > 1 or abs(time.time() - int(quando or 0)) > FRESCO:
+-        return [], set()
+-    aggiunte, tolte, nome = [], [], None
+-    for riga in corpo.split('\n'):
+-        if riga.startswith('+++ '):
+-            n = riga[6:] if riga.startswith('+++ b/') else ''
+-            nome = n if n.endswith(ESTENSIONI) and not n.startswith(SALTA) else None
+-        elif riga.startswith('--- ') or nome is None:
+-            continue
+-        elif riga.startswith('+'):
+-            aggiunte.append((nome, riga[1:]))
+-        elif riga.startswith('-'):
+-            tolte.append(riga[1:])
+-    return aggiunte, chiavi(tolte)
+-
+-
+-def main():
+-    try:
+-        dati = json.load(sys.stdin)
+-        if not COMMIT.search((dati.get('tool_input') or {}).get('command') or ''):
+-            return 0
+-        cartella = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or '.'
+-        aggiunte, tolte = del_commit(cartella)
+-        adesso = adesso_italiano()
+-        trovate = sospette(aggiunte, tolte, adesso)
+-        if trovate:
+-            elenco = ' · '.join(f'«{ora}» in {nome} (+{av} min)' for nome, ora, av in trovate[:MASSIMO])
+-            altre = f' e altre {len(trovate) - MASSIMO}' if len(trovate) > MASSIMO else ''
+-            testo = (f'Ora nel futuro (E399): nel commit appena fatto {elenco}{altre}; ora italiana vera '
+-                     f'{adesso:%H:%M}. Se è un fatto: rileggi `TZ=Europe/Rome date`, correggi e fai un commit nuovo. '
+-                     'Se è un programma voluto: scrivilo («entro le», «programmata alle», «stima») o ignora.')
+-            print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': testo}},
+-                             ensure_ascii=False))
+-    except Exception:  # noqa: BLE001  (lo scrive la coda qui sotto)
+-        raise
+-    return 0
+-
+-
+-if __name__ == '__main__':
+-    try:
+-        sys.exit(main())
+-    except Exception as guasto:  # noqa: BLE001
+-        try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+-            with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+-                g.write(f'{os.path.basename(__file__)} · {type(guasto).__name__}: {guasto}\n')
+-        except Exception:  # noqa: BLE001
+-            pass
+-        sys.exit(0)
 diff --git a/tools/richieste.py b/tools/richieste.py
 index afe76c75..5e60b976 100644
 --- a/tools/richieste.py
@@ -1079,10 +2558,27 @@ index 0d81d633..e2500972 100644
      # Caso 1, ramo indietro: un'altra chat cambia altro.js sul remoto; il fetch lo porta, il merge no.
      altra = os.path.join(base, "altra")
 diff --git a/tools/test-guardia.py b/tools/test-guardia.py
-index 813dc84a..e2674863 100644
+index 813dc84a..a0855501 100644
 --- a/tools/test-guardia.py
 +++ b/tools/test-guardia.py
-@@ -179,6 +179,9 @@ for cmd, atteso in BASH:
+@@ -3,14 +3,8 @@
+ import json, os, subprocess, sys, tempfile
+ 
+ QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+-# GUARDIA_DEL_KIT=<cartella del plugin «kit»>: gli stessi casi contro la guardia del kit, lanciata dal suo lanciatore come
+-# fa la voce di kit/hooks/hooks.json (C10 C3: la seconda guardia risponde come la prima). La usa tools/test-kit-guardia.py.
+-KIT = os.environ.get("GUARDIA_DEL_KIT") or ""
+-GUARDIA = os.path.join(KIT, "hooks", "guardia.py") if KIT else os.path.join(QUI, ".claude", "hooks", "guardia.py")
+-COMANDO = [sys.executable, "-I"] + ([os.path.join(KIT, "hooks", "lancia.py"), "guardia"] if KIT else [GUARDIA])
+-if KIT:
+-    sys.dont_write_bytecode = True      # più sotto la guardia si importa anche come modulo: niente __pycache__ nel plugin
+-    os.environ["CLAUDE_PLUGIN_ROOT"] = KIT
++GUARDIA = os.path.join(QUI, ".claude", "hooks", "guardia.py")
++COMANDO = [sys.executable, "-I", GUARDIA]
+ # Il progetto di chi lancia la prova, dall'indirizzo di origin: il file è uguale in ogni progetto (idea di RVC, 22/12).
+ _PEZZI = [p for p in subprocess.run(["git", "config", "--get", "remote.origin.url"], capture_output=True, text=True, cwd=QUI)
+           .stdout.strip().rstrip("/").removesuffix(".git").replace(":", "/").split("/") if p]
+@@ -179,6 +173,9 @@ for cmd, atteso in BASH:
      avuto = decide("Bash", {"command": cmd})
      if avuto != atteso:
          MANCATE.append(("Bash", {"command": cmd}, atteso, avuto, f"Bash «{cmd}»: atteso {atteso}, avuto {avuto}", MOTIVO[0]))
@@ -1092,7 +2588,7 @@ index 813dc84a..e2674863 100644
  for nome, ingresso, atteso in ALTRI:
      avuto = decide(nome, ingresso)
      if avuto != atteso:
-@@ -324,7 +327,7 @@ with tempfile.TemporaryDirectory() as rep:
+@@ -324,7 +321,7 @@ with tempfile.TemporaryDirectory() as rep:
  impostazioni = json.load(open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8"))
  matcher = "|".join(h.get("matcher", "") for h in impostazioni["hooks"]["PreToolUse"]
                     if any("guardia.py" in x.get("command", "") for x in h["hooks"]))
@@ -1101,6 +2597,763 @@ index 813dc84a..e2674863 100644
               "mcp__github__merge_pull_request", "mcp__github__push_files", "mcp__github__create_or_update_file",
               "mcp__github__create_pull_request", "mcp__github__update_pull_request"]
  for s in STRUMENTI:
+@@ -499,6 +496,5 @@ for testo, ok in SUE:
+         errori += SEVERA
+         print(("✗" if SEVERA else "AVVISO (file del progetto, non del kit: rosso con --difese)") + f" · difese di questo progetto · {testo}")
+ totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(GH) + len(A_META) + len(STRUMENTI) + len(DIFESE) + (len(SUE) if SEVERA else 0)
+-print((f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
+-      + (" · guardia del kit, dal lanciatore" if KIT else ""))
++print(f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
+ sys.exit(1 if errori else 0)
+diff --git a/tools/test-kit-guardia.py b/tools/test-kit-guardia.py
+deleted file mode 100644
+index eac8fe7e..00000000
+--- a/tools/test-kit-guardia.py
++++ /dev/null
+@@ -1,178 +0,0 @@
+-#!/usr/bin/env python3
+-# Prova «la seconda guardia, nel plugin» (C10 C3). La guardia del kit: risponde come quella del progetto su tutti i suoi
+-# casi; gira anche dove il progetto ha la sua (per lei l'interruttore del lanciatore non vale); con due copie del kit
+-# nella stessa chat ne lavora una sola; in avaria lascia passare e lo dice alla chat, una volta per sessione.
+-# Uso: python3 -I tools/test-kit-guardia.py
+-import json, os, re, shutil, statistics, subprocess, sys, tempfile, time
+-
+-QUI = os.path.dirname(os.path.abspath(__file__))
+-RADICE = os.path.dirname(QUI)
+-KIT = os.path.join(RADICE, "kit")
+-BASE = tempfile.mkdtemp(prefix="test-kit-guardia-")
+-VIETATO = "rm -rf x"
+-SEGNALE = "echo SEGNALE-C3-seconda-guardia"      # un comando innocuo: lo nega solo la guardia finta della prova
+-FINTA = '''import json, sys
+-d = json.load(sys.stdin)
+-if "SEGNALE-C3" in str((d.get("tool_input") or {}).get("command", "")):
+-    print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
+-                                             "permissionDecisionReason": "segnale di prova della seconda guardia"}}))
+-'''
+-ROTTA = "raise RuntimeError('guardia rotta per prova')\n"
+-SPARISCE = "import os, sys\nos.remove(__file__)\nsys.exit(2)\n"     # Python uscirebbe con 2 anche da solo, se non apre il file (E32)
+-CODICI, ULTIMO = [], [""]
+-ok_n = 0
+-
+-
+-def controlla(cond, nome, extra=""):
+-    global ok_n
+-    if not cond:
+-        print("FALLITA:", nome, "·", extra)
+-        sys.exit(1)
+-    ok_n += 1
+-
+-
+-# 1 · la voce di hooks.json: una sola, registrata come la guardia del progetto, ma senza negare per conto suo
+-with open(os.path.join(KIT, "hooks", "hooks.json"), encoding="utf-8") as f:
+-    VOCI = [(g.get("matcher"), h) for g in json.load(f)["hooks"].get("PreToolUse", []) for h in g.get("hooks", [])
+-            if h.get("command", "").rstrip().endswith(" guardia")]
+-controlla(len(VOCI) == 1, "hooks.json: una voce sola per la guardia, su PreToolUse", VOCI)
+-MATCHER, VOCE = VOCI[0]
+-COMANDO = VOCE["command"]
+-with open(os.path.join(RADICE, ".claude", "settings.json"), encoding="utf-8") as f:
+-    PRIMA = [(g.get("matcher"), h) for g in json.load(f)["hooks"]["PreToolUse"] for h in g.get("hooks", [])
+-             if "/hooks/guardia.py" in h.get("command", "")]
+-controlla(len(PRIMA) == 1 and PRIMA[0][0] == MATCHER, "stesso `matcher` della guardia del progetto: le arrivano gli stessi strumenti",
+-          (MATCHER, [m for m, _ in PRIMA]))
+-controlla(VOCE.get("timeout") == PRIMA[0][1].get("timeout"), "stesso tempo massimo", (VOCE.get("timeout"), PRIMA[0][1].get("timeout")))
+-controlla("onFailure" not in VOCE and "deny" not in COMANDO,
+-          "la voce non nega per conto suo: fuori tempo o rotta, la seconda guardia lascia passare (la prima è quella del progetto)", VOCE)
+-
+-
+-def evento(comando, sessione=None):
+-    d = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": comando}}
+-    if sessione:
+-        d["session_id"] = sessione
+-    return json.dumps(d).encode()
+-
+-
+-def lancia(kit, progetto, comando, sessione=None, voce=None):
+-    """La voce vera di hooks.json, lanciata come fa Claude Code → (codice, risposta): «deny», «ask», «passa» (niente
+-    scritto), «avviso» (solo un testo per la chat) oppure «?…» se l'uscita non è una risposta valida."""
+-    amb = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_ROOT")}
+-    r = subprocess.run(voce or COMANDO, shell=True, input=evento(comando, sessione), capture_output=True, timeout=30,
+-                       env=dict(amb, CLAUDE_PROJECT_DIR=progetto, CLAUDE_PLUGIN_ROOT=kit), cwd=progetto)
+-    CODICI.append(r.returncode)
+-    ULTIMO[0] = testo = r.stdout.decode("utf-8", "replace").strip()
+-    if not testo:
+-        return r.returncode, "passa"
+-    try:
+-        h = json.loads(testo)["hookSpecificOutput"]
+-    except (ValueError, KeyError, TypeError):
+-        return r.returncode, "?" + testo[:120]
+-    return r.returncode, h.get("permissionDecision") or ("avviso" if h.get("additionalContext") else "?" + testo[:120])
+-
+-
+-def kit_finto(nome, guardia):
+-    """Una copia del kit in una cartella sua: il lanciatore vero e, come guardia, il testo dato (None = nessuna)."""
+-    k = os.path.join(BASE, nome)
+-    os.makedirs(os.path.join(k, "hooks"))
+-    shutil.copy(os.path.join(KIT, "hooks", "lancia.py"), os.path.join(k, "hooks", "lancia.py"))
+-    if guardia is not None:
+-        with open(os.path.join(k, "hooks", "guardia.py"), "w", encoding="utf-8") as f:
+-            f.write(guardia)
+-    return k
+-
+-
+-def progetto_finto(nome, git=True, guardia_sua=False):
+-    p = os.path.join(BASE, nome)
+-    os.makedirs(os.path.join(p, ".claude", "hooks"))
+-    if git:
+-        os.makedirs(os.path.join(p, ".git"))
+-    if guardia_sua:
+-        open(os.path.join(p, ".claude", "hooks", "guardia.py"), "w").close()
+-    return p
+-
+-
+-with open(os.path.join(KIT, "hooks", "guardia.py"), encoding="utf-8") as f:
+-    VERA = f.read()
+-
+-# 2 · per la guardia l'interruttore non vale: gira anche nel progetto che ha la sua («Già deciso» 13)
+-CON = progetto_finto("con-la-sua", guardia_sua=True)
+-controlla(lancia(KIT, CON, VIETATO, "s1") == (0, "deny"), "progetto che ha la sua guardia: quella del kit gira lo stesso e nega il comando vietato", ULTIMO[0])
+-controlla(lancia(KIT, CON, "ls", "s1") == (0, "passa"), "… e lascia passare un comando normale", ULTIMO[0])
+-controlla(os.path.isfile(os.path.join(CON, ".git", "kit", "s1", "visto")), "… lasciando il segno «il kit è caricato»")
+-
+-# 3 · risponde la guardia di QUEL kit, non quella del progetto: un kit con una guardia finta che nega solo il segnale.
+-#     È la forma della prova dal vivo (un comando-segnale che la guardia del kit nega e quella del progetto no)
+-K_SEGNALE = kit_finto("kit-segnale", FINTA)
+-controlla(lancia(K_SEGNALE, CON, SEGNALE, "s2") == (0, "deny"), "guardia del kit che nega solo il segnale: il segnale torna negato", ULTIMO[0])
+-controlla(lancia(K_SEGNALE, CON, VIETATO, "s2") == (0, "passa"), "… e risponde lei sola: il comando vietato, per lei, passa", ULTIMO[0])
+-controlla(lancia(KIT, CON, SEGNALE, "s3") == (0, "passa"), "il segnale è innocuo: per la guardia vera passa", ULTIMO[0])
+-
+-# 4 · due copie del kit nella stessa chat (account e cartella personale): una guardia del kit sola (regola 2)
+-K_A, K_B = kit_finto("kit-a", VERA), kit_finto("kit-b", VERA)
+-DUE = progetto_finto("due-copie")
+-primo_b = lancia(K_B, DUE, VIETATO, "s4")       # arriva per prima: l'altra non ha ancora lasciato il segno
+-primo_a = lancia(K_A, DUE, VIETATO, "s4")
+-poi_b = lancia(K_B, DUE, VIETATO, "s4")
+-poi_a = lancia(K_A, DUE, VIETATO, "s4")
+-controlla(primo_b == (0, "deny"), "due copie: la prima chiamata in assoluto risponde (mai un comando senza guardia)", primo_b)
+-controlla(primo_a == (0, "deny") and poi_a == (0, "deny"), "due copie: lavora quella col percorso che viene prima", (primo_a, poi_a))
+-controlla(poi_b == (0, "passa"), "due copie: l'altra tace, niente gira due volte", poi_b)
+-
+-# 5 · avaria: il comando PASSA (la prima guardia è quella del progetto) e la chat lo sa, una volta per sessione
+-K_SENZA = kit_finto("kit-senza", None)
+-P = progetto_finto("avaria")
+-uno = lancia(K_SENZA, P, VIETATO, "s5")
+-controlla(uno == (0, "avviso") and "seconda guardia" in ULTIMO[0] and "Mario" in ULTIMO[0] and "permissionDecision" not in ULTIMO[0],
+-          "guardia del kit assente: il comando passa e la chat riceve l'avviso", (uno, ULTIMO[0]))
+-controlla(json.loads(ULTIMO[0])["hookSpecificOutput"]["hookEventName"] == "PreToolUse", "l'avviso porta il nome dell'evento")
+-controlla(lancia(K_SENZA, P, VIETATO, "s5") == (0, "passa"), "… l'avviso una volta sola per sessione", ULTIMO[0])
+-controlla(lancia(K_SENZA, P, "ls", "s6") == (0, "avviso"), "… in un'altra sessione di nuovo", ULTIMO[0])
+-with open(os.path.join(P, ".git", "kit", "errori.txt"), encoding="utf-8") as f:
+-    scritto = f.read()
+-controlla(scritto.count("hook del kit non trovato") == 3, "… e ogni volta una riga in errori.txt", scritto)
+-
+-K_ROTTA = kit_finto("kit-rotta", ROTTA)
+-uno = lancia(K_ROTTA, P, VIETATO, "s7")
+-controlla(uno == (0, "avviso") and "codice 1" in ULTIMO[0], "guardia del kit che si rompe: il comando passa e la chat riceve l'avviso", (uno, ULTIMO[0]))
+-controlla(lancia(K_ROTTA, P, VIETATO, "s7") == (1, "passa"), "… poi esce col suo errore (1: non blocca), senza negare e senza ripetere", ULTIMO[0])
+-
+-K_SPARISCE = kit_finto("kit-sparisce", SPARISCE)
+-controlla(lancia(K_SPARISCE, P, VIETATO, "s8") == (0, "avviso"), "guardia che sparisce a metà (Python uscirebbe con 2, un blocco): passa e avvisa", ULTIMO[0])
+-
+-SENZA_GIT = progetto_finto("senza-git", git=False)
+-controlla(lancia(K_SENZA, SENZA_GIT, VIETATO, "s9") == (0, "passa"), "avaria senza un posto per i segni: passa in silenzio (mai un avviso a ogni comando)", ULTIMO[0])
+-controlla(lancia(KIT, SENZA_GIT, VIETATO, "s9") == (0, "deny"), "… ma lì la guardia sana lavora lo stesso", ULTIMO[0])
+-controlla(lancia(KIT, P, VIETATO) == (0, "deny"), "evento senza `session_id`: la guardia sana lavora lo stesso", ULTIMO[0])
+-
+-# l'avviso alla chat è solo della guardia: un altro hook del kit che manca resta un guasto in silenzio
+-controlla(lancia(K_SENZA, P, "ls", "s10", voce=COMANDO[:-len("guardia")] + "ora-futura") == (0, "passa"),
+-          "un altro hook che manca: guasto in silenzio, nessun avviso alla chat", ULTIMO[0])
+-controlla(2 not in CODICI, "in nessun caso la voce esce con 2 (per Claude Code sarebbe un blocco)", CODICI)
+-
+-# 6 · tutti i casi della guardia del progetto, contro quella del kit lanciata dal suo lanciatore: stesse risposte
+-r = subprocess.run([sys.executable, "-I", os.path.join(QUI, "test-guardia.py")], capture_output=True, text=True, timeout=300,
+-                   env=dict(os.environ, GUARDIA_DEL_KIT=KIT), cwd=RADICE)
+-ultima = (r.stdout.strip().splitlines() or [""])[-1]
+-m = re.match(r"(\d+)/(\d+) prove della guardia verdi · guardia del kit, dal lanciatore$", ultima)
+-controlla(r.returncode == 0 and m and m.group(1) == m.group(2) and int(m.group(2)) >= 200,
+-          "tutti i casi della guardia, contro quella del kit: stesse risposte", (ultima or r.stderr[-300:]))
+-controlla(not os.path.exists(os.path.join(KIT, "hooks", "__pycache__")),
+-          "nel plugin non ci sono file compilati: cancella `kit/hooks/__pycache__` (lo lascia `py_compile`, o un import del kit senza `sys.dont_write_bytecode`)")
+-
+-
+-# 7 · quanto costa a ogni comando (si legge, non ha un tetto: le macchine non sono tutte uguali)
+-def mediana(voce, volte=15):
+-    tempi = []
+-    for _ in range(volte):
+-        inizio = time.perf_counter()
+-        lancia(KIT, RADICE, "ls", voce=voce)
+-        tempi.append((time.perf_counter() - inizio) * 1000)
+-    return statistics.median(tempi)
+-
+-
+-prima, seconda = mediana(PRIMA[0][1]["command"]), mediana(COMANDO)
+-shutil.rmtree(BASE, ignore_errors=True)
+-print(f"ok {ok_n} controlli · ERRORI: 0 · casi della guardia contro il kit: {m.group(2)} · "
+-      f"seconda guardia: {seconda:.0f} ms a comando (mediana di 15; la prima da sola {prima:.0f} ms)")
+diff --git a/tools/test-kit-sentinella.py b/tools/test-kit-sentinella.py
+deleted file mode 100644
+index b4e335a5..00000000
+--- a/tools/test-kit-sentinella.py
++++ /dev/null
+@@ -1,91 +0,0 @@
+-#!/usr/bin/env python3
+-# Prova della sentinella «kit non caricato» (C10 C5): al primo messaggio di una sessione, se il progetto ha tolto degli hook
+-# perché li porta il kit (`.claude/kit-plugin.json` › `dal_plugin`) e il kit non ha lasciato il suo segno, lo dice alla chat.
+-# Uso: python3 -I tools/test-kit-sentinella.py
+-import json, os, shutil, subprocess, sys, tempfile
+-
+-QUI = os.path.dirname(os.path.abspath(__file__))
+-HOOK = os.path.join(os.path.dirname(QUI), ".claude", "hooks", "kit-sentinella.py")
+-CART = tempfile.mkdtemp(prefix="test-kit-sentinella-")
+-TRE = ["ora-futura", "lingua-check", "foto-check"]
+-ATTESO = ("⚠️ ATTENZIONE: il kit non è caricato in questa chat: mancano 3 regole automatiche (ora-futura, lingua-check, foto-check). "
+-          "Dillo a Mario nella prima riga. Per rimetterle subito: `git log --oneline -1 -- .claude/kit-plugin.json` dà il commit "
+-          "da annullare con `git revert`.")
+-ZITTO = (0, "", b"")
+-ok_n = 0
+-
+-
+-def controlla(cond, nome, extra=""):
+-    global ok_n
+-    if not cond:
+-        print("FALLITA:", nome, "·", extra)
+-        sys.exit(1)
+-    ok_n += 1
+-
+-
+-def progetto(nome, elenco=None, grezzo=None, git=True):
+-    p = os.path.join(CART, nome)
+-    os.makedirs(os.path.join(p, ".claude"))
+-    if git:
+-        os.makedirs(os.path.join(p, ".git"))
+-    if elenco is not None or grezzo is not None:
+-        with open(os.path.join(p, ".claude", "kit-plugin.json"), "w", encoding="utf-8") as f:
+-            f.write(grezzo if grezzo is not None else json.dumps({"dal_plugin": elenco}))
+-    return p
+-
+-
+-def segno(p, cartella, nome="visto"):
+-    os.makedirs(os.path.join(p, ".git", "kit", cartella), exist_ok=True)
+-    open(os.path.join(p, ".git", "kit", cartella, nome), "a").close()
+-
+-
+-def lancia(p, sid="s1", grezzo=None):
+-    evento = {"hook_event_name": "UserPromptSubmit", "prompt": "ciao", "cwd": p}
+-    if sid is not None:
+-        evento["session_id"] = sid
+-    r = subprocess.run([sys.executable, "-I", HOOK], input=grezzo if grezzo is not None else json.dumps(evento).encode(),
+-                       capture_output=True, timeout=30, env=dict(os.environ, CLAUDE_PROJECT_DIR=p), cwd=p)
+-    testo = ""
+-    if r.stdout.strip():
+-        uscita = json.loads(r.stdout)["hookSpecificOutput"]
+-        controlla(uscita["hookEventName"] == "UserPromptSubmit", "l'avviso è per l'evento giusto", uscita)
+-        testo = uscita["additionalContext"]
+-    return r.returncode, testo, r.stderr
+-
+-
+-def fuori_da_git(p):
+-    return sorted(os.path.join(c, n) for c, _, file in os.walk(p) if os.sep + ".git" not in c for n in file)
+-
+-
+-controlla(os.path.isfile(HOOK), "la sentinella c'è", HOOK)
+-# 1 · elenco vuoto → silenzio, e nessun segno lasciato (niente da guardare)
+-P1 = progetto("p1", [])
+-controlla(lancia(P1) == ZITTO and not os.path.exists(os.path.join(P1, ".git", "kit")), "elenco vuoto → silenzio, nessun segno", lancia(P1))
+-# 2 · elenco pieno e segno del kit presente → silenzio
+-P2 = progetto("p2", TRE)
+-segno(P2, "s1")
+-controlla(lancia(P2) == ZITTO, "elenco pieno e kit caricato → silenzio", lancia(P2))
+-# 3 · elenco pieno e segno assente → l'avviso, parola per parola · 4 · secondo messaggio della stessa sessione → silenzio
+-P3 = progetto("p3", TRE)
+-prima = fuori_da_git(P3)
+-r = lancia(P3)
+-controlla(r == (0, ATTESO, b""), "elenco pieno e kit non caricato → l'avviso, parola per parola", r)
+-controlla(lancia(P3) == ZITTO, "secondo messaggio della stessa sessione → silenzio", lancia(P3))
+-controlla(lancia(P3, "s2")[1] == ATTESO, "un'altra sessione nello stesso progetto → il suo avviso")
+-controlla(fuori_da_git(P3) == prima, "non scrive mai in un file del repo (solo sotto .git/kit)", fuori_da_git(P3))
+-# 5 · file assente o rotto → silenzio, uscita 0
+-controlla(lancia(progetto("p5")) == ZITTO, "kit-plugin.json assente → silenzio")
+-for i, rotto in enumerate(("{", "[]", '{"dal_plugin": "ora-futura"}', '{"altro": 1}', "")):
+-    controlla(lancia(progetto(f"p5-{i}", grezzo=rotto)) == ZITTO, f"kit-plugin.json rotto ({rotto!r}) → silenzio")
+-# In più: i casi dove non si può sapere restano in silenzio (mai un falso allarme a ogni chat)
+-controlla(lancia(progetto("p6", TRE, git=False)) == ZITTO, "progetto senza cartella .git (il kit non lascia segni) → silenzio")
+-controlla(lancia(progetto("p7", TRE), sid=None) == ZITTO, "evento senza session_id → silenzio")
+-controlla(lancia(progetto("p8", TRE), grezzo=b"non json") == ZITTO and lancia(progetto("p9", TRE), grezzo=b"") == ZITTO, "evento rotto o vuoto → silenzio")
+-# In più: il nome della sessione passa dalla stessa regola del lanciatore, i nomi con «.py» valgono lo stesso, uno solo al singolare
+-P10 = progetto("p10", TRE)
+-segno(P10, "a_b_c")
+-controlla(lancia(P10, "a/b c") == ZITTO, "session_id con caratteri strani → stesso segno del lanciatore (a_b_c)", lancia(P10, "a/b c"))
+-r = lancia(progetto("p11", ["foto-check.py", 7, ""]))
+-controlla("manca 1 regola automatica (foto-check). Dillo" in r[1], "un nome solo, scritto con «.py» → singolare, senza «.py»", r)
+-shutil.rmtree(CART, ignore_errors=True)
+-print(f"ok {ok_n} controlli · ERRORI: 0")
+diff --git a/tools/test-kit-uguale.py b/tools/test-kit-uguale.py
+deleted file mode 100644
+index c0027f9d..00000000
+--- a/tools/test-kit-uguale.py
++++ /dev/null
+@@ -1,207 +0,0 @@
+-#!/usr/bin/env python3
+-# Prova «kit uguale» (C10 C2): finché una regola vive in due copie (nel plugin `kit/` e nel progetto) le due copie sono
+-# uguali byte per byte; le voci di `kit/hooks/hooks.json` ricalcano quelle di `.claude/settings.json`; la copia del kit,
+-# lanciata dal lanciatore in un progetto che non ha la sua, reagisce come l'hook lanciato da solo; dove la copia del
+-# progetto c'è, il kit tace.
+-# Uso: python3 -I tools/test-kit-uguale.py
+-import json, os, re, shutil, subprocess, sys, tempfile
+-
+-QUI = os.path.dirname(os.path.abspath(__file__))
+-RADICE = os.path.dirname(QUI)
+-COPPIE = (("kit/hooks", ".claude/hooks"), ("kit/skills", ".claude/skills"), ("kit/agents", ".claude/agents"), ("kit/tools", "tools"))
+-CANARINI = ("ora-futura", "lingua-check", "foto-check")
+-with open(os.path.join(RADICE, "kit", "hooks", "lancia.py"), encoding="utf-8") as f:
+-    # gli hook del kit che girano anche dove il progetto ha la sua copia (la seconda guardia, C3): l'elenco è del lanciatore
+-    SEMPRE = tuple(re.findall(r"'([\w-]+)'", (re.search(r"^SEMPRE = \((.*?)\)", f.read(), re.M) or ["", ""])[1]))
+-ok_n = 0
+-
+-
+-def controlla(cond, nome, extra=""):
+-    global ok_n
+-    if not cond:
+-        print("FALLITA:", nome, "·", extra)
+-        sys.exit(1)
+-    ok_n += 1
+-
+-
+-def gemelli(radice):
+-    """→ (coppie confrontate, nomi delle copie diverse). Un file del kit senza gemello nel progetto non conta."""
+-    viste, diverse = [], []
+-    for del_kit, del_progetto in COPPIE:
+-        base = os.path.join(radice, del_kit)
+-        for cartella, _, file in os.walk(base):
+-            for n in sorted(file):
+-                relativo = os.path.relpath(os.path.join(cartella, n), base)
+-                gemello = os.path.join(radice, del_progetto, relativo)
+-                if "__pycache__" in relativo or not os.path.isfile(gemello):
+-                    continue
+-                viste.append(f"{del_kit}/{relativo}")
+-                with open(os.path.join(cartella, n), "rb") as a, open(gemello, "rb") as b:
+-                    if a.read() != b.read():
+-                        diverse.append(f"{del_kit}/{relativo}")
+-    return viste, diverse
+-
+-
+-# 1 · la regola della prova, su un albero finto: uguali → niente; uno spazio in più in una copia → il suo nome
+-FINTA = tempfile.mkdtemp(prefix="test-kit-uguale-")
+-for cartella in ("kit/hooks", ".claude/hooks", "kit/skills/x", ".claude/skills/x", "tools", "kit/tools"):
+-    os.makedirs(os.path.join(FINTA, cartella))
+-for percorso, testo in (("kit/hooks/a.py", "uno\n"), (".claude/hooks/a.py", "uno\n"), ("kit/hooks/solo-kit.py", "x\n"),
+-                        ("kit/skills/x/SKILL.md", "due\n"), (".claude/skills/x/SKILL.md", "due\n"),
+-                        ("kit/tools/t.py", "tre\n"), ("tools/t.py", "tre\n")):
+-    with open(os.path.join(FINTA, percorso), "w", encoding="utf-8") as f:
+-        f.write(testo)
+-viste, diverse = gemelli(FINTA)
+-controlla(len(viste) == 3 and not diverse, "albero finto: 3 coppie uguali, il file senza gemello non conta", (viste, diverse))
+-with open(os.path.join(FINTA, ".claude/skills/x/SKILL.md"), "a", encoding="utf-8") as f:
+-    f.write(" ")
+-controlla(gemelli(FINTA)[1] == ["kit/skills/x/SKILL.md"], "controprova: uno spazio in più in una copia → rosso col nome", gemelli(FINTA)[1])
+-shutil.rmtree(FINTA, ignore_errors=True)
+-
+-# 2 · il repo vero: le copie che convivono sono uguali, e i tre canarini sono nel kit. La prova regge anche quando il
+-#     progetto toglie le sue copie (C7): confronta solo i gemelli che ci sono, e in fondo dice quanti ne ha confrontati
+-viste, diverse = gemelli(RADICE)
+-controlla(not diverse, "nel repo le copie del kit e del progetto sono uguali byte per byte",
+-          f"{diverse} · la correzione va in tutte e due le copie (finché c'è, lavora quella del progetto)")
+-for n in CANARINI:
+-    controlla(os.path.isfile(os.path.join(RADICE, "kit", "hooks", n + ".py")), f"{n}.py c'è nel kit")
+-
+-# 3 · le voci di hooks.json: ogni voce ha il suo hook nel kit e, finché il progetto registra lo stesso hook, lo registra
+-#     uguale: stessi eventi, stesso `matcher`, stesso tempo massimo, «|| true» dove c'è nel progetto
+-with open(os.path.join(RADICE, "kit", "hooks", "hooks.json"), encoding="utf-8") as f:
+-    del_kit = json.load(f)["hooks"]
+-with open(os.path.join(RADICE, ".claude", "settings.json"), encoding="utf-8") as f:
+-    del_progetto = json.load(f)["hooks"]
+-
+-
+-def voci(hooks, trova):
+-    """→ {nome: [(evento, matcher, timeout, comando)]} per i comandi dove `trova` riconosce un nome."""
+-    esito = {}
+-    for evento, gruppi in hooks.items():
+-        for g in gruppi:
+-            for h in g.get("hooks", []):
+-                nome = trova(h.get("command", ""))
+-                if nome:
+-                    esito.setdefault(nome, []).append((evento, g.get("matcher"), h.get("timeout"), h.get("command", "")))
+-    return esito
+-
+-
+-def forma(elenco):
+-    return sorted((e, m or "", t or 0, "|| true" in c) for e, m, t, c in elenco)
+-
+-
+-nel_kit = voci(del_kit, lambda c: (re.search(r'python3 -I "(?:\$f|\$\{CLAUDE_PLUGIN_ROOT\}/hooks/lancia\.py)" (\S+)', c) or [None, None])[1])
+-nel_progetto = voci(del_progetto, lambda c: next((n for n in nel_kit if f"/{n}.py" in c), None))
+-controlla("segno" in nel_kit, "hooks.json: c'è la voce del segno", sorted(nel_kit))
+-for n in sorted(nel_kit):
+-    for _, _, _, comando in nel_kit[n]:
+-        controlla('"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py"' in comando, f"{n}: passa dal lanciatore, percorso fra virgolette", comando)
+-    if n == "segno":
+-        continue
+-    controlla(os.path.isfile(os.path.join(RADICE, "kit", "hooks", n + ".py")), f"{n}: la voce ha il suo hook nel kit")
+-    if n in nel_progetto:
+-        controlla(forma(nel_kit[n]) == forma(nel_progetto[n]), f"{n}: registrato come nel progetto (evento, `matcher`, tempo massimo, «|| true»)",
+-                  (forma(nel_kit[n]), forma(nel_progetto[n])))
+-for n in CANARINI:
+-    controlla(len(nel_kit.get(n, [])) == 1, f"{n}: una voce sola nel kit", nel_kit.get(n))
+-
+-
+-# 4 · la catena intera, con un evento che fa REAGIRE ogni canarino (un avviso, una fine turno respinta, uno strumento negato)
+-def git(cartella, *argomenti):
+-    subprocess.run(["git", "-c", "user.name=prova", "-c", "user.email=prova@prova.invalid", "-c", "commit.gpgsign=false", *argomenti],
+-                   cwd=cartella, check=True, capture_output=True, timeout=30)
+-
+-
+-def evento(nome, progetto):
+-    base = {"session_id": "prova-" + nome, "hook_event_name": nel_kit[nome][0][0], "cwd": progetto}
+-    if nome == "ora-futura":        # dopo un commit con un'ora 30 minuti avanti: avviso su stdout
+-        base.update(tool_name="Bash", tool_input={"command": 'git commit -m "x"'})
+-    elif nome == "lingua-check":    # messaggio finale in inglese: uscita 2
+-        base.update(last_assistant_message="The work is done and I will wait for you here.")
+-    else:                           # «prima» e «dopo» mandate separate: uscita 2
+-        base.update(tool_name="SendUserFile", tool_input={"files": ["/nessuna/prima.png", "/nessuna/dopo.png"]})
+-    return json.dumps(base).encode()
+-
+-
+-def lancia(comando, nome, progetto):
+-    amb = dict(os.environ, CLAUDE_PROJECT_DIR=progetto, CLAUDE_PLUGIN_ROOT=os.path.join(RADICE, "kit"), ORA_FUTURA_ADESSO="2026-06-15T15:00")
+-    r = subprocess.run(comando, shell=isinstance(comando, str), input=evento(nome, progetto), capture_output=True, timeout=30, env=amb, cwd=progetto)
+-    return r.returncode, r.stdout, r.stderr
+-
+-
+-SENZA = tempfile.mkdtemp(prefix="test-kit-uguale-senza-")   # un progetto vero (git) che NON ha le copie dei canarini
+-git(SENZA, "init", "-q")
+-for percorso, testo, messaggio in (("LEGGIMI.md", "prova\n", "inizio"), ("docs/nota.md", "- fatto alle 15:30\n", "prova")):
+-    os.makedirs(os.path.dirname(os.path.join(SENZA, percorso)), exist_ok=True)
+-    with open(os.path.join(SENZA, percorso), "w", encoding="utf-8") as f:
+-        f.write(testo)
+-    git(SENZA, "add", "-A")
+-    git(SENZA, "commit", "-q", "-m", messaggio)
+-CON = tempfile.mkdtemp(prefix="test-kit-uguale-con-")       # un progetto che ha ancora le sue copie (basta che il file ci sia)
+-os.makedirs(os.path.join(CON, ".git"))
+-os.makedirs(os.path.join(CON, ".claude", "hooks"))
+-for n in CANARINI:
+-    open(os.path.join(CON, ".claude", "hooks", n + ".py"), "w").close()
+-
+-for n in CANARINI:
+-    comando = nel_kit[n][0][3]
+-    da_solo = next(p for p in (os.path.join(RADICE, ".claude", "hooks", n + ".py"), os.path.join(RADICE, "kit", "hooks", n + ".py")) if os.path.isfile(p))
+-    diretto = lancia([sys.executable, "-I", da_solo], n, SENZA)   # la copia del progetto finché c'è, poi quella del kit senza lanciatore
+-    controlla(diretto[0] == 2 and diretto[2] if n != "ora-futura" else diretto[0] == 0 and b"15:30" in diretto[1],
+-              f"{n}: l'evento di prova fa reagire l'hook lanciato da solo", diretto)
+-    atteso = (0, diretto[1], b"") if "|| true" in comando else diretto
+-    dal_kit = lancia(comando, n, SENZA)
+-    controlla(dal_kit == atteso, f"{n}: senza la copia del progetto, dal kit la stessa reazione", (dal_kit, atteso))
+-    controlla(os.path.isfile(os.path.join(SENZA, ".git", "kit", "prova-" + n, "visto")), f"{n}: il lanciatore ha lasciato il segno")
+-    controlla(lancia(comando, n, CON) == (0, b"", b""), f"{n}: con la copia del progetto il kit tace (niente gira due volte)", lancia(comando, n, CON))
+-for progetto in (SENZA, CON):
+-    controlla(not os.path.exists(os.path.join(progetto, ".git", "kit", "errori.txt")), "nessun guasto del lanciatore nella catena")
+-    shutil.rmtree(progetto, ignore_errors=True)
+-
+-# 5 · se il lanciatore manca (kit tolto a metà chat, variabile non risolta) nessuna voce blocca (E32): Python esce con 2
+-#     quando non apre un file, e per Claude Code 2 è un blocco. La voce esce come quella del progetto senza il suo hook
+-VUOTA = tempfile.mkdtemp(prefix="test-kit-uguale-vuota-")
+-
+-
+-def a_vuoto(comando, scritto=False, **variabili):
+-    amb = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_ROOT")}
+-    r = subprocess.run(comando, shell=True, input=b"{}", capture_output=True, timeout=30, env=dict(amb, **variabili), cwd=VUOTA)
+-    return (r.returncode, r.stdout) if scritto else r.returncode
+-
+-
+-for n in sorted(nel_kit):
+-    for _, _, _, comando in nel_kit[n]:
+-        senza = a_vuoto(comando, CLAUDE_PROJECT_DIR=VUOTA, CLAUDE_PLUGIN_ROOT=VUOTA)
+-        controlla(senza != 2, f"{n}: col lanciatore assente la voce non blocca (mai uscita 2)", senza)
+-        controlla(a_vuoto(comando, CLAUDE_PROJECT_DIR=VUOTA) != 2, f"{n}: con la variabile del kit non risolta la voce non blocca", comando)
+-        for _, _, _, del_prog in nel_progetto.get(n, []):
+-            if n in SEMPRE:     # la seconda guardia senza lanciatore LASCIA PASSARE; la prima senza il suo file NEGA: voluto (C3)
+-                controlla(a_vuoto(comando, scritto=True, CLAUDE_PROJECT_DIR=VUOTA, CLAUDE_PLUGIN_ROOT=VUOTA) == (1, b""),
+-                          f"{n}: col lanciatore assente la voce del kit lascia passare (uscita 1, niente scritto)")
+-                controlla(b'"permissionDecision":"deny"' in a_vuoto(del_prog, scritto=True, CLAUDE_PROJECT_DIR=VUOTA)[1],
+-                          f"{n}: la voce del progetto senza il suo hook nega (la prima guardia rotta ferma i comandi)")
+-                continue
+-            controlla(senza == a_vuoto(del_prog, CLAUDE_PROJECT_DIR=VUOTA), f"{n}: col lanciatore assente esce come la voce del progetto senza il suo hook",
+-                      (senza, a_vuoto(del_prog, CLAUDE_PROJECT_DIR=VUOTA)))
+-shutil.rmtree(VUOTA, ignore_errors=True)
+-
+-# 6 · nessuna regola sparisce in silenzio (C5): un hook del kit con una voce o ha ancora la copia nel progetto, o sta in
+-#     `.claude/kit-plugin.json` › `dal_plugin`, l'elenco che la sentinella legge per avvisare quando il kit non è caricato
+-try:
+-    with open(os.path.join(RADICE, ".claude", "kit-plugin.json"), encoding="utf-8") as f:
+-        dal_plugin = [n[:-3] if n.endswith(".py") else n for n in json.load(f)["dal_plugin"]]
+-except (OSError, ValueError, KeyError, TypeError, AttributeError):
+-    dal_plugin = None
+-controlla(dal_plugin is not None, "`.claude/kit-plugin.json` c'è e ha l'elenco `dal_plugin`")
+-for n in sorted(set(nel_kit) - {"segno"}):
+-    nel_prog = os.path.isfile(os.path.join(RADICE, ".claude", "hooks", n + ".py"))
+-    controlla(nel_prog or n in dal_plugin, f"{n}: tolto dal progetto ma non dichiarato in `dal_plugin` (la sentinella non avviserebbe)")
+-    controlla(not (nel_prog and n in dal_plugin), f"{n}: dichiarato in `dal_plugin` ma la copia del progetto c'è ancora (falso allarme)")
+-controlla(SEMPRE == ("guardia",), "il lanciatore fa girare sempre solo la guardia", SEMPRE)
+-for n in SEMPRE:    # «Già deciso» 13: la guardia resta SEMPRE anche nel progetto; quella del kit è la seconda, mai la sola
+-    controlla(n in nel_kit, f"{n}: gira sempre ma il kit non ha la sua voce")
+-    controlla(os.path.isfile(os.path.join(RADICE, ".claude", "hooks", n + ".py")) and n not in dal_plugin,
+-              f"{n}: la guardia non si toglie mai dal progetto e non va in `dal_plugin`")
+-for n in dal_plugin:
+-    controlla(n in nel_kit, f"{n}: in `dal_plugin` ma il kit non ha la sua voce (la regola non ci sarebbe da nessuna parte)")
+-print(f"ok {ok_n} controlli · ERRORI: 0 · coppie confrontate nel repo: {len(viste)}")
+diff --git a/tools/test-lancia.py b/tools/test-lancia.py
+deleted file mode 100644
+index 31ccd164..00000000
+--- a/tools/test-lancia.py
++++ /dev/null
+@@ -1,249 +0,0 @@
+-#!/usr/bin/env python3
+-# Prova di kit/hooks/lancia.py (C10 C1): il lanciatore comune degli hook del plugin «kit».
+-# Progetto finto e kit finti in una cartella temporanea; hook finti che lasciano un file-spia accanto alla loro cartella.
+-# Uso: python3 -I tools/test-lancia.py
+-import hashlib, json, os, shutil, statistics, subprocess, sys, tempfile, time
+-
+-QUI = os.path.dirname(os.path.abspath(__file__))
+-RADICE = os.path.dirname(QUI)
+-KIT = os.path.join(RADICE, "kit")
+-LANCIA = os.path.join(KIT, "hooks", "lancia.py")
+-ok_n = 0
+-
+-
+-def controlla(cond, nome, extra=""):
+-    global ok_n
+-    if not cond:
+-        print("FALLITA:", nome, "·", extra)
+-        sys.exit(1)
+-    ok_n += 1
+-
+-
+-controlla(os.path.isfile(LANCIA), "kit/hooks/lancia.py c'è")
+-
+-# L'hook-spia: segna argomenti e stdin (lunghezza e impronta dei byte), scrive su uscita ed errori, esce col codice 2.
+-SPIA = '''import hashlib, json, os, sys
+-dati = sys.stdin.buffer.read()
+-qui = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+-with open(os.path.join(qui, "spia.jsonl"), "a", encoding="utf-8") as f:
+-    f.write(json.dumps({"argv": sys.argv[1:], "lunghezza": len(dati), "impronta": hashlib.sha256(dati).hexdigest()}) + "\\n")
+-sys.stdout.write("fuori\\n")
+-sys.stderr.write("errore\\n")
+-sys.exit(2)
+-'''
+-CART = tempfile.mkdtemp(prefix="test-lancia-")
+-
+-
+-def progetto(nome, git=True):
+-    p = os.path.join(CART, nome)
+-    os.makedirs(os.path.join(p, ".claude", "hooks"))
+-    if git:
+-        os.makedirs(os.path.join(p, ".git"))
+-    return p
+-
+-
+-def kit(nome, hook=("spia",), testo=SPIA):
+-    k = os.path.join(CART, nome)
+-    os.makedirs(os.path.join(k, "hooks"))
+-    shutil.copy(LANCIA, os.path.join(k, "hooks", "lancia.py"))        # una copia vera del kit ha il suo lanciatore
+-    for h in hook:
+-        with open(os.path.join(k, "hooks", h + ".py"), "w", encoding="utf-8") as f:
+-            f.write(testo)
+-    return k
+-
+-
+-def lancia(proj, radice, argomenti, dati, lanciatore=LANCIA, cwd=None):
+-    amb = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_PROJECT_DIR", "CLAUDE_PLUGIN_ROOT")}
+-    if proj:
+-        amb["CLAUDE_PROJECT_DIR"] = proj
+-    if radice:
+-        amb["CLAUDE_PLUGIN_ROOT"] = radice
+-    r = subprocess.run([sys.executable, "-I", lanciatore, *argomenti], input=dati, capture_output=True, timeout=30, env=amb, cwd=cwd)
+-    return r.returncode, r.stdout, r.stderr
+-
+-
+-def spie(radice):
+-    f = os.path.join(radice, "spia.jsonl")
+-    if not os.path.isfile(f):
+-        return []
+-    with open(f, encoding="utf-8") as fh:
+-        return [json.loads(x) for x in fh]
+-
+-
+-giri = lambda radice: len(spie(radice))
+-evento = lambda sid="s1", **altro: json.dumps(dict({"session_id": sid, "hook_event_name": "PreToolUse"}, **altro),
+-                                              ensure_ascii=False).encode("utf-8")
+-zitto = (0, b"", b"")
+-della_sessione = lambda proj, sid, *pezzi: os.path.join(proj, ".git", "kit", sid, *pezzi)
+-
+-# caso 1 · la copia del progetto c'è → l'hook del kit NON gira (è l'interruttore)
+-P1, K1 = progetto("p1"), kit("k1")
+-open(os.path.join(P1, ".claude", "hooks", "spia.py"), "w").close()
+-r = lancia(P1, K1, ["spia"], evento())
+-controlla(r == zitto and not spie(K1), "caso 1: copia nel progetto presente → l'hook del kit non gira, uscita 0 in silenzio", r)
+-controlla(os.path.isfile(della_sessione(P1, "s1", "visto")) and not os.path.exists(della_sessione(P1, "s1", "copie")),
+-          "caso 1: il segno «visto» nasce lo stesso (regola 0), nessun segno di copia (la regola 2 viene dopo)")
+-
+-# caso 2 · copia assente → gira, e stdin, uscita, errori e codice 2 tornano uguali (300 KB: più del tubo da 64 KB)
+-P2, K2 = progetto("p2"), kit("k2")
+-grande = evento(tool_input={"content": "è€ " + "x" * 300000})
+-r = lancia(P2, K2, ["spia"], grande)
+-s = spie(K2)
+-controlla(r == (2, b"fuori\n", b"errore\n"), "caso 2: copia assente → gira; uscita, errori e codice 2 tornano uguali", r)
+-controlla(len(s) == 1 and s[0]["lunghezza"] == len(grande) and s[0]["impronta"] == hashlib.sha256(grande).hexdigest(),
+-          "caso 2: lo stesso stdin, byte per byte", s)
+-
+-# caso 3 · due radici del kit nella stessa sessione: B chiama per prima e gira; A chiama e gira; da lì B tace sempre
+-P3, KA, KB = progetto("p3"), kit("ka"), kit("kb")
+-lancia(P3, KB, ["spia"], evento())
+-controlla(giri(KB) == 1, "caso 3: B chiama per prima e gira")
+-lancia(P3, KA, ["spia"], evento())
+-controlla(giri(KA) == 1, "caso 3: A chiama e gira")
+-for _ in range(3):
+-    r = lancia(P3, KB, ["spia"], evento())
+-controlla(giri(KB) == 1 and r == zitto, "caso 3: da lì B tace sempre", (giri(KB), r))
+-lancia(P3, KA, ["spia"], evento())
+-controlla(giri(KA) == 2, "caso 3: A continua a girare")
+-copie = della_sessione(P3, "s1", "copie")
+-segni = {open(os.path.join(copie, n), encoding="utf-8").read(): os.path.join(copie, n) for n in os.listdir(copie)}
+-controlla(set(segni) == {KA, KB}, "caso 3: un segno per copia, dentro il percorso del kit", sorted(segni))
+-
+-# caso 4 · sessione diversa → conto separato
+-r = lancia(P3, KB, ["spia"], evento("s2"))
+-controlla(giri(KB) == 2 and r[0] == 2, "caso 4: sessione diversa → conto separato (B gira di nuovo)", r)
+-
+-
+-# In più (oltre il piano): un segno vale finché quella copia chiama ancora. Una copia sparita non spegne le altre.
+-def invecchia(percorso, secondi):
+-    t = time.time() - secondi
+-    os.utime(percorso, (t, t))
+-
+-
+-invecchia(segni[KA], 1000)      # A non chiama più da 1000 secondi
+-invecchia(segni[KB], 100)       # B ha chiamato dopo: 900 secondi senza A
+-lancia(P3, KB, ["spia"], evento())
+-controlla(giri(KB) == 3, "copia A che non chiama più → B riprende a girare")
+-invecchia(segni[KA], 5000)      # pausa lunga della chat: i due segni invecchiano insieme
+-invecchia(segni[KB], 5000)
+-r = lancia(P3, KB, ["spia"], evento())
+-controlla(giri(KB) == 3 and r == zitto, "pausa lunga, segni vecchi uguali → A è ancora viva, B tace", (giri(KB), r))
+-lancia(P3, KA, ["spia"], evento())
+-controlla(giri(KA) == 3, "pausa lunga → A gira")
+-PX, KC, KD = progetto("px"), kit("kc"), kit("kd")
+-lancia(PX, KD, ["spia"], evento())
+-lancia(PX, KC, ["spia"], evento())
+-shutil.rmtree(KC)               # la copia C viene tolta dal disco a metà sessione
+-lancia(PX, KD, ["spia"], evento())
+-controlla(giri(KD) == 2, "copia C tolta dal disco → D gira subito")
+-
+-# caso 5 · progetto senza .git → gira (e la cartella .git non nasce); .git che è un file (worktree) → gira
+-P5, K5 = progetto("p5", git=False), kit("k5")
+-r = lancia(P5, K5, ["spia"], evento())
+-controlla(r[0] == 2 and giri(K5) == 1 and not os.path.exists(os.path.join(P5, ".git")), "caso 5: progetto senza .git → gira, e .git non nasce", r)
+-P5b = progetto("p5b", git=False)
+-with open(os.path.join(P5b, ".git"), "w") as f:
+-    f.write("gitdir: /altrove\n")
+-r = lancia(P5b, K5, ["spia"], evento())
+-controlla(r[0] == 2 and giri(K5) == 2, "caso 5: .git che è un file → gira", r)
+-P5c = progetto("p5c")
+-open(os.path.join(P5c, ".git", "kit"), "w").close()                 # .git/kit non si può usare come cartella
+-r = lancia(P5c, K5, ["spia"], evento())
+-controlla(r[0] == 2 and giri(K5) == 3, "caso 5: cartella dei segni non scrivibile → gira", r)
+-
+-# caso 6 · hook del kit che manca → uscita 0 e riga in errori.txt
+-P6, K6 = progetto("p6"), kit("k6")
+-r = lancia(P6, K6, ["non-c-e"], evento())
+-ERR6 = os.path.join(P6, ".git", "kit", "errori.txt")
+-leggi = lambda f: open(f, encoding="utf-8").read() if os.path.isfile(f) else ""
+-controlla(r == zitto and "non-c-e" in leggi(ERR6) and leggi(ERR6).count("\n") == 1, "caso 6: hook del kit che manca → uscita 0 e una riga in errori.txt", (r, leggi(ERR6)))
+-controlla(not os.path.exists(della_sessione(P6, "s1", "copie")), "caso 6: chi non ha l'hook non lascia il segno di copia")
+-
+-# caso 7 · gli argomenti dopo il nome arrivano all'hook
+-r = lancia(P2, K2, ["spia", "--prova", "due parole"], evento())
+-controlla(r[0] == 2 and spie(K2)[-1]["argv"] == ["--prova", "due parole"], "caso 7: gli argomenti dopo il nome arrivano all'hook", spie(K2)[-1])
+-
+-# caso 8 · `lancia.py segno` → nasce «visto», nient'altro gira (nemmeno un hook che si chiama «segno»)
+-P8, K8 = progetto("p8"), kit("k8", hook=("spia", "segno"))
+-r = lancia(P8, K8, ["segno"], evento("s8"))
+-controlla(r == zitto and os.listdir(della_sessione(P8, "s8")) == ["visto"] and os.path.getsize(della_sessione(P8, "s8", "visto")) == 0
+-          and not spie(K8), "caso 8: `lancia.py segno` → nasce «visto» vuoto, nient'altro gira", (r, spie(K8)))
+-r = lancia(P8, K8, ["segno"], evento("s8"))
+-controlla(r == zitto and os.listdir(della_sessione(P8, "s8")) == ["visto"], "caso 8: `segno` due volte → niente di nuovo", r)
+-
+-# In più: dati strani non fermano niente e non escono dalla cartella dei segni
+-P9, K9 = progetto("p9"), kit("k9")
+-r = lancia(P9, K9, ["spia"], b"non sono json")
+-controlla(r[0] == 2 and giri(K9) == 1 and not os.path.exists(os.path.join(P9, ".git", "kit")), "stdin che non è JSON → gira, senza segni", r)
+-r = lancia(P9, K9, ["spia"], b"")
+-controlla(r[0] == 2 and giri(K9) == 2, "stdin vuoto → gira", r)
+-r = lancia(P9, K9, ["spia"], evento("../../fuori/x"))
+-controlla(r[0] == 2 and not os.path.exists(os.path.join(CART, "fuori")) and not os.path.exists(os.path.join(P9, "fuori"))
+-          and not os.path.exists(os.path.join(P9, ".git", "fuori"))
+-          and all(n == "errori.txt" or os.path.isdir(os.path.join(P9, ".git", "kit", n)) for n in os.listdir(os.path.join(P9, ".git", "kit"))),
+-          "session_id con «../» → nessun file fuori da .git/kit", os.listdir(os.path.join(P9, ".git")))
+-for nome_strano in ("../spia", "hooks/spia", "", "spia;ls"):
+-    prima = giri(K6)
+-    r = lancia(P6, K6, [nome_strano] if nome_strano else [], evento())
+-    controlla(r == zitto and giri(K6) == prima, f"nome «{nome_strano}» non valido → uscita 0, niente gira", r)
+-controlla(leggi(ERR6).count("\n") == 5, "ogni guasto lascia la sua riga in errori.txt", leggi(ERR6))
+-r = lancia(P2, K2, ["spia.py"], evento())
+-controlla(r[0] == 2, "il nome con «.py» in fondo vale lo stesso", r)
+-
+-# In più: senza CLAUDE_PLUGIN_ROOT la radice del kit è la cartella sopra il lanciatore; senza CLAUDE_PROJECT_DIR il progetto è la cartella corrente
+-P10, K10 = progetto("p10"), kit("k10")
+-r = lancia(None, None, ["spia"], evento("s10"), lanciatore=os.path.join(K10, "hooks", "lancia.py"), cwd=P10)
+-controlla(r[0] == 2 and giri(K10) == 1 and os.path.isfile(della_sessione(P10, "s10", "visto")),
+-          "senza le due variabili: kit = cartella sopra il lanciatore, progetto = cartella corrente", r)
+-
+-# In più: un hook che si rompe torna com'è (codice 1 e traccia negli errori); un guasto del lanciatore no
+-K11 = kit("k11", hook=("rotto",), testo="raise RuntimeError('rotto apposta')\n")
+-r = lancia(P10, K11, ["rotto"], evento("s11"))
+-controlla(r[0] == 1 and b"rotto apposta" in r[2], "hook che si rompe → il suo codice 1 e la sua traccia tornano uguali", r)
+-
+-# In più (E32): Python esce con 2 anche quando non riesce ad aprire il file dell'hook, e per Claude Code 2 è un blocco.
+-# Un hook sparito fra il controllo e il lancio non è una regola che blocca: guasto, uscita 0, riga in errori.txt
+-K12 = kit("k12", hook=("sparisce",), testo="import os, sys\nos.remove(os.path.abspath(__file__))\nsys.exit(2)\n")
+-r = lancia(P10, K12, ["sparisce"], evento("s12"))
+-ERR10 = os.path.join(P10, ".git", "kit", "errori.txt")
+-controlla(r[0] == 0 and os.path.isfile(ERR10) and "non leggibile" in leggi(ERR10), "codice 2 da un hook che non c'è più → guasto, uscita 0", r)
+-
+-# I file del plugin
+-with open(os.path.join(KIT, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+-    PJ = json.load(f)
+-controlla(PJ == {"name": "kit", "description": "Kit Ynoy: regole automatiche, skill e aiutanti uguali in tutti i progetti"},
+-          "plugin.json: nome, descrizione, niente `version`", PJ)
+-with open(os.path.join(KIT, "hooks", "hooks.json"), encoding="utf-8") as f:
+-    HJ = json.load(f)
+-avvio = [h["command"] for voce in HJ["hooks"].get("SessionStart", []) for h in voce.get("hooks", []) if h.get("type") == "command"]
+-controlla(len(avvio) == 1 and avvio[0].endswith('python3 -I "$f" segno') and '"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py"' in avvio[0],
+-          "hooks.json: all'avvio della chat una voce sola, `lancia.py segno`", avvio)
+-# il comando di hooks.json, lanciato come lo lancia la shell, con uno spazio nel percorso del kit: sia con la variabile
+-# d'ambiente sia col percorso già scritto al posto di ${CLAUDE_PLUGIN_ROOT}
+-KS = kit("kit con spazio")
+-for giro, comando in (("variabile", avvio[0]), ("testo", avvio[0].replace("${CLAUDE_PLUGIN_ROOT}", KS))):
+-    PS = progetto("ps-" + giro)
+-    amb = dict(os.environ, CLAUDE_PROJECT_DIR=PS, CLAUDE_PLUGIN_ROOT=KS)
+-    rs = subprocess.run(comando, shell=True, input=evento("s-" + giro), capture_output=True, timeout=30, env=amb)
+-    controlla(rs.returncode == 0 and rs.stdout == b"" and os.path.isfile(della_sessione(PS, "s-" + giro, "visto")),
+-              f"il comando di hooks.json regge uno spazio nel percorso ({giro})", (rs.returncode, rs.stderr[-300:]))
+-
+-# Tempo aggiunto dal lanciatore (mediana): lo stesso hook muto, lanciato da solo e dal lanciatore
+-KT = kit("kt", hook=("muto",), testo="import sys\nsys.stdin.buffer.read()\n")
+-PT = progetto("pt")
+-amb = dict(os.environ, CLAUDE_PROJECT_DIR=PT, CLAUDE_PLUGIN_ROOT=KT)
+-
+-
+-def durata(comando):
+-    t = time.perf_counter()
+-    subprocess.run(comando, input=evento("st"), capture_output=True, env=amb, timeout=30)
+-    return (time.perf_counter() - t) * 1000
+-
+-
+-soli, col = [], []
+-for _ in range(15):
+-    soli.append(durata([sys.executable, "-I", os.path.join(KT, "hooks", "muto.py")]))
+-    col.append(durata([sys.executable, "-I", LANCIA, "muto"]))
+-aggiunto = statistics.median(col) - statistics.median(soli)
+-controlla(aggiunto < 400, "il lanciatore aggiunge meno di 400 millisecondi (atteso: sotto 80)", aggiunto)
+-shutil.rmtree(CART, ignore_errors=True)
+-print(f"ok {ok_n} controlli · ERRORI: 0 · tempo aggiunto dal lanciatore: {aggiunto:.0f} ms (mediana di 15; hook da solo {statistics.median(soli):.0f} ms)")
 diff --git a/tools/test-regole-prove.py b/tools/test-regole-prove.py
 index 8869536d..323ec42f 100644
 --- a/tools/test-regole-prove.py
