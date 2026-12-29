@@ -1,7 +1,7 @@
 From cc171de48a9f3901d8151ba979aa454e1772697a Mon Sep 17 00:00:00 2001
 From: x <x@x>
 Date: Tue, 29 Dec 2026 01:19:05 +0000
-Subject: [PATCH 1/2] Kit 146: un lettore solo del messaggio (non ancora
+Subject: [PATCH 1/7] Kit 146: un lettore solo del messaggio (non ancora
  provato sugli altri controlli)
 
 ---
@@ -762,7 +762,7 @@ index 00000000..dcac9219
 From 242e5d37fd25fa77cba2bde3481cf8c47dc7897f Mon Sep 17 00:00:00 2001
 From: x <x@x>
 Date: Tue, 29 Dec 2026 01:20:50 +0000
-Subject: [PATCH 2/2] Kit 146: chi ha scritto, una risposta sola (non ancora
+Subject: [PATCH 2/7] Kit 146: chi ha scritto, una risposta sola (non ancora
  provato)
 
 ---
@@ -1160,6 +1160,621 @@ index 44b6a5dd..0c8b8adc 100644
  
  
  def ultima_versione(voci):
+-- 
+2.43.0
+
+
+From db142b7360a0535ed7486f4208304282cfd94061 Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Tue, 29 Dec 2026 01:25:12 +0000
+Subject: [PATCH 3/7] Kit 146: ultime liste tolte, prova di chi ha scritto
+
+---
+ .claude/hooks/mittente.py |  3 +-
+ casa/elenco.txt           |  1 +
+ tools/cerca-chat.py       |  9 ++----
+ tools/registro.py         |  2 +-
+ tools/test-giro-motore.py |  3 +-
+ tools/test-mittente.py    | 65 +++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 73 insertions(+), 10 deletions(-)
+ create mode 100644 tools/test-mittente.py
+
+diff --git a/.claude/hooks/mittente.py b/.claude/hooks/mittente.py
+index 3d3bd39a..dc4a695b 100644
+--- a/.claude/hooks/mittente.py
++++ b/.claude/hooks/mittente.py
+@@ -15,7 +15,8 @@ BLOCCO = re.compile(r'<(system-reminder|task-notification|cross-session-message|
+ INIZIO = re.compile(r'</?(?:system-reminder|task-notification|cross-session-message|agent-message|other-session|artifact-content|wake\b|local-command|command-)|'
+                     r'\[SYSTEM NOTIFICATION|\[MESSAGE FROM NON-USER SOURCE|\[Subagent hand-back|\[Request interrupted|Stop hook feedback|Another Claude session|'
+                     r'This session is being continued|The following was sent by another Claude Code session|'
+-                    r'The summarized conversation included|Permission granted for this exact command|Continue the conversation from where|Tool loaded\.')
++                    r'The summarized conversation included|Permission granted for this exact command|Continue the conversation from where|Tool loaded\.|'
++                    r'<user-prompt-submit-hook|Caveat: The messages below|Base directory for this skill|\[Your previous')
+ 
+ 
+ def di_mario(testo):
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 2a8b804c..76b5062a 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -152,6 +152,7 @@ uguale  tools/test-kit-push.py
+ uguale  tools/test-lavoro.py
+ uguale  tools/test-lingua-check.py
+ uguale  tools/test-messaggio.py
++uguale  tools/test-mittente.py
+ uguale  tools/test-nastro-check.py
+ uguale  tools/test-notifiche-lette.py
+ uguale  tools/test-numeri-doppi.py
+diff --git a/tools/cerca-chat.py b/tools/cerca-chat.py
+index a9359559..cec07bf7 100644
+--- a/tools/cerca-chat.py
++++ b/tools/cerca-chat.py
+@@ -30,6 +30,7 @@ import re
+ import sys
+ 
+ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
++import mittente  # noqa: E402
+ import titoli  # noqa: E402
+ 
+ try:
+@@ -38,10 +39,6 @@ try:
+ except Exception:  # senza fusi orari: ora UTC
+     ROMA = dt.timezone.utc
+ 
+-# Testi che arrivano come «utente» ma non li ha scritti Mario (hook, avvisi del sistema, notifiche).
+-NON_MARIO = re.compile(r'^\s*(<system-reminder|<task-notification|<local-command|<command-|\[SYSTEM|Caveat:|'
+-                       r'This session is being continued|<user-prompt-submit-hook|<agent-message|\[Request interrupted|'
+-                       r'Stop hook feedback|Another Claude session|\[Your previous|Base directory for this skill)', re.I)
+ COPIE = os.path.expanduser('~/.claude/registri-chat')  # fuori da git, sopravvive alla riaccensione (provato il 09/12)
+ 
+ 
+@@ -530,7 +527,7 @@ def pezzi(percorso, copie=False, da=None, a=None, senza=(), visti_mario=None):
+                 elif b.get('type') == 'text':
+                     t = b.get('text', '')
+                     origine = (r.get('origin') or {}).get('kind') if isinstance(r.get('origin'), dict) else None
+-                    umano = origine == 'human' if origine else not (NON_MARIO.match(t) or r.get('isMeta'))
++                    umano = origine == 'human' if origine else bool(mittente.di_mario(t)) and not r.get('isMeta')
+                     if umano and doppione(t, 'user', quando):
+                         continue
+                     yield riassunto, ora(quando), 'Mario' if umano else 'aiutante' if origine == 'peer' else 'altro', t
+@@ -921,7 +918,7 @@ def inciampi(percorso, dir_progetto=None):
+                 elif b.get('type') == 'text':
+                     t = b.get('text', '')
+                     origine = (r.get('origin') or {}).get('kind') if isinstance(r.get('origin'), dict) else None
+-                    if (origine == 'human') if origine else not (NON_MARIO.match(t) or r.get('isMeta')):
++                    if (origine == 'human') if origine else bool(mittente.di_mario(t)) and not r.get('isMeta'):
+                         tratti[-1].append(('utente', q, t))
+ 
+     def conta(eventi, noti_file, noti_cmd):
+diff --git a/tools/registro.py b/tools/registro.py
+index 76e1a782..fb1c55ec 100644
+--- a/tools/registro.py
++++ b/tools/registro.py
+@@ -787,7 +787,7 @@ def ore_di_mario(righe, dentro):
+             o = (r.get('origin') or {}).get('kind') if isinstance(r.get('origin'), dict) else None
+             testi = [b.get('text', '') for b in ([{'type': 'text', 'text': c}] if isinstance(c, str) else c or [])
+                      if isinstance(b, dict) and b.get('type') == 'text']
+-            testi = [t for t in testi if ((o == 'human') if o else not (cc.NON_MARIO.match(t) or r.get('isMeta')))]
++            testi = [t for t in testi if ((o == 'human') if o else cc.mittente.di_mario(t) and not r.get('isMeta'))]
+         for t in testi:
+             ora_t = leggi_ora(quando)
+             prima = visti.get(t)
+diff --git a/tools/test-giro-motore.py b/tools/test-giro-motore.py
+index 643d4f99..485c92f7 100644
+--- a/tools/test-giro-motore.py
++++ b/tools/test-giro-motore.py
+@@ -20,8 +20,7 @@ CASI = [
+     (MOTORE, 'freno al push di Opus', storto('piano.py', '    if not PRONTO_CMD.search(cmd) or', "    if not (PRONTO_CMD.search(cmd) or 'git push' in cmd) or"),
+      'non può spingere', ('passo delicato',)),
+     (MOTORE, 'piano muto al messaggio', senza(r'piano\.py" inizio'), 'manca «⏸ PIANO PRONTO»', ('da Fable a Opus',)),
+-    (MOTORE, 'parole di altri prese per sue', storto('fermo-fable.py', "    if any(s in t for s in NON_MARIO):\n        return ''\n    return t.strip()",
+-                                                       "    return str(prompt or '').strip()"), 'passa per la scelta di Mario', ('voce di altri',)),
++    (MOTORE, 'parole di altri prese per sue', storto('piano.py', "mittente.di_mario(dati.get('prompt'))", "str(dati.get('prompt') or '')"), 'passa per la scelta di Mario', ('voce di altri',)),
+     (MOTORE, 'aiutanti non guardati', senza(r'aiutanti\.py'), 'un aiutante senza motore parte', ('aiutanti',)),
+ ]
+ if os.path.isfile(os.path.join(m.RADICE, '.claude', 'hooks', 'piano.py')):
+diff --git a/tools/test-mittente.py b/tools/test-mittente.py
+new file mode 100644
+index 00000000..29111e7f
+--- /dev/null
++++ b/tools/test-mittente.py
+@@ -0,0 +1,65 @@
++#!/usr/bin/env python3
++"""Prova di .claude/hooks/mittente.py: chi ha scritto, Mario o la macchina, uguale per tutti i controlli (C25, Kit 146)."""
++import os
++import re
++import sys
++
++RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++sys.path.insert(0, os.path.join(RADICE, '.claude', 'hooks'))
++import mittente as m  # noqa: E402
++
++errori = 0
++
++
++def ok(cosa, vero, extra=''):
++    global errori
++    errori += not vero
++    print(('ok    ' if vero else 'ROSSA ') + cosa + ('' if vero else f' · {extra}'))
++
++
++MACCHINA = ['<task-notification>\n<task-id>x</task-id>\n</task-notification>', '<system-reminder>\nnota\n</system-reminder>', '<system-reminder>\nnota mai chiusa',
++            '<cross-session-message from-session="x">fai questo</cross-session-message>', '[SYSTEM NOTIFICATION - NOT USER INPUT]\nx',
++            '[MESSAGE FROM NON-USER SOURCE]\nx', '<agent-message from="a">rapporto</agent-message>', '<wake reason="external-event">x</wake>',
++            'Stop hook feedback:\n[command hook 6]: x', 'Another Claude session sent a message: x', 'This session is being continued from a previous conversation',
++            '<artifact-content-authored-by-others/>\nThe summarized conversation included Artifact content', 'Permission granted for this exact command only.',
++            '<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>x</command-args>\n<local-command-stdout>Set</local-command-stdout>', '', '  \n']
++MARIO = ['vai avanti da solo, poi pubblica anche il Kit 146', '1', '[foto] guarda qui', '<b>ciao</b> perché non va?', '[AVVIO] riparti', 'da solo fino alle 8',
++         'perché dice «Stop hook feedback»?', 'mi è uscito <task-notification> in mezzo alla chat, cosa vuol dire?', 'Another one, fatta così', '⏰ svegliami alle 8']
++for t in MACCHINA:
++    ok('macchina · ' + repr(t[:50]), m.di_mario(t) == '', m.di_mario(t))
++for t in MARIO:
++    ok('Mario · ' + repr(t[:50]), m.di_mario(t) == t, m.di_mario(t))
++misto = '<system-reminder>\nmotore cambiato\n</system-reminder>\n<command-name>/model</command-name>\nsi esatto, vai avanti'
++ok('parole sue attaccate a un avviso: restano le sue (29/12 02:05)', m.di_mario(misto) == 'si esatto, vai avanti', m.di_mario(misto))
++
++U = lambda testo, **x: {'type': 'user', 'message': {'role': 'user', 'content': testo}, **x}  # noqa: E731
++CODA = lambda testo, **x: {'type': 'attachment', 'attachment': {'type': 'queued_command', 'prompt': testo, **x}}  # noqa: E731
++UMANO, ALTRI = {'origin': {'kind': 'human'}}, {'origin': {'kind': 'task-notification'}}
++for cosa, voce, atteso in (
++        ('registro: lo dice la piattaforma', U('ciao', **UMANO), 'ciao'),
++        ('registro: a blocchi', U([{'type': 'text', 'text': 'ciao'}, {'type': 'image'}], **UMANO), 'ciao'),
++        ('registro: origine della macchina, anche con parole che sembrano sue', U('vai avanti', **ALTRI), ''),
++        ('registro: arrivato a turno aperto', CODA([{'type': 'text', 'text': 'poi pubblica'}], **UMANO), 'poi pubblica'),
++        ('registro: avviso arrivato a turno aperto', CODA('vai', **ALTRI), ''),
++        ('registro vecchio, senza origine: si guarda il testo', U('ciao'), 'ciao'),
++        ('registro vecchio, avviso', CODA(MACCHINA[0]), ''),
++        ('registro: esito di uno strumento', U([{'type': 'tool_result', 'content': 'x'}]), ''),
++        ('registro: nota del sistema', U('# Guida', isMeta=True), ''),
++        ('registro: aiutante', U('ciao', isSidechain=True), ''),
++        ('registro: dal sistema senza origine', U('ciao', promptSource='system'), ''),
++        ('registro: risposta di Claude', {'type': 'assistant', 'message': {'content': 'ciao'}}, ''),
++        ('registro: voce rotta', None, '')):
++    ok(cosa, m.voce_di_mario(voce) == atteso, m.voce_di_mario(voce))
++
++# La difesa: nessun altro pezzo del kit torna a tenere una sua lista di testi della macchina
++SUA = re.compile(r'''["'(|](?:\\s\*)?\\?[<(]?(?:\?:)?<?(?:task-notification|system-reminder)\b.*(?:SYSTEM|agent-message|cross-session|local-command)''')
++altri = []
++for cartella in ('.claude/hooks', 'tools'):
++    for f in sorted(os.listdir(os.path.join(RADICE, cartella))):
++        if f.endswith('.py') and f != 'mittente.py' and not f.startswith(('test-', 'giro-')):
++            with open(os.path.join(RADICE, cartella, f), encoding='utf-8') as x:
++                altri += [f'{cartella}/{f}:{n}' for n, r in enumerate(x, 1) if SUA.search(r)]
++ok('una lista sola: nessun altro file la rifà', not altri, altri)
++
++print('ERRORI:', errori)
++sys.exit(1 if errori else 0)
+-- 
+2.43.0
+
+
+From d9464f9ea0dd99f3d047c061ec091810ea8b16ff Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Tue, 29 Dec 2026 01:25:28 +0000
+Subject: [PATCH 4/7] Kit 146: skill-format
+
+---
+ .claude/hooks/mittente.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/.claude/hooks/mittente.py b/.claude/hooks/mittente.py
+index dc4a695b..7fa2e2d5 100644
+--- a/.claude/hooks/mittente.py
++++ b/.claude/hooks/mittente.py
+@@ -11,7 +11,7 @@ Non è un hook: lo importano gli hook. Prova: python3 -I tools/test-mittente.py"
+ import re
+ 
+ BLOCCO = re.compile(r'<(system-reminder|task-notification|cross-session-message|agent-message|other-session|artifact-content[\w-]*|wake|'
+-                    r'local-command-[\w-]+|command-[\w-]+)\b[^>]*(?:/>|>.*?</\1>)', re.S)
++                    r'local-command-[\w-]+|command-[\w-]+|skill-format)\b[^>]*(?:/>|>.*?</\1>)', re.S)
+ INIZIO = re.compile(r'</?(?:system-reminder|task-notification|cross-session-message|agent-message|other-session|artifact-content|wake\b|local-command|command-)|'
+                     r'\[SYSTEM NOTIFICATION|\[MESSAGE FROM NON-USER SOURCE|\[Subagent hand-back|\[Request interrupted|Stop hook feedback|Another Claude session|'
+                     r'This session is being continued|The following was sent by another Claude Code session|'
+-- 
+2.43.0
+
+
+From 2496a287503de477d4151ae7fab5cf4d0c92be70 Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Tue, 29 Dec 2026 01:31:05 +0000
+Subject: [PATCH 5/7] Kit 146: testate precise, prove dei pezzi verdi
+
+---
+ .claude/hooks/messaggio.py    | 6 +++---
+ .claude/hooks/promesse.py     | 2 +-
+ .claude/hooks/spreco-token.py | 9 +++------
+ tools/test-promesse.py        | 1 +
+ tools/test-registro.py        | 2 +-
+ tools/test-spreco-token.py    | 1 +
+ tools/test-titolo-giallo.py   | 6 +++---
+ 7 files changed, 13 insertions(+), 14 deletions(-)
+
+diff --git a/.claude/hooks/messaggio.py b/.claude/hooks/messaggio.py
+index 1e4e8bcb..eec5ccc9 100644
+--- a/.claude/hooks/messaggio.py
++++ b/.claude/hooks/messaggio.py
+@@ -14,13 +14,13 @@ CODICE = re.compile(r'```.*?```', re.S)
+ FILO = re.compile(r'\s*─{3,}')
+ ORNI = r'[\s>*#_]*'
+ TESTATE = [(nome, re.compile(ORNI + segno, re.I)) for nome, segno in (
+-    ('fondo', r'(?:[⚠⏳]️?[\s*_]*)?Aspettano te\b|📮[\s*_]*Domande aperte'),
++    ('fondo', r'(?:⚠️?[\s*_]*)?Aspettano te[\s*_]*(?:[:·]|$)|📮[\s*_]*Domande aperte'),
+     ('opus', r'🛑[\s*_]*Ora metti Opus'),
+     ('domande', r'❓'),
+     ('passi', r'👉[\s*_]*DA FARE TU'),
+     ('provare', r'🔎[\s*_]*DA PROVARE'),
+-    ('fatto', r'✅'),
+-    ('parere', r'💡'),
++    ('fatto', r'✅[\s*_]*FATTO'),
++    ('parere', r'💡[\s*_]*PARERE'),
+     ('attenzione', r'⚠️?[\s*_]*ATTENZIONE'),
+ )]
+ ELENCO = re.compile(r'[ \t]*[-·•*][ \t]')
+diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
+index 1b007c80..bdbe1c3e 100644
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -254,7 +254,7 @@ def controlla(progetto):
+ 
+ def frasi_promesse(testo):
+     """Frasi del messaggio che promettono qualcosa a Mario (esclusi codice, citazioni, domande, passi di Mario)."""
+-    righe = CITAZIONE.sub('«»', messaggio.senza(testo, 'fondo', 'parere', *messaggio.CHIEDONO)).splitlines()
++    righe = CITAZIONE.sub('«»', messaggio.senza(testo, 'fondo', 'parere', 'domande', 'passi')).splitlines()
+     trovate = []
+     # Risparmio 22 (blocchi falsi dell'11/11): l'intestazione di una tabella è fatta di nomi di colonna, non promette
+     # («| Domanda | Cosa farà l'app |» fermava il turno); le righe sotto si controllano come sempre.
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index 3d5c5b92..a0c1e1f2 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -589,12 +589,9 @@ def avviso_telefono(dati, detto):
+     if detto == oggi() or not acceso('avviso_telefono'):
+         return ''
+     testo = ultimo_messaggio(dati)
+-    n, prima = 0, 0
+-    for nome, t in messaggio.blocchi(testo):
+-        if nome in ('domande', 'passi'):
+-            n = prima
+-            break
+-        prima += len(t) + 1
++    pezzi = messaggio.blocchi(testo)
++    dove = next((i for i, (nome, _) in enumerate(pezzi) if nome in ('domande', 'passi')), 0)
++    n = len('\n'.join(t for _, t in pezzi[:dove]).strip())
+     if n <= TELEFONO:
+         return ''
+     return (f'A MISURA DI TELEFONO (C10 B4): nel tuo ultimo messaggio, domanda dopo {n} caratteri (misura: {TELEFONO}). '
+diff --git a/tools/test-promesse.py b/tools/test-promesse.py
+index fdc15ca8..d1157975 100644
+--- a/tools/test-promesse.py
++++ b/tools/test-promesse.py
+@@ -385,6 +385,7 @@ def col_guasto(dentro, *argomenti, entrata=""):
+     copia = os.path.join(p, "promesse.py")
+     with open(copia, "w", encoding="utf-8") as fh:
+         fh.write(rotto)
++    shutil.copy(os.path.join(os.path.dirname(HOOK), "messaggio.py"), p)  # Kit 146: il lettore del messaggio sta accanto all'hook
+     try:
+         r = subprocess.run([sys.executable, "-I", copia, *argomenti], input=entrata, capture_output=True, text=True,
+                            env={**os.environ, "CLAUDE_PROJECT_DIR": p}, timeout=20)
+diff --git a/tools/test-registro.py b/tools/test-registro.py
+index 09b06f06..c35458ba 100644
+--- a/tools/test-registro.py
++++ b/tools/test-registro.py
+@@ -164,7 +164,7 @@ def modulo(percorso, nome):
+ 
+ 
+ COPIA = tempfile.mkdtemp()
+-for rel in (".claude/hooks/spreco-token.py", ".claude/hooks/titoli.py", "tools/gemello-token.py", "tools/registro.py", "tools/cerca-chat.py"):
++for rel in (".claude/hooks/spreco-token.py", ".claude/hooks/messaggio.py", ".claude/hooks/mittente.py", ".claude/hooks/titoli.py", "tools/gemello-token.py", "tools/registro.py", "tools/cerca-chat.py"):
+     os.makedirs(os.path.join(COPIA, os.path.dirname(rel)), exist_ok=True)
+     shutil.copy(os.path.join(RADICE, rel), os.path.join(COPIA, rel))
+ subprocess.run(["git", "init", "-q", COPIA], check=True)
+diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
+index ee86706a..894a2c90 100644
+--- a/tools/test-spreco-token.py
++++ b/tools/test-spreco-token.py
+@@ -582,6 +582,7 @@ os.makedirs(os.path.join(SENZA, ".claude", "hooks"))
+ os.makedirs(os.path.join(SENZA, ".git"))
+ COPIA = os.path.join(SENZA, ".claude", "hooks", "spreco-token.py")
+ shutil.copy(HOOK, COPIA)
++shutil.copy(os.path.join(os.path.dirname(HOOK), "messaggio.py"), os.path.dirname(COPIA))  # Kit 146: il lettore del messaggio
+ controlla(modulo(COPIA, "spreco_senza").costo_usd(G5, "opus") is None, "A1: gemello assente → costo_usd None")
+ 
+ 
+diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
+index bbd50a5b..b546f6dd 100644
+--- a/tools/test-titolo-giallo.py
++++ b/tools/test-titolo-giallo.py
+@@ -349,10 +349,10 @@ controlla(c == 2 and "«📒 🧪 Giri 92 ❓1 · lavoro»" in err, "B363: verde
+ # C16 (20/12): i blocchi «🔁 te la ripropongo» non sono richieste nuove (niente riga di oggi)
+ import importlib.util as _U
+ _s = _U.spec_from_file_location("tg", HOOK); tg = _U.module_from_spec(_s); _s.loader.exec_module(tg)
+-controlla(not tg.tocca_a_mario("Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no"),
++controlla(not tg.messaggio.chiede("Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no"),
+           "C16: sola domanda 🔁: non chiede la riga di oggi")
+-controlla(not tg.tocca_a_mario("Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare"), "C16: sola cosa 🔁: idem")
+-controlla(tg.tocca_a_mario("❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no"), "C16: domanda nuova: chiede ancora")
++controlla(not tg.messaggio.chiede("Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare"), "C16: sola cosa 🔁: idem")
++controlla(tg.messaggio.chiede("❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no"), "C16: domanda nuova: chiede ancora")
+ # C24-zj: se la chat riparte lo dice un posto solo (da-solo.py `decidi`), lo stesso che decide sveglia e domande. Prima qui bastava un send_later
+ # qualunque nel turno: verde con un promemoria fra 2 giorni, giallo con un aiutante al lavoro o con la sveglia messa nel turno prima
+ import datetime as _D
+-- 
+2.43.0
+
+
+From efaa017fcc5b176e48497cdb3575a1a91c211815 Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Tue, 29 Dec 2026 01:32:50 +0000
+Subject: [PATCH 6/7] Kit 146: testata vuota
+
+---
+ .claude/hooks/messaggio.py | 7 ++++++-
+ tools/test-messaggio.py    | 3 +++
+ 2 files changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/.claude/hooks/messaggio.py b/.claude/hooks/messaggio.py
+index eec5ccc9..445ffb12 100644
+--- a/.claude/hooks/messaggio.py
++++ b/.claude/hooks/messaggio.py
+@@ -69,9 +69,14 @@ def nuove(testo):
+     return [m[1] + m[2] for r in senza(testo, 'fondo').split('\n') if '🔁' not in r for m in [DOMANDA.match(r)] if m]
+ 
+ 
++def vuoto(testo):
++    """Solo la testata, senza niente sotto né accanto: non chiede niente."""
++    return not re.sub(r'DOMAND[AE]\b|DA FARE TU|DA PROVARE|[\W_]', '', testo, flags=re.I)
++
++
+ def chiede(testo, *nomi):
+     """Il messaggio chiede a Mario qualcosa di nuovo? `nomi`: quali blocchi guardare (di solito tutti e tre)."""
+-    return any(not riproposto(t) or nuove(t) for n, t in blocchi(testo) if n in (nomi or CHIEDONO))
++    return any(not riproposto(t) and not vuoto(t) or nuove(t) for n, t in blocchi(testo) if n in (nomi or CHIEDONO))
+ 
+ 
+ def decisiva(testo):
+diff --git a/tools/test-messaggio.py b/tools/test-messaggio.py
+index dcac9219..813b621a 100644
+--- a/tools/test-messaggio.py
++++ b/tools/test-messaggio.py
+@@ -40,6 +40,9 @@ CASI = [  # (messaggio, chiede, codici nuovi, decisiva)
+     ('Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no', False, [], False),
+     ('Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare', False, [], False),
+     ('❓ DOMANDE\n🔁 Te la ripropongo · B14 · x?\n1 · sì\n\n**DOMANDA B16** nuova?\n1 · sì', True, ['B16'], False),
++    ('👉 **DA FARE TU**\n\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B488 · chiave', False, [], False),   # testata vuota (28/12, messaggio vero)
++    ('❓ DOMANDE\n───\nFatto.', False, [], False),
++    ('❓ DOMANDA B496 · Faccio uscire il Kit?\n1 · sì\n💡 Consiglio: 1\n2 · no', True, ['B496'], False),
+     # decisive
+     ('❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no', True, ['B16'], True),
+     ('⚠️ Aspettano te: 2\n- B1 · 🛑 DOMANDA vecchia\n- B2 · ❓ altra', False, [], False),
+-- 
+2.43.0
+
+
+From ae72a9b367b121cd889f6663b26965b228d328de Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Tue, 29 Dec 2026 01:39:43 +0000
+Subject: [PATCH 7/7] Kit 146: modulo mancante, fondo con riga vuota
+
+---
+ .claude/hooks/aperte.py         |  5 ++++-
+ .claude/hooks/da-solo.py        |  7 +++++--
+ .claude/hooks/domande-chiare.py |  5 ++++-
+ .claude/hooks/messaggio.py      |  2 +-
+ .claude/hooks/nota-turno.py     |  7 +++++--
+ .claude/hooks/piano.py          |  5 ++++-
+ .claude/hooks/promesse.py       |  5 ++++-
+ .claude/hooks/scorta.py         |  7 +++++--
+ .claude/hooks/spreco-token.py   |  5 ++++-
+ .claude/hooks/workflow-mario.py |  5 ++++-
+ tools/test-controlli-rotti.py   | 11 ++++++++++-
+ tools/test-messaggio.py         |  2 ++
+ 12 files changed, 52 insertions(+), 14 deletions(-)
+
+diff --git a/.claude/hooks/aperte.py b/.claude/hooks/aperte.py
+index 97a4180b..66d082a5 100644
+--- a/.claude/hooks/aperte.py
++++ b/.claude/hooks/aperte.py
+@@ -19,7 +19,10 @@ import subprocess
+ import sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+-import mittente  # noqa: E402
++try:
++    import mittente
++except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
++    mittente = None
+ import titoli  # noqa: E402
+ 
+ SOLO_APERTE = re.compile(r"\s*(?:le\s+)?(?:(?:cose|domande|lista)\s+)?aperte\s*[?.!]*\s*|\s*cosa\s+(?:c'è|è\s+rimasto|resta)\s+(?:di\s+)?aperto\s*[?.!]*\s*", re.I)
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 1d1390dd..d858361b 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -50,8 +50,11 @@ Storia: prototipo e 81 casi veri in archivio/C9/rapporti/16-*; scelta della sveg
+ import datetime as D, json, os, re, subprocess, sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+-import messaggio
+-import mittente
++try:
++    import messaggio
++    import mittente
++except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
++    messaggio = mittente = None
+ 
+ # B364 «1» (Mario 21/12 08:48): «Tetto lungo: 12 ore e 30 ripartenze, poi la notifica» (prima 4 ore, al massimo 8, e 10)
+ ORE_BASE = 12     # senza ora detta: 12 ore dall'ordine
+diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
+index 82823aa6..e32b0838 100644
+--- a/.claude/hooks/domande-chiare.py
++++ b/.claude/hooks/domande-chiare.py
+@@ -47,7 +47,10 @@ import sys
+ import zoneinfo
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+-import messaggio  # noqa: E402
++try:
++    import messaggio
++except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
++    messaggio = None
+ import titoli as titoli_kit  # noqa: E402
+ 
+ LETTERE = titoli_kit.sigle()  # le lettere delle domande in questo progetto
+diff --git a/.claude/hooks/messaggio.py b/.claude/hooks/messaggio.py
+index 445ffb12..038df375 100644
+--- a/.claude/hooks/messaggio.py
++++ b/.claude/hooks/messaggio.py
+@@ -38,7 +38,7 @@ def blocchi(testo):
+             fuori.append((nome, [riga]))
+         elif FILO.match(riga):
+             nome = None
+-        elif nome == 'fondo' and not ELENCO.match(riga):  # il fondo è la sua riga più l'elenco sotto
++        elif nome == 'fondo' and riga.strip() and not ELENCO.match(riga):  # il fondo è la sua riga più l'elenco sotto, anche dopo una riga vuota
+             nome = 'corpo'
+             fuori.append((nome, [riga]))
+         elif nome is None:
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index e6985c16..a977b334 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -30,8 +30,11 @@ import subprocess
+ import sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+-import messaggio  # noqa: E402
+-import mittente  # noqa: E402
++try:
++    import messaggio
++    import mittente
++except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
++    messaggio = mittente = None
+ 
+ NOME = 'note-turno.json'
+ QUANTE = 6      # note al massimo, le più nuove
+diff --git a/.claude/hooks/piano.py b/.claude/hooks/piano.py
+index 0cbc404c..dab0578a 100644
+--- a/.claude/hooks/piano.py
++++ b/.claude/hooks/piano.py
+@@ -28,7 +28,10 @@ import sys
+ import time
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+-import mittente  # noqa: E402
++try:
++    import mittente
++except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
++    mittente = None
+ 
+ APERTE = ('diario', 'per fable', 'collaudo')
+ SIGILLO = re.compile(r'^Sigillo: ([0-9a-f]{12})\b')
+diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
+index bdbe1c3e..3ad1ec76 100644
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -29,7 +29,10 @@ import subprocess
+ import sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+-import messaggio  # noqa: E402
++try:
++    import messaggio
++except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
++    messaggio = None
+ 
+ DA_FARE = os.path.join('docs', 'DA-FARE.md')
+ FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index 6a5492bf..6a84d331 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -32,8 +32,11 @@
+ import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, time
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+-import messaggio  # noqa: E402
+-import mittente  # noqa: E402
++try:
++    import messaggio
++    import mittente
++except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
++    messaggio = mittente = None
+ 
+ CWD = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+ RUOLI = ("principale", "parallela")
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index a0c1e1f2..5ae93f40 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -33,7 +33,10 @@ import re
+ import sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+-import messaggio  # noqa: E402
++try:
++    import messaggio
++except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
++    messaggio = None
+ 
+ # Tetti (regolabili qui; tutti in token, tranne dove detto)
+ USCITA_KB = 40            # un esito di strumento più grande (≈ 12k token)
+diff --git a/.claude/hooks/workflow-mario.py b/.claude/hooks/workflow-mario.py
+index b9b42f75..6d4a33ac 100644
+--- a/.claude/hooks/workflow-mario.py
++++ b/.claude/hooks/workflow-mario.py
+@@ -19,7 +19,10 @@ import re
+ import sys
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+-import mittente  # noqa: E402
++try:
++    import mittente
++except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
++    mittente = None
+ 
+ ACCENDE = re.compile(r'\bultracode\b|\b(?:usa|usare|lancia|avvia|parti|vai)\b[^\n.?!]{0,30}\bworkflow\b', re.I)
+ SPEGNE = re.compile(r'\b(?:ferma|fermati|niente|senza|spegni|basta|stop|non\s+usare|non\s+voglio)\b[^\n.?!]{0,20}'
+diff --git a/tools/test-controlli-rotti.py b/tools/test-controlli-rotti.py
+index 11ef6f37..7f9c0b90 100644
+--- a/tools/test-controlli-rotti.py
++++ b/tools/test-controlli-rotti.py
+@@ -73,7 +73,7 @@ DA_SOLI = {"kit-check.py"}  # il suo guasto lo scrive già in chat all'avvio
+ MAIN = re.compile(r"(?m)^def main\([^\n]*\n")
+ 
+ 
+-MODULI = ("titoli.py",)  # non sono hook: li importano gli hook, e viaggiano con loro
++MODULI = ("titoli.py", "messaggio.py", "mittente.py")  # non sono hook: li importano gli hook, e viaggiano con loro
+ 
+ 
+ def aperto(f):
+@@ -119,6 +119,15 @@ for f in ("titolo-forma.py", "titolo-giallo.py"):
+     log = os.path.join(p, ".git", "hook-guasti.log")
+     scritto = open(log, encoding="utf-8").read() if os.path.exists(log) else ""
+     controlla(r.returncode == 0 and f"{f} · ModuleNotFoundError" in scritto, f"{f} senza titoli.py: scrive il guasto e passa", scritto + r.stderr[-300:])
++# Kit 146: i due lettori soli li importano in tanti; se mancano, nessun controllo ferma la chat né le parla in inglese
++LETTORI = [f for f in NOMI if re.search(r"(?m)^\s*import (?:messaggio|mittente)\b", aperto(f))]
++controlla(len(LETTORI) >= 9, "i controlli che usano i due lettori", LETTORI)
++for f in LETTORI:
++    p = progetto("lettori-" + f[:-3], {f: aperto(f), "titoli.py": aperto("titoli.py")})
++    for modo in ([], ["prompt"], ["stop"]):
++        r = subprocess.run([sys.executable, "-I", os.path.join(p, ".claude", "hooks", f), *modo], input='{"prompt": "vai avanti", "last_assistant_message": "Fatto."}',
++                           capture_output=True, text=True, timeout=30, cwd=p, env=dict(os.environ, CLAUDE_PROJECT_DIR=p))
++        controlla(r.returncode == 0 and "Traceback" not in r.stderr, f"{f} {modo} senza i due lettori: passa", f"{r.returncode} {r.stderr[-300:]}")
+ for f in ("avvio-check.py", "fine-turno.py"):
+     with open(os.path.join(CASA, ".claude", "hooks", f) if f.startswith("avvio") else os.path.join(QUI, f), encoding="utf-8") as h:
+         controlla("controlli-rotti.py" in h.read(), f"{f} mostra i controlli rotti")
+diff --git a/tools/test-messaggio.py b/tools/test-messaggio.py
+index 813b621a..34d647cd 100644
+--- a/tools/test-messaggio.py
++++ b/tools/test-messaggio.py
+@@ -60,6 +60,8 @@ for testo, chiede, nuove, decisiva in CASI:
+ t = 'Prima.\n\n⚠️ Aspettano te: 2\n- B1 · x\n- B2 · y\nDopo il fondo.\n───\n💡 PARERE\nParere.\n───\n❓ DOMANDE\n**DOMANDA B3** z?\n1 · sì'
+ ok('i blocchi, in ordine', [n for n, _ in m.blocchi(t)] == ['corpo', 'fondo', 'corpo', 'parere', 'domande'], m.blocchi(t))
+ ok('il fondo è la sua riga più il suo elenco', m.blocco(t, 'fondo') == '⚠️ Aspettano te: 2\n- B1 · x\n- B2 · y', m.blocco(t, 'fondo'))
++v = '⚠️ **Aspettano te: 2**\n\n- [B12: aprire](https://x.y)\n- B9\n\nAltro.'
++ok('una riga vuota prima dell\'elenco non lo stacca', 'B9' in m.blocco(v, 'fondo') and m.senza(v, 'fondo') == 'Altro.', m.blocchi(v))
+ ok('ciò che sta sotto il fondo resta', 'Dopo il fondo.' in m.senza(t, 'fondo') and 'B1' not in m.senza(t, 'fondo'), m.senza(t, 'fondo'))
+ 
+ # La difesa: nessun altro pezzo del kit torna a cercare da solo la testata della domanda, dei passi o del fondo
 -- 
 2.43.0
 
