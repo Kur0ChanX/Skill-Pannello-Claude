@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-28 00:48 · 01WTjqUtM4X1
-(foto o file senza parole)
-
 ## 2026-12-28 00:49 · 01WTjqUtM4X1
 Mi raccomando, metti un agente, voglio la pagina del kit, un gioiellino, devo proprio capire bene cosa sta succedendo, quali migliorie ci sono state, un po' tutto devo capire in modo molto semplice, schematico, ordinato. Devo capire le funzionalità del kit, tutte le funzionalità, tutto voglio capire. Però non deve essere deve essere fatto bene a settori, tutto in modo chiaro, a gruppi di funzioni, di cose di lettura, insomma, devi studiartelo bene. Voglio proprio un gioiellino in continuo aggiornamento.
 
@@ -133,3 +130,6 @@ Linkami la chat di Disneyland.
 
 ## 2026-12-29 22:16 · 01WTjqUxA9Z1
 fatto
+
+## 2026-12-29 23:17 · 01WTjqUxA9Z1
+sì, col prossimo kit
