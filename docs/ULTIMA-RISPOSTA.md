@@ -1,5 +1,5 @@
-# Ultima risposta di Claude (29/12/2026 02:22 ora italiana)
+# Ultima risposta di Claude (29/12/2026 05:55 ora italiana)
 
-───
-👉 DA FARE TU
-🔁 Te la ripropongo · B470 · [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): aggiungere «richiesta di modifica obbligatoria» (tuo sì del 25/12 01:15, passi nella scheda) · 27/12: c'è solo il blocco di cancellazione e riscrittura
+Voce «miglioriamo il kit»: il controllo che parte all'avvio di ogni chat va bene, l'ho confrontato con quello che ha detto davvero in due giorni. Ho corretto due cose false che il kit mi ripeteva: lavori «in sospeso» che avevo già fermato, e un numero di kit vecchio. Sono nella copia del Kit 148, con le loro prove verdi; il giro completo manca ancora. Continuo da solo.
+
+📮 Domande aperte: 5 · quando mi fermo: MC523, MC506, MC488, MC470, MC463
