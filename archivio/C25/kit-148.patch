@@ -553,7 +553,7 @@ index 7fa2e2d5..aed3eadd 100644
 +        return set()
 +    return trovate
 diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
-index 3655bb8a..bf21e915 100644
+index 3655bb8a..7d75e8d6 100644
 --- a/.claude/hooks/ponte-riassunto.py
 +++ b/.claude/hooks/ponte-riassunto.py
 @@ -371,7 +371,7 @@ def suona(nata, inp):
@@ -609,7 +609,65 @@ index 3655bb8a..bf21e915 100644
  def _versioni(nome):
      """B311: contatore delle versioni «r<N>» della catena, .claude/riassunti/<Nome>.json = {r: l'ultima data, prossima: N
      riservata alla chat nuova o null, sessioni: {id: {base, r}}}; legge anche il file di prima {sessione, base, r}.
-@@ -1373,7 +1367,7 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
+@@ -1203,8 +1197,9 @@ def ponte_cambiato(nome):
+ 
+ 
+ def scorta_da_unire():
+-    """C9 (nuova, 14/12): dopo un riassunto nessuno unisce più la PROPRIA scorta (l'avvio la guarda solo
+-    in una sessione nuova) e il registro dei messaggi di Mario nel ramo resta indietro. Solo riferimenti locali scritti da
++    """C9 (nuova, 14/12): dopo un riassunto nessuno guarda più il lavoro rimasto nella PROPRIA scorta (l'avvio lo fa solo in una
++    sessione nuova). I soli messaggi dell'utente non si uniscono da qui: li porta nel ramo il lavoro della notte (pulisci-scorte.yml);
++    unirli a mano dava 230 copie automatiche su 385 salvataggi in due giorni (C25, 29/12). Solo riferimenti locali scritti da
+     scorta.py (`refs/<nome>` e `refs/remotes/origin/<nome>`): niente rete, e mai un merge qui dentro (albero sporco o
+     conflitto lascerebbero il ramo a metà mentre parte il riassunto). Una riga, o '' (nel dubbio: muto)."""
+     try:
+@@ -1229,19 +1224,16 @@ def scorta_da_unire():
+             return ''
+         resto = max(1.0, OLTRE - (time.monotonic() - INIZIO))  # sotto i 15 s lavoro_della_scorta non scava (niente fetch)
+         esito = sc.lavoro_della_scorta(rif, 'HEAD', time.time() + min(10.0, resto))
+-        messaggi = bool(sc.messaggi_nuovi(rif, 'HEAD')) if esito != 'niente' else False
+-        if esito == 'niente' or (esito == 'vecchia' and not messaggi):
++        if esito == 'niente':
+             return ''
+-        # C19 T1bis P9 (F17): due frasi. Solo messaggi dell'utente → unione senza rischi; lavoro che il ramo non ha →
+-        # elenco corto e «guarda prima di unire». Il conflitto (git merge-tree) si dice prima del merge; un file che il
++        # C19 T1bis P9 (F17): lavoro che il ramo non ha → elenco corto e «guarda prima di unire». Il conflitto (git merge-tree) si dice prima del merge; un file che il
+         # ramo ha cambiato DOPO la scorta (es. aggiunto da tutte e due le parti, qui più nuovo) non è lavoro della scorta.
+         fuori = lambda f: f in sc.FILE_SCORTA or f.startswith((sc.ARCHIVIO + '/', sc.CONSUMO))
+         rc, out = sc.run('merge-tree', '--write-tree', '--name-only', 'HEAD', rif, timeout=min(10.0, resto))
+         righe = out.splitlines() if rc in (0, 1) else []
+         albero = (righe or [''])[0].strip()
+         if not albero:  # merge-tree non riuscito (storie senza base, copia corta, tempo): non so dire, mai «senza rischi»
+-            return (f'SCORTA DA GUARDARE (git merge-tree non riuscito: non so dire cosa porta' +
+-                    (', ha messaggi dell\'utente' if messaggi else '') + f'): guarda prima di unire (git diff --stat HEAD '
++            return (f'SCORTA DA GUARDARE (git merge-tree non riuscito: non so dire cosa porta): guarda prima di unire (git diff --stat HEAD '
+                     f'{rif}); se va bene: git merge --no-edit {rif}, poi git push; con un conflitto fermati e dillo.')
+         conflitti = [f for f in (righe[1:righe.index('')] if '' in righe else righe[1:]) if rc == 1 and not fuori(f)]
+         portati = [f for f in git('diff', '--name-only', 'HEAD', albero).splitlines() if not fuori(f)] if albero else []
+@@ -1253,7 +1245,7 @@ def scorta_da_unire():
+         sporchi = set(git('diff', '--name-only', 'HEAD').splitlines()) | \
+             set(git('ls-files', '--others', '--exclude-standard').splitlines())  # cambiati qui (anche non aggiunti)
+         lavoro = [f for f in dict.fromkeys(portati + conflitti) if f not in sporchi and f not in vecchi]
+-        if not lavoro and not messaggi:
++        if not lavoro:
+             return ''
+         corto = lambda fs: ', '.join(fs[:5]) + (f' e altri {len(fs) - 5}' if len(fs) > 5 else '')
+         avviso, tieni = '', [f for f in conflitti if f in vecchi or f in sporchi]  # qui la versione buona è quella del ramo
+@@ -1266,12 +1258,7 @@ def scorta_da_unire():
+         # conflitto mi fermo»). Provato il 19/12: dopo un commit la scorta si rifà sopra il ramo e l'unione torna pulita.
+         risolvi = (' (NON unire finché merge-tree vede il conflitto: prima commit e push del lavoro provato; la scorta dopo '
+                    'si rifà sopra il ramo e l\'unione torna pulita; se il conflitto resta, fermati e dillo)' if tieni else '')
+-        if not lavoro:
+-            return (f'SCORTA DA UNIRE (solo messaggi dell\'utente): la tua scorta ha messaggi che il ramo non ha e nessun '
+-                    f'lavoro in più. ' + (avviso if avviso else 'Unione senza rischi: ') +
+-                    f'git merge --no-edit {rif}{risolvi}, poi git push.')
+-        return (f'SCORTA DA GUARDARE (lavoro che il ramo non ha: {corto(lavoro)}' +
+-                (', più messaggi dell\'utente' if messaggi else '') + f'): guarda prima di unire (git diff HEAD {rif} -- '
++        return (f'SCORTA DA GUARDARE (lavoro che il ramo non ha: {corto(lavoro)}): guarda prima di unire (git diff HEAD {rif} -- '
+                 '<file>): lavoro a metà di un aiutante o non provato non entra nel ramo. ' + avviso +
+                 f'Se va bene: git merge --no-edit {rif}{risolvi}, poi git push; con un altro conflitto fermati e dillo.')
+     except Exception:
+@@ -1373,7 +1360,7 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
                    (' Dopo ne sono arrivate altre: sezione «ARRIVATO DURANTE IL RIASSUNTO».' if nuovi and nuovi[-1][1] != ultimi[-1][1] else ''))
      quiz = [T_QUIZ] if quiz_previsto(p.get('catena') or '') else []
  
@@ -618,7 +676,7 @@ index 3655bb8a..bf21e915 100644
      porta = ''
      if vr and os.path.isfile(os.path.join(DIR, 'tools', 'registro.py')):
          esito = porta_misura(percorso)
-@@ -1385,14 +1379,15 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
+@@ -1385,14 +1372,15 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
  def parte_b(cc, percorso, p, ripiego, sacco=None):
      manca, _, altre = sacco[:3] if sacco else ([], [], [])
      tardi = orologio(manca)
@@ -636,7 +694,7 @@ index 3655bb8a..bf21e915 100644
      elif da and scritti:
          righe = git('log', f'--since={da}', '--format=%h %s', '--', *sorted(scritti)[:40]).splitlines()
          nota = '\n(senza firma della sessione: commit che toccano i miei file, forse anche di altre chat)'
-@@ -1405,8 +1400,13 @@ def parte_b(cc, percorso, p, ripiego, sacco=None):
+@@ -1405,8 +1393,13 @@ def parte_b(cc, percorso, p, ripiego, sacco=None):
                        (f'\n… e altri {len(righe) - 6}' if len(righe) > 6 else ''), 1100))
      lavoro = sorted((n for n in scritti if n.startswith('docs/lavori-in-corso/') and n.endswith('.md')
                       and os.path.exists(os.path.join(DIR, n))), key=lambda n: os.path.getmtime(os.path.join(DIR, n)))
@@ -652,7 +710,7 @@ index 3655bb8a..bf21e915 100644
      for i, n in enumerate(scelti):
          try:
              coda = coda_lavoro(open(os.path.join(DIR, n), encoding='utf-8').read(), 1800 // len(scelti))
-@@ -1448,7 +1448,7 @@ def parte_b(cc, percorso, p, ripiego, sacco=None):
+@@ -1448,7 +1441,7 @@ def parte_b(cc, percorso, p, ripiego, sacco=None):
          if promesse:
              altre.append((2, 60, 'PROMESSE APERTE DI QUESTA CATENA (👁):\n' + '\n'.join(taglia(x, 200) for x in promesse), 1100))
      regole = [] if tardi('regole di zona', 'rileggi con Read le regole di .claude/rules/ della zona che tocchi') \
@@ -661,7 +719,7 @@ index 3655bb8a..bf21e915 100644
      if regole:
          altre.append((0, 70, 'REGOLE DI ZONA: il riassunto le ha tolte dalla memoria. Tornano da sole quando apri un file '
                        'della zona con Read (provato); con il solo Bash NO. Prima di scrivere o lanciare prove in una zona '
-@@ -1560,11 +1560,6 @@ def catena_vera(nome):
+@@ -1560,11 +1553,6 @@ def catena_vera(nome):
      return (trovate[0][0], list(dict.fromkeys(i for _, ids in trovate for i in ids))) if trovate else (None, None)
  
  
@@ -3578,7 +3636,7 @@ index 31ccd164..00000000
 -shutil.rmtree(CART, ignore_errors=True)
 -print(f"ok {ok_n} controlli · ERRORI: 0 · tempo aggiunto dal lanciatore: {aggiunto:.0f} ms (mediana di 15; hook da solo {statistics.median(soli):.0f} ms)")
 diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
-index 141bf7f6..197f442f 100644
+index 141bf7f6..89255429 100644
 --- a/tools/test-ponte-riassunto.py
 +++ b/tools/test-ponte-riassunto.py
 @@ -197,6 +197,29 @@ controlla('nessun file di docs/lavori-in-corso/' not in t and 'CODA DI docs/lavo
@@ -3684,7 +3742,58 @@ index 141bf7f6..197f442f 100644
  controlla(versione('../x', 1, 'cse_A').startswith('None'), 'B311: nome strano → nessun file')
  # C18 (Mario 18/12 «Casa del Kit»): nome di più parole → file col trattino; «r2» non è una parola del nome
  controlla(funz("m._versioni('Casa del Kit')", 'cse_A') == '.claude/riassunti/Casa-del-Kit.json', 'C18: più parole → Casa-del-Kit.json')
-@@ -1550,8 +1573,13 @@ s1 = [CONF('10:00'), U('10:01', 'vai'),
+@@ -793,15 +816,15 @@ controlla(subprocess.run(['git', '-C', str(o), 'rev-parse', '-q', '--verify', f'
+           and subprocess.run(G[:3] + ['merge-base', '--is-ancestor', punta_s, 'HEAD'], capture_output=True).returncode != 0,
+           'C9: l\'hook non spinge né unisce la scorta (solo l\'avviso)')
+ subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', 'HEAD'], check=True)
+-controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: scorta già nel ramo → niente riga')
++controlla('SCORTA DA' not in parte_a(), 'C9: scorta già nel ramo → niente riga')
+ subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', punta_s], check=True)
+ controlla(f'git merge --no-edit refs/{nome_s}' in parte_a(), 'C9: scorta solo locale (push non riuscito) → la riga col riferimento locale')
+ subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', 'HEAD'], check=True)
+ # la scorta copia anche il lavoro non salvato di questa chat (git add -A): se qui c'è già (anche più nuovo) → muto
+ (d / 'app' / 'scorta.js').write_text('versione più nuova, non salvata\n', encoding='utf-8')
+ subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
+-controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: la scorta ha solo il lavoro non salvato di questa chat → niente riga')
+-# … ma un messaggio di Mario che il ramo non ha → la riga, anche con il lavoro non salvato
++controlla('SCORTA DA' not in parte_a(), 'C9: la scorta ha solo il lavoro non salvato di questa chat → niente riga')
++# … e neanche per un messaggio di Mario che il ramo non ha
+ subprocess.run(G[:3] + ['read-tree', punta_s], check=True, env=idx)
+ blob = subprocess.run(G[:3] + ['hash-object', '-w', '--stdin'], capture_output=True, text=True, check=True,
+                       input='# Messaggi di Mario\n\n## 2026-12-14 16:00 · ABC123DEF456\nmessaggio arrivato prima del riassunto\n').stdout.strip()
+@@ -811,16 +834,13 @@ punta_m = subprocess.run(G + ['commit-tree', albero_m, '-p', 'HEAD', '-m', 'Scor
+ subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_m], check=True)
+ t = parte_a()
+ riga_s = next((x for x in testo_di(t).split('\n') if 'SCORTA DA' in x), '')
+-controlla(riga_s.startswith('SCORTA DA UNIRE') and 'solo messaggi' in riga_s and 'senza rischi' in riga_s
+-          and f'git merge --no-edit origin/{nome_s}' in riga_s and 'lavoro che il ramo non ha' not in riga_s,
+-          'C9 + P9: messaggio di Mario solo nella scorta (il resto è lavoro non salvato qui) → «solo messaggi … senza rischi»: ' + riga_s[:200])
++controlla(not riga_s, 'C25: messaggio di Mario solo nella scorta → niente riga, lo porta nel ramo il lavoro della notte: ' + riga_s[:200])
+ (d / 'app' / 'scorta.js').unlink()
+ (gitdir_t / 'scorta-sessione').write_text('ALTRA999 20261214\n', encoding='utf-8')
+ subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
+-controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: scorta di un\'altra sessione → niente riga (si unisce solo la propria)')
++controlla('SCORTA DA' not in parte_a(), 'C9: scorta di un\'altra sessione → niente riga (si unisce solo la propria)')
+ # C19 T1bis P9 (caso del 19/12): la scorta ha i messaggi e una versione PIÙ VECCHIA di un file che il ramo ha già più nuovo
+-# (aggiunto da tutte e due le parti: conflitto). Il testo dice i messaggi e il conflitto PRIMA del merge, e non dice
+-# «lavoro che il ramo non ha».
++# (aggiunto da tutte e due le parti: conflitto): non è lavoro della scorta.
+ (gitdir_t / 'scorta-sessione').write_text('ABC123DEF456 20261214\n', encoding='utf-8')
+ base_p9 = subprocess.run(G[:3] + ['rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
+ subprocess.run(G[:3] + ['read-tree', base_p9], check=True, env=idx)
+@@ -838,10 +858,7 @@ subprocess.run(G + ['commit', '-qm', 'nuovo.js finito'], check=True)
+ subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_v], check=True)
+ t = parte_a()
+ riga_s = next((x for x in testo_di(t).split('\n') if 'SCORTA DA' in x), '')
+-controlla(riga_s.startswith('SCORTA DA UNIRE') and 'solo messaggi' in riga_s and 'lavoro che il ramo non ha' not in riga_s
+-          and 'conflitto' in riga_s and 'app/nuovo.js' in riga_s and 'più vecchia' in riga_s and 'senza rischi' not in riga_s
+-          and riga_s.index('conflitto') < riga_s.index('git merge --no-edit'),
+-          'P9: messaggi + versione più vecchia di un file del ramo → «solo messaggi», il conflitto detto prima del merge: ' + riga_s[:300])
++controlla(not riga_s, 'P9 + C25: messaggi + versione più vecchia di un file del ramo → niente riga: ' + riga_s[:300])
+ # … e se nella scorta c'è anche lavoro vero (un file che il ramo non ha), allora sì «lavoro che il ramo non ha», col conflitto
+ b_ = subprocess.run(G[:3] + ['hash-object', '-w', '--stdin'], input='solo nella scorta\n', capture_output=True, text=True, check=True).stdout.strip()
+ subprocess.run(G[:3] + ['update-index', '--add', '--cacheinfo', f'100644,{b_},app/altro.js'], check=True, env=idx)
+@@ -1550,8 +1567,13 @@ s1 = [CONF('10:00'), U('10:01', 'vai'),
        SV('10:05', 'sv3', LONTANO, 'SVEGLIA ANNULLATA'), RIS('10:05', 'sv3', '{"trigger_id":"trig_abc123"}'),
        SV('10:06', 'sv4', LONTANO, 'SVEGLIA RIFIUTATA'), RIS('10:06', 'sv4', 'no', True),
        CHB('10:07', 'del', 'mcp__claude-code-remote__delete_trigger', {'trigger_id': 'trig_abc123'}),
@@ -3699,7 +3808,7 @@ index 141bf7f6..197f442f 100644
  s3 = [U('10:31', 'ancora'), IO('10:32', 'terzo'), CONF('10:59')]
  fatte = []
  for tratto, confine in ((s1[:-1], s1[-1]), (s2[:-1], s2[-1]), (s3[:-1], s3[-1])):  # `prima` gira col confine non ancora scritto
-@@ -1565,6 +1593,7 @@ controlla('COPIONE APERTO' in u and 'SVEGLIA CHE ASPETTA' in u and 'sveglia' in
+@@ -1565,6 +1587,7 @@ controlla('COPIONE APERTO' in u and 'SVEGLIA CHE ASPETTA' in u and 'sveglia' in
            f'B512: copione e sveglia di due tratti prima ancora elencati: {u[u.find("IN SOSPESO"):][:400]!r}')
  controlla(not any(x in u for x in ('SVEGLIA SUONATA', 'SVEGLIA ANNULLATA', 'SVEGLIA RIFIUTATA')),
            'B512: suonate, annullate e rifiutate non si elencano')
