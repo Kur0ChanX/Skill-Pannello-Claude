@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-27 19:21 · 01WTjqUtM4X1
-ma non doveva prendere sempre il file aggiornato le sessioni senza installare sempre la versione nuova ogni volta?
-
 ## 2026-12-27 19:49 · 01WTjqUtM4X1
 Cerca sempre le regole aggionate per migliorare il modo di lavorare su Claude
 
@@ -136,3 +133,6 @@ altre domande ddl kit?
 
 ## 2026-12-29 14:10 · 01WTjqUxA9Z1
 passo mc470 a cosa serve?
+
+## 2026-12-29 17:10 · 01WTjqUxA9Z1
+si
