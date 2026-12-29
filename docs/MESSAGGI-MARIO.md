@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-26 19:16 · 01WTjqUtM4X1
-1
-
-## 2026-12-26 21:52 · 01WTjqUtM4X1
-B509 1 se non ha compromessi o malus
-
 ## 2026-12-27 11:50 · 01WTjqUtM4X1
 510 1
 
@@ -139,3 +133,9 @@ Dopo che gli agenti finiscono il loro lavoro, solo quando hanno finito li interr
 
 ## 2026-12-28 18:32 · 01WTjqUxA9Z1
 Usa per 20 minuti massimo studia per 20m le cose più difficili solo che può fare fable max ultracode e poi fermati a lavoro finito max 20minuti
+
+## 2026-12-29 02:05 · 01WTjqUxA9Z1
+si esatto se ti dico uso ultracod e o metto e fable anche se vedi che stanno per finire i limiti vai avanti ti ho fatto continuare perché non lascio mai token se si sta per riavviare la settimana capisci? quindi volevo sfruttare la settimana e finirlo per quello ho messo fable max con ultracod e tu mi hai bloccato in alcune sessioni
+
+## 2026-12-29 02:05 · 01WTjqUxA9Z1
+poi publica il kit nuovo
