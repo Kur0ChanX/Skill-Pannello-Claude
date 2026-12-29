@@ -50,6 +50,7 @@ Storia: prototipo e 81 casi veri in archivio/C9/rapporti/16-*; scelta della sveg
 import datetime as D, json, os, re, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+sys.dont_write_bytecode = True  # niente __pycache__ nel progetto: due chat lo salverebbero in due modi
 try:
     import messaggio
     import mittente

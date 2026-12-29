@@ -122,6 +122,7 @@ for f in ("titolo-forma.py", "titolo-giallo.py"):
 # Kit 146: i due lettori soli li importano in tanti; se mancano, nessun controllo ferma la chat né le parla in inglese
 LETTORI = [f for f in NOMI if re.search(r"(?m)^\s*import (?:messaggio|mittente)\b", aperto(f))]
 controlla(len(LETTORI) >= 9, "i controlli che usano i due lettori", LETTORI)
+controlla(all("sys.dont_write_bytecode = True" in aperto(f) for f in LETTORI), "chi usa i lettori non lascia __pycache__ nel progetto", LETTORI)
 for f in LETTORI:
     p = progetto("lettori-" + f[:-3], {f: aperto(f), "titoli.py": aperto("titoli.py")})
     for modo in ([], ["prompt"], ["stop"]):

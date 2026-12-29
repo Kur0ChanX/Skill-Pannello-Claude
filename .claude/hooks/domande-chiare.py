@@ -47,6 +47,7 @@ import sys
 import zoneinfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True  # niente __pycache__ nel progetto: due chat lo salverebbero in due modi
 try:
     import messaggio
 except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
