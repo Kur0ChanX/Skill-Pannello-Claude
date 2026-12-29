@@ -1,7 +1,12 @@
-# Ultima risposta di Claude (28/12/2026 19:23 ora italiana)
+# Ultima risposta di Claude (29/12/2026 02:22 ora italiana)
 
-Ho capito: la chat a voce mi ha girato la tua richiesta, togliere dal kit la regola «limite vicino, fermati». L'ho scritta e salvata su GitHub; resto fermo.
+**Cosa ha reso Fable al massimo:** ha trovato una cosa importante, ma ha chiuso poco.
 
-**Lo stesso errore l'ho fatto anch'io, qui, alle 18:32.** Mi avevi scritto «ultracode». Nel kit quella parola c'era già: è il tuo ordine per far partire un gruppo di aiutanti. Non l'ho cercata e ho supposto che fosse il motore. Così nei 20 minuti ho usato solo l'aiutante Fable già acceso. E la mia supposizione te l'ho detta a fine turno, quando non potevi più correggermi.
+- **Trovato:** perché le pezze non finiscono mai. I controlli del kit non leggono un fatto scritto: indovinano dal testo se scrivi tu o la macchina, e se c'è una domanda. Ognuno lo fa a modo suo, quindi si contraddicono.
+- **Controllato:** il cambio d'anno. Nei pezzi provati non c'è niente da correggere prima del 31/12.
+- **Non fatto:** il giudizio sui controlli uno per uno. Serviva il gruppo «ultracode», che non ho fatto partire: errore mio.
 
-- **Cosa hai perso:** con il gruppo si poteva fare il giudizio …
+───
+✅ **FATTO stanotte**
+
+**Kit 145: pronto, non ancora …
