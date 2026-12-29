@@ -418,6 +418,29 @@ index a7b843ea..d9737990 100644
      if nome == "Bash":
          controlla_bash(str(ingresso.get("command") or ""))
          controlla_progetto(nome, ingresso)  # C469 B1: dopo le regole del kit
+diff --git a/.claude/hooks/kit-check.py b/.claude/hooks/kit-check.py
+index 75f685eb..75656e4b 100644
+--- a/.claude/hooks/kit-check.py
++++ b/.claude/hooks/kit-check.py
+@@ -209,7 +209,8 @@ def controlla(base):
+     avvisi.append(controlla_casa(base, numero(m), impronta_di(versione)))
+     # C19 (Mario 22/12, conflitti): il testo da incollare lo dà UNA chat sola, quella della casa del kit; sennò ogni progetto
+     # dava a Mario lo stesso testo la stessa sera
+-    avvisi.append(f"Kit {kit} ({data}), Preferenze v{pref}. Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
++    # nella casa il numero uscito sta nel progetto pubblico (B381): VERSIONE qui è ferma al 111, e dirlo sarebbe falso (C25)
++    avvisi.append((f"Kit della casa, Preferenze v{attesa}" if casa else f"Kit {kit} ({data}), Preferenze v{pref}") + ". Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
+                   "vecchie o senza riga → " + (f"NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
+                   "nuova-regola §5)" if casa else "niente: il testo nuovo glielo dà solo la casa del kit")
+                   + "; più nuove → niente a mano, il kit nuovo arriva da solo: dillo in una riga.")
+@@ -352,7 +353,7 @@ def per_riavvio(base, testo, vecchio=300):
+             return testo
+     except OSError:
+         return testo
+-    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|SPAZZATURA|Kit \d)", testo)
++    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|SPAZZATURA|Kit (?:\d|della casa))", testo)
+                     if p.startswith(("ATTENZIONE", "KIT NUOVO", "KIT DIVERSO", "KIT A METÀ", "CASA:")))
+ 
+ 
 diff --git a/.claude/hooks/kit-sentinella.py b/.claude/hooks/kit-sentinella.py
 deleted file mode 100644
 index c6ae08bc..00000000
@@ -529,6 +552,50 @@ index 7fa2e2d5..aed3eadd 100644
 +    except (ImportError, OSError, TypeError):
 +        return set()
 +    return trovate
+diff --git a/.claude/hooks/ponte-riassunto.py b/.claude/hooks/ponte-riassunto.py
+index 3655bb8a..0ae5f826 100644
+--- a/.claude/hooks/ponte-riassunto.py
++++ b/.claude/hooks/ponte-riassunto.py
+@@ -371,7 +371,7 @@ def suona(nata, inp):
+ def aperti(cc, righe, prima):
+     """C575 B3 + B512 (Mario 27/12: al riassunto non si perde ciò che è programmato): ciò che è lanciato o programmato e non
+     chiuso, riportato di riassunto in riassunto (`prima` = la lista fino alle righe di prima). In sottofondo (Bash, Agent,
+-    Task, Workflow): chiuso dal suo avviso task-notification. Sveglie: via se annullate o rifiutate (le suonate le toglie
++    Task, Workflow): chiuso dal suo avviso task-notification, o fermato da me (TaskStop: lì l'avviso non arriva). Sveglie: via se annullate o rifiutate (le suonate le toglie
+     in_sospeso). Voce: [nata, id della chiamata, strumento, descrizione, suona ('' = ripetuta), risposta dello strumento]."""
+     voci = {v[1]: list(v) for v in prima}
+     for _, r in righe:
+@@ -383,8 +383,8 @@ def aperti(cc, righe, prima):
+                 inp = b.get('input') if isinstance(b.get('input'), dict) else {}
+                 nome = str(b.get('name'))
+                 corto = nome.rsplit('__', 1)[-1]
+-                if corto in ('delete_trigger', 'CronDelete') or corto == 'update_trigger' and inp.get('enabled') is False:
+-                    via = str(inp.get('trigger_id') or inp.get('id') or '')
++                if corto in ('delete_trigger', 'CronDelete', 'TaskStop') or corto == 'update_trigger' and inp.get('enabled') is False:
++                    via = str(inp.get('trigger_id') or inp.get('id') or inp.get('task_id') or '')
+                     voci = {i: v for i, v in voci.items() if not (via and via in v[5])}
+                 elif corto in SVEGLIE:
+                     desc = inp.get('name') or inp.get('message') or inp.get('reason') or inp.get('prompt') or ''
+@@ -397,8 +397,8 @@ def aperti(cc, righe, prima):
+                     voci[b.get('id')] = [q, b.get('id'), nome, str(desc)[:40], '', '']
+         elif r.get('type') in ('user', 'attachment'):
+             for b in c if isinstance(c, list) else []:
+-                if isinstance(b, dict) and b.get('type') == 'tool_result' and voci.get(b.get('tool_use_id'), [''] * 3)[2] == 'sveglia':
+-                    if b.get('is_error'):
++                if isinstance(b, dict) and b.get('type') == 'tool_result' and b.get('tool_use_id') in voci:
++                    if b.get('is_error'):  # rifiutata, o mai partita
+                         del voci[b['tool_use_id']]
+                     else:
+                         voci[b['tool_use_id']][5] = str(cc.testo_di(b.get('content')))[:300]
+@@ -430,7 +430,7 @@ def in_sospeso(cc, voci, da, a):
+ # 30). `prima` salva in ponte-pronto.json, voce «ripresa», le somme di tutte le righe PRIMA del tratto e il byte dove comincia;
+ # il giro dopo riparte da lì. Una sola cosa che non torna → lettura intera. Cambia una regola che riempie le somme
+ # (file_della_chat, dal_titolo, pezzi o VOCE di cerca-chat)? FORMATO su di 1.
+-FORMATO = 2  # 2 = B512: la lista «aperti»
++FORMATO = 3  # 2 = B512: la lista «aperti» · 3 = con la risposta anche dei comandi in sottofondo (C25)
+ PESO_IMPRONTA = 64 * 1024
+ 
+ 
 diff --git a/.claude/hooks/regole-prove.py b/.claude/hooks/regole-prove.py
 index 421617ab..b431b80e 100644
 --- a/.claude/hooks/regole-prove.py
@@ -2605,6 +2672,18 @@ index 813dc84a..a0855501 100644
 -      + (" · guardia del kit, dal lanciatore" if KIT else ""))
 +print(f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
  sys.exit(1 if errori else 0)
+diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
+index b6023583..191c0d81 100644
+--- a/tools/test-kit-check.py
++++ b/tools/test-kit-check.py
+@@ -82,6 +82,7 @@ try:
+     scrivi(cartella, "casa/elenco.txt", "x\n")
+     casa_ = riga(cartella)
+     controlla("fine giornata" in casa_ and "NON adesso" in casa_ and "PREFERENZE-CHAT.txt" in casa_, "casa del kit: a Mario, solo a fine giornata", casa_)
++    controlla("Kit della casa, Preferenze v23." in casa_ and "Kit 23.0 (" not in casa_, "casa del kit: niente numero fermo di VERSIONE (C25)", casa_)
+     shutil.rmtree(os.path.join(cartella, "casa"))
+ 
+     codice, uscita = esegui(cartella)
 diff --git a/tools/test-kit-guardia.py b/tools/test-kit-guardia.py
 deleted file mode 100644
 index eac8fe7e..00000000
@@ -3354,6 +3433,33 @@ index 31ccd164..00000000
 -controlla(aggiunto < 400, "il lanciatore aggiunge meno di 400 millisecondi (atteso: sotto 80)", aggiunto)
 -shutil.rmtree(CART, ignore_errors=True)
 -print(f"ok {ok_n} controlli · ERRORI: 0 · tempo aggiunto dal lanciatore: {aggiunto:.0f} ms (mediana di 15; hook da solo {statistics.median(soli):.0f} ms)")
+diff --git a/tools/test-ponte-riassunto.py b/tools/test-ponte-riassunto.py
+index 141bf7f6..6bb03cdb 100644
+--- a/tools/test-ponte-riassunto.py
++++ b/tools/test-ponte-riassunto.py
+@@ -1550,8 +1550,13 @@ s1 = [CONF('10:00'), U('10:01', 'vai'),
+       SV('10:05', 'sv3', LONTANO, 'SVEGLIA ANNULLATA'), RIS('10:05', 'sv3', '{"trigger_id":"trig_abc123"}'),
+       SV('10:06', 'sv4', LONTANO, 'SVEGLIA RIFIUTATA'), RIS('10:06', 'sv4', 'no', True),
+       CHB('10:07', 'del', 'mcp__claude-code-remote__delete_trigger', {'trigger_id': 'trig_abc123'}),
++      # C25 (29/12): un comando fermato da me non manda nessun avviso: restava «in sospeso» per 12 ore, a ogni riassunto
++      CHB('10:07', 'bg1', 'Bash', {'command': 'giro', 'run_in_background': True, 'description': 'GIRO FERMATO'}),
++      RIS('10:07', 'bg1', 'Command running in background with ID: b3e6nom75. Output is being written to: /tmp/x'),
++      CHB('10:07', 'bg2', 'Bash', {'command': 'giro', 'run_in_background': True, 'description': 'GIRO CHE GIRA'}),
++      RIS('10:07', 'bg2', 'Command running in background with ID: bgyn448v1. Output is being written to: /tmp/y'),
+       IO('10:08', 'primo'), CONF('10:20')]
+-s2 = [U('10:21', 'avanti'), IO('10:22', 'secondo'), CONF('10:30')]
++s2 = [U('10:21', 'avanti'), CHB('10:21', 'st', 'TaskStop', {'task_id': 'b3e6nom75'}), IO('10:22', 'secondo'), CONF('10:30')]
+ s3 = [U('10:31', 'ancora'), IO('10:32', 'terzo'), CONF('10:59')]
+ fatte = []
+ for tratto, confine in ((s1[:-1], s1[-1]), (s2[:-1], s2[-1]), (s3[:-1], s3[-1])):  # `prima` gira col confine non ancora scritto
+@@ -1565,6 +1570,7 @@ controlla('COPIONE APERTO' in u and 'SVEGLIA CHE ASPETTA' in u and 'sveglia' in
+           f'B512: copione e sveglia di due tratti prima ancora elencati: {u[u.find("IN SOSPESO"):][:400]!r}')
+ controlla(not any(x in u for x in ('SVEGLIA SUONATA', 'SVEGLIA ANNULLATA', 'SVEGLIA RIFIUTATA')),
+           'B512: suonate, annullate e rifiutate non si elencano')
++controlla('GIRO CHE GIRA' in u and 'GIRO FERMATO' not in u, 'C25: un comando fermato da me, anche un tratto dopo, non è in sospeso; quello che gira sì')
+ shutil.rmtree(o)
+ shutil.rmtree(c.parent)
+ shutil.rmtree(d)
 diff --git a/tools/test-regole-prove.py b/tools/test-regole-prove.py
 index 8869536d..323ec42f 100644
 --- a/tools/test-regole-prove.py
