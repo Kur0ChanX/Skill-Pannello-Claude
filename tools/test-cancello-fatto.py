@@ -349,6 +349,35 @@ try:
         t = Transcript(); t.modifica(100, "app/a.js"); t.prova(200, comando, "tutto a posto"); t.finale("Fatto.")
         c, err = t.esito()
         controlla(c == atteso, f"prove del progetto: {testo[:12]}… «{comando}» → {atteso}", f"{c} {err}")
+    # Kit 145: chi ha scritto la voce "prove" ha delle prove, anche senza tests/, configurazioni o prove accanto al codice
+    nascoste = [n for n in os.listdir(progetto) if n in ("tests", "test", "package.json") or n.startswith(("playwright.config", "vitest.config", "jest.config", "pytest.ini"))]
+    zone_file = os.path.join(progetto, ".claude", "zone-codice.txt")
+    via = os.path.join(cartella, "messe-via")
+    os.makedirs(via)
+    for n in nascoste:
+        os.rename(os.path.join(progetto, n), os.path.join(via, n))
+    zone_prima = open(zone_file, encoding="utf-8").read() if os.path.exists(zone_file) else None
+    with open(zone_file, "w", encoding="utf-8") as f:
+        f.write("app/\n")
+    for testo, file, comando, finale, atteso in ((ELENCO, "app/a.js", None, "Fatto, funziona.", 2), (ELENCO, "app/a.js", "node gioco/test/parole.js", "Fatto, funziona.", 0),
+                                                 (ELENCO, "LEGGIMI.md", None, "Fatto, funziona.", 0), (ELENCO, "app/a.js", None, "Cambiato, non provato: manca il telefono.", 0),
+                                                 ("{}", "app/a.js", None, "Fatto, funziona.", 0), ('{"prove": ["bash"]}', "app/a.js", None, "Fatto, funziona.", 0),
+                                                 ("{rotto", "app/a.js", None, "Fatto, funziona.", 0)):
+        with open(PJ, "w", encoding="utf-8") as f:
+            f.write(testo)
+        t = Transcript(); t.modifica(100, file)
+        if comando:
+            t.prova(200, comando, "tutto a posto")
+        t.finale(finale)
+        c, err = t.esito()
+        controlla(c == atteso, f"solo la voce «prove»: {testo[:12]}… {file}, {comando or 'niente prova'}, «{finale[:12]}» → {atteso}", f"{c} {err}")
+    for n in nascoste:
+        os.rename(os.path.join(via, n), os.path.join(progetto, n))
+    if zone_prima is None:
+        os.remove(zone_file)
+    else:
+        with open(zone_file, "w", encoding="utf-8") as f:
+            f.write(zone_prima)
     if prima is None:
         os.remove(PJ)
     else:

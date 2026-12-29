@@ -67,7 +67,7 @@ FUORI = {
 }
 HOOK = re.compile(r'\.claude/hooks/([\w.-]+)\.py')
 # C16 trappola 7 (21/12): anche la riproposta (vista e giro): senza, il pre-volo la chiedeva quando lo Stop vero passava
-MEMORIA_GIT = ('scorta-msg.md', 'promesse-viste.json', 'riproposta-*.json')
+MEMORIA_GIT = ('scorta-msg.md', 'promesse-viste.json', 'riproposta-*.json', 'da-solo/*.json')  # Kit 145: riparte da sola?
 
 
 class Scaduto(BaseException):
@@ -130,7 +130,7 @@ def prepara(progetto, finta, registro, bozza):
                 os.path.join('.claude', 'progetto.json')):
         copia(os.path.join(progetto, rel), os.path.join(finta, rel))
     # C17 (21/12): senza i numeri delle schede il pre-volo diceva «tutto bene» e lo Stop vero fermava («scheda mancante»)
-    for rel in (os.path.join('docs', 'misure', 'numeri-scheda'), os.path.join('docs', 'domande')):
+    for rel in (os.path.join('docs', 'misure', 'numeri-scheda'), os.path.join('docs', 'domande'), os.path.join('docs', 'richieste')):
         if os.path.isdir(os.path.join(progetto, rel)):
             shutil.copytree(os.path.join(progetto, rel), os.path.join(finta, rel))
     riassunti = os.path.join(progetto, '.claude', 'riassunti')
@@ -142,7 +142,7 @@ def prepara(progetto, finta, registro, bozza):
     vera = cartella_git(progetto)
     for nome in MEMORIA_GIT if vera else ():
         for da in glob.glob(os.path.join(vera, nome)):
-            copia(da, os.path.join(finta, '.git', os.path.basename(da)))
+            copia(da, os.path.join(finta, '.git', os.path.relpath(da, vera)))
     os.makedirs(os.path.join(finta, 'tmp'))
     trascrizione = os.path.join(finta, 'registro.jsonl')
     with open(trascrizione, 'wb') as f:

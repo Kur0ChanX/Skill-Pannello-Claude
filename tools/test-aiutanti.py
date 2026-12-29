@@ -137,7 +137,7 @@ controlla(all(p in aiutanti for p in ("4 FERMATI QUANDO", "**Rapporto a strati**
           "B1 caso 3: la skill ha «4 FERMATI QUANDO», «Rapporto a strati» e «Chi giudica» nella sezione «Aiutanti»", aiutanti[-300:])
 controlla(RIGA4 in aiutanti and "**Brief in 5 righe**" in aiutanti, "B1: la riga 4 del brief, parola per parola", aiutanti[-300:])
 with open(os.path.join(QUI, "..", "docs", "kit-progetto", "REGOLE.md"), encoding="utf-8") as f:
-    riga = next((r for r in f if r.startswith("- Aiutanti (agenti)")), "")
+    riga = next((r for r in f if r.startswith("- Aiutanti")), "")
 controlla("**solo se li chiede Mario**" in riga and "Sempre Opus" in riga and "quanti e per cosa" in riga, "la riga «Aiutanti» di REGOLE.md (Mario 25/12, B484)", riga)
 controlla("**Solo se li chiede Mario**" in aiutanti, "la skill lo dice in testa ad «Aiutanti»", aiutanti[:200])
 print(f"OK: {ok_n} controlli")
