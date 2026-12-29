@@ -326,31 +326,13 @@
    "r": "Un progetto alla volta.",
    "v": [
     {
-     "t": "Kit 144: meno lavoro di servizio",
-     "r": "Hai detto sì il 28 dicembre: esce con tutte le prove verdi.",
-     "s": "",
-     "d": [
-      [
-       "Cosa cambia per te",
-       "Fino a tre domande intere per messaggio, ognuna con le risposte 1, 2, 3 e 4. La lettera del progetto al posto della «B», e sempre almeno tre cifre: R520 è di RVC."
-      ],
-      [
-       "Cosa cambia per Claude",
-       "Prove corte quando cambiano solo dei testi. Prima di un'uscita, sempre tutte le prove."
-      ]
-     ],
-     "voci": [
-      "C25-c"
-     ]
-    },
-    {
      "t": "Kit leggero",
-     "r": "Ripreso il 28 dicembre.",
+     "r": "I tagli sono usciti col Kit 147.",
      "s": "",
      "d": [
       [
        "A che punto",
-       "Tre pezzi fatti, tre da fare. Prima il Kit 144, che toglie lavoro di servizio."
+       "Finite le istruzioni lunghe e i controlli doppi. Le regole corte restano: accorciarle farebbe risparmiare meno dell’1 % di una chat."
       ]
      ],
      "voci": [
