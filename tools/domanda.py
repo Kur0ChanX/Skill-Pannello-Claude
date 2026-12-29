@@ -118,7 +118,7 @@ def con_numero(blocco, nome, decisiva, dc):
     parola = f'DOMANDA {nome}' if nome else 'DOMANDA'  # senza numero: la forma da controllare (il numero non cambia i controlli)
     if PAROLA.search(blocco):
         return PAROLA.sub(parola + segno, blocco, count=1)
-    inizio = dc.INIZIO.search(blocco)
+    inizio = re.search('❓', blocco)
     fine = blocco.find('\n', inizio.start())
     fine = len(blocco) if fine < 0 else fine
     return blocco[:fine] + f'\n{parola}{segno}' + blocco[fine:]
@@ -205,7 +205,7 @@ def main():
     ti = modulo('titolo_attrezzo', os.path.join(QUI, 'titolo.py'))
     tg = ti.controllo()
     pv = modulo('prevolo', os.path.join(QUI, 'prevolo.py'))
-    if not dc.INIZIO.search(dc.BLOCCHI_CODICE.sub(' ', blocco)):
+    if not dc.blocco(blocco):
         blocco = '❓ DOMANDE\n' + blocco  # senza «❓» lo Stop non lo guarderebbe come domanda
     registro = os.path.abspath(arg.registro) if arg.registro else ti.registro_di_base(progetto)
 
@@ -273,7 +273,7 @@ def main():
         if m and (m.group(2).strip() == cosa or (dato and int(m.group(1)) == dato)):
             trovata = (i, int(m.group(1)))
             break
-    decisiva = arg.decisiva or tg.decisiva(blocco) or bool(trovata and '🛑' in righe[trovata[0]].split('📮', 1)[0])
+    decisiva = arg.decisiva or tg.messaggio.decisiva(blocco) or bool(trovata and '🛑' in righe[trovata[0]].split('📮', 1)[0])
     importante = arg.importante or bool(trovata and '❗' in righe[trovata[0]].split('📮', 1)[0])  # F38: mai tolto
     if trovata:
         n, stato = trovata[1], 'già preso'

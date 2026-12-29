@@ -73,7 +73,7 @@ DA_SOLI = {"kit-check.py"}  # il suo guasto lo scrive già in chat all'avvio
 MAIN = re.compile(r"(?m)^def main\([^\n]*\n")
 
 
-MODULI = ("titoli.py",)  # non sono hook: li importano gli hook, e viaggiano con loro
+MODULI = ("titoli.py", "messaggio.py", "mittente.py")  # non sono hook: li importano gli hook, e viaggiano con loro
 
 
 def aperto(f):
@@ -119,6 +119,15 @@ for f in ("titolo-forma.py", "titolo-giallo.py"):
     log = os.path.join(p, ".git", "hook-guasti.log")
     scritto = open(log, encoding="utf-8").read() if os.path.exists(log) else ""
     controlla(r.returncode == 0 and f"{f} · ModuleNotFoundError" in scritto, f"{f} senza titoli.py: scrive il guasto e passa", scritto + r.stderr[-300:])
+# Kit 146: i due lettori soli li importano in tanti; se mancano, nessun controllo ferma la chat né le parla in inglese
+LETTORI = [f for f in NOMI if re.search(r"(?m)^\s*import (?:messaggio|mittente)\b", aperto(f))]
+controlla(len(LETTORI) >= 9, "i controlli che usano i due lettori", LETTORI)
+for f in LETTORI:
+    p = progetto("lettori-" + f[:-3], {f: aperto(f), "titoli.py": aperto("titoli.py")})
+    for modo in ([], ["prompt"], ["stop"]):
+        r = subprocess.run([sys.executable, "-I", os.path.join(p, ".claude", "hooks", f), *modo], input='{"prompt": "vai avanti", "last_assistant_message": "Fatto."}',
+                           capture_output=True, text=True, timeout=30, cwd=p, env=dict(os.environ, CLAUDE_PROJECT_DIR=p))
+        controlla(r.returncode == 0 and "Traceback" not in r.stderr, f"{f} {modo} senza i due lettori: passa", f"{r.returncode} {r.stderr[-300:]}")
 for f in ("avvio-check.py", "fine-turno.py"):
     with open(os.path.join(CASA, ".claude", "hooks", f) if f.startswith("avvio") else os.path.join(QUI, f), encoding="utf-8") as h:
         controlla("controlli-rotti.py" in h.read(), f"{f} mostra i controlli rotti")

@@ -582,6 +582,7 @@ os.makedirs(os.path.join(SENZA, ".claude", "hooks"))
 os.makedirs(os.path.join(SENZA, ".git"))
 COPIA = os.path.join(SENZA, ".claude", "hooks", "spreco-token.py")
 shutil.copy(HOOK, COPIA)
+shutil.copy(os.path.join(os.path.dirname(HOOK), "messaggio.py"), os.path.dirname(COPIA))  # Kit 146: il lettore del messaggio
 controlla(modulo(COPIA, "spreco_senza").costo_usd(G5, "opus") is None, "A1: gemello assente → costo_usd None")
 
 

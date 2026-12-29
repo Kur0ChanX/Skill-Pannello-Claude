@@ -29,6 +29,8 @@ uguale  .claude/hooks/kit-aggiorna.py
 uguale  .claude/hooks/kit-check.py
 uguale  .claude/hooks/kit-push.py
 uguale  .claude/hooks/lingua-check.py
+uguale  .claude/hooks/messaggio.py
+uguale  .claude/hooks/mittente.py
 uguale  .claude/hooks/nastro-check.py
 uguale  .claude/hooks/notifiche-lette.py
 uguale  .claude/hooks/numeri-doppi.py
@@ -149,6 +151,8 @@ uguale  tools/test-kit-check.py
 uguale  tools/test-kit-push.py
 uguale  tools/test-lavoro.py
 uguale  tools/test-lingua-check.py
+uguale  tools/test-messaggio.py
+uguale  tools/test-mittente.py
 uguale  tools/test-nastro-check.py
 uguale  tools/test-notifiche-lette.py
 uguale  tools/test-numeri-doppi.py

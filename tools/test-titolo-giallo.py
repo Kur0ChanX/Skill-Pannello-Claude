@@ -349,10 +349,10 @@ controlla(c == 2 and "«📒 🧪 Giri 92 ❓1 · lavoro»" in err, "B363: verde
 # C16 (20/12): i blocchi «🔁 te la ripropongo» non sono richieste nuove (niente riga di oggi)
 import importlib.util as _U
 _s = _U.spec_from_file_location("tg", HOOK); tg = _U.module_from_spec(_s); _s.loader.exec_module(tg)
-controlla(not tg.tocca_a_mario("Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no"),
+controlla(not tg.messaggio.chiede("Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no"),
           "C16: sola domanda 🔁: non chiede la riga di oggi")
-controlla(not tg.tocca_a_mario("Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare"), "C16: sola cosa 🔁: idem")
-controlla(tg.tocca_a_mario("❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no"), "C16: domanda nuova: chiede ancora")
+controlla(not tg.messaggio.chiede("Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare"), "C16: sola cosa 🔁: idem")
+controlla(tg.messaggio.chiede("❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no"), "C16: domanda nuova: chiede ancora")
 # C24-zj: se la chat riparte lo dice un posto solo (da-solo.py `decidi`), lo stesso che decide sveglia e domande. Prima qui bastava un send_later
 # qualunque nel turno: verde con un promemoria fra 2 giorni, giallo con un aiutante al lavoro o con la sveglia messa nel turno prima
 import datetime as _D

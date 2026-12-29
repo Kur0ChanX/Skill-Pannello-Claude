@@ -32,6 +32,12 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+try:
+    import messaggio
+except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
+    messaggio = None
+
 # Tetti (regolabili qui; tutti in token, tranne dove detto)
 USCITA_KB = 40            # un esito di strumento più grande (≈ 12k token)
 RIPETUTO = 4              # stesso strumento con lo stesso ingresso, nello stesso turno
@@ -54,8 +60,7 @@ CODICE_RIPETUTI = 'Mod Claude 12/12'
 MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
 SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
 TELEFONO = 400            # C10 B4: caratteri prima di ❓ DOMANDE o 👉 DA FARE TU oltre cui il richiamo (una volta al giorno)
-# Il blocco che aspetta Mario, solo come intestazione a inizio riga.
-ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
+
 
 
 def progetto():
@@ -587,8 +592,9 @@ def avviso_telefono(dati, detto):
     if detto == oggi() or not acceso('avviso_telefono'):
         return ''
     testo = ultimo_messaggio(dati)
-    m = ASPETTA.search(testo)
-    n = len(testo[:m.start()].strip(' \t\r\n─')) if m else 0
+    pezzi = messaggio.blocchi(testo)
+    dove = next((i for i, (nome, _) in enumerate(pezzi) if nome in ('domande', 'passi')), 0)
+    n = len('\n'.join(t for _, t in pezzi[:dove]).strip())
     if n <= TELEFONO:
         return ''
     return (f'A MISURA DI TELEFONO (C10 B4): nel tuo ultimo messaggio, domanda dopo {n} caratteri (misura: {TELEFONO}). '

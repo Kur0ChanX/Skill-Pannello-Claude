@@ -47,11 +47,12 @@ import sys
 import zoneinfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import messaggio
+except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
+    messaggio = None
 import titoli as titoli_kit  # noqa: E402
 
-BLOCCHI_CODICE = re.compile(r'```.*?```', re.S)
-INIZIO = re.compile(r'^[\s>*#_]*❓', re.M)
-FINE = re.compile(r'^\s*─{3,}', re.M)
 LETTERE = titoli_kit.sigle()  # le lettere delle domande in questo progetto
 SIGLE = re.compile(r'(?<![\w/.#-])(?!' + LETTERE + r'\d{3})(?:[CEPM]\d{1,3}|#\d{2,3})(?![\w])')
 SCELTA = lambda n: re.compile(rf'(?<![\d.]){n}\**\s*·')  # anche in grassetto: «**1** · Sì» (C24-yj, 25/12)
@@ -61,9 +62,6 @@ MEDIA = re.compile(r'archivio/[\w./+-]+\.(?:mp4|webm|mov|gif|png|jpe?g)', re.I)
 VIDEO = ('.mp4', '.webm', '.mov', '.gif')
 # C18 (Mario 18/12 «Casa del Kit»): nome della catena fino a 4 parole; «r2» o un numero non sono parole del nome
 RIGA_CATENA = re.compile(r"^-\s*\d{2}/\d{2}\s*·\s*\S+\s+([^\W\d][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3})\s+(\d+|r[1-9]\d*)(?:\s*→\s*(\d+))?\s*·")
-# C469 fase 2 (rodato dal vivo): la riga corta in fondo a ogni messaggio non ripete la domanda; la foto va con quella intera
-# kit 38.27 (Mario 11/11 19:3x): il promemoria è un blocco: la riga «Aspettano te: N» più le righe «- …» sotto
-RIGA_CORTA = re.compile(r'^[\s>*_]*(?:⚠️\s*)?Aspettano te\s*:.*$(?:\n[ \t]*[-·•].*$)*', re.M)
 
 
 def con_scelte(testo):
@@ -73,28 +71,12 @@ def con_scelte(testo):
 
 def blocco(testo):
     """→ il testo del blocco delle domande, o None se il messaggio non ne ha."""
-    pulito = BLOCCHI_CODICE.sub(' ', testo)
-    inizio = INIZIO.search(pulito)
-    if not inizio:
-        return None
-    resto = pulito[inizio.start():]
-    fine = FINE.search(resto)
-    # 10/11 (rodato dal vivo): la riga corta «⚠️ Aspettano te» attaccata senza «───» non fa parte delle domande
-    return RIGA_CORTA.sub('', resto[:fine.start()] if fine else resto)
-
-
-DA_FARE = re.compile(r'^[\s>*#_]*👉[^\n]*DA FARE TU', re.M)
+    return messaggio.blocco(testo, 'domande') or None
 
 
 def blocco_da_fare(testo):
-    """→ il blocco «👉 DA FARE TU» (fino a «───» o alla fine) senza i riquadri di codice; '' se non c'è."""
-    pulito = BLOCCHI_CODICE.sub(' ', testo)
-    m = DA_FARE.search(pulito)
-    if not m:
-        return ''
-    resto = pulito[m.start():]
-    fine = FINE.search(resto)
-    return resto[:fine.start()] if fine else resto
+    """→ il blocco «👉 DA FARE TU» senza i riquadri di codice; '' se non c'è."""
+    return messaggio.blocco(testo, 'passi')
 
 
 def manca_a_cosa_serve(testo):
@@ -113,13 +95,11 @@ def manca_a_cosa_serve(testo):
 VAI_LI = re.compile(r"(?<![\w'’«])(?:apri\s+(?:l['’]|la\s|il\s|lo\s|le\s|i\s|gli\s|«)|vai\s+(?:(?:in|su|a|al|alla|allo|ai|"
                     r"alle|nella|nel|nello|negli|nelle|sulla|sul|sullo|sui|sulle)\s|(?:all|nell|sull)['’]))", re.I)
 LINK = re.compile(r'https?://\S')
-# Come RIGA_CORTA, anche col titolo in grassetto («⚠️ **Aspettano te: 34**», forma vera del 27/11).
-ASPETTANO = re.compile(r'^[\s>*_]*(?:⚠️\s*)?[*_]*Aspettano te\b.*$(?:\n[ \t]*[-·•].*$)*', re.M)
 
 
 def posti_senza_link(testo):
     """→ le righe (corte) che mandano Mario in un posto senza il suo link sulla stessa riga o sulla riga dopo."""
-    pulito = ASPETTANO.sub('', BLOCCHI_CODICE.sub(' ', testo))
+    pulito = messaggio.senza(testo, 'fondo')
     piene = [r.strip() for r in pulito.splitlines() if r.strip()]
     righe = []
     for i, r in enumerate(piene):
@@ -150,7 +130,7 @@ CITATO = re.compile(r'«[^»\n]*»')
 
 def scelte_al_posto_di_mario(testo):
     """→ le righe (corte) che dicono a Mario che senza la sua risposta la chat va avanti con una scelta."""
-    pulito = ASPETTANO.sub('', BLOCCHI_CODICE.sub(' ', testo))
+    pulito = messaggio.senza(testo, 'fondo')
     righe = []
     for r in pulito.splitlines():
         r = r.strip()
@@ -490,7 +470,7 @@ def file_aspetta_mario(progetto, finale, catena):
         c = RIGA_CATENA.match(riga.strip())
         if not c or c.group(1) != catena:
             continue
-        resto = RIGA_CORTA.sub('', finale)
+        resto = messaggio.senza(finale, 'fondo')
         if not any(re.search(rf'\b{re.escape(c.group(1))}\s+{n}\b', resto) for n in (c.group(2), c.group(3)) if n):
             continue
         out += [f for f in MEDIA.findall(riga) if os.path.isfile(os.path.join(progetto, f))]

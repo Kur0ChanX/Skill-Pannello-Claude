@@ -27,6 +27,12 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+try:
+    import mittente
+except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
+    mittente = None
+
 APERTE = ('diario', 'per fable', 'collaudo')
 SIGILLO = re.compile(r'^Sigillo: ([0-9a-f]{12})\b')
 SEZIONI = ('parole di mario', 'già deciso', 'non toccare', 'pensieri difficili', 'dritte', 'passi', 'domande per mario',
@@ -425,7 +431,7 @@ def fable_accesa(dati, chi):
 def inizio(dati):
     ff = fermo_fable()
     chi = motore(dati, ff)
-    t = ff.ripulito(dati.get('prompt')).lower()
+    t = mittente.di_mario(dati.get('prompt')).lower()
     accesa = fable_accesa(dati, chi)
     return '\n'.join(x for x in (fermo_a_piano_pronto(dati, chi, t), accesa) if x)
 

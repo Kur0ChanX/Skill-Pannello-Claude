@@ -18,10 +18,12 @@ import os
 import re
 import sys
 
-# Stessi segni di `scorta.py` (AVVISI_DI_SISTEMA): servono solo quando la trascrizione non dice chi ha scritto.
-NON_MARIO = ('<task-notification', '<system-reminder', '<wake ', '[SYSTEM NOTIFICATION', '[AVVIO]', '<cross-session-message',
-             '<agent-message', '[MESSAGE FROM NON-USER SOURCE', 'The following was sent by another Claude Code session',
-             'Stop hook feedback', '⏰')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+try:
+    import mittente
+except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
+    mittente = None
+
 ACCENDE = re.compile(r'\bultracode\b|\b(?:usa|usare|lancia|avvia|parti|vai)\b[^\n.?!]{0,30}\bworkflow\b', re.I)
 SPEGNE = re.compile(r'\b(?:ferma|fermati|niente|senza|spegni|basta|stop|non\s+usare|non\s+voglio)\b[^\n.?!]{0,20}'
                     r'\b(?:ultracode|workflow)\b|\bno\s+(?:ultracode|workflow)\b', re.I)
@@ -40,38 +42,10 @@ def cosa_dice(testo):
     return ''
 
 
-def testo_di(contenuto):
-    if isinstance(contenuto, str):
-        return contenuto
-    if isinstance(contenuto, list):
-        if any(isinstance(b, dict) and b.get('type') == 'tool_result' for b in contenuto):
-            return ''  # esito di uno strumento, non un messaggio
-        return '\n'.join(str(b.get('text') or '') for b in contenuto if isinstance(b, dict) and b.get('type') == 'text')
-    return ''
-
-
 def messaggio_di_mario(voce):
-    """→ il testo se la voce della trascrizione è un messaggio scritto da una persona, sennò ''."""
-    if not isinstance(voce, dict) or voce.get('isSidechain') or voce.get('isMeta'):
-        return ''
-    if voce.get('type') == 'attachment':  # messaggio arrivato a turno in corso
-        a = voce.get('attachment') or {}
-        if a.get('type') != 'queued_command' or (a.get('origin') or {}).get('kind') != 'human':
-            return ''
-        testo = testo_di(a.get('prompt'))  # C24 M5: nel registro vero è una lista di blocchi
-    elif voce.get('type') == 'user':
-        origine = voce.get('origin')
-        if isinstance(origine, dict) and origine.get('kind') != 'human':
-            return ''
-        if origine is None and voce.get('promptSource') == 'system':
-            return ''
-        testo = testo_di((voce.get('message') or {}).get('content'))
-    else:
-        return ''
-    testo = testo.strip()
-    if not testo or any(segno in testo[:400] for segno in NON_MARIO):
-        return ''
-    return testo
+    """→ il testo se la voce della trascrizione è un messaggio scritto da una persona, sennò '' (anche il testo d'avvio e le sveglie)."""
+    testo = mittente.voce_di_mario(voce)
+    return '' if testo.startswith(('[AVVIO]', '⏰')) else testo
 
 
 def stato(percorso):

@@ -20,8 +20,7 @@ CASI = [
     (MOTORE, 'freno al push di Opus', storto('piano.py', '    if not PRONTO_CMD.search(cmd) or', "    if not (PRONTO_CMD.search(cmd) or 'git push' in cmd) or"),
      'non può spingere', ('passo delicato',)),
     (MOTORE, 'piano muto al messaggio', senza(r'piano\.py" inizio'), 'manca «⏸ PIANO PRONTO»', ('da Fable a Opus',)),
-    (MOTORE, 'parole di altri prese per sue', storto('fermo-fable.py', "    if any(s in t for s in NON_MARIO):\n        return ''\n    return t.strip()",
-                                                       "    return str(prompt or '').strip()"), 'passa per la scelta di Mario', ('voce di altri',)),
+    (MOTORE, 'parole di altri prese per sue', storto('piano.py', "mittente.di_mario(dati.get('prompt'))", "str(dati.get('prompt') or '')"), 'passa per la scelta di Mario', ('voce di altri',)),
     (MOTORE, 'aiutanti non guardati', senza(r'aiutanti\.py'), 'un aiutante senza motore parte', ('aiutanti',)),
 ]
 if os.path.isfile(os.path.join(m.RADICE, '.claude', 'hooks', 'piano.py')):

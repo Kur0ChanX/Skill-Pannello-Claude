@@ -385,6 +385,7 @@ def col_guasto(dentro, *argomenti, entrata=""):
     copia = os.path.join(p, "promesse.py")
     with open(copia, "w", encoding="utf-8") as fh:
         fh.write(rotto)
+    shutil.copy(os.path.join(os.path.dirname(HOOK), "messaggio.py"), p)  # Kit 146: il lettore del messaggio sta accanto all'hook
     try:
         r = subprocess.run([sys.executable, "-I", copia, *argomenti], input=entrata, capture_output=True, text=True,
                            env={**os.environ, "CLAUDE_PROJECT_DIR": p}, timeout=20)
