@@ -676,6 +676,40 @@ try:
            (t[:300], r.stdout + r.stderr, t2[:200]))
         git(V, 'reset', '-q')
         git(V, 'checkout', '-q', '--', '.')
+        # RVC 29/12: passata quando le prove del kit restavano ancora nel progetto. Il pacco non le porta: ferme per sempre, e rosse al kit dopo.
+        # E la guardia scritta nelle impostazioni restava quella del giorno del passaggio, senza gli strumenti aggiunti dopo
+        buono, pari = git(V, 'rev-parse', 'HEAD').stdout.strip(), leggi(V + '/.claude/settings.json')
+        scrivi(V + '/tools/test-titolo-giallo.py', '# quella di due kit fa\n')
+        scrivi(V + '/tools/test-solo-mia.py', '# prova del progetto\n')
+        os.unlink(V + '/tools/tutte-le-prove.py')
+        scrivi(V + '/tools/tutte-le-prove.py', leggi(RADICE + '/tools/tutte-le-prove.py'))     # file vero del kit che le nomina
+        scrivi(V + '/.github/workflows/altre.yml', 'run: python3 -I tools/test-titolo-giallo.py\n')
+        passata = dict(segnale, restano=sorted(segnale['restano'] + ['tools/tutte-le-prove.py']))
+        scrivi(V + '/.claude/kit-unico.json', json.dumps(dict(passata, restano=sorted(passata['restano'] + ['tools/test-titolo-giallo.py'])), ensure_ascii=False, indent=2) + '\n')
+        scrivi(V + '/.claude/settings.json', pari.replace('|mcp__Parallel_Search__web_fetch', ''))
+        git(V, 'add', '-A')
+        git(V, 'add', '-f', 'tools/tutte-le-prove.py')
+        git(V, 'commit', '-qm', 'passata un kit fa')
+        t, _ = guscio(HV, V, 'SessionStart')
+        r = passa('aggiorna')
+        rimasti = json.loads(leggi(V + '/.claude/kit-unico.json'))['restano']
+        ok('prove ferme e guardia vecchia: l\'avvio lo dice e nomina il comando', leggi(V + '/.claude/settings.json') and 'passa-al-kit-unico.py aggiorna' in t
+           and 'test-titolo-giallo.py' in t and 'guardia' in t, t[:600])
+        ok('«aggiorna» toglie le prove ferme del kit, mai quelle del progetto', r.returncode == 0 and not os.path.lexists(V + '/tools/test-titolo-giallo.py')
+           and os.path.isfile(V + '/tools/test-solo-mia.py') and set(passata['restano']) <= set(rimasti) and 'tools/test-titolo-giallo.py' not in rimasti, (r.stdout + r.stderr, git(V, 'status', '-s').stdout))
+        ok('«aggiorna» nomina il lavoro del progetto che le lancia ancora, mai un file del kit', 'altre.yml nomina' in r.stdout and r.stdout.count('DA TOGLIERE A MANO') == 1, r.stdout)
+        ok('«aggiorna» mette pari la guardia delle impostazioni e lascia i controlli del progetto', json.loads(leggi(V + '/.claude/settings.json')) == json.loads(pari)
+           and 'solo-mio.py' in pari, git(V, 'diff', 'HEAD', '--', '.claude/settings.json').stdout[:600])
+        git(V, 'commit', '-qm', 'pari')
+        t, _ = guscio(HV, V, 'SessionStart')
+        ok('dopo «aggiorna»: progetto pulito e avvio zitto', pulito(V) and 'passa-al-kit-unico.py aggiorna' not in t, (git(V, 'status', '-s').stdout, t[:400]))
+        git(V, 'reset', '-q', '--soft', buono)
+        git(V, 'reset', '-q')
+        git(V, 'checkout', '-q', '--', '.')
+        for f in git(V, 'ls-files', '-o', '--exclude-standard').stdout.split():
+            os.unlink(f'{V}/{f}')
+        guscio(HV, V, 'SessionStart')
+        ok('dopo la scena delle prove ferme il progetto è quello di prima', pulito(V), git(V, 'status', '-s').stdout)
         kit_dopo = [h['command'] for gg in s['hooks'].values() for g in gg for h in g['hooks'] if '/hooks/' in h['command'] and '/solo-' not in h['command']]
         ok('passaggio: dei controlli del kit resta solo la guardia, identica a quella del kit unico', len(kit_dopo) == 1 and kit_dopo[0] in [h['command'] for g in tab(HV)['hooks']['PreToolUse'] for h in g['hooks']], kit_dopo)
         ok('passaggio: gli strumenti di sempre girano dal loro posto di sempre', os.path.islink(V + '/tools/lavoro.py')

@@ -3,7 +3,8 @@
 
     python3 -I tools/passa-al-kit-unico.py --prova    dice cosa farebbe, non tocca niente
     python3 -I tools/passa-al-kit-unico.py            lo fa; il commit lo fa la chat (uno solo)
-    python3 -I tools/passa-al-kit-unico.py aggiorna   dopo: rinfresca la riserva e i modelli visti, quando il guscio lo chiede
+    python3 -I tools/passa-al-kit-unico.py aggiorna   dopo: rinfresca la riserva e i modelli visti, toglie le prove del kit rimaste
+                                                      ferme, mette pari la guardia; quando il guscio lo chiede
 Tornare indietro: `git revert` di quel commit.
 
 Cosa cambia: via le copie del kit identiche a quelle installate; restano i file con righe del progetto (vincono loro) e quelli
@@ -95,6 +96,12 @@ def servono(kit, tracciati):
     return pezzi(kit, [p for n, p in nomi.items() if n in parole]), lanciate
 
 
+def chi_le_lancia(lanciate):
+    for p, quali in lanciate.items():
+        print(f'DA TOGLIERE A MANO, nello stesso commit: {p} nomina prove del kit che qui non ci sono più ({", ".join(quali)}). Le fa la Casa '
+              'del Kit prima di ogni uscita; se quelle righe restano, su GitHub il lavoro diventa rosso.')
+
+
 def metti(p, testo):
     with open(p, 'w', encoding='utf-8') as f:
         f.write(testo)
@@ -115,8 +122,24 @@ def scorte(corrente, segnale):
     git('add', '-f', '--', RISERVA, GUSCIO, SEGNALE, *(['CLAUDE.md'] if regole else []))
 
 
+def indietro(progetto, unico, segnale):
+    """Ciò che un kit nuovo non raggiunge in un progetto già passato (RVC 29/12). → (prove del kit rimaste da un passaggio vecchio: il
+    pacco non le porta, quindi ferme per sempre e rosse al kit dopo; le impostazioni con la guardia di oggi, o None se è già lei)"""
+    kit = json.loads(leggi(os.path.join(unico, 'collegamenti.json')) or '[]')
+    ferme = [c for c in segnale.get('restano', []) if kit and DI_PROVA.search(c) and c not in kit and os.path.isfile(os.path.join(progetto, c))]
+    s, di_oggi = (json.loads(leggi(p) or '{}').get('hooks', {}).get('PreToolUse', []) for p in
+                  (os.path.join(progetto, IMPOSTAZIONI), os.path.join(unico, 'impostazioni.json')))
+    guardia = lambda g: any('/guardia.py' in h.get('command', '') and '.kit-ynoy/corrente' in h['command'] for h in g.get('hooks', []))
+    qui, nuova = [g for g in s if guardia(g)], [g for g in di_oggi if guardia(g)]
+    if not qui or not nuova or qui == nuova:
+        return ferme, None
+    tutte = json.loads(leggi(os.path.join(progetto, IMPOSTAZIONI)))
+    tutte['hooks']['PreToolUse'] = nuova + [g for g in s if not guardia(g)]
+    return ferme, tutte
+
+
 def aggiorna():
-    """Nel progetto già passato: riserva, guscio e modelli di oggi, lezioni ereditate al loro posto."""
+    """Nel progetto già passato: riserva, guscio e modelli di oggi, lezioni ereditate al loro posto, niente prove ferme, guardia pari."""
     corrente = os.path.join(os.path.expanduser('~'), '.kit-ynoy', 'corrente')
     if not os.path.exists(SEGNALE) or not os.path.isfile(os.path.join(corrente, 'pacco.tgz')):
         fermo('qui il kit unico non è acceso')
@@ -129,7 +152,22 @@ def aggiorna():
         if installa.con_ereditate(diario, lezioni) != diario:
             metti('docs/ERRORI.md', installa.con_ereditate(diario, lezioni))
             git('add', '--', 'docs/ERRORI.md')
-    scorte(corrente, json.loads(leggi(SEGNALE) or '{}'))
+    segnale = json.loads(leggi(SEGNALE) or '{}')
+    ferme, impostazioni = indietro('.', os.path.join(corrente, 'unico'), segnale)
+    sporche = [c for c in ferme if git('status', '--porcelain', '--', c)]
+    ferme = [c for c in ferme if c not in sporche]
+    if ferme and git('rm', '-q', '--', *ferme) is not None:
+        segnale['restano'] = [c for c in segnale['restano'] if c not in ferme]
+        print(f'Tolte {len(ferme)} prove del kit rimaste ferme (le fa la Casa del Kit prima di ogni uscita): ' + ', '.join(ferme))
+        kit = [c for c in json.loads(leggi(os.path.join(corrente, 'unico/collegamenti.json'))) if not DI_PROVA.search(c)]
+        chi_le_lancia(servono(kit + ferme, set((git('ls-files') or '').split('\n')))[1])
+    if sporche:
+        print('Prove del kit ferme ma con modifiche tue non salvate, non le tocco: ' + ', '.join(sporche))
+    if impostazioni:
+        metti(IMPOSTAZIONI, json.dumps(impostazioni, ensure_ascii=False, indent=2) + '\n')
+        git('add', '--', IMPOSTAZIONI)
+        print('Guardia scritta nelle impostazioni: pari a quella del kit. ' + CHI_DECIDE)
+    scorte(corrente, segnale)
     print('FATTO: riserva e modelli di oggi. Adesso un commit.')
     return 0
 
@@ -196,9 +234,7 @@ def main(prova):
         print(f'Restano {len(suoi)} file con righe del progetto (vincono loro, non si aggiornano più da soli): ' + ', '.join(suoi))
     if notte:
         print(f'Restano veri {len(notte)} file usati su GitHub o dal codice del progetto (il guscio li tiene pari al kit): ' + ', '.join(notte))
-    for p, quali in lanciate.items():
-        print(f'DA TOGLIERE A MANO, nello stesso commit: {p} nomina prove del kit che qui non ci sono più ({", ".join(quali)}). Le fa la Casa '
-              'del Kit prima di ogni uscita; se quelle righe restano, su GitHub il lavoro diventa rosso.')
+    chi_le_lancia(lanciate)
     print(CHI_DECIDE)
     if prova:
         print('Prova: non ho toccato niente.')

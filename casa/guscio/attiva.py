@@ -274,14 +274,30 @@ def aggiorna_veri(progetto, file):
     return fatti
 
 
+def carica_passa():
+    s = importlib.util.spec_from_file_location('passa', os.path.join(KIT, 'tools/passa-al-kit-unico.py'))
+    passa = importlib.util.module_from_spec(s)
+    s.loader.exec_module(passa)
+    return passa
+
+
+def rimasto_indietro(progetto):
+    """Ciò che un kit nuovo non raggiunge da solo in un progetto già passato: lo mette pari `passa-al-kit-unico.py aggiorna`, che si salva."""
+    try:
+        ferme, guardia = carica_passa().indietro(progetto, os.path.join(KIT, 'unico'), json.loads(leggi(os.path.join(progetto, SEGNALE)) or '{}'))
+    except Exception:  # noqa: BLE001 — un kit senza quella funzione, o impostazioni scritte male (le dice già Claude Code): come prima
+        return ''
+    cose = ([f'{len(ferme)} prove del kit ferme a un kit vecchio ({", ".join(ferme[:3])}{" …" if len(ferme) > 3 else ""})'] if ferme else []) \
+        + (['la guardia scritta nelle impostazioni'] if guardia else [])
+    return (f'Rimasto indietro rispetto al kit: {" e ".join(cose)}. `python3 -I tools/passa-al-kit-unico.py aggiorna` mette tutto pari '
+            '(i cambi della guardia hanno già il sì di Mario, dato nella Casa del Kit), poi un commit.') if cose else ''
+
+
 def pezzi_nuovi(progetto, elenco, restano):
     """Un kit nuovo può aggiungere un pezzo a un file vero (il 146: `mittente.py` a `scorta.py`). Diventa vero anche lui e va nel commit
     dopo, sennò su GitHub quel lavoro non parte (RVC 29/12). Un file del progetto con lo stesso nome resta suo. → i pezzi aggiunti"""
     try:
-        s = importlib.util.spec_from_file_location('passa', os.path.join(KIT, 'tools/passa-al-kit-unico.py'))
-        passa = importlib.util.module_from_spec(s)
-        s.loader.exec_module(passa)
-        servono = passa.pezzi([c for c in elenco if not c.startswith(('docs/', '.github/'))], [c for c in restano if c in elenco],
+        servono = carica_passa().pezzi([c for c in elenco if not c.startswith(('docs/', '.github/'))], [c for c in restano if c in elenco],
                               lambda c: leggi(os.path.join(KIT, c)))
     except Exception:  # noqa: BLE001 — un kit senza quel programma: come prima
         return []
@@ -405,6 +421,9 @@ def evento(ev, primo, nuovo):
         if nuovi:
             dire.append(f'Ho messo alla versione del kit {len(nuovi)} file veri del progetto (li usano i lavori automatici su GitHub): '
                         f'{", ".join(nuovi)}. Salvali col prossimo commit.')
+        indietro = rimasto_indietro(progetto)
+        if indietro:
+            dire.append(indietro)
     if cerano and nuovo != 'nuovo' and leggi(regole) != di_prima:      # il kit nuovo l'ha preso un'altra chat
         dire.append(f'Le regole sono cambiate: rileggi {REGOLE}.')
     if not cerano:
