@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-27 14:44 · 01WTjqUtM4X1
-510 1
-
 ## 2026-12-27 16:11 · 01WTjqUtM4X1
 chat rvc L'aiutante è partito circa 10 minuti dopo la tua richiesta. La chat stava per riassumersi e un aiutante lanciato in quel momento si sarebbe perso.
 
@@ -139,3 +136,6 @@ quando ti ho messo al massimo il pensiero prima dello scadere con agenti cosa se
 
 ## 2026-12-29 02:09 · 01WTjqUxA9Z1
 cerchiamo di eliminare i conflittinse si possono eliminare senza fare danno non mettere mai una pezza risolvi dalla radice ricordatelo sempre se no allunghiamo sempre il brodo con le pezze e aumentano i problemi perché una regola corregge l'altra e non si finisce mai
+
+## 2026-12-29 02:23 · 01WTjqUxA9Z1
+vai avanti da solo, poi pubblica anche il Kit 146
