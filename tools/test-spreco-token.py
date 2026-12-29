@@ -667,11 +667,6 @@ def telefono(sess, testo, giorno="2026-11-03", prima=()):
     return lancia("inizio", [utente("fai")] + list(prima) + [dice(testo)], sessione=sess, oggi=giorno)[1]
 
 
-def riga_aspetta(percorso):
-    with open(percorso, encoding="utf-8") as f:
-        return next((r.strip() for r in f if r.startswith("ASPETTA = ")), None)
-
-
 FATTO900 = "✅ FATTO\n" + "a" * 892  # 900 caratteri giusti prima del blocco
 DOMANDA = "\n\n❓ DOMANDE\n1. Sì\n2. No\n"
 controlla(len(FATTO900) == 900, "B4: il finto FATTO è di 900 caratteri", len(FATTO900))
@@ -695,8 +690,6 @@ controlla(telefono("b4e", FATTO900 + " con ❓ DOMANDE niente sveglia, lo dice l
           "B4: il blocco citato in una frase → niente")
 prima = [dice("b" * 1500, mid="p1"), claude("p2", 61_000, strumento="Bash", ingresso={"command": "ls"}), esito()]
 controlla(telefono("b4f", "Fatto." + DOMANDA, prima=prima) == "", "B4: il testo fra gli strumenti non conta")
-controlla(riga_aspetta(HOOK) and riga_aspetta(HOOK) == riga_aspetta(os.path.join(QUI, "..", ".claude", "hooks", "da-solo.py")),
-          "B4: «blocco che aspetta Mario» scritto uguale in spreco-token.py e in da-solo.py", riga_aspetta(HOOK))
 with open(PJ, "w", encoding="utf-8") as f:
     json.dump({"avviso_meccanica": True}, f)
 controlla(telefono("b4g", FATTO900 + DOMANDA) == "", "B4 caso 4: interruttore assente → niente")

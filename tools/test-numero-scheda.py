@@ -238,6 +238,13 @@ e, dopo = con_lettera({'lettera': 'BD'}, POCHE, (), ())
 due_volte = [con_lettera({'lettera': 'BD'}, POCHE)[1]['docs/DA-FARE.md'][0] for _ in range(2)]
 controlla([n for n, _ in e] == ['BD100', 'BD101'] and 'B7 → BD7, B8 → BD8' in e[0][1] and 'docs/domande/BD7.txt' in dopo and due_volte[0] == due_volte[1],
           f'Mario 28/12 «mettiamo 3 cifre»: le nuove partono da 100; le già aperte tengono il numero, sennò «B7» non porta più a niente e due chat le danno due nomi · {e}')
+# Kit 145 (Stato Avanzamento, 28/12): la riga «📮 B8 · BDS: … (scheda `bds--B8`)» parla della domanda di UN ALTRO progetto: diventava ST8 e `bds--ST8`, una scheda che non esiste
+ALTRUI = ('# Da fare\n\n## 0. Aspetta Mario\n\n- 28/12 · 🟡 Stato r1 · 📮 B8 · BDS: x (scheda `bds--B8`)\n- 27/12 · 🟡 Stato r1 · 📮 B530 · ❓ y\n\n## 1. Voci\n'
+          '- C4 guarda `rvc--B530` e la B530, poi la B8\n')
+e, dopo = con_lettera({'lettera': 'ST'}, {'docs/DA-FARE.md': ALTRUI, 'docs/domande/B530.txt': 'DOMANDA B530: y?\n'})
+fare = dopo['docs/DA-FARE.md'][0]
+controlla('📮 B8 · BDS: x (scheda `bds--B8`)' in fare and 'poi la B8' in fare and 'B8 →' not in e[0][1], f'la domanda di un altro progetto tiene il suo nome · {fare}')
+controlla('📮 ST530 · ❓' in fare and '`rvc--B530` e la ST530' in fare and 'docs/domande/ST530.txt' in dopo, f'la mia cambia, la scheda di un altro col suo stesso numero no · {fare}')
 e, _ = con_lettera({'lettera': 'P'}, {'docs/misure/numeri-scheda/altra.txt': '998\n'}, (), ())
 controlla([n for n, _ in e] == ['P999', 'P1000'], f'Mario 28/12 «quando arriviamo a 999 aggiungiamo la quarta cifra» · {e}')
 e, _ = con_lettera({'lettera': 'S'}, {'docs/DA-FARE.md': 'telefono S24, piano S900, decisione D44 · 📮 S112 · x\nDOMANDA S113 fatta\n'})

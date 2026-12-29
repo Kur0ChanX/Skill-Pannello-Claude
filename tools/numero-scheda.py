@@ -186,7 +186,9 @@ def rinomina(radice):
     except (OSError, UnicodeDecodeError):
         return []
     nuovi = {}
-    for riga, n in re.findall(r"(?m)^(- .*?)📮\s*B(\d{1,4})\b", zero[0] if zero else ""):
+    for riga, n, resto in re.findall(r"(?m)^(- .*?)📮\s*B(\d{1,4})\b(.*)", zero[0] if zero else ""):
+        if f"--B{n}" in resto:  # «(scheda `bds--B8`)»: è la domanda di un altro progetto, il nome glielo cambia lui (Kit 145)
+            continue
         chat = re.search(r"· [^\w·]*([^·]*?)(?: r?\d+)? · $", riga)
         sua = titoli.lettera(radice, chat[1] if chat else "")
         if sua == "B" or n in nuovi:
@@ -195,7 +197,7 @@ def rinomina(radice):
     if not nuovi:
         return []
     def cambia(testo):
-        return re.sub(r"(?<![A-Za-z0-9])B(\d{1,4})(?![A-Za-z0-9])", lambda m: nuovi.get(m[1], m[0]), testo)
+        return re.sub(r"(?<![A-Za-z0-9])(?<!--)B(\d{1,4})(?![A-Za-z0-9])", lambda m: nuovi.get(m[1], m[0]), testo)
     testi = {os.path.join(radice, "docs", "domande", f"B{n}.txt"): os.path.join(radice, "docs", "domande", c + ".txt") for n, c in nuovi.items()}
     for da in [*testi, fare]:
         try:

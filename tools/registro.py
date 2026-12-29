@@ -381,7 +381,7 @@ def categoria(nome, inp):
         return 1
     if nome in CHAT_T or (bash and any(p in cmd for p in CHAT_B)):
         return 2
-    if nome in PAGINA:
+    if nome in PAGINA or nome.startswith('mcp__claude-artifacts__'):
         return 3
     if bash:
         ps = pezzi_comando(cmd, True)
