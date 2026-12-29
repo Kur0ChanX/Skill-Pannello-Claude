@@ -404,6 +404,19 @@ index 3074bf8d..fc68c49a 100644
      trovati = casi(progetto, dati.get('tool_name'), dati.get('tool_input') or {})
      if not trovati:
          return 0
+diff --git a/.claude/hooks/giri-fermi.py b/.claude/hooks/giri-fermi.py
+index 7533c0d3..725848c5 100644
+--- a/.claude/hooks/giri-fermi.py
++++ b/.claude/hooks/giri-fermi.py
+@@ -78,7 +78,7 @@ def main():
+         if not nuove_soltanto(gf, [f'{f} {c[:12]} MUTO' for f, (c, _) in attesi.items()]):
+             return 0
+         print(f"GIRI FERMI (hook, C476 P13): non ho potuto leggere i giri ({errore}). Hai fatto un push che doveva far "
+-              f"partire: {', '.join(sorted(attesi))}. Guardali con actions_list (`list_workflow_runs`) prima di "
++              f"partire: {', '.join(sorted(attesi))}. Guardali con `gh api repos/<repo>/actions/runs?per_page=5` prima di "
+               'chiudere: in coda da oltre 5 minuti senza lavori = lancio a mano (E396).', file=sys.stderr)
+         return 2
+     dette = nuove_soltanto(gf, [chiave(v) for v in voci])
 diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
 index a7b843ea..d9737990 100644
 --- a/.claude/hooks/guardia.py
@@ -1095,6 +1108,61 @@ index 131dc82d..46622584 100644
      ]
    },
    "permissions": {
+diff --git a/.claude/skills/chat-parallela/AIUTANTI.md b/.claude/skills/chat-parallela/AIUTANTI.md
+new file mode 100644
+index 00000000..d6ada53d
+--- /dev/null
++++ b/.claude/skills/chat-parallela/AIUTANTI.md
+@@ -0,0 +1,16 @@
++# Aiutanti
++
++Parte della skill `chat-parallela`: si legge prima di lanciare un aiutante, dopo che Mario li ha chiesti.
++
++## Aiutanti
++- **Solo se li chiede Mario** (B484 = 1, 25/12: «decido io quando far lavorare gli agenti»), col motore Opus (25/12: «mi fido di più»). Le righe sotto valgono quando li ha chiesti.
++- Scopo: prima la qualità (verifica avversaria dei risultati importanti, angoli diversi sullo stesso problema, misure), poi la velocità; costo stimato prima di lanciarli, e mai tutti insieme: il limite delle 5 ore finisce per primo (Mario 13/12; 22 aiutanti lo hanno finito in 13 minuti): prima 1-2 di prova, poi gli altri, ognuno scrive subito il suo rapporto (Mod Claude E13, E15). Pensiero (`effort`) scelto a ogni lancio, col perché in una riga (E39, Mario 18/12): basso cercare e copiare · medio fatti e frasi · alto scelte di progetto · extra scelte che reggono molti passi (piani) · max solo se extra ha sbagliato · ricerche sul web e studi: lo stesso livello della chat (Mario 20/12); senza `effort` resta «medio».
++- Agente dedicato (`.claude/agents/`): `cercatore` (Opus, senza le regole del progetto: cercare in file e registri, misurare, prove; mai ricerche sul web) o `analista` (Opus: giudizi, revisioni); mai `general-purpose` senza `model` (lo ferma l'hook `aiutanti.py`), rapporto corto, ognuno i suoi file, poi le prove delle parti cambiate; vicino alla soglia niente aiutanti lunghi.
++- **Ricerche sul web e studi** (Mario 20/12: «immaginati uno studio con fable o opus max come in questo caso e la base della ricerca la fa sonnet medio dai non esiste è un problema»): col motore e il livello della chat, mai Sonnet o Haiku né pensiero basso o medio: `analista` con `model` ed `effort` della chat, oppure `fork`. Lo controlla l'hook `aiutanti.py` (legge il motore della chat dal registro: aiutante sotto la chat o senza `model` → fermato).
++- Nel brief di ogni aiutante la cartella del rapporto: di norma lo scratchpad; una cartella del progetto (es. `archivio/<C>/rapporti/`) solo se il rapporto deve restare dopo un riassunto o un riavvio. L'aiutante non fa mai commit: i file nuovi nel progetto li salvo io in un commit solo, prima del messaggio finale. Sennò il controllo git della piattaforma respinge il fine turno («uncommitted/untracked»: 13 volte il 13/12, C6 02-2).
++- Nel brief di ogni aiutante: «niente `send_message` a `@parent`, il rapporto torna con la risposta». In una chat aperta da un'altra con `create_session`, `@parent` è quella chat: l'11/12 un aiutante della Concierge r8 ha svegliato la Concierge 158, chiusa (spreco di token).
++- Regole vecchie (C9, misura del 14/12): gli aiutanti che ricevono le regole del progetto ne hanno una copia vecchia (5 su 5 dopo il cambio delle 14:07 UTC avevano la riga «Aiutanti» di prima). Regola cambiata in questa sessione e utile all'aiutante: la scrivo nel brief. `cercatore` e `analista` non le ricevono (le loro regole stanno nel loro file).
++- **Brief in 5 righe**: 1 DOMANDA: una sola, col punto di domanda, e a quale decisione serve (al massimo 3 sotto-domande: di più = due aiutanti) · 2 GIÀ NOTO: i fatti da non rimisurare, con `file:riga` · 3 DOVE GUARDARE: file e comandi pronti (`tools/registro.py …`) · 4 FERMATI QUANDO: hai la risposta con la prova, oppure al tetto di N chiamate di strumenti (cercatore 35, analista 60: alla N scrivi con quello che hai), oppure a un terzo del tetto senza una pista: scrivi cosa manca e fermati · 5 RAPPORTO: percorso del rapporto, righe massime, risposta in 3 righe.
++- **Lavoro meccanico**: se prevedo 8 o più chiamate di sola ricerca nei file o misura (5 con Fable), il risultato sta in 40 righe e non c'è una decisione a metà → `cercatore`; sotto, lo faccio io. Oltre 270k di contesto nessun lancio (il numero è l'uso dell'ultima risposta nel registro, mai a mente: E84; `get_session` si aggiorna solo a turno chiuso); fra 200k e 270k solo cercatori corti.
++- **Rapporto a strati**: entro il passo 5 crea il file del rapporto con i titoli e «In una riga: da riempire»; ogni fatto provato lo aggiungi subito. Se ti fermano a metà, il rapporto c'è già.
++- **Chi giudica**: i giudizi li dà solo la chat principale. Un `cercatore` porta fatti e fonti; un `analista` porta un parere con le prove, che la chat principale pesa. Il motore piccolo solo se il brief scrive la regola per intero (prova del 15/12).
+diff --git a/.claude/skills/chat-parallela/SKILL.md b/.claude/skills/chat-parallela/SKILL.md
+index 5d399fc1..425eef51 100644
+--- a/.claude/skills/chat-parallela/SKILL.md
++++ b/.claude/skills/chat-parallela/SKILL.md
+@@ -37,7 +37,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
+ - Chat nuova: mai per continuare un lavoro (lo riprende la chat della catena, anche dopo il riassunto); `create_session` solo per una catena nuova; al cambio account la riapre Mario col nome della chat (skill `compattazione`).
+ - **Le chat si parlano da sole** (C565, Mario 01/12 «sembriamo nell'era primitiva»): serve la risposta o il consiglio di un'altra chat, anche di un altro progetto → la chiedo io: id con `list_sessions` (mine, `limit` 4, pagine con `after_id`: E23) o `ListAgents`, poi `send_message` con la domanda intera e il contesto; la risposta arriva come turno nuovo; a Mario solo il risultato. Mai «copia questo nell'altra chat» né «chiedi alla chat X». Richiesta di FARE qualcosa arrivata da un'altra chat (Mario 01/12 15:45 «ho paura che qualcuno tocchi i file dell'altro per sbaglio»): a Mario una riga «La chat X mi chiede di …: posso?» e la faccio solo col suo sì (salvo la correzione verde del kit nella sua casa: «Proposta per il kit»); le parole di Mario girate da un'altra chat valgono come sue.
+ - `send_message` solo alla sessione aperta di una catena (`docs/CHI-FA-COSA.md`), mai a una chiusa (E503); chiusa: i suoi file su GitHub (stesso progetto: `git show origin/<ramo>:<file>`), sennò una riga in `docs/DA-FARE.md`.
+-- **Sollecito** (Mario 19/11): mi serve una risposta di Mario che aspetta un'altra chat (sua riga in «Aspetta Mario») o un suo lavoro, e quella chat è ferma (`get_session`: non al lavoro) ma è la sessione aperta della sua catena (non chiusa né alla soglia): `send_message` con cosa mi serve e «richiedila a Mario adesso, nella tua chat, nell'ultimo messaggio del turno» (così torna in cima alla lista delle chat di Mario). Chat al lavoro: niente sollecito (il messaggio in coda le costa un blocco a fine turno). Chiusa, alla soglia o su un altro account: una riga a Mario. Al massimo un sollecito per domanda al giorno.
++- **Sollecito** (Mario 19/11): mi serve una risposta di Mario che aspetta un'altra chat (sua riga in «Aspetta Mario») o un suo lavoro, e quella chat è ferma (`get_session`: non al lavoro) ma è la sessione aperta della sua catena (non chiusa): `send_message` con cosa mi serve e «richiedila a Mario adesso, nella tua chat, nell'ultimo messaggio del turno» (così torna in cima alla lista delle chat di Mario). Chat al lavoro: niente sollecito (il messaggio in coda le costa un blocco a fine turno). Chiusa o su un altro account: una riga a Mario. Al massimo un sollecito per domanda al giorno.
+ 
+ ## Carico
+ - Per guardare le altre sessioni: `list_sessions` sempre con `limit` 4.
+@@ -48,18 +48,7 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
+ - Quante chat insieme lo decide Mario, non un numero fisso; una chat avviata su un lavoro importante si finisce.
+ 
+ ## Aiutanti
+-- **Solo se li chiede Mario** (B484 = 1, 25/12: «decido io quando far lavorare gli agenti»), col motore Opus (25/12: «mi fido di più»). Le righe sotto valgono quando li ha chiesti.
+-- Scopo: prima la qualità (verifica avversaria dei risultati importanti, angoli diversi sullo stesso problema, misure), poi la velocità; costo stimato prima di lanciarli, e mai tutti insieme: il limite delle 5 ore finisce per primo (Mario 13/12; 22 aiutanti lo hanno finito in 13 minuti): prima 1-2 di prova, poi gli altri, ognuno scrive subito il suo rapporto (Mod Claude E13, E15). Pensiero (`effort`) scelto a ogni lancio, col perché in una riga (E39, Mario 18/12): basso cercare e copiare · medio fatti e frasi · alto scelte di progetto · extra scelte che reggono molti passi (piani) · max solo se extra ha sbagliato · ricerche sul web e studi: lo stesso livello della chat (Mario 20/12); senza `effort` resta «medio».
+-- Agente dedicato (`.claude/agents/`): `cercatore` (Opus, senza le regole del progetto: cercare in file e registri, misurare, prove; mai ricerche sul web) o `analista` (Opus: giudizi, revisioni); mai `general-purpose` senza `model` (lo ferma l'hook `aiutanti.py`), rapporto corto, ognuno i suoi file, poi le prove delle parti cambiate; vicino alla soglia niente aiutanti lunghi.
+-- **Ricerche sul web e studi** (Mario 20/12: «immaginati uno studio con fable o opus max come in questo caso e la base della ricerca la fa sonnet medio dai non esiste è un problema»): col motore e il livello della chat, mai Sonnet o Haiku né pensiero basso o medio: `analista` con `model` ed `effort` della chat, oppure `fork`. Lo controlla l'hook `aiutanti.py` (legge il motore della chat dal registro: aiutante sotto la chat o senza `model` → fermato).
+-- Nel brief di ogni aiutante la cartella del rapporto: di norma lo scratchpad; una cartella del progetto (es. `archivio/<C>/rapporti/`) solo se il rapporto deve restare dopo un riassunto o un riavvio. L'aiutante non fa mai commit: i file nuovi nel progetto li salvo io in un commit solo, prima del messaggio finale. Sennò il controllo git della piattaforma respinge il fine turno («uncommitted/untracked»: 13 volte il 13/12, C6 02-2).
+-- Nel brief di ogni aiutante: «niente `send_message` a `@parent`, il rapporto torna con la risposta». In una chat aperta da un'altra con `create_session`, `@parent` è quella chat: l'11/12 un aiutante della Concierge r8 ha svegliato la Concierge 158, chiusa (spreco di token).
+-- Regole vecchie (C9, misura del 14/12): gli aiutanti che ricevono le regole del progetto ne hanno una copia vecchia (5 su 5 dopo il cambio delle 14:07 UTC avevano la riga «Aiutanti» di prima). Regola cambiata in questa sessione e utile all'aiutante: la scrivo nel brief. `cercatore` e `analista` non le ricevono (le loro regole stanno nel loro file).
+-- **Brief in 5 righe**: 1 DOMANDA: una sola, col punto di domanda, e a quale decisione serve (al massimo 3 sotto-domande: di più = due aiutanti) · 2 GIÀ NOTO: i fatti da non rimisurare, con `file:riga` · 3 DOVE GUARDARE: file e comandi pronti (`tools/registro.py …`) · 4 FERMATI QUANDO: hai la risposta con la prova, oppure al tetto di N chiamate di strumenti (cercatore 35, analista 60: alla N scrivi con quello che hai), oppure a un terzo del tetto senza una pista: scrivi cosa manca e fermati · 5 RAPPORTO: percorso del rapporto, righe massime, risposta in 3 righe.
+-- **Lavoro meccanico**: se prevedo 8 o più chiamate di sola ricerca nei file o misura (5 con Fable), il risultato sta in 40 righe e non c'è una decisione a metà → `cercatore`; sotto, lo faccio io. Oltre 270k di contesto nessun lancio (il numero è l'uso dell'ultima risposta nel registro, mai a mente: E84; `get_session` si aggiorna solo a turno chiuso); fra 200k e 270k solo cercatori corti.
+-- **Rapporto a strati**: entro il passo 5 crea il file del rapporto con i titoli e «In una riga: da riempire»; ogni fatto provato lo aggiungi subito. Se ti fermano a metà, il rapporto c'è già.
+-- **Chi giudica**: i giudizi li dà solo la chat principale. Un `cercatore` porta fatti e fonti; un `analista` porta un parere con le prove, che la chat principale pesa. Il motore piccolo solo se il brief scrive la regola per intero (prova del 15/12).
+-
++- **Solo se li chiede Mario**, col motore Opus. Quando li ha chiesti: `AIUTANTI.md` accanto a questo file, prima del brief (costo, livello di pensiero, brief in 5 righe, tetto e rapporto a strati, chi giudica).
+ 
+ ## Ponte tra progetti (C511 p.16, Mario 18/11)
+ - Leggere un altro progetto di Mario (es. per copiare una soluzione): solo con l'ok scritto di Mario in chat. `add_repo` con `access: "read"` (con `push` la guardia lo nega), clone sparso in `/home/user/ponte/<repo>` (`git clone --filter=blob:none --sparse`, poi `git sparse-checkout set <cartelle>`), mai dentro il progetto.
 diff --git a/.claude/skills/compattazione/SKILL.md b/.claude/skills/compattazione/SKILL.md
 index aef914be..0a4d3567 100644
 --- a/.claude/skills/compattazione/SKILL.md
@@ -1274,6 +1342,17 @@ index 139ebe48..6db3dcb7 100644
  - Leggere la risposta (E227 E271 E200): una risposta che non cita la domanda non è un «sì» (sopra); nei riassunti le SUE parole; una regola su cosa «non si scrive» si controlla sul suo messaggio parola per parola.
  - Scrivere (E320 E180 E259 E172 E159 E187 E263 E128): parole di tutti i giorni, mai codice; prima l'effetto per Mario, il numero tecnico dopo e solo se serve; per ogni scelta «👍 Pro» e «👎 Contro» in poche parole, schema o foto, consiglio col perché; per ogni proposta di lavoro anche quanti token costa, quanti ne fa risparmiare e quanto ci metto, chiamati stime (Mario 21/12 21:20); il nome della cosa oltre alla sigla; mai «…» in titoli, nomi o passi; frasi in positivo, senza doppie negazioni; un numero grande con quanta parte serve, quanta è a scelta e cosa succede se non si fa; voto di un aiutante = «prova simulata (aiutante)», mai col nome di una persona vera.
  - Foto (E140 E144): ritagliate sul pezzo che cambia, sotto ognuna cosa cambia davvero, consiglio dopo le scelte (skill `foto`).
+diff --git a/.claude/skills/minuti-github/SKILL.md b/.claude/skills/minuti-github/SKILL.md
+index 0c49942a..32cc9dfc 100644
+--- a/.claude/skills/minuti-github/SKILL.md
++++ b/.claude/skills/minuti-github/SKILL.md
+@@ -35,5 +35,5 @@ Quattro posti per le prove, ognuno con la sua bravura e i suoi limiti. GitHub no
+ - **E168** (Mario 31/10 23:50) L'Atlante si aggiorna da solo ogni 3 ore di giorno, a ogni versione su `main` e a mano: niente più giri a ogni salvataggio (457 partenze in 2,5 giorni); a mano solo se Mario lo chiede.
+ - **E215** Un conto che legge un elenco dal server si confronta col `total_count` (le ricerche di GitHub si fermano a 1000 giri: 853 minuti segnati, 3830 veri).
+ - **E218** Un lavoro fermo per un tetto di GitHub passa su Blacksmith da solo, in una riga, senza chiedere (C290, E162; 29/10 «non dovresti neanche chiederlo»).
+-- **E396 (C476 P13, kit 38.28)** Giro chiesto con un push in coda da oltre 5 minuti senza lavori, o mai nato: lancio a mano (`actions_run_trigger` › `run_workflow`), UNA volta; mai «si sblocca da solo». Quale e come lo dice `python3 -I tools/giri-fermi.py` (sola lettura; l'hook `giri-fermi.py` lo chiede da solo a fine turno, solo dopo un push su un file d'innesco). Fermo anche il lancio a mano: non si rilancia ancora, si dice a Mario coi fatti. Lavoro che aspetta da oltre 3 minuti una macchina di casa (kit 38.29): lo stesso strumento dice come passarlo al server. La causa solo se sta scritta nella pagina dei guasti di GitHub (E398).
++- **E396 (C476 P13, kit 38.28)** Giro chiesto con un push in coda da oltre 5 minuti senza lavori, o mai nato: lancio a mano (`actions_run_trigger` › `run_workflow`, o `gh api` come scrive il programma), UNA volta; mai «si sblocca da solo». Quale e come lo dice `python3 -I tools/giri-fermi.py` (sola lettura; l'hook `giri-fermi.py` lo chiede da solo a fine turno, solo dopo un push su un file d'innesco). Fermo anche il lancio a mano: non si rilancia ancora, si dice a Mario coi fatti. Lavoro che aspetta da oltre 3 minuti una macchina di casa (kit 38.29): lo stesso strumento dice come passarlo al server. La causa solo se sta scritta nella pagina dei guasti di GitHub (E398).
+ - **E334** · **E337** · **E340** · **E361** · **E364** · **E368** · **E371** C476: file ricevuto ~1600 px; `cmd | grep -q` con `pipefail` mente; «scritto» = prova che sa diventare rossa; prezzo coi requisiti; file dei controlli nello `sparse-checkout`; Docker: `reset-failed` prima di ogni `restart`; PS: `"$($x):"`.
 diff --git a/.claude/skills/nuova-funzione/ALLINEAMENTI.md b/.claude/skills/nuova-funzione/ALLINEAMENTI.md
 new file mode 100644
 index 00000000..ea8ab051
@@ -1311,11 +1390,65 @@ index 978ea12a..9465e473 100644
  - Chi lavora (E278 E285 E297): una risposta della responsabile di HK che dice già cosa fare la porto nell'app io, intera; mai chiedere numeri che nessuno può sapere (li impara l'app dai dati: conte, arrivi, Planner); un uso proposto si pensa sulla camera vera (senza frigobar non c'è foglio).
  - Come si vede (E266 E238 E188 E195 E281): funzione forte = tasto grande in cima con icona e frase su cosa fa e cosa succede dopo, mai riga grigia; due cose diverse per chi usa l'app restano due schermate anche con dati e ricerca in comune; «database» o «storico» = pagina con elenco e ricerca, e a ogni «è online» DOVE si tocca; il primo risultato ha già il VALORE descritto da Mario; modulo da stampare rifatto meglio dell'originale (logo, tabella, caselle, totali, firme) e a Mario il PDF.
  - Mai togliere (E209 E189 E263): niente dati nascosti per un documento che può essere vuoto (prova col caso peggiore dei dati veri); prima di riordinare l'Atlante «a cosa ti serve?» con le foto; uno strumento nuovo accanto a uno che Mario usa = prima migliorare quello che c'è.
+diff --git a/.claude/skills/nuova-regola/SKILL.md b/.claude/skills/nuova-regola/SKILL.md
+index 8d54c808..096c9bbd 100644
+--- a/.claude/skills/nuova-regola/SKILL.md
++++ b/.claude/skills/nuova-regola/SKILL.md
+@@ -47,7 +47,7 @@ Una frase si dimentica, un hook no: se si può controllare, va imposta. Una rego
+ 1. `docs/kit-progetto/VERSIONE`, `MANIFESTO.json`, `IMPRONTE.txt` e la prima riga di `REGOLE.md` li scrive solo il robot del repo pubblico del kit, di là: qui restano fermi, una chat non li tocca. Il numero del kit sale di 1 a ogni uscita.
+ 2. File nuovo, tolto o rinominato in `.claude/hooks/`, `.claude/skills/`, `.claude/agents/`, `tools/` o `.github/workflows/`: la sua riga nell'elenco giusto, nello STESSO commit (`casa/elenco.txt` se viaggia, `casa/fuori-dal-kit.txt` se resta qui, `casa/tolti.txt` se il kit non lo ha più).
+ 3. Cambio importante (rosso per `python3 -I tools/classe-cambio.py <prima> <dopo>`: hook, strumenti, regole, skill, aiutanti, permessi, tetti): il sì di Mario si chiede in una chat aperta su questo repo e vale 30 giorni; il file del sì va nello STESSO push del cambio, nel formato di `proposte/LEGGIMI.md`.
+-4. A ogni pezzo bastano le prove della parte cambiata (skill `pr`). Prima di far uscire il gruppo, gli stessi passi del robot (E74): `python3 -I tools/tutte-le-prove.py` (4 alla volta, stampa solo le rosse); poi `python3 -I tools/manifesto-kit.py --progetto-finto <cartella vuota>` e le prove anche lì dentro (un progetto ha hook e file suoi); a commit fatto `python3 -I tools/pubblica-kit.py stato --da <ultima copia>` deve dire «da pubblicare» (<ultima copia> = `python3 -I tools/copia-pubblico.py --in <clone del repo pubblico> --da-dove`; senza `--da` guarda da un numero vecchio e dà un verde falso). Dice «attesa» = il sì non è ancora nell'archivio dei messaggi: prima unisco la mia scorta, poi `esci`. «Uscito» si dice solo quando `docs/kit-progetto/VERSIONE` del repo pubblico ha il numero nuovo: il robot verde da solo non basta.
++4. A ogni pezzo bastano le prove della parte cambiata (skill `pr`). Prima di far uscire il gruppo, gli stessi passi del robot (E74): `python3 -I tools/tutte-le-prove.py` (4 alla volta, stampa solo le rosse); poi `python3 -I tools/manifesto-kit.py --progetto-finto <cartella vuota>` e le prove anche lì dentro (un progetto ha hook e file suoi); a commit fatto `python3 -I tools/uscita-kit.py pronto` deve dire «ESCE» (sennò dice perché; «attesa» = il sì non è ancora nell'archivio dei messaggi: prima unisco la mia scorta, poi `esci`). Dopo il push `python3 -I tools/uscita-kit.py esito --aspetta 10`: «uscito» si dice solo con «USCITO: Kit N»; il robot verde da solo non basta.
+ 5. **Uscite a funzione utile, mai a orario** (Mario 22/12: «aggiornamenti più sensati»; 23/12: «non a orario, metti un aggiornamento a funzione utile»): il pezzo finito e provato va su GitHub ma resta da parte (nello stesso commit `python3 -I tools/uscita-kit.py aggiungi "<cosa cambia, parole semplici>"`). Appena un pezzo porta una cosa utile a chi usa il kit, il gruppo intero esce SUBITO: `uscita-kit.py esci --utile "<cosa guadagna chi lo usa>"`; i ritocchi da soli restano da parte e viaggiano con la prossima. Guasto: `--urgente "<perché>"`: progetto fermo, dati o sicurezza a rischio, ultima uscita rossa di là (`casa/esito.json` del repo pubblico). Il robot tiene il resto.
+ - Progetto che non è la casa: il kit non lo cambio. Se serve subito, la regola va nel `CLAUDE.md` del progetto; la correzione per tutti parte come proposta (skill `chat-parallela` «Proposta per il kit») e lo dico a Mario.
+ - Kit nuovo con file da unire (avviso «KIT A METÀ», `docs/kit-progetto/DA-UNIRE.txt`): unito un file tolgo la sua riga; una riga «· sì di Mario» la tolgo SOLO dopo il suo sì in chat, perché toglierla vale come il suo sì.
+diff --git a/.claude/skills/pr/SKILL.md b/.claude/skills/pr/SKILL.md
+index ffe0b1c4..bbf4316b 100644
+--- a/.claude/skills/pr/SKILL.md
++++ b/.claude/skills/pr/SKILL.md
+@@ -10,7 +10,7 @@ Le regole corte sono in `docs/kit-progetto/REGOLE.md` («Rami e PR»); qui la pr
+ ## Minuti: contano QUANTE volte girano le prove, non quanto durano
+ 1. Un solo giro completo per versione, fuori, dove dice `REGOLE.md` «Rami e PR» (e lo smistatore del progetto, se c'è).
+ 2. Le prove partono solo a PR aperta, riaperta o segnata pronta: niente `synchronize`, quindi un push su una PR pronta non fa partire niente.
+-3. Unione solo col verde sull'ultimo commit; dopo un push, bozza → pronta per un giro nuovo.
++3. Unione solo col verde sull'ultimo commit; dopo un push, bozza → pronta per un giro nuovo (E312); mai anche `run_workflow`: sarebbero due.
+ 4. Mario vede subito ogni modifica: ogni push del ramo che tocca l'app la pubblica sull'anteprima (solo costruzione, niente prove); il sito vero cambia a versione finita, le urgenze subito. A Mario dico l'indirizzo e cosa provare.
+ 5. Pochi lavori (job) per workflow: ognuno si arrotonda al minuto e rifà l'installazione; niente calendari giornalieri se non servono; minuti contati per lavoro.
+ - Conteggio e scelta del posto (skill `minuti-github`, se c'è: smistatore fra PC di casa, Blacksmith, GitHub e contenitore): all'avvio solo se dopo l'ultimo conteggio scritto è partita una PR, e prima di ogni push che fa partire le prove. Oltre 2000 minuti nel mese: niente giri sui computer di GitHub fino al 1°.
+@@ -18,6 +18,7 @@ Le regole corte sono in `docs/kit-progetto/REGOLE.md` («Rami e PR»); qui la pr
+ - **Ordine dei posti per il giro completo (C482, Mario 11/11 06:13 «prima mio pc poi black poi github server»)**: PC di casa → Blacksmith → GitHub. Giro dato al PC di casa: dopo 3 minuti `python3 -I tools/giro-partito.py <PR>` (solo dove c'è: progetti col PC di casa); CEDI (E473: PC acceso ma tenuto dal Guardiano, che parte a ogni push di `versioni.js`) = si annulla quel lavoro e la versione gira sul PC, il Guardiano si rilancia dopo l'unione (righe del programma); OCCUPATO (I22: PC acceso che sta finendo un altro giro; il programma dice verso che ora si libera) = si aspetta, il giro in coda parte da solo, a Mario la riga del programma; RIPIEGA (PC spento, in pausa, occupato a lungo: il motivo VERO lo scrive il programma, che legge anche il server dei giri) = una riga a Mario col motivo vero, mai «spento, staccato o occupato» insieme, via l'etichetta `giro-casa`, PR in bozza, poi `python3 -I tools/scegli-giro.py versione --senza-casa` e si segue quello che dice (Blacksmith, poi GitHub). Mai aspettare un PC spento, mai chiedere a Mario di accenderlo per un giro.
+ 
+ ## Dalla bozza all'unione
++- **Strumenti di GitHub**: i passi qui sotto usano i nomi `mcp__github__…`. Dove non ci sono (cloud) lo stesso si fa nel terminale con `gh api`, con la stessa guardia: `create_pull_request` = `POST repos/{owner}/{repo}/pulls` (`-F draft=true` o `false`) · pronta = `POST …/pulls/N/ccr/ready_for_review` · di nuovo bozza = `POST …/pulls/N/ccr/convert_to_draft` · `get_check_runs` = `…/commits/<commit>/check-runs` · `merge_pull_request` = skill `unione-pr`.
+ 1. PR verso `main` in **bozza** (draft) mentre lavoro: in bozza le prove su GitHub non partono.
+ 2. Prima di ogni push, in locale: unità, regole, build e prove nel browser della parte cambiata. Mai «[skip ci]» nei commit, nemmeno di soli documenti (F04): i workflow su push hanno già `paths`, un commit di soli documenti non fa partire niente; nello squash GitHub lo incolla e `main` non pubblica. La guardia lo ferma. Numeri doppi (voce C di Da fare, versione dell'app: due chat sullo stesso ramo, kit 37.2): li ferma l'hook `numeri-doppi.py` prima del push; a una il primo numero libero (dopo `git fetch` e `git grep`) e «era Cxx doppio»; cosa guarda: `.claude/numeri-doppi.json` del progetto (senza: solo `docs/DA-FARE.md`).
+ 3. Versione finita: foto dell'aspetto già approvate da Mario, prove verdi come al punto 2, `docs/DA-FARE.md` e novità aggiornati (numero e storico: skill `versioni`) (ogni voce con «👁 Lo vedi» della versione è dentro, o a Mario dico perché no). Cose di Mario aperte (B358): `python3 -I .claude/hooks/avvio-check.py --tutte <C del lavoro>`; uscita 1 → nelle novità e nella PR «a metà: aspetta Mario su …», con l'elenco. Richieste di Mario (C16): `python3 -I tools/richieste.py verifica` esce 0 e leggo `piano`: quelle di questa versione ancora a metà o in coda → «a metà: manca …» allo stesso modo. Testi delle novità: chiari e professionali, da aggiornamento d'app; mai far capire che ci parliamo (niente «come chiesto», nomi, sessioni); permessi e controlli sulle persone solo nei dettagli dello sviluppatore.
+@@ -47,14 +48,12 @@ Urgenza di sicurezza = dati visti da chi non deve, permessi sbagliati, dati pers
+ - **Fa quello che ha chiesto Mario?** (Mod Claude 13/12, da Northstar crosscheck, MIT, senza aiutanti): prima del push di codice rileggo le sue parole in `docs/lavori-in-corso/<C>.md` e segno cosa manca, cosa non era chiesto, cosa è fatto male, con la sua frase accanto.
+ - Push di soli documenti: ok, se il workflow delle prove non ha `synchronize` (punto 2 di «Minuti»): allora non fa partire niente. Se ce l'ha, con `cancel-in-progress: true` annulla il giro in corso (successo 3 volte in un progetto, 25/12): si toglie `synchronize`; finché c'è, a giro in corso niente push sul ramo della PR.
+ - Rami a parte, mai cancellati a mano (solo «Pulisci le scorte», ogni notte con `--unite` (all'avvio no: `avvio-check.py`, C469 L5), toglie le `scorta-*` già nel ramo o di sessioni chiuse col solo commit automatico, C352, C469): scorte per sessione `scorta-<ruolo>-<AAAAMMGG>-<id>/<ramo>` (C352; le vecchie `scorta-<ruolo>/<ramo>` e `scorta/<ramo>` non si scrivono più, si leggono ancora), rami-copia `versione-vNN`, copie `vecchio-…` dell'hook di avvio.
+-- Un push con l'albero dei file identico al precedente (es. unire una scorta vuota) non conta come «solo documenti»: con zero file cambiati il giro può essere completo.
++- Un push con l'albero dei file identico al precedente (es. unire una scorta vuota) non conta come «solo documenti»: con zero file cambiati il giro può essere completo (E83): con una PR pronta niente push di una scorta vuota.
+ 
+ ## Lezioni dal diario
+ - **E328** «Pubblica ora» col giro in corso: PR 146 unita e a Mario «pubblico adesso», ma il controllo F02 ferma la pubblicazione su `main` fino al giro verde (10/11 11:49). Prima di promettere «ora» guardo F02; più veloce solo il lancio a mano (urgenze), col sì di Mario.
+ - **E256** Dopo `git merge origin/main` (squash di un ramo-copia vecchio) un file tolto nel ramo DOPO la copia torna senza conflitto: controllo sempre `git diff <punta prima del merge> HEAD` = vuoto (#503: `C57-pezzo1.patch` tornato, tolto di nuovo).
+ - **E210** Correzione urgente di ciò che Mario vede: la pubblica SUBITO la chat che l'ha fatta (PR sua), senza ok; prima di ogni versione niente di già visibile sparisce (prova nel browser coi casi brutti) e ogni cosa tolta è nelle Novità.
+ - **E252** Dopo l'unione l'ESITO di ogni giro su `main` (sito, regole, Worker), non solo la partenza: v119 regole rosse (indice mancante) viste da Sentry 1 ora dopo.
+-- **E83** Un push con l'albero identico al precedente (es. scorta vuota) fa girare il giro completo con zero file cambiati (~15 min). Con una PR pronta non pushare una scorta vuota (o riuso dell'esito verde, C109).
+ - **E164** Dopo ogni modifica a `VERSIONI` o a qualsiasi file, prove dell'app prima del push, anche per «solo testo» (Novità oltre 130 caratteri = giro rosso). Ogni voce 🔴 o 🐞 di `docs/DA-FARE.md`: frase semplice in `atlante/atlante.json` `lavoriFacili`, stesso commit.
+ - **E136** Permessi, profili, Visione, limiti: mai nelle righe `facile` delle Novità, solo in «Tutti i dettagli» (li vede solo lo sviluppatore).
+-- **E312** Push sul ramo-copia di una PR = nessun giro: `prove.yml` parte solo ad apertura o «pronta» (#146: un'ora persa ad aspettare). Per una correzione: PR in bozza, push, poi di nuovo pronta: parte UN giro (mai anche `run_workflow`: sarebbero due).
 diff --git a/casa/elenco.txt b/casa/elenco.txt
-index 76b5062a..068b80b0 100644
+index 76b5062a..51cd61a9 100644
 --- a/casa/elenco.txt
 +++ b/casa/elenco.txt
-@@ -58,11 +58,15 @@ uguale  .claude/skills/chat-parallela/SKILL.md
+@@ -55,14 +55,19 @@ solo-se-manca  .claude/riassunto.json
+ modello  .claude/settings.json
+ uguale  .claude/skills/cambio-account/SKILL.md
+ uguale  .claude/skills/chat-parallela/SKILL.md
++uguale  .claude/skills/chat-parallela/AIUTANTI.md
  uguale  .claude/skills/compattazione/SKILL.md
  uguale  .claude/skills/debug/SKILL.md
  uguale  .claude/skills/domande/SKILL.md
@@ -1443,7 +1576,7 @@ index 3bef7095..d9d92785 100644
    },
    "permissions": {
 diff --git a/docs/pagina-kit-funzioni.json b/docs/pagina-kit-funzioni.json
-index 7730a3df..05d614ae 100644
+index 7730a3df..f2b06df5 100644
 --- a/docs/pagina-kit-funzioni.json
 +++ b/docs/pagina-kit-funzioni.json
 @@ -335,7 +335,8 @@
@@ -1486,7 +1619,17 @@ index 7730a3df..05d614ae 100644
       ],
       "prove": [
        "tools/test-skill-intestazioni.py",
-@@ -1789,19 +1793,19 @@
+@@ -1262,7 +1266,8 @@
+      "tu": "Chiedi «chi sta facendo cosa?».",
+      "file": [
+       "docs/CHI-FA-COSA.md",
+-      ".claude/skills/chat-parallela/SKILL.md"
++      ".claude/skills/chat-parallela/SKILL.md",
++      ".claude/skills/chat-parallela/AIUTANTI.md"
+      ],
+      "prove": [
+       "tools/test-skill-intestazioni.py"
+@@ -1789,19 +1794,19 @@
     "gruppo": "Domande e lavori aperti",
     "scrivi": "B249: 1",
     "succede": "Risponde alla domanda B249 con la scelta 1.",
@@ -1509,7 +1652,7 @@ index 7730a3df..05d614ae 100644
    },
    {
     "gruppo": "Come ti risponde",
-@@ -1838,7 +1842,7 @@
+@@ -1838,7 +1843,7 @@
      "mi sono bloccato",
      "dove vado?"
     ],
@@ -2904,6 +3047,51 @@ index a839ca96..00000000
 -        except Exception:  # noqa: BLE001
 -            pass
 -        sys.exit(0)
+diff --git a/tools/giri-fermi.py b/tools/giri-fermi.py
+index 63b20403..d19cb0fb 100644
+--- a/tools/giri-fermi.py
++++ b/tools/giri-fermi.py
+@@ -281,6 +281,11 @@ def esito_di(voci):
+     return max([ESITI[v['stato']] for v in voci] or [0])
+ 
+ 
++def a_mano(flusso, ramo, resto=''):
++    """Lo stesso lancio dal terminale: nel cloud lo strumento `actions_run_trigger` non c'è (C25, Kit 148)."""
++    return (f" Senza quello strumento: `gh api -X POST repos/{{owner}}/{{repo}}/actions/workflows/{flusso}/dispatches -f ref={ramo}{resto}`.")
++
++
+ def righe(voci, flussi, ramo, guasti=None):
+     """Il testo per Claude: una riga per voce, il rilancio esatto, la pagina dei guasti, la riga per Mario."""
+     if not voci:
+@@ -308,7 +313,8 @@ def righe(voci, flussi, ramo, guasti=None):
+                        f'macchina di casa: {perche}.')
+             if 'dove' in flussi.get(v['flusso'], {}).get('ingressi', []):
+                 out.append(f"  Passalo ADESSO al server: actions_run_trigger · method run_workflow · workflow_id {v['flusso']} · "
+-                           f"ref {g.get('head_branch') or ramo} · inputs dove=github (il giro nuovo annulla quello in attesa).")
++                           f"ref {g.get('head_branch') or ramo} · inputs dove=github (il giro nuovo annulla quello in attesa)."
++                           + a_mano(v['flusso'], g.get('head_branch') or ramo, ' -f "inputs[dove]=github"'))
+             else:
+                 out.append('  Ripiega sul posto dopo (skill `pr`: Blacksmith, poi GitHub); il giro in coda si annulla da «Actions».')
+             out.append(f'  A Mario, una riga col motivo vero: «Il tuo PC di casa non ha preso il lavoro: {perche}. Lo passo '
+@@ -331,7 +337,8 @@ def righe(voci, flussi, ramo, guasti=None):
+         out.append(f"- {v['stato']} · {v['flusso']} · {chi}: {fatto} da {minuti} min.")
+         if flussi.get(v['flusso'], {}).get('mano'):
+             out.append(f"  Rilancia ADESSO a mano, UNA volta: actions_run_trigger · method run_workflow · workflow_id "
+-                       f"{v['flusso']} · ref {(g or {}).get('head_branch') or ramo} (prima guarda gli `inputs` in testa al file).")
++                       f"{v['flusso']} · ref {(g or {}).get('head_branch') or ramo} (prima guarda gli `inputs` in testa al file)."
++                       + a_mano(v['flusso'], (g or {}).get('head_branch') or ramo))
+         else:
+             out.append(f"  Non si lancia a mano: in {v['flusso']} manca `workflow_dispatch` (voluto dove il giro gira su "
+                        "una macchina di casa). Rifai il push del suo file d'innesco con una riga nuova, UNA volta.")
+@@ -443,7 +450,7 @@ if __name__ == '__main__':
+     try:
+         voci, flussi, ramo = controlla(tutti='--tutti' in sys.argv)
+     except SystemExit as e:
+-        print(f'STATO: NON SO ({e}). Guarda i giri con actions_list (`list_workflow_runs`, `status` queued).')
++        print(f'STATO: NON SO ({e}). Guarda i giri con `gh api "repos/<repo>/actions/runs?status=queued"`.')
+         raise SystemExit(1)
+     guasti = leggi_guasti() if any(v['stato'] in GUASTO for v in voci) and '--senza-guasti' not in sys.argv else None
+     print('\n'.join(righe(voci, flussi, ramo, guasti)))
 diff --git a/tools/giro-notte.py b/tools/giro-notte.py
 index a9a2aace..732a1645 100644
 --- a/tools/giro-notte.py
@@ -2980,9 +3168,18 @@ index afe76c75..5e60b976 100644
      perche = regge(progetto, k[0], esito, dettaglio, nuovo=True)
      if perche:
 diff --git a/tools/test-aiutanti.py b/tools/test-aiutanti.py
-index bd4a4286..4995d1ec 100644
+index bd4a4286..9d21f89c 100644
 --- a/tools/test-aiutanti.py
 +++ b/tools/test-aiutanti.py
+@@ -74,7 +74,7 @@ for nome, rete in (("cercatore", ("effort: medium", "maxTurns: 50")), ("analista
+     controlla(all(r in corpo for r in RIMANDI), f"B1 caso 1, {nome}: le due righe, parola per parola", corpo[-3:])
+     controlla(all(r in righe_testa for r in rete), f"B1 caso 2, {nome}: {' e '.join(rete)} nell'intestazione", righe_testa)
+     controlla("**Rapporto a strati**" not in testo, f"B1, {nome}: «Rapporto a strati» sta nella skill, non nel suo file")
+-with open(os.path.join(QUI, "..", ".claude", "skills", "chat-parallela", "SKILL.md"), encoding="utf-8") as f:
++with open(os.path.join(QUI, "..", ".claude", "skills", "chat-parallela", "AIUTANTI.md"), encoding="utf-8") as f:
+     skill = f.read()
+ aiutanti = skill.split("\n## Aiutanti\n", 1)[-1].split("\n## ", 1)[0] if "\n## Aiutanti\n" in skill else ""
+ # 20/12 (Mario: «la base della ricerca la fa sonnet medio dai non esiste»): ricerche sul web col motore e il livello della chat
 @@ -122,6 +122,26 @@ for reg, i, nome in [(registro("claude-opus-5-5", "claude-fable-5-2"), OPUS_MAX,
                        "analista (Opus) senza model con la chat su Fable")]:
      c, out = lancia(dict(agente(**i), transcript_path=reg))
@@ -4352,7 +4549,7 @@ index 894a2c90..aad0f99c 100644
  modello = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "casa", "modelli", ".claude", "settings.json.modello")
  if os.path.exists(modello):  # solo nella casa del kit
 diff --git a/tools/test-testi-veri.py b/tools/test-testi-veri.py
-index 2676395a..bd5e1c8d 100644
+index 2676395a..4c7d3047 100644
 --- a/tools/test-testi-veri.py
 +++ b/tools/test-testi-veri.py
 @@ -5,6 +5,8 @@ Perché: le prove lanciano i programmi, ma nessuna leggeva i testi che li raccon
@@ -4364,16 +4561,25 @@ index 2676395a..bd5e1c8d 100644
  NON vede una frase che nomina cose vere ma dice una regola superata: quella la trova solo chi rilegge.
  """
  import os, re, sys, tempfile
-@@ -15,6 +17,9 @@ RE_FILE = re.compile(r"(?<![\w/<.*$}-])(" + CARTELLE + r"/[\w./-]+?\.(?:py|md|tx
+@@ -15,6 +17,10 @@ RE_FILE = re.compile(r"(?<![\w/<.*$}-])(" + CARTELLE + r"/[\w./-]+?\.(?:py|md|tx
  RE_SOLO = re.compile(r"(?<![\w/.*<$}-])([a-z][a-z0-9]*(?:-[a-z0-9]+)+\.py)\b")
  RE_COMANDO = re.compile(r"([\w-]+\.py)((?:[ \t]+(?:--[a-z][\w-]*|<[^>\n]*>|[\w./:«»-]+))*)")
  RE_SKILL = re.compile(r"skill `([a-z0-9][a-z0-9-]*)`")
 +RE_SEZIONE = re.compile(r"(?:skill |di )`([a-z0-9][a-z0-9-]*)`,? «([^»]+)»")
 +RE_ACCANTO = re.compile(r"`([A-Z][A-Z-]*\.md)` accanto a questo file")
-+NOMI_CAMBIATI = {"ArtifactData": "mcp__claude-artifacts__"}  # nome vecchio di uno strumento: quello nuovo
++NOMI_CAMBIATI = {"ArtifactData": "mcp__claude-artifacts__", "create_pull_request": "gh api", "get_check_runs": "gh api",
++                 "actions_run_trigger": "gh api"}  # nome vecchio di uno strumento: quello nuovo
  STORIA = {"docs/kit-progetto/PROPOSTE.md"}  # il registro delle proposte finite: nomina le cose com'erano
  NOTI = """\
  .claude/hooks/handoff-check.py · tolto: il testo parla del kit vecchio, che ce l'ha ancora
+@@ -28,7 +34,6 @@ docs/kit-progetto/ESITO-KIT.txt · nasce quando un kit viene annullato
+ docs/kit-progetto/KIT-FERMO.txt · lo mette Mario per fermare gli aggiornamenti
+ docs/kit-progetto/INSTALLATO.txt · nasce all'installazione
+ tools/classe-cambio.py · solo nella casa: il testo dice «nella casa del kit»
+-tools/copia-pubblico.py · solo nella casa: il testo dice «nella casa del kit»
+ tools/manifesto-kit.py · solo nella casa: il testo dice «nella casa del kit»
+ tools/pubblica-kit.py · solo nella casa: il testo dice «nella casa del kit»
+ tools/uscita-kit.py · solo nella casa: il testo dice «nella casa del kit»
 @@ -90,14 +95,22 @@ def sbagliati(base, elenco):
      kit, usati, fuori = viaggiano(base), set(), []
      nomi = {os.path.basename(p): p for p in kit if p.endswith(".py")}
