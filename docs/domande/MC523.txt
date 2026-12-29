@@ -1,6 +1,6 @@
 ❓ DOMANDE
 DOMANDA MC523
-📌 Di cosa parliamo: **il Kit 147**, la prossima versione delle regole e dei programmi che uso in tutti i tuoi progetti. È pronto in una copia.
+📌 Di cosa parliamo: **il Kit 147**, la prossima versione delle regole e dei programmi che uso in tutti i tuoi progetti. È pronto e provato in una copia: 121 prove su 121.
 
 **Perché serve presto**: il Kit 146 di stanotte ha un **difetto mio**, trovato da RVC. Nei progetti già passati al kit unico (RVC, SPA, Pronti in Tavola, Stato Avanzamento) può fermare la **copia notturna dei tuoi messaggi**. Non si cancella niente: la copia aspetta. Il 147 lo corregge.
 
