@@ -100,20 +100,6 @@ def motore_ora(dati, st):
     return (st.get('cambio') and risposto_dopo(dati, st.get('quando') or 0)) or st.get('cambio') or dal_registro(dati) or st.get('avvio') or ''
 
 
-# Testi che Mario non scrive (E408, collaudo C487 B1): con uno di questi, dopo aver tolto i blocchi chiusi, niente testo.
-NON_MARIO = ('<cross-session-message', '</cross-session-message', '<system-reminder', '</system-reminder',
-             '<agent-message', '<task-notification', '<wake ', 'MESSAGE FROM NON-USER SOURCE', '[SYSTEM NOTIFICATION',
-             'The following was sent by another Claude Code session')
-
-
-def ripulito(prompt):
-    """Solo le parole scritte da Mario (E408; lo usa piano.py): via i messaggi girati da altre chat e gli avvisi di
-    sistema. Un messaggio girato senza chiusura, o un avviso che non è di Mario, = niente testo."""
-    t = re.sub(r'<cross-session-message\b.*?</cross-session-message>', ' ', str(prompt or ''), flags=re.S)
-    t = re.sub(r'<system-reminder\b.*?</system-reminder>', ' ', t, flags=re.S)
-    if any(s in t for s in NON_MARIO):
-        return ''
-    return t.strip()
 
 
 def main():

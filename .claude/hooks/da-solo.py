@@ -49,6 +49,13 @@ Storia: prototipo e 81 casi veri in archivio/C9/rapporti/16-*; scelta della sveg
 """
 import datetime as D, json, os, re, subprocess, sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+try:
+    import messaggio
+    import mittente
+except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
+    messaggio = mittente = None
+
 # B364 «1» (Mario 21/12 08:48): «Tetto lungo: 12 ore e 30 ripartenze, poi la notifica» (prima 4 ore, al massimo 8, e 10)
 ORE_BASE = 12     # senza ora detta: 12 ore dall'ordine
 ORE_MAX = 12      # anche con un'ora detta, mai più di 12 ore dall'ultimo messaggio di Mario
@@ -100,15 +107,10 @@ CHIEDE = re.compile(r"^\s*(?:ma\s+)?(?:cosa|che\s+cosa|come\s+mai|dove|quale|qua
 CORTA = 7
 RISPOSTA = re.compile(r"^\s*(?:risposta\s+)?(?:[A-Z]{1,2}\d+\s*[:.]?\s*)?\d+\b|^\s*📮", I)
 SALUTO = re.compile(r"^\W*(?:ok|okay|grazie|ok grazie|fatto|fatto salvato|sì|si|no|va bene|perfetto|bene)\W*$", I)
-SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|Another Claude|Da Mod |Permission granted for this exact command)")
+
 
 # Dal 21/12 ferma solo il blocco ❓ DOMANDE dell'ultimo messaggio, intestazione a inizio riga (aspetta_mario); 👉 DA FARE TU resta in
 # sospeso e il modo va avanti.
-DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*DOMANDE")
-TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+(?:[A-Z]{1,2})?\d")
-# 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata; o «🛑 Ora metti Opus»: Fable ha finito e si ferma del tutto (Mario 25/12).
-DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)]|[\s>*_#]*🛑[\s*_]*Ora metti Opus)")
-ORA_OPUS = re.compile(r"(?m)^[\s>*_#]*🛑[\s*_]*Ora metti Opus")  # ferma anche con lavoro libero nel piano: quel lavoro tocca a Opus
 SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
 SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
 # C24-zt (NZXT r33 e Concierge r52 di RVC, 23-24/12): una chat nata da troppe chat in fila («lineage depth 8 (limit 8)») non può mettersi
@@ -141,7 +143,7 @@ def frasi(testo):
 def classifica(testo):
     """('ORDINE', fine|None) · ('FERMA',) · ('DOMANDA',) · ('NEUTRO',) · ('IGNORA',)"""
     t = (testo or "").strip()
-    if not t or SISTEMA.search(t):
+    if not mittente.di_mario(t):
         return ("IGNORA", None)
     ultimo, pos, base = None, -1, 0
     domanda = False
@@ -561,41 +563,9 @@ def turno(percorso):
     return righe[::-1], None, ""
 
 
-def senza_aspettano(t):
-    """Toglie la sezione «⚠️ Aspettano te» (righe vecchie che aspettano Mario, ripetute in ogni messaggio)."""
-    out, salta = [], False
-    for r in t.splitlines():
-        if "Aspettano te" in r:
-            salta = True
-            continue
-        if salta and (not r.strip() or r.startswith("───") or r.startswith("#")
-                      or r.strip().startswith(("✅", "❓", "👉", "💡"))):  # il blocco finisce alla prima riga vuota
-            salta = False
-        if not salta:
-            out.append(r)
-    return "\n".join(out)
-
-
-def decisiva(testi):
-    """Una 🛑 nuova nel turno (quelle del blocco «⚠️ Aspettano te» sono vecchie e non contano; C16, E58: neanche le
-    righe «🔁 te la ripropongo» di tools/riproponi.py, già chieste prima)."""
-    return any(DECISIVA.search("\n".join(r for r in senza_aspettano(t).splitlines() if "🔁" not in r)) for t in testi)
-
-
-def domanda_nuova(testo):
-    """Il blocco ❓ DOMANDE ha una domanda mai chiesta prima. Con sole domande riproposte («🔁», tools/fine-turno.py) il modo
-    va avanti: ciò che dipende da loro è già fermo (B380; Mario 21/12 20:07: «Ti fermi quando vedi una domanda importante»)."""
-    testo = senza_aspettano(testo)
-    m = DOMANDA_FINE.search(testo)
-    if not m:
-        return False
-    teste = [r for r in testo[m.end():].splitlines() if TESTA_DOMANDA.search(r)]
-    return not teste or any("🔁" not in r for r in teste)
-
-
 def aspetta_mario(testi):
     """Una ❓ DOMANDE nuova nell'ultimo messaggio (Mario 21/12) o una 🛑 nuova: la chat ha bisogno della sua risposta."""
-    return decisiva(testi) or (bool(testi) and domanda_nuova(testi[-1]))
+    return any(map(messaggio.decisiva, testi)) or bool(testi) and messaggio.chiede(testi[-1], "domande")
 
 
 def chiuso(c):
@@ -758,7 +728,7 @@ def stato(dati, s, ora, voce, testi):
     motore = motore if isinstance(motore, list) else None
     if s.get("agenti") and motore != []:  # quando finisce la sveglia lui
         return LAVORA
-    if not acceso(s, ora) or s.get("in_attesa") or testi and ORA_OPUS.search(testi[-1]):
+    if not acceso(s, ora) or s.get("in_attesa") or testi and messaggio.opus(testi[-1]):
         return FERMA
     if in_volo(s, ora):
         return LAVORA if data(s["sveglia_fino"]) < ora + D.timedelta(hours=1, minutes=5) else FERMA

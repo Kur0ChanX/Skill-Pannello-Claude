@@ -15,7 +15,7 @@ def controlla(cond, nome):
 
 d = pathlib.Path(tempfile.mkdtemp())
 (d / 'tools').mkdir(); shutil.copy(QUI / 'cerca-chat.py', d / 'tools' / 'cerca-chat.py')
-(d / '.claude' / 'hooks').mkdir(parents=True); shutil.copy(QUI.parent / '.claude' / 'hooks' / 'titoli.py', d / '.claude' / 'hooks' / 'titoli.py')  # le lettere delle domande
+(d / '.claude' / 'hooks').mkdir(parents=True); shutil.copy(QUI.parent / '.claude' / 'hooks' / 'titoli.py', d / '.claude' / 'hooks' / 'titoli.py'); shutil.copy(QUI.parent / '.claude' / 'hooks' / 'mittente.py', d / '.claude' / 'hooks' / 'mittente.py')  # le lettere delle domande
 (d / '.claude' / 'rules').mkdir()
 (d / '.claude' / 'rules' / 'codice.md').write_text('---\npaths:\n  - "app/**"\n---\nRegole del codice\n', encoding='utf-8')
 (d / '.claude' / 'rules' / 'pocket.md').write_text('---\npaths:\n  - "tools/pocket/**"\n---\nPocket\n', encoding='utf-8')

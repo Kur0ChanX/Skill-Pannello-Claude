@@ -1,5 +1,7 @@
 # Nel kit unico la copia di partenza salvata nel progetto resta vecchia (C26)
 
+**29/12: la prima parte è uscita col Kit 144** (`aggiorna` copia anche il guscio, `tools/passa-al-kit-unico.py:93`). Resta solo la seconda: un avviso quando la riserva è indietro di almeno un kit.
+
 Detto da RVC Main il 28/12 alle 13:07 (session_01WTjqUugijeHTF361XcZ6rG). Non urgente: dopo il Kit 143.
 
 ## Cosa succede

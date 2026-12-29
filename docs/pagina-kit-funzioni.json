@@ -603,6 +603,26 @@
      ]
     },
     {
+     "id": "lettura-sola",
+     "nome": "Un messaggio letto in un modo solo",
+     "fa": "Se una riga è una domanda per te, e se un testo l’hai scritto tu o la macchina, lo decide un pezzo solo. Tutti i controlli usano quello.",
+     "quando": "finisce",
+     "modo": "sola",
+     "forza": "aiuta",
+     "esempio": "Prima ogni controllo indovinava a modo suo: su 15 messaggi di prova davano 10 risposte diverse.",
+     "limite": "Quando arriva un messaggio c’è solo il testo, non chi l’ha scritto: nel dubbio vale come tuo.",
+     "nata": "Il 29/12 hai chiesto di togliere i conflitti alla radice, senza pezze.",
+     "tu": "",
+     "file": [
+      ".claude/hooks/messaggio.py",
+      ".claude/hooks/mittente.py"
+     ],
+     "prove": [
+      "tools/test-messaggio.py",
+      "tools/test-mittente.py"
+     ]
+    },
+    {
      "id": "le-tue-preferenze",
      "nome": "Conosce come vuoi il lavoro",
      "fa": "Le tue preferenze (tono, lunghezza, sincerità) sono scritte e valgono in ogni progetto.",
@@ -1707,7 +1727,7 @@
     "ti fermi solo per le domande"
    ],
    "fa": "ORDINE",
-   "dove": ".claude/hooks/da-solo.py:68"
+   "dove": ".claude/hooks/da-solo.py"
   },
   {
    "gruppo": "Mandarlo avanti o fermarlo",
@@ -1717,7 +1737,7 @@
     "continua entro le 14"
    ],
    "fa": "ORDINE",
-   "dove": ".claude/hooks/da-solo.py:81"
+   "dove": ".claude/hooks/da-solo.py"
   },
   {
    "gruppo": "Mandarlo avanti o fermarlo",
@@ -1732,7 +1752,7 @@
     "non continuare"
    ],
    "fa": "FERMA",
-   "dove": ".claude/hooks/da-solo.py:88"
+   "dove": ".claude/hooks/da-solo.py"
   },
   {
    "gruppo": "Mandarlo avanti o fermarlo",
@@ -1748,7 +1768,7 @@
     "cosa c’è di aperto?"
    ],
    "fa": "aperte",
-   "dove": ".claude/hooks/aperte.py:21"
+   "dove": ".claude/hooks/aperte.py"
   },
   {
    "gruppo": "Domande e lavori aperti",
@@ -1763,7 +1783,7 @@
    "anche": [
     "400"
    ],
-   "dove": ".claude/hooks/domanda_codice.py:15"
+   "dove": ".claude/hooks/domanda_codice.py"
   },
   {
    "gruppo": "Domande e lavori aperti",
@@ -1835,7 +1855,7 @@
     "eseguilo tu"
    ],
    "fa": "fable",
-   "dove": ".claude/hooks/piano.py:39"
+   "dove": ".claude/hooks/piano.py"
   },
   {
    "gruppo": "Motore, account, chat",
@@ -1851,14 +1871,14 @@
     "usa il workflow"
    ],
    "fa": "accende",
-   "dove": ".claude/hooks/workflow-mario.py:25"
+   "dove": ".claude/hooks/workflow-mario.py"
   },
   {
    "gruppo": "Motore, account, chat",
    "scrivi": "niente ultracode",
    "succede": "Li spegne.",
    "fa": "spegne",
-   "dove": ".claude/hooks/workflow-mario.py:26"
+   "dove": ".claude/hooks/workflow-mario.py"
   },
   {
    "gruppo": "Motore, account, chat",

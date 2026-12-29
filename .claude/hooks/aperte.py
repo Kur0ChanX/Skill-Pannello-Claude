@@ -19,10 +19,14 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import mittente
+except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
+    mittente = None
 import titoli  # noqa: E402
 
 SOLO_APERTE = re.compile(r"\s*(?:le\s+)?(?:(?:cose|domande|lista)\s+)?aperte\s*[?.!]*\s*|\s*cosa\s+(?:c'è|è\s+rimasto|resta)\s+(?:di\s+)?aperto\s*[?.!]*\s*", re.I)
-NON_MARIO = re.compile(r'<task-notification|\[SYSTEM NOTIFICATION|<wake\b|Stop hook feedback|<other-session|^da solo\b', re.I)
+
 DA_CHIEDERE = re.compile(r'\b(?:da chiedere a|manca il sì di|serve il sì di|aspetta il sì di)\s+(?:\*\*)?Mario', re.I)
 GIA_DETTE = ('fondo-visto.json', 'ti-devo-visto.json')  # in .git: ciò che fine-turno.py ricorda di aver già mostrato
 
@@ -187,10 +191,16 @@ def capo(progetto, registro):
         return False
 
 
+def chi_scrive(dati):
+    """Mario, con parole sue? (la sveglia «da solo» la scrive la chat a se stessa; una foto senza parole è sua)"""
+    testo = str(dati.get('prompt', ''))
+    return not testo.strip() or bool(mittente.di_mario(testo)) and not re.match(r'da solo\b', testo, re.I)
+
+
 def nuovo_giorno(dati, progetto):
     """True una volta al giorno, al primo messaggio di Mario in questa chat (mai per un avviso o il brief di un aiutante)."""
     git = os.path.join(progetto, '.git')
-    if dati.get('agent_id') or NON_MARIO.search(str(dati.get('prompt', ''))) or not os.path.isdir(git):
+    if dati.get('agent_id') or not chi_scrive(dati) or not os.path.isdir(git):
         return False
     segno = os.path.join(git, 'aperte-del-giorno.txt')
     if leggi(segno).strip() == oggi():

@@ -787,7 +787,7 @@ def ore_di_mario(righe, dentro):
             o = (r.get('origin') or {}).get('kind') if isinstance(r.get('origin'), dict) else None
             testi = [b.get('text', '') for b in ([{'type': 'text', 'text': c}] if isinstance(c, str) else c or [])
                      if isinstance(b, dict) and b.get('type') == 'text']
-            testi = [t for t in testi if ((o == 'human') if o else not (cc.NON_MARIO.match(t) or r.get('isMeta')))]
+            testi = [t for t in testi if ((o == 'human') if o else cc.mittente.di_mario(t) and not r.get('isMeta'))]
         for t in testi:
             ora_t = leggi_ora(quando)
             prima = visti.get(t)
