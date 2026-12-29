@@ -10,7 +10,7 @@
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 26/12 · 📒 Casa del Kit r144 · 📮 MC506 · 👉 C29: dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita (il kit nuovo in RVC c'è dal 28/12)
-- 25/12 · 📒 Casa del Kit r175 · 📮 MC488 · 👉 C26, Disneyland: «Segreti di rete», cestino su `raw.githubusercontent.com` (29/12 21:44 Mario è già sulla schermata), poi via la riga `RVC_KIT_TOKEN` dalle variabili, poi «fatto» nella [chat Disneyland](https://claude.ai/code/session_01WTjqUxTJRSBK159f2MXCLQ) con la domanda su `api.openai.com`
+- 25/12 · 📒 Casa del Kit r175 · 📮 MC488 · 👉 C26, Disneyland: chiave tolta (Mario 29/12 21:51 «fatto»), manca il messaggio nella [chat Disneyland](https://claude.ai/code/session_01WTjqUxTJRSBK159f2MXCLQ), che prova se il kit si scarica e dice chi usa `api.openai.com`
 - 25/12 · 📒 Casa del Kit r174 · 📮 MC470 · 👉 [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): creare la regola nuova «Solo PR su main» (tuo sì del 25/12 01:15); passi dati in chat il 29/12 14:13, poi «470 fatto» e la controllo io
 - 24/12 · 📒 Casa del Kit r94 · 📮 MC463 · 👉 C24, secondo giro di prova in RVC, quando vuole: resta la I «un codice da solo» col Kit 135, poi S, K e F (testi ed esiti in `archivio/C24/rapporti/78-serie-2.md`). H tolta il 26/12: provava due domande insieme, ma dal 25/12 la regola è una sola domanda con le scelte per messaggio
 
