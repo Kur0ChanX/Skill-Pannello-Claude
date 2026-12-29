@@ -2,6 +2,7 @@
 Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 
 ## Da parte
+- 29/12/2026 23:17 · il controllo dei file vecchi è più veloce nei progetti grandi e avvisa anche quando un'altra chat ha cambiato nome al file
 
 ## Uscite
 - 29/12/2026 17:10 · URGENTE: il Kit 147 in RVC aveva 3 prove rosse e i file nuovi non si salvavano · nei progetti già passati al kit unico le prove vecchie rimaste ferme si tolgono e la guardia scritta nelle impostazioni torna pari: il kit se ne accorge da solo e dice il comando

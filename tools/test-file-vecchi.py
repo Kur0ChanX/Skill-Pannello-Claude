@@ -124,8 +124,26 @@ try:
     git(prog, "merge", "-q", "--ff-only", "origin/lavoro")
     controlla(edit("app/src/altro.js", "s4") == "", "dopo il merge passa")
 
+    vecchio = git(prog, "rev-parse", "HEAD~1")  # per il caso 4
+    # File rinominato dall'altra chat (RVC, 29/12): col riconoscimento dei nomi git dice solo il nome nuovo, e chi lavora sul vecchio non lo sa.
+    scrivi(prog, "app/src/nome-di-prima.js", "".join(f"riga {n}\n" for n in range(40)))
+    git(prog, "add", "-A")
+    git(prog, "commit", "-qm", "file da rinominare")
+    git(prog, "push", "-q")
+    git(altra, "pull", "-q", "--ff-only")
+    git(altra, "mv", "app/src/nome-di-prima.js", "app/src/nome-nuovo.js")
+    git(altra, "commit", "-qm", "rinominato")
+    git(altra, "push", "-q")
+    git(prog, "fetch", "-q")
+    controlla("File vecchio" in edit("app/src/nome-di-prima.js", "s6"), "file rinominato sul remoto: chi tocca il nome di prima è avvisato")
+    git(prog, "merge", "-q", "--ff-only", "origin/lavoro")
+    col_nome = os.path.join(base, "k4", "rinominati")
+    git(prog, "worktree", "add", "-q", "--detach", col_nome, "HEAD~1")
+    m = hook(prog, "Bash", {"command": f"ls {col_nome}/app/src"}, "s6")
+    controlla("nome-di-prima.js" in m and "nome-nuovo.js" in m, "copia vecchia con un file rinominato: dice tutti e due i nomi")
+    git(prog, "worktree", "remove", "--force", col_nome)
+
     # Caso 4, copia vecchia fuori dal progetto: worktree a un commit vecchio.
-    vecchio = git(prog, "rev-parse", "HEAD~1")
     copia = os.path.join(base, "k4", "copia")
     git(prog, "worktree", "add", "-q", "--detach", copia, vecchio)
     m = hook(prog, "Bash", {"command": f"cd {copia} && node f.cjs uscita"})
