@@ -1,0 +1,481 @@
+diff --git a/.claude/hooks/aiutanti.py b/.claude/hooks/aiutanti.py
+index f37460d5..8cb51702 100644
+--- a/.claude/hooks/aiutanti.py
++++ b/.claude/hooks/aiutanti.py
+@@ -13,7 +13,7 @@ medio dai non esiste è un problema»): un aiutante il cui brief usa strumenti o
+ Parallel Search, «ricerca sul web»…) con motore leggero (Sonnet, Haiku) o con pensiero
+ basso, medio o non scelto → nega. Passano `fork` (motore della chat) e Opus o Fable con `effort` alto, extra o max;
+ un motore sotto quello della chat (Opus con la chat su Fable; motore letto dal registro `transcript_path`) o non
+-scelto (Explore, Plan… senza `model`) → nega.
++scelto (Explore, Plan… senza `model`) → nega. Motore o pensiero che Mario ha nominato negli ultimi messaggi → passa: li sceglie lui (Kit 148).
+ Un guasto dell'hook lascia passare (non ferma il lavoro). Prova: python3 -I tools/test-aiutanti.py
+ """
+ import json
+@@ -21,6 +21,14 @@ import os
+ import re
+ import sys
+ 
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++sys.dont_write_bytecode = True
++try:
++    from mittente import scelte_di_mario
++except ImportError:  # kit installato a metà: vale il motore di serie, come prima
++    def scelte_di_mario(registro):
++        return set()
++
+ GENERICI = {'', 'general-purpose', 'claude'}
+ MOTIVO = ('Aiutante generico senza motore scelto: prenderebbe quello della chat (12-14/12: 15 aiutanti su 22 con Fable, '
+           'un terzo della spesa). Aiutanti solo se li ha chiesti Mario, e Opus salvo suo ordine: usa `cercatore` (cercare, '
+@@ -76,15 +84,16 @@ def ricerca_debole(i, registro=''):
+     if tipo == 'fork' or not RICERCA.search(DIVIETO.sub(' ', testo)):
+         return ''
+     motore = str(i.get('model') or '').strip().lower() or MOTORE_DEL_TIPO.get(tipo, '')
+-    if any(x in motore for x in LEGGERI):
++    suoi = scelte_di_mario(registro) if registro else set()
++    if any(x in motore for x in LEGGERI) and famiglia(motore) not in suoi:
+         return f'motore leggero ({motore})'
+     if not famiglia(motore):  # Explore, Plan, web-fetch…: motore loro, non si sa quale (spesso leggero)
+         return f'motore non scelto ({tipo or "?"} senza `model`)'
+     chat = motore_della_chat(registro) if registro else ''
+-    if chat and ORDINE.index(famiglia(motore)) < ORDINE.index(chat):
++    if chat and famiglia(motore) not in suoi and ORDINE.index(famiglia(motore)) < ORDINE.index(chat):
+         return f'motore {famiglia(motore)}, sotto quello della chat ({chat})'
+     pensiero = str(i.get('effort') or '').strip().lower()
+-    return '' if pensiero in PIENI else f'pensiero {pensiero or "non scelto (resta medio)"}'
++    return '' if pensiero in PIENI or pensiero in suoi else f'pensiero {pensiero or "non scelto (resta medio)"}'
+ 
+ 
+ def nega(motivo):
+diff --git a/.claude/hooks/artifact-salva.py b/.claude/hooks/artifact-salva.py
+index 47be534d..572b1f11 100644
+--- a/.claude/hooks/artifact-salva.py
++++ b/.claude/hooks/artifact-salva.py
+@@ -6,7 +6,8 @@ la collega di HK» salvava le risposte col database della pagina (`claude.use("d
+ è `null` (guida della piattaforma, skill `artifact-capabilities`, «db»). La collega ha risposto dal suo iPhone senza account:
+ risposte rimaste sul telefono, database vuoto. Il limite era noto, ma la pagina è stata provata solo con l'accesso a Claude.
+ 
+-PreToolUse (Artifact): una pubblicazione (action publish o assente, non `asset`) che dichiara `db`, `artifact`, `self`,
++PreToolUse (Artifact, e nel cloud mcp__claude-artifacts__publish_version, publish_files, edit_version: dal 12/2026 le pagine passano di lì e
++il controllo, legato al solo «Artifact», non scattava più; Kit 148): una pubblicazione (action publish o assente, non `asset`) che dichiara `db`, `artifact`, `self`,
+ `comments` o `assets`, o il cui file chiama `use("db")` / `use("artifact")` / `use("self")`, passa solo se il file ha il
+ segno `chi-la-usa:` (di solito un commento HTML in cima) con UNA di queste:
+ - `con-account` → chi la usa ha sempre l'account Claude (es. Mario);
+@@ -36,6 +37,33 @@ MOTIVO_PROVA = ("Pagina «senza-account» (E654): manca `provata-disconnessa` ne
+                 "arrivino dove li leggi; poi aggiungi `provata-disconnessa` e rilancia.")
+ 
+ 
++def testo_pubblicato(nome, ing, cwd):
++    """→ (testo che sta per andare nella pagina, dichiara capacità che salvano?), per lo strumento vecchio e per quelli del cloud."""
++    def leggi(percorso, estensioni=('.html', '.htm')):
++        percorso = str(percorso or '')
++        if not percorso.lower().endswith(estensioni):
++            return ''
++        try:
++            with open(percorso if os.path.isabs(percorso) else os.path.join(cwd, percorso), encoding='utf-8', errors='ignore') as f:
++                return f.read()
++        except OSError:
++            return ''
++    if nome == 'Artifact':
++        if str(ing.get('action') or 'publish') != 'publish' or ing.get('asset') or ing.get('type_url'):
++            return '', False
++        testo, capacita = leggi(ing.get('file_path')), ing.get('capabilities')
++        return testo, bool(testo) and isinstance(capacita, dict) and bool(SALVANO & set(capacita))
++    voci = lambda campo: [v for v in ing.get(campo) or [] if isinstance(v, dict)]
++    if nome.endswith('__publish_version'):
++        return str(ing.get('content') or ''), False
++    if nome.endswith('__publish_files'):
++        return '\n'.join(leggi(v.get('path'), ('.html', '.htm', '.js', '.mjs')) for v in voci('files')), False
++    if nome.endswith('__edit_version'):  # conta solo ciò che la correzione aggiunge: il resto della pagina è già passato di qui
++        nuovi = [v for v in voci('edits') if not USA.search(str(v.get('old_text') or ''))]
++        return '\n'.join(str(v.get('new_text') or '') for v in nuovi), False
++    return '', False
++
++
+ def nega(motivo):
+     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+                                              'permissionDecisionReason': motivo}}, ensure_ascii=False))
+@@ -46,23 +74,7 @@ def main():
+         dati = json.load(sys.stdin)
+     except Exception:
+         return 0
+-    if str(dati.get('tool_name') or '') != 'Artifact':
+-        return 0
+-    ing = dati.get('tool_input') or {}
+-    if str(ing.get('action') or 'publish') != 'publish' or ing.get('asset') or ing.get('type_url'):
+-        return 0
+-    percorso = str(ing.get('file_path') or '')
+-    if not percorso.lower().endswith(('.html', '.htm')):
+-        return 0
+-    if not os.path.isabs(percorso):
+-        percorso = os.path.join(str(dati.get('cwd') or os.getcwd()), percorso)
+-    try:
+-        with open(percorso, encoding='utf-8', errors='ignore') as f:
+-            testo = f.read()
+-    except OSError:
+-        return 0
+-    capacita = ing.get('capabilities')
+-    dichiara = isinstance(capacita, dict) and bool(SALVANO & set(capacita))
++    testo, dichiara = testo_pubblicato(str(dati.get('tool_name') or ''), dati.get('tool_input') or {}, str(dati.get('cwd') or os.getcwd()))
+     if not dichiara and not USA.search(testo):
+         return 0
+     segno = SEGNO.search(testo)
+diff --git a/.claude/hooks/controlla-nuova-sessione.py b/.claude/hooks/controlla-nuova-sessione.py
+index fdadd87e..6664464e 100644
+--- a/.claude/hooks/controlla-nuova-sessione.py
++++ b/.claude/hooks/controlla-nuova-sessione.py
+@@ -8,6 +8,7 @@ Una sessione aperta con `create_session` deve nascere col repository e col motor
+   letto dal registro; se ignoto l'ultimo Opus, `MOTORE` (E295);
+ - `effort` = l'impegno di questa sessione (C474); senza, solo se il testo d'avvio dice «impegno rifiutato (C474)»
+   (la piattaforma ha rifiutato il campo: la nuova chiede a Mario di metterlo dal selettore);
++- un altro motore o impegno passa solo se Mario l'ha nominato nei suoi ultimi messaggi: li sceglie lui (Kit 148);
+ - nel testo d'avvio mai la parola «ultra code» scritta attaccata (C483, Mario 12/11 ~20:10): in un messaggio accende da
+   sola la modalità della piattaforma «un copione per ogni lavoro»; i copioni si decidono caso per caso.
+ Manca qualcosa → nega lo strumento col motivo e i valori giusti. Qualunque errore del controllo: silenzio.
+@@ -18,8 +19,17 @@ import os
+ import re
+ import sys
+ 
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++sys.dont_write_bytecode = True
++try:
++    from mittente import scelte_di_mario
++except ImportError:  # kit installato a metà: vale il motore di serie, come prima
++    def scelte_di_mario(registro):
++        return set()
++
+ MOTORE = 'claude-opus-5-6'  # solo di riserva: Mario vuole sempre l'ultima versione, e di norma vale quella della chat
+ STRUMENTO = re.compile(r'(?:^|__)create_session$')
++MOTORI = ('haiku', 'sonnet', 'opus', 'fable')
+ SEGNO_SENZA_IMPEGNO = 'impegno rifiutato (C474)'
+ PAROLA_ULTRA = re.compile(r'ultra\s*code', re.I)  # C483
+ # C17 K14 (Mario 18/12, D1 lettera c; GD 28): sulla casa del kit si apre una sessione; da un altro progetto solo la
+@@ -82,8 +92,8 @@ def ramo_di_lavoro(progetto):
+         return ''
+ 
+ 
+-def problemi(entrata, progetto, mio_motore='', mio_impegno=''):
+-    """→ elenco dei problemi (vuoto = va bene)."""
++def problemi(entrata, progetto, mio_motore='', mio_impegno='', suoi=()):
++    """→ elenco dei problemi (vuoto = va bene). suoi = motori e livelli nominati da Mario adesso."""
+     uscita = []
+     url = str(entrata.get('source_url') or '').strip()
+     giusto = repo_del_progetto(progetto)
+@@ -113,7 +123,7 @@ def problemi(entrata, progetto, mio_motore='', mio_impegno=''):
+         impegno = str(entrata.get('effort') or '').strip()
+         if impegno != 'low' and not (not impegno and SEGNO_SENZA_IMPEGNO in testo):
+             uscita.append(f'effort deve essere «low» (la postina scrive la proposta e chiude), non «{impegno or "vuoto"}»')
+-    elif motore != (mio_motore or MOTORE):
++    elif motore != (mio_motore or MOTORE) and not any(s in motore for s in suoi if s in MOTORI):
+         uscita.append(f'model deve essere «{mio_motore or MOTORE}» (il motore di questa sessione, C474), '
+                       f'non «{motore or "vuoto"}»')
+     impegno = str(entrata.get('effort') or '').strip()
+@@ -122,7 +132,7 @@ def problemi(entrata, progetto, mio_motore='', mio_impegno=''):
+     elif not impegno and SEGNO_SENZA_IMPEGNO not in str(entrata.get('prompt') or ''):
+         uscita.append(f'manca effort: la sessione nuova deve avere l\'impegno di questa (C474: '
+                       f'«{mio_impegno or "effort_level di get_session"}»)')
+-    elif impegno and mio_impegno and impegno != mio_impegno:
++    elif impegno and mio_impegno and impegno != mio_impegno and impegno not in suoi:
+         uscita.append(f'effort deve essere «{mio_impegno}» (impegno di questa sessione, C474), non «{impegno}»')
+     # C483 (Mario 12/11 ~20:10): la parola nel testo d'avvio accende da sola i copioni nella sessione nuova; niente eredità.
+     if PAROLA_ULTRA.search(str(entrata.get('prompt') or '')):
+@@ -143,13 +153,13 @@ def main():
+     if not isinstance(entrata, dict):
+         return 0
+     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
+-    elenco = problemi(entrata, progetto, *questa_sessione(dati))
++    elenco = problemi(entrata, progetto, *questa_sessione(dati), suoi=scelte_di_mario(dati.get('transcript_path')))
+     if not elenco:
+         return 0
+     print(json.dumps({'hookSpecificOutput': {
+         'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
+         'permissionDecisionReason': 'Sessione nuova non aperta: ' + '; '.join(elenco)
+-        + '. Rifai create_session con source_url, source_revision, model ed effort giusti (skill `chat-parallela`).',
++        + '. Rifai create_session con source_url, source_revision, model ed effort giusti (skill `chat-parallela`); un motore diverso solo se l\'ha scritto Mario.',
+     }}, ensure_ascii=False))
+     return 0
+ 
+diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
+index a7b843ea..d9737990 100644
+--- a/.claude/hooks/guardia.py
++++ b/.claude/hooks/guardia.py
+@@ -558,6 +558,9 @@ def main():
+         return
+     nome = dati.get("tool_name") or ""
+     ingresso = dati.get("tool_input") or {}
++    if nome.endswith("__web_fetch"):  # Kit 148: nel cloud si legge il web col connettore (campo «urls»): stesse regole di WebFetch
++        voci = ingresso.get("urls") or ingresso.get("url") or ""
++        nome, ingresso = "WebFetch", {"url": " ".join(map(str, voci)) if isinstance(voci, list) else str(voci)}
+     if nome == "Bash":
+         controlla_bash(str(ingresso.get("command") or ""))
+         controlla_progetto(nome, ingresso)  # C469 B1: dopo le regole del kit
+diff --git a/.claude/hooks/mittente.py b/.claude/hooks/mittente.py
+index 7fa2e2d5..aed3eadd 100644
+--- a/.claude/hooks/mittente.py
++++ b/.claude/hooks/mittente.py
+@@ -8,6 +8,7 @@ Prima sei pezzi del kit avevano la loro lista di «testi della macchina»: su 10
+   ha il testo ma non chi l'ha scritto): si tolgono i blocchi chiusi della macchina e si guarda come comincia ciò che resta. Nel dubbio è di
+   Mario: una sua parola persa è peggio di un avviso letto per suo.
+ Non è un hook: lo importano gli hook. Prova: python3 -I tools/test-mittente.py"""
++import json
+ import re
+ 
+ BLOCCO = re.compile(r'<(system-reminder|task-notification|cross-session-message|agent-message|other-session|artifact-content[\w-]*|wake|'
+@@ -44,3 +45,32 @@ def voce_di_mario(voce):
+     if origine and origine != 'human' or not origine and voce.get('promptSource') == 'system':
+         return ''
+     return di_mario(testo_di(a.get('prompt') if a is not None else (voce.get('message') or {}).get('content')))
++
++
++SCELTE = {'haiku': r'haiku', 'sonnet': r'sonnet', 'opus': r'opus', 'fable': r'fable', 'low': r'bass[oi]|low', 'medium': r'medi[oa]|medium',
++          'high': r'alt[oi]|high', 'xhigh': r'extra|x-?high', 'max': r'massim[oa]|max'}
++TETTO = 60_000_000  # caratteri di registro letti al massimo: oltre, niente scelta trovata (il controllo chiede come prima)
++
++
++def scelte_di_mario(registro, quanti=5):
++    """→ motori e livelli di pensiero (nomi della piattaforma) nominati da Mario nei suoi ultimi messaggi: li sceglie solo lui, e un suo ordine
++    parte intero. Un controllo che ne pretende uno di serie guarda qui prima di fermare (Kit 148: fermavano anche l'ordine)."""
++    trovate, letti = set(), 0
++    try:
++        import fondo_registro
++        for riga in fondo_registro.righe_dal_fondo(registro):
++            letti += len(riga)
++            if quanti <= 0 or letti > TETTO:
++                break
++            if '"tool_result"' in riga or '"user"' not in riga and 'queued_command' not in riga:
++                continue
++            try:
++                testo = voce_di_mario(json.loads(riga))
++            except ValueError:  # riga tagliata
++                continue
++            if testo:
++                quanti -= 1
++                trovate |= {nome for nome, modo in SCELTE.items() if re.search(rf'\b(?:{modo})\b', testo, re.I)}
++    except (ImportError, OSError, TypeError):
++        return set()
++    return trovate
+diff --git a/.claude/settings.json b/.claude/settings.json
+index 131dc82d..5b987798 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -260,7 +260,7 @@
+         ]
+       },
+       {
+-        "matcher": "Artifact",
++        "matcher": "Artifact|mcp__claude-artifacts__publish_version|mcp__claude-artifacts__publish_files|mcp__claude-artifacts__edit_version",
+         "hooks": [
+           {
+             "type": "command",
+@@ -270,7 +270,7 @@
+         ]
+       },
+       {
+-        "matcher": "Bash|WebFetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request",
++        "matcher": "Bash|WebFetch|mcp__Parallel_Search__web_fetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request",
+         "hooks": [
+           {
+             "type": "command",
+diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
+index a7b843ea..d9737990 100644
+--- a/kit/hooks/guardia.py
++++ b/kit/hooks/guardia.py
+@@ -558,6 +558,9 @@ def main():
+         return
+     nome = dati.get("tool_name") or ""
+     ingresso = dati.get("tool_input") or {}
++    if nome.endswith("__web_fetch"):  # Kit 148: nel cloud si legge il web col connettore (campo «urls»): stesse regole di WebFetch
++        voci = ingresso.get("urls") or ingresso.get("url") or ""
++        nome, ingresso = "WebFetch", {"url": " ".join(map(str, voci)) if isinstance(voci, list) else str(voci)}
+     if nome == "Bash":
+         controlla_bash(str(ingresso.get("command") or ""))
+         controlla_progetto(nome, ingresso)  # C469 B1: dopo le regole del kit
+diff --git a/kit/hooks/hooks.json b/kit/hooks/hooks.json
+index 705f413f..8e6d7347 100644
+--- a/kit/hooks/hooks.json
++++ b/kit/hooks/hooks.json
+@@ -7,7 +7,7 @@
+       {"hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" lingua-check", "timeout": 10}]}
+     ],
+     "PreToolUse": [
+-      {"matcher": "Bash|WebFetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request", "hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" guardia", "timeout": 20}]},
++      {"matcher": "Bash|WebFetch|mcp__Parallel_Search__web_fetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request", "hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" guardia", "timeout": 20}]},
+       {"matcher": "SendUserFile|Read", "hooks": [{"type": "command", "command": "f=\"${CLAUDE_PLUGIN_ROOT}/hooks/lancia.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\" foto-check"}]}
+     ],
+     "PostToolUse": [
+diff --git a/tools/richieste.py b/tools/richieste.py
+index afe76c75..5e60b976 100644
+--- a/tools/richieste.py
++++ b/tools/richieste.py
+@@ -31,7 +31,7 @@ richiesta); una richiesta resta aperta finché non è «fatta» con una prova ch
+ Ordine della coda: quelle che Mario ha messo in testa, poi la priorità, poi le rotte (erano fatte), poi quelle a metà (un lavoro iniziato si chiude prima del nuovo),
+ poi le più vecchie; in fondo quelle che aspettano.
+ «aspetta» vuole qualcosa che la sveglia: una domanda B… che è in «## 0. Aspetta Mario» (tolta la riga = Mario ha risposto = la voce
+-torna a metà, in testa), l'altra chat che lo fa («chat <nome> session_…»: torna in testa ogni 3 ore, per riguardarla), o «fino al GG/MM».
++torna a metà, in testa), l'altra chat che lo fa («chat <nome> session_…»: lei la trova fra le sue, qui torna in testa ogni 3 ore, per riguardarla), o «fino al GG/MM».
+ File: docs/richieste/<AAAA-MM>-<sessione>.md, uno per chat e mese (due chat non si scontrano: chi cambia
+ la riga di un'altra chat la riscrive nel suo file con «· v2», e vale la versione più alta); docs/richieste/inizio-<sessione>.txt
+ = da quando ogni messaggio è dovuto: parte da solo dai messaggi delle ultime 24 ore, il passato è un giro a parte (ma una
+@@ -362,12 +362,21 @@ def chat_mie(progetto, sessione):
+     return (sessione, *(c['ids'] if c else ()))
+ 
+ 
++def aspetta_me(x, mie):
++    """La voce <x> di un'altra chat aspetta una delle <mie>? La vede anche chi è aspettato: prima lo sapeva solo chi aspettava (Kit 148)."""
++    chat = CHAT.search(x[7]) if x[5] == 'aspetta' else None
++    return bool(chat) and x[0][8:-3] not in mie and any(chat[0].startswith('session_' + m) for m in mie)
++
++
+ def coda(progetto, sessione=''):
+     """[(priorità, posto, quando, parole, stato, nota)] delle richieste non finite, nell'ordine in cui si fanno.
+     sessione = solo le voci di quella chat, e delle chat morte della sua catena (docs/CHI-FA-COSA.md «Catene»)."""
+     mie = chat_mie(progetto, sessione) if sessione else ()
+     fuori, tutte = set(), righe(progetto)
+-    for nome, q, _, _, _, e, parole, dett in tutte:
++    for x in tutte:
++        nome, q, _, _, _, e, parole, dett = x
++        if sessione and aspetta_me(x, mie):
++            fuori.add((priorita(dett)[0], 1, q, parole, 'metà', f'ti aspetta la chat {nome[8:-3]}, è in {CARTELLA}/{nome}'))
+         if sessione and nome[8:-3] not in mie:
+             continue  # la voce è della chat che ha scritto la sua ultima riga: mai due chat sullo stesso lavoro
+         if e in APERTI:
+@@ -482,6 +491,9 @@ def scrivi(progetto, sessione, ora, pezzo, esito, parole, dettaglio, chi='', ver
+     if not parole or len(parole.split()) > 12:
+         return 'servono le parole di Mario, da 1 a 12'
+     if esito == 'aspetta' and CHAT.search(dettaglio):
++        suo = CHAT.search(dettaglio)[0]
++        if any(x[1:4] == (k[0], k[1], n) and suo.startswith('session_' + x[0][8:-3]) and aspetta_me(x, chat_mie(progetto, sessione)) for x in righe(progetto)):
++            return 'quella chat aspetta proprio te: questa la fai tu (se ti manca qualcosa di suo: «metà», e un messaggio a lei con cosa manca)'
+         dettaglio = VISTA.sub('', dettaglio) + f' · vista {adesso():%Y-%m-%d %H:%M}'  # guardata adesso: l'ora la mette il programma
+     perche = regge(progetto, k[0], esito, dettaglio, nuovo=True)
+     if perche:
+diff --git a/tools/test-aiutanti.py b/tools/test-aiutanti.py
+index bd4a4286..4995d1ec 100644
+--- a/tools/test-aiutanti.py
++++ b/tools/test-aiutanti.py
+@@ -122,6 +122,26 @@ for reg, i, nome in [(registro("claude-opus-5-5", "claude-fable-5-2"), OPUS_MAX,
+                       "analista (Opus) senza model con la chat su Fable")]:
+     c, out = lancia(dict(agente(**i), transcript_path=reg))
+     controlla(c == 0 and negato(out) and "sotto quello della chat (fable)" in out, f"ricerca: {nome} → fermato", out)
++
++
++def con_mario(motore, *parole):  # Kit 148: motore e pensiero li sceglie Mario, un suo ordine passa intero
++    p = registro(motore)
++    with open(p, "a", encoding="utf-8") as f:
++        for testo, chi in parole:
++            f.write(json.dumps({"type": "user", "origin": {"kind": chi}, "message": {"content": testo}}) + "\n")
++    return p
++
++
++SONNET = dict(subagent_type="analista", model="sonnet", effort="medium", prompt=WEB)
++for parole, i, passa, nome in [
++        ([("fai la ricerca con sonnet medio", "human")], SONNET, True, "Mario ha detto Sonnet medio"),
++        ([("fai la ricerca con sonnet", "human")], SONNET, False, "ha detto Sonnet, non il livello medio"),
++        ([("fai la ricerca con sonnet medio", "task-notification")], SONNET, False, "lo dice la macchina, non Mario"),
++        ([("fai la ricerca", "human")], SONNET, False, "Mario non ha nominato il motore"),
++        ([("usa opus al massimo", "human")], OPUS_MAX, True, "chat su Fable, Mario ha detto Opus"),
++        ([("usa sonnet medio", "human")] + [("altro", "human")] * 5, SONNET, False, "detto troppo indietro")]:
++    c, out = lancia(dict(agente(**i), transcript_path=con_mario("claude-fable-5-2", *parole)))
++    controlla(c == 0 and (out.strip() == "" if passa else negato(out)), f"scelta di Mario: {nome} → {'passa' if passa else 'fermato'}", out)
+ c, out = lancia(agente(subagent_type="Explore", effort="max", prompt=WEB))
+ controlla(c == 0 and negato(out) and "motore non scelto" in out, "ricerca: Explore senza model → fermato", out)
+ for reg, i, nome in [(registro("claude-fable-5-2", "claude-opus-5-5"), OPUS_MAX, "Opus con la chat su Opus"),
+diff --git a/tools/test-artifact-salva.py b/tools/test-artifact-salva.py
+index e1ce4a44..a3256a53 100644
+--- a/tools/test-artifact-salva.py
++++ b/tools/test-artifact-salva.py
+@@ -81,6 +81,28 @@ with tempfile.TemporaryDirectory() as cart:
+     controlla(out == "", "lettura: passa", out)
+     c, out = esegui(pubblica(os.path.join(cart, "non-c-e.html"), capabilities={"db": {}}))
+     controlla(c == 0 and out == "", "file che non c'è: silenzio", out)
++    # Kit 148: nel cloud le pagine passano dal connettore, con altri nomi; il controllo era legato al solo «Artifact» e non scattava mai
++    CLOUD = "mcp__claude-artifacts__"
++    segnata = "<!-- chi-la-usa: con-account (Mario) -->"
++    js = pagina("app.js", "const db = await claude.use('db')")
++    for nome, strumento, ing, ferma in [
++            ("publish_version senza segno", "publish_version", {"content": db}, True),
++            ("publish_version col segno", "publish_version", {"content": segnata + db}, False),
++            ("publish_version che non salva", "publish_version", {"content": "<h1>Ciao</h1>"}, False),
++            ("publish_files senza segno", "publish_files", {"files": [{"as": "index.html", "path": senza}]}, True),
++            ("publish_files, il salvataggio sta nel file js", "publish_files", {"files": [{"as": "index.html", "path": semplice}, {"as": "app.js", "path": js}]}, True),
++            ("publish_files, segno nella pagina e salvataggio nel js", "publish_files", {"files": [{"as": "index.html", "path": con}, {"as": "app.js", "path": js}]}, False),
++            ("publish_files con una foto", "publish_files", {"files": [{"as": "foto.png", "path": os.path.join(cart, "foto.png")}]}, False),
++            ("edit_version che aggiunge il salvataggio", "edit_version", {"edits": [{"old_text": "<p>", "new_text": db}]}, True),
++            ("edit_version su una riga che salvava già", "edit_version", {"edits": [{"old_text": db, "new_text": db + "<p>"}]}, False),
++            ("edit_version di un testo", "edit_version", {"edits": [{"old_text": "a", "new_text": "b"}]}, False),
++            ("lettura della pagina", "read_artifact", {"slug": "x"}, False)]:
++        c, out = esegui({"tool_name": CLOUD + strumento, "tool_input": ing, "cwd": cart})
++        controlla(c == 0 and (negata(out, "SENZA account Claude") if ferma else out == ""), nome + (": ferma" if ferma else ": passa"), out)
++    with open(os.path.join(QUI, "..", ".claude", "settings.json"), encoding="utf-8") as f:
++        agganci = [set(g["matcher"].split("|")) for g in json.load(f)["hooks"]["PreToolUse"] if any("artifact-salva.py" in h["command"] for h in g["hooks"])]
++    controlla(agganci == [{"Artifact", CLOUD + "publish_version", CLOUD + "publish_files", CLOUD + "edit_version"}], "agganciato allo strumento vecchio e ai tre del cloud", agganci)
++
+     c, out = esegui("non è json")
+     controlla(c == 0 and out == "", "ingresso rotto: silenzio", out)
+     c, out = esegui({"tool_name": "Bash", "tool_input": {"command": "ls"}})
+diff --git a/tools/test-controlla-nuova-sessione.py b/tools/test-controlla-nuova-sessione.py
+index 8429bc73..c1881a06 100644
+--- a/tools/test-controlla-nuova-sessione.py
++++ b/tools/test-controlla-nuova-sessione.py
+@@ -56,6 +56,13 @@ with tempfile.TemporaryDirectory() as d:
+     prova('C474: Fable Medio → Fable Medio', dict(giusta, model='claude-fable-5-2'), True, d, registro=('claude-fable-5-2', 'medium'))
+     prova('C474: Fable Medio → Opus Medio', giusta, False, d, registro=('claude-fable-5-2', 'medium'))
+     prova('C474: motore col suffisso [1m] nel registro', giusta, True, d, registro=('claude-opus-5-6[1m]', 'medium'))
++    # Kit 148: motore e pensiero li sceglie Mario; il suo ordine passa, la dimenticanza no
++    sonnet = dict(giusta, model='claude-sonnet-5-6', effort='low')
++    su_opus = ('claude-opus-5-6', 'max')
++    prova('Mario ha chiesto Sonnet a pensiero basso', sonnet, True, d, registro=su_opus, mario=('apri una chat con sonnet, pensiero basso',))
++    prova('Mario ha chiesto Sonnet, il livello no', sonnet, False, d, registro=su_opus, mario=('apri una chat con sonnet',))
++    prova('nessuno ha chiesto un altro motore', sonnet, False, d, registro=su_opus, mario=('apri una chat',))
++    prova('«al massimo» non apre a un altro motore', dict(giusta, model='claude-sonnet-5-6', effort='max'), False, d, registro=su_opus, mario=('vai al massimo',))
+     prova('altro strumento: silenzio', {}, True, d, strumento='mcp__claude-code-remote__set_session_title')
+     # C483 (Mario 12/11 ~20:10): la parola nel testo d'avvio accende da sola i copioni nella sessione nuova → mai, neanche
+     # se qui Mario li ha accesi (niente eredità: caso per caso).
+diff --git a/tools/test-guardia.py b/tools/test-guardia.py
+index 813dc84a..e2674863 100644
+--- a/tools/test-guardia.py
++++ b/tools/test-guardia.py
+@@ -179,6 +179,9 @@ for cmd, atteso in BASH:
+     avuto = decide("Bash", {"command": cmd})
+     if avuto != atteso:
+         MANCATE.append(("Bash", {"command": cmd}, atteso, avuto, f"Bash «{cmd}»: atteso {atteso}, avuto {avuto}", MOTIVO[0]))
++# Kit 148: nel cloud il web si legge col connettore, che manda un elenco di indirizzi: stesse risposte di WebFetch, anche in mezzo ad altri
++LETTORE_WEB = "mcp__Parallel_Search__web_fetch"
++ALTRI += [(LETTORE_WEB, {"urls": ["https://esempio.com", i["url"]], "objective": "x"}, a) for n, i, a in ALTRI if n == "WebFetch"]
+ for nome, ingresso, atteso in ALTRI:
+     avuto = decide(nome, ingresso)
+     if avuto != atteso:
+@@ -324,7 +327,7 @@ with tempfile.TemporaryDirectory() as rep:
+ impostazioni = json.load(open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8"))
+ matcher = "|".join(h.get("matcher", "") for h in impostazioni["hooks"]["PreToolUse"]
+                    if any("guardia.py" in x.get("command", "") for x in h["hooks"]))
+-STRUMENTI = ["Bash", "WebFetch", "mcp__claude-code-remote__add_repo", "mcp__claude-code-remote__list_sessions",
++STRUMENTI = ["Bash", "WebFetch", LETTORE_WEB, "mcp__claude-code-remote__add_repo", "mcp__claude-code-remote__list_sessions",
+              "mcp__github__merge_pull_request", "mcp__github__push_files", "mcp__github__create_or_update_file",
+              "mcp__github__create_pull_request", "mcp__github__update_pull_request"]
+ for s in STRUMENTI:
+diff --git a/tools/test-richieste.py b/tools/test-richieste.py
+index 56ff466f..5c530943 100644
+--- a/tools/test-richieste.py
++++ b/tools/test-richieste.py
+@@ -224,6 +224,21 @@ controlla(r("riga", "20/12 09:01", "aspetta", "metti il logo", f"p1 chat Alfa {C
+           and "metti il logo" not in r("prossima", ora="2026-12-22 03:00")[1], "riguardata: altre 3 ore")
+ f = open(os.path.join(P, "docs", "richieste", f"2026-12-{IO}.md"), encoding="utf-8").read()
+ controlla(f.count(" · vista ") == 1 and " · vista 2026-12-22 01:02" in f, "l'ora la mette il programma, una sola", f)
++# Kit 148 (RVC, 29/12: un pezzo fermo 5 giorni, due chat si rimandavano a vicenda ogni 3 ore): chi è aspettato lo vede subito fra le cose sue
++def aspetta_l_altra(chi, altra, ora):
++    return r("riga", "20/12 09:03", "aspetta", "il font", f"p1 chat Beta session_{altra}xyz", chi=chi, ora=ora)
++
++
++controlla(aspetta_l_altra(IO, ALTRA, "2026-12-22 01:03")[0] == 0 and "il font" not in r("prossima", ora="2026-12-22 01:04")[1], "aspetto un'altra chat: da me dorme")
++u = r("prossima", chi=ALTRA, ora="2026-12-22 01:04")[1]
++controlla("«il font» · a metà: ti aspetta" in u and IO in u, "… e l'altra chat la trova subito fra le cose da fare", u)
++b = r("conto", ora="2026-12-22 01:04")[1]
++controlla(b.count("«il font»") == 1 and "«il font» · in attesa di un'altra chat" in b, "a Mario resta una voce sola", b)
++c, u = aspetta_l_altra(ALTRA, IO, "2026-12-22 01:05")
++controlla(c == 1 and "aspetta proprio te" in u, "due chat non possono aspettarsi a vicenda", u)
++controlla(r("riga", "20/12 09:03", "aspetta", "il font", "fino al 03/01", chi=ALTRA, ora="2026-12-22 01:06")[0] == 0 and "il font" not in r("prossima", chi=ALTRA, ora="2026-12-22 01:07")[1]
++          and "il font" not in r("prossima", ora="2026-12-23 01:07")[1], "presa dall'altra con una sua riga: non è più in lista due volte")
++os.remove(os.path.join(P, "docs", "richieste", f"2026-12-{ALTRA}.md"))
+ controlla(r("riga", "20/12 09:02", "aspetta", "cambia i colori", "la pagella, fino al 28/12")[0] == 0 and "cambia i colori" not in r("prossima", ora="2026-12-27 23:59")[1]
+           and "1 con una data" in r("conto")[1], "con una data dorme fino a quel giorno", r("conto")[1])
+ controlla("«cambia i colori» · a metà: è arrivato il 28/12" in r("conto", ora="2026-12-28 00:01")[1], "… e quel giorno si sveglia", r("conto", ora="2026-12-28 00:01")[1])
