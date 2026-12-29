@@ -11,7 +11,7 @@
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 26/12 · 📒 Casa del Kit r144 · 📮 MC506 · 👉 C29: dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita (il kit nuovo in RVC c'è dal 28/12)
 - 25/12 · 📒 Casa del Kit r113 · 📮 MC488 · 👉 C26, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
-- 25/12 · 📒 Casa del Kit r105 · 📮 MC470 · 👉 [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): aggiungere «richiesta di modifica obbligatoria» (tuo sì del 25/12 01:15, passi nella scheda) · 27/12: c'è solo il blocco di cancellazione e riscrittura
+- 25/12 · 📒 Casa del Kit r174 · 📮 MC470 · 👉 [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): creare la regola nuova «Solo PR su main» (tuo sì del 25/12 01:15); passi dati in chat il 29/12 14:13, poi «470 fatto» e la controllo io
 - 24/12 · 📒 Casa del Kit r94 · 📮 MC463 · 👉 C24, secondo giro di prova in RVC, quando vuole: resta la I «un codice da solo» col Kit 135, poi S, K e F (testi ed esiti in `archivio/C24/rapporti/78-serie-2.md`). H tolta il 26/12: provava due domande insieme, ma dal 25/12 la regola è una sola domanda con le scelte per messaggio
 
 
