@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-27 17:15 · 01WTjqUtM4X1
-512 1
-
-## 2026-12-27 18:52 · 01WTjqUtM4X1
-perché ti sei fermato.?
-
 ## 2026-12-27 19:21 · 01WTjqUtM4X1
 ma non doveva prendere sempre il file aggiornato le sessioni senza installare sempre la versione nuova ogni volta?
 
@@ -136,3 +130,9 @@ vai avanti da solo, poi pubblica anche il Kit 146
 
 ## 2026-12-29 13:39 · 01WTjqUxA9Z1
 si tutto
+
+## 2026-12-29 13:40 · 01WTjqUxA9Z1
+altre domande ddl kit?
+
+## 2026-12-29 14:10 · 01WTjqUxA9Z1
+passo mc470 a cosa serve?
