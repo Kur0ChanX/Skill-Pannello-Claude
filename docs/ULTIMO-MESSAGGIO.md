@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (29/12/2026 13:39 ora italiana)
+# Ultimo messaggio di Mario (29/12/2026 14:10 ora italiana)
 
-si tutto
+passo mc470 a cosa serve?
