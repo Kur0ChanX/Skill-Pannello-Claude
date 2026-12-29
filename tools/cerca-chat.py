@@ -30,6 +30,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.claude', 'hooks'))
+import mittente  # noqa: E402
 import titoli  # noqa: E402
 
 try:
@@ -38,10 +39,6 @@ try:
 except Exception:  # senza fusi orari: ora UTC
     ROMA = dt.timezone.utc
 
-# Testi che arrivano come «utente» ma non li ha scritti Mario (hook, avvisi del sistema, notifiche).
-NON_MARIO = re.compile(r'^\s*(<system-reminder|<task-notification|<local-command|<command-|\[SYSTEM|Caveat:|'
-                       r'This session is being continued|<user-prompt-submit-hook|<agent-message|\[Request interrupted|'
-                       r'Stop hook feedback|Another Claude session|\[Your previous|Base directory for this skill)', re.I)
 COPIE = os.path.expanduser('~/.claude/registri-chat')  # fuori da git, sopravvive alla riaccensione (provato il 09/12)
 
 
@@ -530,7 +527,7 @@ def pezzi(percorso, copie=False, da=None, a=None, senza=(), visti_mario=None):
                 elif b.get('type') == 'text':
                     t = b.get('text', '')
                     origine = (r.get('origin') or {}).get('kind') if isinstance(r.get('origin'), dict) else None
-                    umano = origine == 'human' if origine else not (NON_MARIO.match(t) or r.get('isMeta'))
+                    umano = origine == 'human' if origine else bool(mittente.di_mario(t)) and not r.get('isMeta')
                     if umano and doppione(t, 'user', quando):
                         continue
                     yield riassunto, ora(quando), 'Mario' if umano else 'aiutante' if origine == 'peer' else 'altro', t
@@ -921,7 +918,7 @@ def inciampi(percorso, dir_progetto=None):
                 elif b.get('type') == 'text':
                     t = b.get('text', '')
                     origine = (r.get('origin') or {}).get('kind') if isinstance(r.get('origin'), dict) else None
-                    if (origine == 'human') if origine else not (NON_MARIO.match(t) or r.get('isMeta')):
+                    if (origine == 'human') if origine else bool(mittente.di_mario(t)) and not r.get('isMeta'):
                         tratti[-1].append(('utente', q, t))
 
     def conta(eventi, noti_file, noti_cmd):

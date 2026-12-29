@@ -959,7 +959,8 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:  # qualche 
     os.makedirs(os.path.join(repo, "tools"))
     shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), "cerca-chat.py"), os.path.join(repo, "tools", "cerca-chat.py"))
     os.makedirs(os.path.join(repo, ".claude", "hooks"), exist_ok=True)  # cerca-chat.py legge lì le lettere delle domande
-    shutil.copy(os.path.join(os.path.dirname(HOOK), "titoli.py"), os.path.join(repo, ".claude", "hooks", "titoli.py"))
+    for modulo in ("titoli.py", "mittente.py"):
+        shutil.copy(os.path.join(os.path.dirname(HOOK), modulo), os.path.join(repo, ".claude", "hooks", modulo))
     with open(reg7, "w") as f:
         for i, r in enumerate([{"type": "user"}, {"type": "system", "compactMetadata": {}}] + [{"type": "user"}] * 4):
             f.write(json.dumps({**r, "uuid": f"u{i}", "timestamp": f"2026-12-08T10:0{i}:00.000Z", "message": {"content": "x"}}) + "\n")

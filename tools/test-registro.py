@@ -164,7 +164,7 @@ def modulo(percorso, nome):
 
 
 COPIA = tempfile.mkdtemp()
-for rel in (".claude/hooks/spreco-token.py", ".claude/hooks/titoli.py", "tools/gemello-token.py", "tools/registro.py", "tools/cerca-chat.py"):
+for rel in (".claude/hooks/spreco-token.py", ".claude/hooks/messaggio.py", ".claude/hooks/mittente.py", ".claude/hooks/titoli.py", "tools/gemello-token.py", "tools/registro.py", "tools/cerca-chat.py"):
     os.makedirs(os.path.join(COPIA, os.path.dirname(rel)), exist_ok=True)
     shutil.copy(os.path.join(RADICE, rel), os.path.join(COPIA, rel))
 subprocess.run(["git", "init", "-q", COPIA], check=True)

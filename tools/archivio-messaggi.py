@@ -11,7 +11,8 @@ import argparse, datetime, difflib, os, re, subprocess, sys
 QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.environ.get("CLAUDE_PROJECT_DIR") or QUI
 sys.path.insert(0, os.path.join(QUI, ".claude", "hooks"))
-from scorta import (ARCHIVIO, AVVISI_DI_SISTEMA, FILE_MSG, FILE_REGISTRO, RIAVVIO, chiave, file_archivio,  # noqa: E402
+import mittente  # noqa: E402
+from scorta import (ARCHIVIO, AVVIO, FILE_MSG, FILE_REGISTRO, RIAVVIO, chiave, file_archivio,  # noqa: E402
                     leggi_voci, ora_voce, scrivi_archivio, senza_domanda, togli_segreti, unisci_voci)
 
 
@@ -99,7 +100,7 @@ def di_mario(v, segreti=False):
     dell'hook sono già coperte e su quelle scritte a mano il filtro scambia i nomi lunghi dei file per chiavi."""
     testo = RIAVVIO.sub("", v[2]).strip()
     testo = togli_segreti(testo).strip() if segreti else testo
-    return (v[0], v[1], testo) if testo and not testo.startswith(AVVISI_DI_SISTEMA) else None
+    return (v[0], v[1], testo) if mittente.di_mario(testo) and not testo.startswith(AVVIO) else None
 
 
 def ultima_versione(voci):

@@ -31,6 +31,13 @@
 # che si legge ancora. Le scorte di chat ferme da più di SCORTE_GIORNI non si guardano più all'avvio (una riga le conta).
 import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+try:
+    import messaggio
+    import mittente
+except ImportError:  # kit installato a metà: il guasto si vede dentro main, che lo scrive e lascia passare
+    messaggio = mittente = None
+
 CWD = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
 RUOLI = ("principale", "parallela")
 # ogni chat il suo file: unendo le due scorte nel ramo comune il messaggio non va in conflitto
@@ -255,12 +262,7 @@ def lavoro_della_scorta(scorta, head="HEAD", scadenza=None):
     file = [f for f in git("diff", "--name-only", head, albero).splitlines()
             if f not in FILE_SCORTA and not f.startswith((ARCHIVIO + "/", CONSUMO))]  # l'archivio lo guarda messaggi_nuovi
     return "nuovo" if file or messaggi_nuovi(scorta, head) else "niente"
-# "[AVVIO]" = prompt di avvio scritto dalla sessione che chiude (#58): non è un messaggio di Mario
-# "<cross-session-message" = messaggio di un'altra sessione (#62): non è un messaggio di Mario
-# "<agent-message" = rapporto finale di un aiutante (strumento Agent, #73): non è un messaggio di Mario
-AVVISI_DI_SISTEMA = ("<task-notification", "<system-reminder", "<wake ", "[SYSTEM NOTIFICATION", "[AVVIO]",
-                     "<cross-session-message", "<agent-message", "[MESSAGE FROM NON-USER SOURCE",
-                     "Permission granted for this exact command")  # testo del tasto «consenti», non parole sue (C21)
+AVVIO = "[AVVIO]"  # prompt di avvio scritto dalla sessione che chiude (#58): non è un messaggio di Mario
 SOLA_FOTO = "(foto o file senza parole)"
 # C469 rapporto 12 voce 8: l'avvio (Mario a volte ci aggiunge parole sue) e i messaggi girati da un'altra sessione vanno
 # interi nell'ARCHIVIO con l'etichetta, mai nel registro né nell'ultimo messaggio (non sono messaggi di Mario)
@@ -278,8 +280,6 @@ VOCE_ETICHETTA = "🎙️ chiamata a voce (non scritta da Mario: «Voice assista
 # C469 rapporto 12 voce 6: la domanda a cui Mario risponde («1», «vai come consiglio») in coda alla voce dell'archivio
 RISPONDEVA = "> Rispondeva a:"
 DOMANDA_MAX = 2_000
-INIZIO_DOMANDE = re.compile(r"^[\s>*#_]*❓", re.M)  # come domande-chiare.py: il blocco inizia a capo
-RIGA_CORTA = re.compile(r"^[\s>*_]*(?:⚠️\s*)?Aspettano te\s*:.*$(?:\n[ \t]*[-·•].*$)*\n?", re.M)  # blocco, kit 38.27
 CODA_DOMANDA = re.compile(r"\n*^> Rispondeva a:.*\Z", re.M | re.S)
 # avviso del riavvio del contenitore (E104, 25/10 P16): da solo prendeva il posto del messaggio di Mario; attaccato a un
 # messaggio vero si toglie e resta il messaggio
@@ -527,7 +527,7 @@ def parti_voce(testo):
 
 def avvio_o_girato(testo):
     """C469 rapporto 12 voce 8: (etichetta, testo da archiviare) per l'avvio e i messaggi girati; None per il resto."""
-    if testo.startswith("[AVVIO]"):
+    if testo.startswith(AVVIO):
         return "(avvio)", testo
     m = GIRATO.match(testo)
     if not m:
@@ -567,7 +567,7 @@ def salva_msg(dati, gitdir, ruolo="principale"):
             scrivi_nell_archivio(gitdir, f"{sessione_di(dati) or '?'} {VOCE_ETICHETTA}", togli_segreti(voce))
         except Exception:
             pass  # come per i messaggi girati: l'archivio non ferma mai la scorta
-    if not testo or testo.startswith(AVVISI_DI_SISTEMA):
+    if not mittente.di_mario(testo) or testo.startswith(AVVIO):
         return  # avvisi automatici (GitHub, promemoria, prompt di avvio): non sono messaggi di Mario
     testo = senza_testate(togli_segreti(testo))  # C19 T1 D5: anche docs/ULTIMO-MESSAGGIO*.md, che E708 legge
     with open(os.path.join(gitdir, "scorta-msg.md"), "w", encoding="utf-8") as f:
@@ -631,8 +631,7 @@ def salva_risposta(dati, gitdir):
         return (corto.rsplit(None, 1)[0] if " " in corto else corto) + " …"
     # C469 rapporto 12 voce 6: il blocco ❓ (a capo, senza la riga corta «Aspettano te») per la prossima voce di Mario
     # nell'archivio; una risposta senza domande lo cancella (Mario allora non sta rispondendo a una domanda)
-    inizio = INIZIO_DOMANDE.search(testo)
-    blocco = RIGA_CORTA.sub("", testo[inizio.start():].split("───")[0]).strip() if inizio else ""
+    blocco = messaggio.blocco(testo, "domande").strip()
     percorso = os.path.join(gitdir, "scorta-domanda.md")
     if blocco:
         with open(percorso, "w", encoding="utf-8") as f:
@@ -922,7 +921,7 @@ def aggiungi_al_registro(gitdir, ruolo, testo, sessione, domanda=""):
 
 def ruolo_da_avvio(testo):
     testo = str(testo or "").strip()
-    if not testo.startswith("[AVVIO]"):
+    if not testo.startswith(AVVIO):
         return ""
     return "parallela" if AVVIO_PARALLELA.match(testo) else "principale"
 
