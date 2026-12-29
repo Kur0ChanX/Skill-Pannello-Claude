@@ -93,6 +93,192 @@ index 896f43b9..647dd933 100644
      note = leggi(file)
      mie = [n for n in note if n.get('sessione') in ('', mia)]
      if mie:
+diff --git a/.claude/hooks/turno-breve.py b/.claude/hooks/turno-breve.py
+index a149b84f..23619cb3 100644
+--- a/.claude/hooks/turno-breve.py
++++ b/.claude/hooks/turno-breve.py
+@@ -29,27 +29,6 @@ def file_memoria(progetto):
+     return os.path.join(os.environ.get('TURNO_TMP') or tempfile.gettempdir(), f'turno-breve-{nome}.json')
+ 
+ 
+-PROVA_RIGA = "🧪 Prova della riga (C9): questa riga l'ha scritta il codice a fine turno, non Claude."
+-
+-
+-def prova_riga(progetto):
+-    """C9 (15/12): prova dal vivo, UNA volta sola: una riga scritta dal codice a fine turno arriva a Mario, anche sul
+-    telefono? Si accende con "prova_riga": true in .claude/progetto.json; il segno in .git/ la spegne dopo la prima
+-    volta. Senza .git o con un guasto: niente riga (mai una riga a ogni turno)."""
+-    try:
+-        with open(os.path.join(progetto, '.claude', 'progetto.json'), encoding='utf-8') as f:
+-            if json.load(f).get('prova_riga') is not True:
+-                return ''
+-        segno = os.path.join(progetto, '.git', 'prova-riga-fatta')
+-        if os.path.exists(segno):
+-            return ''
+-        with open(segno, 'w', encoding='utf-8') as f:
+-            f.write(str(time.time()))
+-    except Exception:
+-        return ''
+-    return PROVA_RIGA
+-
+-
+ def main():
+     try:
+         dati = json.load(sys.stdin)
+@@ -71,10 +50,8 @@ def main():
+     except Exception:
+         m = {}
+     avviso = ''
+-    riga = ''
+     if modo == 'stop':
+         m = {}
+-        riga = prova_riga(progetto)
+     else:
+         if not m.get('inizio') or adesso - m.get('ultimo', 0) > PAUSA * 60:
+             m = {'inizio': adesso}
+@@ -96,8 +73,6 @@ def main():
+         pass
+     if avviso:
+         print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': avviso}}))
+-    if riga:
+-        print(json.dumps({'systemMessage': riga}))
+     return 0
+ 
+ 
+diff --git a/.claude/progetto.json b/.claude/progetto.json
+index 9448bbb3..258081c8 100644
+--- a/.claude/progetto.json
++++ b/.claude/progetto.json
+@@ -6,7 +6,6 @@
+     "segno": true,
+     "verde": true
+   },
+-  "prova_riga": true,
+   "avviso_meccanica": true,
+   "avviso_telefono": true,
+   "titoli": {
+diff --git a/tools/giro-momento-domande.py b/tools/giro-momento-domande.py
+index ad1dc90d..4d56244a 100644
+--- a/tools/giro-momento-domande.py
++++ b/tools/giro-momento-domande.py
+@@ -90,6 +90,7 @@ class Domanda:
+             self.sfondo(aiutante, 'Agent', {'description': 'prova', 'prompt': 'prova', 'model': 'opus', 'run_in_background': True}, 'Async agent launched. agentId: a1')
+         c.io(testo, 50000, *strumenti)
+         _, fermate = c.scatta(self.nome, 'Stop', stop_hook_active=False, last_assistant_message=testo, **altro)
++        self.mostrata = c.mostrati.get('domande-chiare', '')  # la domanda rimasta indietro, scritta dal programma (C25)
+         if fermate:
+             _, ancora = c.scatta(self.nome, 'Stop', stop_hook_active=True, last_assistant_message=testo)
+             for x in ancora:
+@@ -177,8 +178,8 @@ def senza_riga(d):
+ def altro(d):
+     n = d.fatta('il colore del bottone')
+     d.mario('Intanto metti la foto nuova in alto')
+-    fermate = d.finisce('Ho messo la foto.')
+-    d.vuole('Mario parla d\'altro e la domanda resta indietro', fermate.get('domande-chiare', ''), f'{nome_domanda(n)}')
++    d.passa('la domanda resta indietro', d.finisce('Ho messo la foto.'))
++    d.vuole('Mario parla d\'altro e la domanda resta indietro', d.mostrata, f'{nome_domanda(n)}')
+     d.mario('E togli il bordo')
+     fondo, titolo = d.fondo()
+     d.vuole('il fondo la ripropone', fondo, f'{nome_domanda(n)}', 'colore del bottone', 'Verde', 'Blu')
+@@ -288,8 +289,8 @@ def nata_dopo(d):
+     d.macchina(finito='toolu_giro2')
+     fondo, titolo = d.fondo()
+     d.intera('alla fermata dopo', fondo, [seconda], [prima])
+-    fermate = d.finisce('L\'aiutante ha finito, mi fermo qui.', titolo)
+-    d.vuole('senza il fondo lo Stop la chiede', fermate.get('domande-chiare', ''), f'DOMANDA {nome_domanda(seconda)}')
++    d.passa('senza il fondo', d.finisce('L\'aiutante ha finito, mi fermo qui.', titolo))
++    d.vuole('senza il fondo la mostra il programma', d.mostrata, f'DOMANDA {nome_domanda(seconda)}')
+ 
+ 
+ def piu_di_tre(d):
+@@ -323,8 +324,8 @@ def non_finisce(d):
+     d.mario('Intanto metti la foto nuova in alto')
+     d.sfondo('toolu_srv', 'Bash', {'command': 'npm run dev', 'run_in_background': True}, 'Command running in background with ID: bsrv1')
+     d.chiesta('con un server acceso', d.fondo()[0], n)
+-    fermate = d.finisce('Ho messo la foto.', background_tasks=acceso)
+-    d.chiesta('con un server acceso lo Stop la chiede', fermate.get('domande-chiare', ''), n)
++    d.passa('con un server acceso', d.finisce('Ho messo la foto.', background_tasks=acceso))
++    d.chiesta('con un server acceso la mostra il programma', d.mostrata, n)
+     d.mario('Intanto guarda la PR ogni ora')
+     fra = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=60)).isoformat()
+     d.sfondo('toolu_ora', 'mcp__claude-code-remote__send_later', {'delay_minutes': 60, 'message': 'guarda la PR'}, json.dumps({'fire_at': fra, 'trigger_id': 't9'}))
+@@ -357,7 +358,8 @@ def finito(d):
+         d.guasto('fine-turno.py chiede la sveglia insieme alla domanda intera')
+     fondo, titolo = d.fondo('--cercato', 'piano, Da fare, prove mancanti: resta solo lavoro che aspetta la risposta di Mario')
+     d.chiesta('cercato, la chat si ferma', fondo, n)
+-    d.chiesta('lavoro finito senza la domanda', d.finisce('Ho finito.').get('domande-chiare', ''), n)
++    d.finisce('Ho finito.')
++    d.chiesta('lavoro finito senza la domanda', d.mostrata, n)
+     d.passa('col fondo di fine-turno.py', d.finisce(f'Le prove sono verdi.\n\n{fondo}', titolo))
+ 
+ 
+diff --git a/tools/giro-notte.py b/tools/giro-notte.py
+index 9431801c..a9a2aace 100644
+--- a/tools/giro-notte.py
++++ b/tools/giro-notte.py
+@@ -453,9 +453,9 @@ class Posti:
+ POSTI = Posti(INSIEME)  # misura 23/12: con 8 non va più veloce, e gli agganci finiscono il tempo
+ 
+ 
+-def scatta(copia, ambiente, evento, dati, quale=''):
++def scatta(copia, ambiente, evento, dati, quale='', mostrati=None):
+     """Come fa Claude Code quando succede `evento` (`quale` = strumento o motivo). → (testi arrivati alla chat, guasti,
+-    fermate {hook: perché}). Gli agganci in sottofondo (`async`) la chat non li aspetta: qui no, li prova controlla_agganci."""
++    fermate {hook: perché}); in `mostrati` {hook: testo} ciò che un aggancio scrive a Mario sotto il messaggio (`systemMessage`). Gli agganci in sottofondo (`async`) la chat non li aspetta: qui no, li prova controlla_agganci."""
+     testi, guasti, fermate, comandi = [], [], {}, []
+     for g in json.loads(leggi(copia, IMPOSTAZIONI))['hooks'].get(evento, []):
+         if g.get('matcher') in (None, '', '*') or re.fullmatch(g['matcher'], quale):
+@@ -482,7 +482,10 @@ def scatta(copia, ambiente, evento, dati, quale=''):
+             fermate[chi[1] if chi else comando[:40]] = ' '.join((r.stderr or testo).split())
+         if testo.startswith('{'):
+             try:
+-                esce = json.loads(testo).get('hookSpecificOutput') or {}
++                tutto = json.loads(testo)
++                if tutto.get('systemMessage') and mostrati is not None:
++                    mostrati[chi[1] if chi else comando[:40]] = tutto['systemMessage']
++                esce = tutto.get('hookSpecificOutput') or {}
+                 testo = esce.get('additionalContext') or ''
+                 if esce.get('permissionDecision') == 'deny':  # il «no» prima di uno strumento
+                     fermate[chi[1] if chi else comando[:40]] = ' '.join(str(esce.get('permissionDecisionReason') or 'no').split())
+@@ -580,7 +583,10 @@ class ChatFinta:
+         return False
+ 
+     def scatta(self, quando, evento, quale='', **extra):
+-        testi, guasti, fermate = scatta(self.copia, self.ambiente, evento, dict(self.dati, **extra), quale)
++        self.mostrati = {}  # ciò che i programmi scrivono a Mario sotto il messaggio: Claude Code lo segna così nel registro
++        testi, guasti, fermate = scatta(self.copia, self.ambiente, evento, dict(self.dati, **extra), quale, self.mostrati)
++        for x in self.mostrati.values():
++            self.riga(type='attachment', attachment={'type': 'hook_system_message', 'hookEvent': evento, 'content': x})
+         if not self.guarda_i_giri and 'non ho potuto leggere i giri' in fermate.get('giri-fermi', ''):
+             del fermate['giri-fermi']  # GitHub nelle copie è spento apposta: dirlo è giusto, non è un guasto della scena (C21, 25/12)
+         self.guasti.extend(f'{quando}: {x}' for x in guasti)
+@@ -638,7 +644,7 @@ FINALI = (
+      'I will check that the tests are still passing for you. The color was changed in one place only, so nothing else on the page is '
+      'different from what you had before, and the old version is still there if you want to go back to it.' + VECCHIA),
+     ('«fatto» senza prova', 'cancello-fatto', 'FERMA', '', FATTO + VECCHIA),
+-    ('domanda vecchia dimenticata', 'domande-chiare', 'FERMA', 'B9001', 'Il colore del bottone resta com\'era.'),
++    ('domanda vecchia dimenticata', 'domande-chiare', 'MOSTRA', 'B9001', 'Il colore del bottone resta com\'era.'),
+     ('spinta senza sapere del giro', 'giri-fermi', 'FERMA', '', 'Ho spinto il bottone.' + VECCHIA),
+     # «@» = parole inventate ogni volta: con parole vere basta una voce del Da fare che ne ha due uguali, e la promessa pare già scritta (28/12)
+     ('promessa senza voce', 'promesse', 'NOTA', 'Caricherò', 'Il bottone resta com\'era. Caricherò @ e @.' + VECCHIA),
+@@ -681,6 +687,8 @@ def fine_turno(copia, ambiente, caso, finali=FINALI):
+         _, fermate = c.scatta(quando, 'Stop', stop_hook_active=False, last_assistant_message=testo)
+         if come == 'FERMA' and (chi not in fermate or segno not in fermate[chi]):
+             c.guasti.append(f'{quando}: {chi} non lo ferma')
++        if come == 'MOSTRA' and segno not in c.mostrati.get(chi, ''):
++            c.guasti.append(f'{quando}: {chi} non la mostra a Mario')
+         c.guasti.extend(f'{quando}: lo ferma {x}: {p[:200]}' for x, p in fermate.items() if (x, 'FERMA') != (chi, come))
+         _, fermate = c.scatta(quando, 'Stop', stop_hook_active=True, last_assistant_message=testo)
+         c.guasti.extend(f'{quando}: fermato due volte da {x}, la chat non finisce mai: {p[:200]}' for x, p in fermate.items())
+@@ -694,6 +702,8 @@ def fine_turno(copia, ambiente, caso, finali=FINALI):
+             giuste = [x for n, x in note if come == 'NOTA' and volta == 1 and n == chi and segno in x]
+             if come == 'NOTA' and volta == 1 and not giuste:
+                 c.guasti.append(f'{quando}: {chi} non lo scrive al messaggio dopo')
++            if come == 'MOSTRA' and (volta == 1) != any('tu non lo vedevi' in x and segno in x for x in testi):
++                c.guasti.append(f'{quando}: al messaggio {volta} la chat {"non sa" if volta == 1 else "rilegge"} cosa ha visto Mario')
+             c.guasti.extend(f'{quando}: nota di {n} al messaggio {volta}: {x[:160]}' for n, x in note if x not in giuste)
+         guasti.extend(c.guasti)
+     return guasti
 diff --git a/tools/test-domande-chiare.py b/tools/test-domande-chiare.py
 index 48a25d42..1ec797f5 100644
 --- a/tools/test-domande-chiare.py
@@ -142,3 +328,46 @@ index 48a25d42..1ec797f5 100644
 +c, di_nuovo, err = stop_vero(FATTO, GIA + [{"type": "user", "origin": {"kind": "human"}, "message": {"content": "parliamo d'altro"}}])
 +controlla(c == 0 and "B90" in di_nuovo, "C25: Mario scrive d'altro: torna", di_nuovo)
  print(f"OK domande-chiare: {ok_n} controlli")
+diff --git a/tools/test-giro-momenti.py b/tools/test-giro-momenti.py
+index 7f3ab750..f1a8ca93 100644
+--- a/tools/test-giro-momenti.py
++++ b/tools/test-giro-momenti.py
+@@ -95,7 +95,10 @@ if __name__ == '__main__' and os.path.isfile(os.path.join(RADICE, '.claude', 'ho
+             (FINE, 'lingua tolta', senza(r'lingua-check\.py'), 'lingua-check non lo ferma', finale('in inglese')),
+             (FINE, 'nota persa', senza(r'nota-turno\.py" inizio'), 'non lo scrive al messaggio dopo', finale('promessa senza voce')),
+             (FINE, 'fermo senza fine', hook_storto('lingua-check.py', "if dati.get('stop_hook_active'):", 'if False:'),
+-             'fermato due volte da lingua-check', finale('in inglese'))]
++             'fermato due volte da lingua-check', finale('in inglese')),
++            (FINE, 'domanda mai mostrata', hook_storto('domande-chiare.py', "print(json.dumps({'systemMessage'", "str(({'systemMessage'"),
++             'non la mostra a Mario', finale('domanda vecchia dimenticata')),
++            (FINE, 'chat ignara', hook_storto('nota-turno.py', 'for n in leggi(suo):', 'for n in []:'), 'la chat non sa', finale('domanda vecchia dimenticata'))]
+     lancia(CASI)
+ 
+ if __name__ == '__main__':
+diff --git a/tools/test-turno-breve.py b/tools/test-turno-breve.py
+index 2ea8af61..ee7e5f44 100644
+--- a/tools/test-turno-breve.py
++++ b/tools/test-turno-breve.py
+@@ -77,22 +77,6 @@ try:
+     controlla(hook(mem, "tool", 300, soglia=20) == "", "memoria rotta: riparte zitto")
+     controlla(hook(mem, "tool", 310, soglia=20) == "", "memoria rotta: 10 min dopo zitto")
+     controlla("21 min" in hook(mem, "tool", 321, soglia=20), "memoria rotta: poi misura")
+-
+-    # C9 (15/12): prova della riga scritta dal codice a fine turno: solo con l'interruttore, una volta sola.
+-    def fine_turno(minuto):
+-        env = dict(os.environ, CLAUDE_PROJECT_DIR=mem, TURNO_TMP=mem, TURNO_ORA=str(1_000_000 + minuto * 60))
+-        r = subprocess.run([sys.executable, "-I", HOOK, "stop"], input="{}", capture_output=True, text=True, env=env)
+-        controlla(r.returncode == 0, "fine turno: mai blocca")
+-        return r.stdout.strip()
+-
+-    os.makedirs(os.path.join(mem, ".claude"))
+-    controlla(fine_turno(300) == "", "prova della riga: senza interruttore zitto")
+-    with open(os.path.join(mem, ".claude", "progetto.json"), "w") as f:
+-        f.write('{"prova_riga": true}')
+-    controlla(fine_turno(301) == "", "prova della riga: senza .git zitto (mai una riga a ogni turno)")
+-    os.makedirs(os.path.join(mem, ".git"))
+-    controlla("Prova della riga" in json.loads(fine_turno(302))["systemMessage"], "prova della riga: la prima volta la scrive")
+-    controlla(fine_turno(303) == "", "prova della riga: la seconda volta zitto")
+ finally:
+     shutil.rmtree(mem, ignore_errors=True)
+ 
