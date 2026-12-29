@@ -119,6 +119,98 @@ index 47be534d..572b1f11 100644
      if not dichiara and not USA.search(testo):
          return 0
      segno = SEGNO.search(testo)
+diff --git a/.claude/hooks/controlla-js.py b/.claude/hooks/controlla-js.py
+index a5abec3a..03c5c603 100644
+--- a/.claude/hooks/controlla-js.py
++++ b/.claude/hooks/controlla-js.py
+@@ -1,19 +1,23 @@
+ #!/usr/bin/env python3
+-"""Dopo Edit/Write di un file .js (anche .mjs, .cjs) del codice: `node --check` (solo sintassi, ~50 ms), poi ESLint
++"""Dopo ogni cambio di un file .js (anche .mjs, .cjs) del codice, con Edit, Write o un comando: `node --check` (solo sintassi, ~50 ms), poi ESLint
+ se il progetto lo ha (`node_modules/.bin/eslint` + `eslint.config.js`, #296): nomi non definiti, chiavi doppie… (~0,3 s).
+ 
+ Zone del codice: `.claude/zone-codice.txt` (in RVC app/, worker/, tests/); senza il file, tutto il
+ progetto tranne docs/, archivio/, .claude/, node_modules/, dist/ (kit per gli altri progetti).
+ Errore di sintassi → uscita 2 con il messaggio su stderr: Claude lo vede subito e corregge
+-prima di costruire o lanciare le prove (C207, Mario #221). Ogni altro caso (anche node assente): silenzio, uscita 0.
++prima di costruire o lanciare le prove (C207, Mario #221). Dopo un comando che nomina un file .js si guardano i file cambiati davvero
++(git e data sul disco), al massimo 6: il 28-29/12 355 modifiche su 357 erano fatte con un comando e qui non arrivavano (Kit 148). Ogni altro caso (anche node assente): silenzio, uscita 0.
+ Prova: python3 -I tools/test-controlla-js.py
+ """
+ import json
+ import os
++import re
+ import subprocess
+ import sys
++import time
+ 
+ ESTENSIONI = ('.js', '.mjs', '.cjs')
++TETTO, FRESCO = 6, 300  # file guardati per comando · secondi: la prima volta conta solo il lavoro di adesso
+ FUORI = ('docs/', 'archivio/', '.claude/', 'node_modules/', 'dist/', '.git/')
+ 
+ 
+@@ -47,6 +51,39 @@ def da_controllare(percorso, progetto):
+     return pieno if os.path.isfile(pieno) else None
+ 
+ 
++def cambiati_da_un_comando(comando, progetto):
++    """→ i file .js del codice cambiati e non ancora guardati così; [] se il comando non ne nomina nessuno."""
++    if not re.search(r'\.[mc]?js\b', comando):
++        return []
++    def git(*cosa):
++        r = subprocess.run(['git', '-C', progetto, *cosa, '--', *('*' + e for e in ESTENSIONI)], capture_output=True, text=True, errors='replace', timeout=8)
++        return r.stdout.split('\0')
++    nomi = [v[3:] for v in git('status', '--porcelain', '-z', '--no-renames', '--untracked-files=all')]
++    if re.search(r'\bgit\b.*\bcommit\b', comando):  # cambiati e salvati nello stesso comando: per git non sono più «cambiati»
++        nomi += git('diff-tree', '-r', '-z', '--root', '--no-commit-id', '--name-only', 'HEAD')
++    memoria = os.path.join(progetto, '.git', 'controlla-js-visti.json')
++    try:
++        with open(memoria, encoding='utf-8') as f:
++            visti = json.load(f)
++    except (OSError, ValueError):
++        visti = {}
++    da_fare, adesso = [], {}
++    for nome in dict.fromkeys(nomi):
++        pieno = da_controllare(nome, progetto)
++        if not pieno:
++            continue
++        quando = os.stat(pieno).st_mtime_ns
++        if visti.get(nome) != quando and (visti or time.time() - quando / 1e9 < FRESCO):  # la prima volta solo quelli appena cambiati
++            if len(da_fare) == TETTO:
++                continue  # non segnato: tocca a lui la volta dopo
++            da_fare.append(pieno)
++        adesso[nome] = quando
++    if adesso != visti and os.path.isdir(os.path.dirname(memoria)):
++        with open(memoria, 'w', encoding='utf-8') as f:
++            json.dump(adesso, f)
++    return da_fare
++
++
+ def main():
+     try:
+         dati = json.load(sys.stdin)
+@@ -54,9 +91,18 @@ def main():
+         return 0
+     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+     entrata = dati.get('tool_input') or {}
+-    file_js = da_controllare(entrata.get('file_path') or entrata.get('notebook_path'), progetto)
+-    if not file_js:
+-        return 0
++    if dati.get('tool_name') == 'Bash':
++        try:
++            file_js = cambiati_da_un_comando(str(entrata.get('command') or ''), progetto)
++        except (OSError, subprocess.SubprocessError):
++            return 0
++    else:
++        file_js = [f for f in [da_controllare(entrata.get('file_path') or entrata.get('notebook_path'), progetto)] if f]
++    return max([guarda(f, progetto) for f in file_js], default=0)
++
++
++def guarda(file_js, progetto):
++    """→ 2 se il file non sta in piedi (il perché su stderr), sennò 0."""
+     try:
+         esito = subprocess.run(['node', '--check', file_js], cwd=progetto, capture_output=True, text=True, timeout=20)
+     except Exception:
 diff --git a/.claude/hooks/controlla-nuova-sessione.py b/.claude/hooks/controlla-nuova-sessione.py
 index fdadd87e..6664464e 100644
 --- a/.claude/hooks/controlla-nuova-sessione.py
@@ -194,6 +286,124 @@ index fdadd87e..6664464e 100644
      }}, ensure_ascii=False))
      return 0
  
+diff --git a/.claude/hooks/file-vecchi.py b/.claude/hooks/file-vecchi.py
+index 3074bf8d..fc68c49a 100644
+--- a/.claude/hooks/file-vecchi.py
++++ b/.claude/hooks/file-vecchi.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""File vecchi (hook PreToolUse Edit|Write|Bash, E319; Mario 09/11 23:38: «aggiungi una regola che stai attento a non
++"""File vecchi (hook PreToolUse Edit|Write|Bash; `dopo`: PostToolUse Bash; E319; Mario 09/11 23:38: «aggiungi una regola che stai attento a non
+ prendere file vecchi non aggiornati»; prima, 23:17: «stai lavorando su un file vecchio … l'hai fatto molte volte»).
+ 
+ Ferma Claude UNA volta per caso e sessione (al secondo tentativo passa) e dice cosa controllare. Una copia fatta con git
+@@ -7,10 +7,10 @@ Ferma Claude UNA volta per caso e sessione (al secondo tentativo passa) e dice c
+ giorni, 16 rifatte uguali, nessuna aveva preso un file vecchio). Quattro casi:
+   1. ramo indietro: Edit/Write su un file che il ramo remoto (dall'ultimo `git fetch`) ha cambiato in commit che il
+      ramo locale non ha ancora → prima il merge, poi si rilegge il file.
+-  2. gemelli: Edit/Write su un file di un gruppo «a | b» di `.claude/gemelli.txt` (lo stesso disegno in più file)
+-     → ultime correzioni di tutti (`git log`), la correzione su TUTTI.
+-  3. copia generata: Edit/Write su una copia «copia <- fonte» di `.claude/gemelli.txt` → si cambia la fonte e si
+-     rigenera.
++  2. gemelli: un commit cambia solo una parte di un gruppo «a | b» di `.claude/gemelli.txt` (lo stesso disegno in più file)
++     → la correzione su TUTTI, o il perché nel messaggio del commit («gemelli: …»).
++  3. copia generata: un commit cambia una copia «copia <- fonte» di `.claude/gemelli.txt` e non la sua fonte → si cambia la
++     fonte e si rigenera. 2 e 3 sono avvisi dopo il commit (Kit 148): di lì passa ogni cambio, anche fatto con un comando.
+   4. copia vecchia fuori dal progetto: Bash, Edit o Write che toccano una cartella in /tmp (scratchpad) con una copia
+      del progetto (git worktree o clone, oppure cartella con `app/`) diversa dal progetto di adesso → elenca i file
+      diversi (fuori da docs/ e archivio/). Cartelle con «prima» o «vecchi» nel nome: il vecchio voluto, passano.
+@@ -23,12 +23,14 @@ import os
+ import re
+ import subprocess
+ import sys
++import time
+ 
+ TEMPO = 4  # secondi al massimo per ogni comando git (E224: l'hook resta ben sotto il suo limite)
+ PERCORSI_TMP = re.compile(r'''(/tmp/[^\s'"`;|&<>()]+)''')
+ NON_CONTANO = ('docs/', 'archivio/', 'proposte/', '.claude/riassunti/', 'casa/pubblicata.json')  # diari e contatori: non rendono vecchia una copia
+ VOLUTI = re.compile(r'prima|vecchi', re.I)
+ MAX_ELENCO = 8
++COMMIT, FRESCO = re.compile(r'\bgit\b.*\bcommit\b'), 120  # secondi dal commit
+ MAX_MEMORIA = 400
+ 
+ 
+@@ -90,25 +92,30 @@ def caso_ramo(progetto, rel):
+             'rifai la modifica sulla versione nuova.')
+ 
+ 
+-def caso_gemelli(rel, gruppi):
+-    for gruppo in gruppi:
+-        if rel in gruppo:
+-            altri = [g for g in gruppo if g != rel]
+-            return ('gemelli|' + '|'.join(sorted(gruppo)),
+-                    f'🧬 Gemelli (E319): lo stesso disegno di {rel} vive anche in {", ".join(altri)}. Prima le '
+-                    'ultime correzioni di tutti (`git log -5 --format="%h %ad %s" --date=short -- '
+-                    + ' '.join(gruppo) + '`), poi la correzione su TUTTI, o scrivi perché uno no.')
+-    return None
+-
+-
+-def caso_copia_generata(rel, copie):
+-    for copia, fonte in copie:
+-        if rel == copia or (copia.endswith('/') and rel.startswith(copia)):
+-            vera = fonte + rel[len(copia):] if copia.endswith('/') else fonte
+-            return ('generata|' + rel,
+-                    f'📑 Copia generata (E319): {rel} si rifà da {vera} (`.claude/gemelli.txt`). Cambia la fonte, '
+-                    'poi rifai la copia da lì: la copia cambiata a mano si perde o resta vecchia.')
+-    return None
++def dopo_il_commit(progetto, comando):
++    """→ gli avvisi sull'ultimo commit: gemelli cambiati a metà, copie cambiate senza la loro fonte."""
++    gruppi, copie = leggi_gemelli(progetto)
++    if not (gruppi or copie) or not COMMIT.search(comando):
++        return []
++    quando, _, messaggio = (git(progetto, 'log', '-1', '--format=%ct%n%B') or '0').partition('\n')
++    if abs(time.time() - int(quando)) > FRESCO:  # il commit non è riuscito: l'ultimo è uno vecchio, già guardato
++        return []
++    cambiati = set((git(progetto, 'diff-tree', '-r', '--root', '--no-commit-id', '--name-only', 'HEAD') or '').splitlines())  # un merge non dà niente
++    avvisi = []
++    for gruppo in gruppi if 'gemell' not in messaggio.lower() else []:
++        fatti, altri = [g for g in gruppo if g in cambiati], [g for g in gruppo if g not in cambiati]
++        if fatti and altri:
++            avvisi.append(f'🧬 Gemelli (E319): nel commit appena fatto c\'è {elenco(fatti)}, ma lo stesso disegno vive anche in {elenco(altri)}. Guarda le '
++                          'ultime correzioni (`git log -5 --format="%h %ad %s" --date=short -- ' + ' '.join(gruppo) + '`) e portale su TUTTI in un commit '
++                          'nuovo; se uno deve restare diverso, scrivi il perché nel messaggio del commit («gemelli: …»).')
++    for rel in sorted(cambiati):
++        for copia, fonte in copie:
++            if rel == copia or (copia.endswith('/') and rel.startswith(copia)):
++                vera = fonte + rel[len(copia):] if copia.endswith('/') else fonte
++                if vera not in cambiati:
++                    avvisi.append(f'📑 Copia generata (E319): {rel} si rifà da {vera} (`.claude/gemelli.txt`), che in questo commit non cambia. Cambia la '
++                                  'fonte, poi rifai la copia da lì: la copia cambiata a mano si perde o resta vecchia.')
++    return avvisi[:MAX_ELENCO]
+ 
+ 
+ def radice_copia(percorso, progetto):
+@@ -182,11 +189,9 @@ def casi(progetto, strumento, entrata):
+             return trovati
+         assoluto = percorso if os.path.isabs(percorso) else os.path.join(progetto, percorso)
+         if dentro(os.path.realpath(assoluto), os.path.realpath(progetto)):
+-            rel = relativo(progetto, assoluto)
+-            gruppi, copie = leggi_gemelli(progetto)
+-            for caso in (caso_copia_generata(rel, copie), caso_gemelli(rel, gruppi), caso_ramo(progetto, rel)):
+-                if caso:
+-                    trovati.append(caso)
++            caso = caso_ramo(progetto, relativo(progetto, assoluto))
++            if caso:
++                trovati.append(caso)
+         else:
+             cartella = radice_copia(assoluto, progetto)
+             caso = caso_copia(progetto, cartella) if cartella else None
+@@ -212,6 +217,11 @@ def file_memoria(progetto):
+ def main():
+     dati = json.load(sys.stdin)
+     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
++    if sys.argv[1:2] == ['dopo']:
++        avvisi = dopo_il_commit(progetto, str((dati.get('tool_input') or {}).get('command') or ''))
++        if avvisi:
++            print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': '\n'.join(avvisi)}}, ensure_ascii=False))
++        return 0
+     trovati = casi(progetto, dati.get('tool_name'), dati.get('tool_input') or {})
+     if not trovati:
+         return 0
 diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
 index a7b843ea..d9737990 100644
 --- a/.claude/hooks/guardia.py
@@ -253,8 +463,46 @@ index 7fa2e2d5..aed3eadd 100644
 +    except (ImportError, OSError, TypeError):
 +        return set()
 +    return trovate
+diff --git a/.claude/hooks/regole-prove.py b/.claude/hooks/regole-prove.py
+index 421617ab..b431b80e 100644
+--- a/.claude/hooks/regole-prove.py
++++ b/.claude/hooks/regole-prove.py
+@@ -29,6 +29,7 @@ TESTO = re.compile(r"<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(.*?)^[ \t]*\2[ \t]*$",
+ ESEGUE = re.compile(r'\b(ba|z|da)?sh\b(?!\S)|\bssh\b|subprocess|os\.system|child_process')
+ # Percorsi che caricano (o sono) la regola delle prove: gli stessi `paths:` di `.claude/rules/prove.md`.
+ CARICA = re.compile(r'(^|/)(tests/|playwright\.config\.js$|vitest(\.regole)?\.config\.js$|\.github/workflows/|\.claude/rules/prove\.md$)')
++LETTA_A_MANO = re.compile(r'\b(?:cat|sed\s+-n|head|less)\b[^\n;|&]*rules/prove\.md')  # Kit 148: letta con un comando vale come con Read
+ # E485: comandi che cambiano le regole o i file sotto le prove.
+ SCRIVE_REGOLE = re.compile(r'firestore\.rules')
+ SCRITTURA = re.compile(r"sed\s+-i|open\([^)]*['\"][wa]['\"]|>\s*\S*firestore\.rules|\b(cp|mv|tee|patch)\b|\.write\(|write_text|\bgit\s+apply\b")
+@@ -90,8 +91,8 @@ def confini(percorso):
+ 
+ 
+ def gia_letta(percorso):
+-    """Vero se DOPO l'ultimo riassunto la conversazione ha aperto la regola o un file delle prove con Read, Edit o
+-    Write (C575 D4: il riassunto toglie le regole di zona dalla memoria)."""
++    """Vero se DOPO l'ultimo riassunto la conversazione ha aperto la regola (anche con un comando) o un file delle prove con Read,
++    Edit o Write (C575 D4: il riassunto toglie le regole di zona dalla memoria)."""
+     letta = False
+     try:
+         with open(percorso, encoding='utf-8', errors='ignore') as f:
+@@ -102,9 +103,11 @@ def gia_letta(percorso):
+                 if '"tool_use"' not in riga:
+                     continue
+                 for blocco in (json.loads(riga).get('message') or {}).get('content') or []:
+-                    if (isinstance(blocco, dict) and blocco.get('type') == 'tool_use'
+-                            and blocco.get('name') in ('Read', 'Edit', 'Write')
+-                            and CARICA.search(str((blocco.get('input') or {}).get('file_path') or ''))):
++                    if not isinstance(blocco, dict) or blocco.get('type') != 'tool_use':
++                        continue
++                    dato = blocco.get('input') or {}
++                    if (blocco.get('name') in ('Read', 'Edit', 'Write') and CARICA.search(str(dato.get('file_path') or ''))
++                            or blocco.get('name') == 'Bash' and LETTA_A_MANO.search(str(dato.get('command') or ''))):
+                         letta = True
+     except Exception:
+         return False
 diff --git a/.claude/settings.json b/.claude/settings.json
-index 131dc82d..5b987798 100644
+index 131dc82d..6510c5d8 100644
 --- a/.claude/settings.json
 +++ b/.claude/settings.json
 @@ -260,7 +260,7 @@
@@ -275,6 +523,42 @@ index 131dc82d..5b987798 100644
          "hooks": [
            {
              "type": "command",
+@@ -378,11 +378,6 @@
+       {
+         "matcher": "Edit|Write",
+         "hooks": [
+-          {
+-            "type": "command",
+-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
+-            "timeout": 30
+-          },
+           {
+             "type": "command",
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/piano.py\" scritto 2>/dev/null || true",
+@@ -393,6 +388,11 @@
+       {
+         "matcher": "Edit|Write|Bash",
+         "hooks": [
++          {
++            "type": "command",
++            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
++            "timeout": 30
++          },
+           {
+             "type": "command",
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-snelli.py\" 2>/dev/null || true",
+@@ -412,6 +412,11 @@
+             "type": "command",
+             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/ora-futura.py\" 2>/dev/null || true",
+             "timeout": 10
++          },
++          {
++            "type": "command",
++            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-vecchi.py\" dopo 2>/dev/null || true",
++            "timeout": 10
+           }
+         ]
+       },
 diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
 index a7b843ea..d9737990 100644
 --- a/kit/hooks/guardia.py
@@ -412,6 +696,54 @@ index e1ce4a44..a3256a53 100644
      c, out = esegui("non è json")
      controlla(c == 0 and out == "", "ingresso rotto: silenzio", out)
      c, out = esegui({"tool_name": "Bash", "tool_input": {"command": "ls"}})
+diff --git a/tools/test-controlla-js.py b/tools/test-controlla-js.py
+index 70ba9593..74d41f29 100644
+--- a/tools/test-controlla-js.py
++++ b/tools/test-controlla-js.py
+@@ -108,6 +108,43 @@ exit 1
+     env = dict(os.environ, CLAUDE_PROJECT_DIR=cartella)
+     r = subprocess.run([sys.executable, "-I", HOOK], input="non è json", capture_output=True, text=True, env=env)
+     controlla(r.returncode == 0, "entrata rotta: silenzio")
++    # Kit 148: i file si cambiano quasi sempre con un comando (28-29/12: 355 volte contro 2 con Edit): si guardano i file cambiati, non lo strumento
++    comandi = os.path.join(cartella, "comandi")
++    scrivi(comandi, "package.json", '{ "type": "module" }\n')
++
++    def bash(comando, progetto=comandi):
++        dati = json.dumps({"tool_name": "Bash", "tool_input": {"command": comando}})
++        r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto), cwd=progetto)
++        return r.returncode, r.stderr
++
++    g = ["git", "-C", comandi, "-c", "user.name=p", "-c", "user.email=p@p.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
++    subprocess.run(["git", "init", "-q", comandi], check=True)
++    for f in ("app/b.js", "app/uno.js", "app/due.js", "docs/nota.js"):
++        scrivi(comandi, f, buono if f != "app/b.js" else "export const a = 1;\n")
++    subprocess.run(g + ["add", "-A"], check=True)
++    subprocess.run(g + ["commit", "-q", "-m", "inizio"], check=True)
++    controlla(bash("cat app/uno.js") == (0, ""), "Bash: niente di cambiato → zitto")
++    scrivi(comandi, "app/uno.js", rotto)
++    c, u = bash("python3 - <<'X'\nopen('app/uno.js','w').write('…')\nX")
++    controlla(c == 2 and "app/uno.js" in u, "Bash che rompe un file del codice → lo dice subito")
++    controlla(bash("cat app/uno.js") == (0, ""), "già detto e non cambiato: non lo ripete")
++    scrivi(comandi, "app/uno.js", buono)
++    controlla(bash("sed -i s/a/b/ app/uno.js") == (0, ""), "corretto → zitto")
++    scrivi(comandi, "app/due.js", rotto)
++    controlla(bash("ls") == (0, ""), "comando che non nomina file .js: non si guarda")
++    c, u = bash("sed -i s/a/b/ app/due.js app/uno.js")
++    controlla(c == 2 and "app/due.js" in u, "al primo comando che nomina .js si vede anche quello rimasto rotto")
++    scrivi(comandi, "app/nuovo.mjs", rotto)
++    controlla(bash("cp x app/nuovo.mjs")[0] == 2, "file nuovo, mai salvato in git: guardato")
++    scrivi(comandi, "app/due.js", "export const x = ;;\n")
++    subprocess.run(g + ["commit", "-qam", "salvato nello stesso comando"], check=True)
++    c, u = bash("sed -i s/a/b/ app/due.js && git add -A && git commit -qm x")
++    controlla(c == 2 and "app/due.js" in u, "cambiato e salvato nello stesso comando: guardato lo stesso")
++    scrivi(comandi, "docs/nota.js", rotto)
++    controlla(bash("sed -i s/a/b/ docs/nota.js") == (0, ""), "fuori dal codice: non si guarda")
++    with open(os.path.join(QUI, "..", ".claude", "settings.json"), encoding="utf-8") as f:
++        dove = [g["matcher"] for g in json.load(f)["hooks"]["PostToolUse"] if any("controlla-js.py" in h["command"] for h in g["hooks"])]
++    controlla(len(dove) == 1 and set(dove[0].split("|")) == {"Edit", "Write", "Bash"}, "agganciato anche ai comandi")
+ finally:
+     shutil.rmtree(cartella)
+ 
 diff --git a/tools/test-controlla-nuova-sessione.py b/tools/test-controlla-nuova-sessione.py
 index 8429bc73..c1881a06 100644
 --- a/tools/test-controlla-nuova-sessione.py
@@ -430,6 +762,64 @@ index 8429bc73..c1881a06 100644
      prova('altro strumento: silenzio', {}, True, d, strumento='mcp__claude-code-remote__set_session_title')
      # C483 (Mario 12/11 ~20:10): la parola nel testo d'avvio accende da sola i copioni nella sessione nuova → mai, neanche
      # se qui Mario li ha accesi (niente eredità: caso per caso).
+diff --git a/tools/test-file-vecchi.py b/tools/test-file-vecchi.py
+index 0d81d633..e2500972 100644
+--- a/tools/test-file-vecchi.py
++++ b/tools/test-file-vecchi.py
+@@ -74,21 +74,38 @@ try:
+         return hook(prog, "Edit", {"file_path": os.path.join(prog, rel), "old_string": "a", "new_string": "b"},
+                     sessione)
+ 
+-    # Caso 2, gemelli: ferma una volta per gruppo e sessione, col nome dell'altro file e il git log.
+-    m = edit("app/src/ui/logo.js")
+-    controlla("Gemelli" in m and "app/src/ui/intro.js" in m, "gemelli: fermato col nome del gemello")
+-    controlla("git log" in m and "TUTTI" in m, "gemelli: dice di guardare le correzioni e cambiarli tutti")
+-    controlla(edit("app/src/ui/logo.js") == "", "gemelli: secondo tentativo passa")
+-    controlla(edit("app/src/ui/intro.js") == "", "gemelli: stesso gruppo nella stessa sessione passa")
+-    controlla(edit("app/src/ui/intro.js", "s2") != "", "gemelli: sessione nuova, fermato di nuovo")
+-    controlla(edit("app/src/altro.js") == "", "file senza gemelli, ramo allineato: passa")
+-
+-    # Caso 3, copia generata: cartella e file singolo.
+-    m = edit("docs/kit-progetto/skills/pr/SKILL.md")
+-    controlla("Copia generata" in m and ".claude/skills/pr/SKILL.md" in m, "copia generata: dice la fonte vera")
+-    m = hook(prog, "Write", {"file_path": os.path.join(prog, "docs/kit/P.md"), "content": "x"})
+-    controlla("docs/P.md" in m, "copia generata, file singolo: dice la fonte")
+-    controlla(edit(".claude/skills/pr/SKILL.md") == "", "la fonte si cambia libera")
++    # Casi 2 e 3 (Kit 148): si guardano al salvataggio, da cui passano i file cambiati con qualunque strumento. Prima solo Edit e Write
++    def salva(messaggio, *cambi, comando="git add -A && git commit -qm x"):
++        for rel, testo in cambi:
++            scrivi(prog, rel, testo)
++        if cambi:
++            git(prog, "add", "-A")
++            git(prog, "commit", "-qm", messaggio)
++        r = subprocess.run([sys.executable, "-I", HOOK, "dopo"], input=json.dumps({"tool_name": "Bash", "tool_input": {"command": comando}}),
++                           capture_output=True, text=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=prog), cwd=prog)
++        controlla(r.returncode == 0, "dopo il commit: uscita 0 sempre")
++        d = json.loads(r.stdout)["hookSpecificOutput"] if r.stdout.strip() else {}
++        controlla(not d or d["hookEventName"] == "PostToolUse", "dopo il commit: avviso, mai un blocco")
++        return d.get("additionalContext", "")
++
++    LOGO, INTRO = "app/src/ui/logo.js", "app/src/ui/intro.js"
++    m = salva("logo nuovo", (LOGO, "logo 2\n"))
++    controlla("Gemelli" in m and INTRO in m and "git log" in m, "gemelli: cambiato uno solo → col nome dell'altro e le sue correzioni")
++    controlla(salva("tutti e due", (LOGO, "logo 3\n"), (INTRO, "intro 3\n")) == "", "gemelli: cambiati tutti → zitto")
++    controlla(salva("intro da solo", (INTRO, "intro 4\n")) != "", "gemelli: la volta dopo si rivede (una chat dura settimane)")
++    controlla(salva("logo nuovo\n\ngemelli: l'intro resta com'è, lo vuole Mario", (LOGO, "logo 4\n")) == "", "gemelli: il perché è scritto nel commit → zitto")
++    controlla(salva("altro file", ("app/src/altro.js", "altro 1b\n")) == "", "file senza gemelli: zitto")
++    controlla(edit(LOGO) == "" and edit(INTRO) == "", "gemelli: aprire il primo dei due non ferma più")
++    m = salva("copia a mano", ("docs/kit-progetto/skills/pr/SKILL.md", "pr a mano\n"))
++    controlla("Copia generata" in m and ".claude/skills/pr/SKILL.md" in m, "copia generata cambiata senza la fonte: dice la fonte vera")
++    controlla("docs/P.md" in salva("copia singola", ("docs/kit/P.md", "x\n")), "copia generata, file singolo: dice la fonte")
++    controlla(salva("fonte e copia", (".claude/skills/pr/SKILL.md", "pr 2\n"), ("docs/kit-progetto/skills/pr/SKILL.md", "pr 2\n")) == "", "fonte e copia insieme: zitto")
++    controlla(salva("", comando="git status") == "", "comando che non salva: zitto")
++    scrivi(prog, LOGO, "logo 5\n")
++    git(prog, "add", "-A")
++    subprocess.run(["git", "-C", prog, "commit", "-qm", "vecchio"], check=True, env=dict(os.environ, GIT_COMMITTER_DATE="2026-01-01T10:00:00+0000"))
++    controlla(salva("") == "", "commit non riuscito: l'ultimo è vecchio, già guardato: zitto")
++    git(prog, "push", "-q")
+ 
+     # Caso 1, ramo indietro: un'altra chat cambia altro.js sul remoto; il fetch lo porta, il merge no.
+     altra = os.path.join(base, "altra")
 diff --git a/tools/test-guardia.py b/tools/test-guardia.py
 index 813dc84a..e2674863 100644
 --- a/tools/test-guardia.py
@@ -453,6 +843,25 @@ index 813dc84a..e2674863 100644
               "mcp__github__merge_pull_request", "mcp__github__push_files", "mcp__github__create_or_update_file",
               "mcp__github__create_pull_request", "mcp__github__update_pull_request"]
  for s in STRUMENTI:
+diff --git a/tools/test-regole-prove.py b/tools/test-regole-prove.py
+index 8869536d..323ec42f 100644
+--- a/tools/test-regole-prove.py
++++ b/tools/test-regole-prove.py
+@@ -80,6 +80,14 @@ try:
+     letta = conversazione("letta", [("Read", "/home/user/RVC/.claude/rules/prove.md")])
+     c, e = lancia("npx vitest run", sessione="s4", conv=letta)
+     controlla(c == 0 and e == "", "regola già letta: passa", e)
++    # Kit 148: letta con un comando vale come con Read; nominarla e basta no
++    for n, (com, passa) in enumerate((("sed -n 1,80p .claude/rules/prove.md", True), ("cd app && cat ../.claude/rules/prove.md", True),
++                                      ("git log -- .claude/rules/prove.md", False), ("ls; echo cat rules", False))):
++        a_mano = conversazione(f"a-mano-{n}", [])
++        with open(a_mano, "a", encoding="utf-8") as f:
++            f.write(json.dumps({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "input": {"command": com}}]}}) + "\n")
++        c, e = lancia("npx vitest run", sessione=f"m{n}", conv=a_mano)
++        controlla((c == 0) == passa, f"«{com}»: {'passa' if passa else 'fermo'}", e)
+     # C575 D4: una volta per tratto. Regola letta PRIMA di un riassunto: dopo il riassunto si rilegge (il riassunto la toglie).
+     dopo_rias = conversazione("dopo-riassunto", [("Read", "/home/user/RVC/.claude/rules/prove.md")])
+     with open(dopo_rias, "a", encoding="utf-8") as f:
 diff --git a/tools/test-richieste.py b/tools/test-richieste.py
 index 56ff466f..5c530943 100644
 --- a/tools/test-richieste.py
