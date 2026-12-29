@@ -1,5 +1,5 @@
-# Ultima risposta di Claude (29/12/2026 02:22 ora italiana)
+# Ultima risposta di Claude (29/12/2026 06:44 ora italiana)
 
-───
-👉 DA FARE TU
-🔁 Te la ripropongo · B470 · [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): aggiungere «richiesta di modifica obbligatoria» (tuo sì del 25/12 01:15, passi nella scheda) · 27/12: c'è solo il blocco di cancellazione e riscrittura
+Voce «miglioriamo il kit»: finiti i controlli d'avvio e di fine turno, con un doppione in meno (i tuoi messaggi arrivano nel progetto già di notte, non li unisco più anche a mano); ora passo alle istruzioni del kit.
+
+📮 Domande aperte: 5 · quando mi fermo: MC523, MC506, MC488, MC470, MC463
