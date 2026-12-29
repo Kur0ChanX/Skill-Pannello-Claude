@@ -1,0 +1,17 @@
+❓ DOMANDE
+DOMANDA MC525
+📌 Di cosa parliamo: **una correzione al kit uscito oggi**. RVC l'ha ricevuto, ma là **3 prove su 38 sono rosse** e la chat non salva i file nuovi. Lo sbaglio è mio.
+
+**Perché succede**: in RVC erano rimaste due prove di un kit vecchio, che nessuno aggiorna più. E la guardia (il programma che ferma i comandi pericolosi) scritta nelle sue impostazioni era quella vecchia.
+
+**Cosa cambia per te**: niente da fare. Il kit se ne accorge da solo e dice alla chat del progetto il comando che toglie le prove vecchie e mette pari la guardia. Vale per tutti i progetti già passati al kit unico.
+
+**Non si perde niente e la guardia nuova è già accesa**: RVC lavora, aspetta solo a salvare i file nuovi.
+**Provato**: 117 prove su 117, più un progetto finto uguale a RVC. In RVC vera no, si vede quando esce.
+Se non rispondi: RVC resta così, coi file nuovi non salvati.
+
+La faccio uscire?
+1 · **Sì, subito**. Per tornare indietro basta un comando.
+2 · **No, col prossimo kit**: RVC aspetta fino ad allora.
+
+Consiglio la 1: è piccola e senza, il kit nuovo in RVC resta a metà.

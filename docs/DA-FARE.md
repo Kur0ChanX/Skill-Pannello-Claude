@@ -9,6 +9,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json, lancia python3 -I tools/pagina-kit.py e metti la pagina online (C33) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
+- 29/12 · ❗ · 📒 Casa del Kit r174 · 📮 MC525 · ❓ C26, una correzione al kit uscito oggi : 1 · Sì, subito . Per tornare indietro basta un comando (consiglio) · 2 · No, col prossimo kit : RVC aspetta fino ad allora
 - 26/12 · 📒 Casa del Kit r144 · 📮 MC506 · 👉 C29: dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita (il kit nuovo in RVC c'è dal 28/12)
 - 25/12 · 📒 Casa del Kit r113 · 📮 MC488 · 👉 C26, Disneyland: togliere dal suo ambiente la chiave vecchia per `raw.githubusercontent.com` (Network secrets), poi «fatto» nella chat Disneyland
 - 25/12 · 📒 Casa del Kit r174 · 📮 MC470 · 👉 [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): creare la regola nuova «Solo PR su main» (tuo sì del 25/12 01:15); passi dati in chat il 29/12 14:13, poi «470 fatto» e la controllo io
