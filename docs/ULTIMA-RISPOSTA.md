@@ -1,5 +1,5 @@
-# Ultima risposta di Claude (29/12/2026 02:22 ora italiana)
+# Ultima risposta di Claude (29/12/2026 05:37 ora italiana)
 
-───
-👉 DA FARE TU
-🔁 Te la ripropongo · B470 · [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): aggiungere «richiesta di modifica obbligatoria» (tuo sì del 25/12 01:15, passi nella scheda) · 27/12: c'è solo il blocco di cancellazione e riscrittura
+Voce «miglioriamo il kit»: il conto dei consumi perdeva circa un terzo dei token di questa chat, perché ripartiva da zero a ogni messaggio arrivato mentre lavoravo. I consumi segnati finora per le chat sono quindi più bassi del vero. L'ho corretto nella copia del Kit 148, e sul registro di questa chat ora torna al token; il giro completo delle prove manca ancora. Continuo da solo.
+
+📮 Domande aperte: 5 · quando mi fermo: MC523, MC506, MC488, MC470, MC463
