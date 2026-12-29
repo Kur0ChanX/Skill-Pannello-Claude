@@ -65,3 +65,4 @@ Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md
 - **E129** Un controllo legato al NOME di uno strumento tace quando la piattaforma lo cambia: gli agganci si confrontano con gli strumenti usati davvero.
 - **E130** Conto dei consumi senza un terzo dei token: un totale si prova contro la somma vera del registro, non su esempi piccoli.
 - **E131** Cure accese solo nella casa: una cosa scritta in due posti ha una prova che li confronta; una cura si prova anche nel progetto finto.
+- **E132** (torna E128) Una cura per chi passa OGGI al kit unico non curava chi era già passato: ogni cura del passaggio si prova anche in un progetto già passato, coi suoi file veri.
