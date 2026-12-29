@@ -1,21 +1,22 @@
 ❓ DOMANDE
 DOMANDA MC523
-📌 Di cosa parliamo: **il Kit 147**, la prossima versione delle regole e dei programmi che uso in tutti i tuoi progetti. È pronto e provato in una copia: 121 prove su 121.
+📌 Di cosa parliamo: **il Kit 147**, la prossima versione delle regole e dei programmi che uso in tutti i tuoi progetti. È pronto in una copia.
 
-Il cambio che vedi tu: quando dimentico una domanda ancora aperta, **la scrive il programma sotto il mio messaggio**. Oggi invece il controllo mi ferma, e tu ricevi **due messaggi finali di fila**: 6 volte in un giorno.
+**Perché serve presto**: il Kit 146 di stanotte ha un **difetto mio**, trovato da RVC. Nei progetti già passati al kit unico (RVC, SPA, Pronti in Tavola, Stato Avanzamento) può fermare la **copia notturna dei tuoi messaggi**. Non si cancella niente: la copia aspetta. Il 147 lo corregge.
 
-Gli altri quattro cambi:
+Cosa vedi tu: quando dimentico una domanda aperta, **la scrive il programma sotto il mio messaggio**. Oggi il controllo mi ferma e tu ricevi **due messaggi finali di fila**: 6 volte in un giorno.
+
+Dentro ci sono anche tre correzioni piccole:
 - una chat nuova si prende da sola le domande di quella finita;
 - un progetto non si porta più dietro le prove del kit, che su GitHub diventavano rosse;
-- il mio punto di ripresa non si perde più se sbaglio a scriverlo;
-- tolto un vecchio esperimento finito.
+- il mio punto di ripresa non si perde più se sbaglio a scriverlo.
 
 **Non provato**: come appare quella riga sul telefono. Si vede solo dal vero.
-Se non rispondi: resta il Kit 146, funziona tutto, ma i messaggi doppi continuano.
+Se non rispondi: resta il 146, col suo difetto.
 
 Lo faccio uscire?
-1 · **Sì, esce tutto**. Arriva da solo nei progetti che usano già il kit unico. Per tornare indietro basta un comando.
-2 · **Sì, ma senza la riga del programma**: escono gli altri quattro cambi, i messaggi doppi restano.
+1 · **Sì, esce tutto**. Arriva da solo nei progetti col kit unico. Per tornare indietro basta un comando.
+2 · **Sì, ma senza la riga del programma**: escono le correzioni, i messaggi doppi restano.
 3 · **No, per ora resta il 146**.
 
-Consiglio la 1: toglie la causa dei messaggi doppi, non aggiunge un'altra regola.
+Consiglio la 1: corregge il difetto e toglie la causa dei messaggi doppi, senza aggiungere regole.

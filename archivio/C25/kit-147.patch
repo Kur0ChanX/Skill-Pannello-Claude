@@ -186,6 +186,66 @@ index fbc16fe3..aef914be 100644
  - In fondo al primo messaggio il blocco «⚠️ Aspettano te» (mia catena prima, poi le altre; skill `domande`); quando Mario scrive la domanda intera che dà `tools/fine-turno.py`, con la sua foto, la successiva appena risponde (E282, E292).
  - **Piano di lavoro** (C16): letti diario e file del lavoro, `python3 -I tools/richieste.py piano`: riparto dalla prima riga della coda (ciò che è a metà prima del nuovo); `mancano` = messaggi di Mario ancora senza esito (skill `domande` «Piano di lavoro»).
  - **Motore e pensiero** li sceglie solo Mario (`REGOLE.md`); con Fable → skill `fable-opus`.
+diff --git a/casa/guscio/attiva.py b/casa/guscio/attiva.py
+index edfc3a6b..5c63ea3e 100644
+--- a/casa/guscio/attiva.py
++++ b/casa/guscio/attiva.py
+@@ -9,7 +9,7 @@ Un progetto è PRONTO quando ha `.claude/kit-unico.json` (salvato in git). Senza
+ controlli dell'utente si fanno da parte e il progetto lavora con le sue copie, come prima. Tornare indietro = togliere
+ il segnale. In un progetto pronto i file del kit sono collegamenti a ~/.kit-ynoy/corrente, nascosti a git
+ (`.git/info/exclude`): percorsi uguali a sempre, niente da installare, niente da salvare."""
+-import hashlib, json, os, re, subprocess, sys, tempfile, time
++import hashlib, importlib.util, json, os, re, subprocess, sys, tempfile, time
+ 
+ KIT = os.path.dirname(os.path.abspath(__file__))
+ UTENTE = os.path.join(os.path.expanduser('~'), '.claude')
+@@ -274,6 +274,33 @@ def aggiorna_veri(progetto, file):
+     return fatti
+ 
+ 
++def pezzi_nuovi(progetto, elenco, restano):
++    """Un kit nuovo può aggiungere un pezzo a un file vero (il 146: `mittente.py` a `scorta.py`). Diventa vero anche lui e va nel commit
++    dopo, sennò su GitHub quel lavoro non parte (RVC 29/12). Un file del progetto con lo stesso nome resta suo. → i pezzi aggiunti"""
++    try:
++        s = importlib.util.spec_from_file_location('passa', os.path.join(KIT, 'tools/passa-al-kit-unico.py'))
++        passa = importlib.util.module_from_spec(s)
++        s.loader.exec_module(passa)
++        servono = passa.pezzi([c for c in elenco if not c.startswith(('docs/', '.github/'))], [c for c in restano if c in elenco],
++                              lambda c: leggi(os.path.join(KIT, c)))
++    except Exception:  # noqa: BLE001 — un kit senza quel programma: come prima
++        return []
++    fatti = []
++    for c in sorted(servono - set(restano)):
++        p, testo = os.path.join(progetto, c), leggi(os.path.join(KIT, c))
++        if mio(p):
++            os.unlink(p)
++        if not os.path.lexists(p):
++            scrivi(p, testo)
++        if leggi(p) == testo:
++            fatti.append(c)
++    if fatti:
++        segnale = os.path.join(progetto, SEGNALE)
++        scrivi(segnale, json.dumps(dict(json.loads(leggi(segnale)), restano=sorted({*restano, *fatti})), ensure_ascii=False, indent=2) + '\n')
++        git(progetto, 'add', '-f', '--', SEGNALE, *fatti)
++    return fatti
++
++
+ def scollega(progetto):
+     """Il segnale non c'è (più): via i miei collegamenti, il progetto torna com'era in git."""
+     if git(progetto, 'rev-parse', '--show-prefix'):              # sottocartella: l'elenco è del progetto che la contiene
+@@ -369,7 +396,11 @@ def evento(ev, primo, nuovo):
+         except (ValueError, AttributeError):
+             notte = []
+             dire.append(f'⚠️ {SEGNALE} è scritto male (unione a metà?): aggiustalo.')
+-        nuovi = aggiorna_veri(progetto, [c for c in suoi if c in notte])
++        nuovi = pezzi_nuovi(progetto, suoi + messi, notte) if notte else []
++        if nuovi:
++            notte = notte + nuovi
++            suoi, messi = collega(progetto)                      # non sono più nascosti a git
++        nuovi = nuovi + aggiorna_veri(progetto, [c for c in suoi if c in notte and c not in nuovi])
+         suoi = [c for c in suoi if c not in notte]
+         if nuovi:
+             dire.append(f'Ho messo alla versione del kit {len(nuovi)} file veri del progetto (li usano i lavori automatici su GitHub): '
 diff --git a/tools/giro-momento-domande.py b/tools/giro-momento-domande.py
 index ad1dc90d..4d56244a 100644
 --- a/tools/giro-momento-domande.py
@@ -331,43 +391,69 @@ index fdd6a6c6..f4543550 100644
              testo, segno, resto = ('\n' + testo).partition('\nPUNTO:')
              punto = resto if segno else punto
 diff --git a/tools/passa-al-kit-unico.py b/tools/passa-al-kit-unico.py
-index 111837d8..d2c56972 100644
+index 111837d8..2bd4ffe7 100644
 --- a/tools/passa-al-kit-unico.py
 +++ b/tools/passa-al-kit-unico.py
-@@ -55,13 +55,17 @@ CODICE = ('.js', '.mjs', '.cjs', '.ts', '.tsx', '.py', '.sh', '.json', '.yml', '
+@@ -53,16 +53,14 @@ def rete():
+ CODICE = ('.js', '.mjs', '.cjs', '.ts', '.tsx', '.py', '.sh', '.json', '.yml', '.yaml', '.toml')
  
- def servono(kit, tracciati):
-     """I file del kit che servono dove il kit unico non c'è (GitHub, il PC delle prove): quelli nominati dai lavori automatici o
+ 
+-def servono(kit, tracciati):
+-    """I file del kit che servono dove il kit unico non c'è (GitHub, il PC delle prove): quelli nominati dai lavori automatici o
 -    dal codice del progetto, e i pezzi che quelli caricano. Uno di troppo non fa danno: resta una copia vera, tenuta pari."""
 -    nomi = {os.path.basename(p): p for p in kit}
 -    testi = []
 -    for p in tracciati - set(kit):
+-        if p.endswith(CODICE) and not p.startswith(('.claude/', 'docs/', 'archivio/')) and os.path.isfile(p) and os.path.getsize(p) < 1_000_000:
+-            testi.append(leggi(p))
+-    parole = set(re.findall(r'[\w-]+\.\w+', '\n'.join(testi)))
+-    trovati, coda = set(), [p for n, p in nomi.items() if n in parole]
++DI_PROVA = re.compile(r'(^|/)test-[^/]+$')
++
++
++def pezzi(kit, coda, leggi=leggi):
++    """I file `coda` del kit e tutti quelli che caricano (un import, o il nome fra virgolette), anche a catena; mai le prove. La usa
++    anche `attiva.py` a ogni kit nuovo: un pezzo aggiunto dopo il passaggio serve su GitHub come gli altri (RVC 29/12)."""
++    nomi = {os.path.basename(p): p for p in kit if not DI_PROVA.search(p)}
++    trovati, coda = set(), [p for p in coda if not DI_PROVA.search(p)]
+     while coda:
+         p = coda.pop()
+         if p in trovati:
+@@ -74,13 +72,29 @@ def servono(kit, tracciati):
+             except SyntaxError:
+                 continue
+             for n in ast.walk(albero):
+-                pezzi = ([os.path.basename(n.value)] if isinstance(n, ast.Constant) and isinstance(n.value, str) and ' ' not in n.value else
+-                         [a.name + '.py' for a in n.names] if isinstance(n, ast.Import) else
+-                         [(n.module or '') + '.py'] if isinstance(n, ast.ImportFrom) else [])
+-                coda += [nomi[x] for x in pezzi if x in nomi]
++                nominati = ([os.path.basename(n.value)] if isinstance(n, ast.Constant) and isinstance(n.value, str) and ' ' not in n.value else
++                            [a.name + '.py' for a in n.names] if isinstance(n, ast.Import) else
++                            [(n.module or '') + '.py'] if isinstance(n, ast.ImportFrom) else [])
++                coda += [nomi[x] for x in nominati if x in nomi]
+     return trovati
+ 
+ 
++def servono(kit, tracciati):
++    """I file del kit che servono dove il kit unico non c'è (GitHub, il PC delle prove): quelli nominati dai lavori automatici o
 +    dal codice del progetto, e i pezzi che quelli caricano. Le prove del kit no: le fa la Casa prima di ogni uscita, e qui si
 +    portavano dietro mezzo kit e restavano rosse lo stesso (RVC 28/12). → (i file, {file del progetto: prove del kit che lancia})"""
-+    prova = [p for p in kit if re.search(r'(^|/)test-[^/]+$', p)]
++    prova = [p for p in kit if DI_PROVA.search(p)]
 +    nomi = {os.path.basename(p): p for p in kit if p not in prova}
 +    parole, lanciate = set(), {}
 +    for p in sorted(tracciati - set(kit)):
-         if p.endswith(CODICE) and not p.startswith(('.claude/', 'docs/', 'archivio/')) and os.path.isfile(p) and os.path.getsize(p) < 1_000_000:
--            testi.append(leggi(p))
--    parole = set(re.findall(r'[\w-]+\.\w+', '\n'.join(testi)))
++        if p.endswith(CODICE) and not p.startswith(('.claude/', 'docs/', 'archivio/')) and os.path.isfile(p) and os.path.getsize(p) < 1_000_000:
 +            sue = set(re.findall(r'[\w-]+\.\w+', leggi(p)))
 +            parole |= sue
 +            if sue & set(map(os.path.basename, prova)):
 +                lanciate[p] = sorted(sue & set(map(os.path.basename, prova)))
-     trovati, coda = set(), [p for n, p in nomi.items() if n in parole]
-     while coda:
-         p = coda.pop()
-@@ -78,7 +82,7 @@ def servono(kit, tracciati):
-                          [a.name + '.py' for a in n.names] if isinstance(n, ast.Import) else
-                          [(n.module or '') + '.py'] if isinstance(n, ast.ImportFrom) else [])
-                 coda += [nomi[x] for x in pezzi if x in nomi]
--    return trovati
-+    return trovati, lanciate
- 
- 
++    return pezzi(kit, [p for n, p in nomi.items() if n in parole]), lanciate
++
++
  def metti(p, testo):
-@@ -143,7 +147,7 @@ def main(prova):
+     with open(p, 'w', encoding='utf-8') as f:
+         f.write(testo)
+@@ -143,7 +157,7 @@ def main(prova):
              fermo('il contenitore unico non risponde: riprova più tardi, non ho toccato niente')
  
      tracciati = set((git('ls-files') or '').split('\n'))
@@ -376,7 +462,7 @@ index 111837d8..d2c56972 100644
      via, suoi, notte = [], [], []
      for p, h in sorted(installati.items()):
          if p not in tracciati or p in (GUSCIO, '.mcp.json', IMPOSTAZIONI, 'CLAUDE.md') or p.startswith('.github/'):
-@@ -182,6 +186,9 @@ def main(prova):
+@@ -182,6 +196,9 @@ def main(prova):
          print(f'Restano {len(suoi)} file con righe del progetto (vincono loro, non si aggiornano più da soli): ' + ', '.join(suoi))
      if notte:
          print(f'Restano veri {len(notte)} file usati su GitHub o dal codice del progetto (il guscio li tiene pari al kit): ' + ', '.join(notte))
@@ -452,10 +538,35 @@ index 7f3ab750..f1a8ca93 100644
  
  if __name__ == '__main__':
 diff --git a/tools/test-guscio.py b/tools/test-guscio.py
-index e74a7b88..f877962c 100644
+index e74a7b88..fc748b49 100644
 --- a/tools/test-guscio.py
 +++ b/tools/test-guscio.py
-@@ -625,6 +625,7 @@ try:
+@@ -242,7 +242,8 @@ try:
+     scrivi(veri[1] + '/tools/arnese.py', 'ci sto lavorando\n')
+     pari = [leggi(x + '/tools/arnese.py') for x in veri]
+     progetto('madre/dentro')
+-    pubblica(2, {'tools/arnese.py': 'print("arnese due")\n', 'tools/nuovo.py': 'pass\n', REGOLE: 'regole due\n'}, tabella(deny=('Bash(secondo*)',), extra=True))
++    pubblica(2, {'tools/arnese.py': 'import os, sys\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport nuovo\nprint("arnese due")\n',
++                 'tools/nuovo.py': 'pass\n', 'tools/passa-al-kit-unico.py': leggi(RADICE + '/tools/passa-al-kit-unico.py'), REGOLE: 'regole due\n'}, tabella(deny=('Bash(secondo*)',), extra=True))
+     t, _ = guscio(H, P)
+     ok('kit nuovo: lo dice e dice di rileggere le regole', 'Kit 2 acceso' in t and 'rileggi' in t, t)
+     ok('kit nuovo: file, regole e file aggiunti subito', 'due' in leggi(P + '/tools/arnese.py') and leggi(f'{P}/{REGOLE}') == 'regole due\n'
+@@ -256,7 +257,14 @@ try:
+        pari[0] == BASE['tools/arnese.py'] and 'due' in leggi(veri[0] + '/tools/arnese.py') and 'tools/arnese.py' in detto[0], (pari, detto[0]))
+     ok('Kit 145: … ma quello che la chat sta cambiando resta com\'è', leggi(veri[1] + '/tools/arnese.py') == 'ci sto lavorando\n', detto[1])
+     ok('Kit 145: … e vale anche se il kit nuovo l\'ha preso un\'altra chat', 'due' in leggi(veri[2] + '/tools/arnese.py') and 'tools/arnese.py' in detto[2], detto[2])
++    # RVC 29/12: il 146 ha aggiunto un pezzo a due file veri; l'elenco era fermo al giorno del passaggio, e su GitHub il lavoro notturno si rompeva
+     git(veri[0], 'commit', '-qam', 'pari al due')
++    CI2 = T + '/su-github-due'
++    git(T, 'clone', '-q', veri[0], CI2)
++    r = subprocess.run([sys.executable, '-I', 'tools/arnese.py'], capture_output=True, text=True, cwd=CI2)
++    ok('kit nuovo che aggiunge un pezzo a un file vero: il pezzo diventa vero, entra nel commit e su GitHub funziona', r.stdout == 'arnese due\n'
++       and json.loads(leggi(veri[0] + '/.claude/kit-unico.json'))['restano'] == ['tools/arnese.py', 'tools/nuovo.py'] and pulito(veri[0])
++       and not os.path.islink(veri[0] + '/tools/nuovo.py') and 'tools/nuovo.py' in detto[0], (r.stderr[-200:], detto[0], git(veri[0], 'status', '-s').stdout))
+     scrivi(veri[0] + '/tools/arnese.py', 'scelta salvata dal progetto\n')
+     git(veri[0], 'commit', '-qam', 'suo')
+     ok('Kit 145: senza un kit nuovo un messaggio non tocca i file veri', guscio(HZ, veri[0])[0] == '' and 'scelta salvata' in leggi(veri[0] + '/tools/arnese.py') and pulito(veri[0]))
+@@ -625,6 +633,7 @@ try:
          with open(V + '/tools/archivio-messaggi.py', 'a', encoding='utf-8') as f:
              f.write('# riga del progetto in un file di notte\n')
          scrivi(V + '/package.json', '{"scripts": {"misura": "node tools/allineamenti.mjs", "giri": "python3 tools/giri-fermi.py"}}\n')
@@ -463,7 +574,7 @@ index e74a7b88..f877962c 100644
          s = json.loads(leggi(V + '/.claude/settings.json'))
          s['hooks'].setdefault('Stop', []).append({'hooks': [{'type': 'command', 'command': 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/solo-mio.py"'}]})
          scrivi(V + '/.claude/settings.json', json.dumps(s, indent=2))
-@@ -642,6 +643,9 @@ try:
+@@ -642,6 +651,9 @@ try:
          ok('passaggio senza rete: si ferma e non tocca niente', r.returncode == 1 and 'contenitore' in r.stdout and pulito(V), r.stdout + r.stderr)
          r = passa()
          ok('passaggio: fatto', r.returncode == 0 and 'FATTO' in r.stdout, r.stdout + r.stderr)
