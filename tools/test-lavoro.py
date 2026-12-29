@@ -158,6 +158,11 @@ with tempfile.TemporaryDirectory() as base:
     t = leggi(prog, 'C7-prova.md')
     controlla(u3[0] == 0 and t.count('PUNTO ESATTO (19/12 1') == 1 and t.endswith('(19/12 14:03): terzo\n'),
               'punto: due righe dello strumento (merge di due chat) → ne resta una')
+    # RVC 28/12: col nome di un file il punto diventava quel nome, e quello di prima si perdeva senza dirlo
+    for args in (('punto', 'C7', f'{CARTELLA}/C7-prova.md'), ('riga', 'C7', f'{CARTELLA}/C7-prova.md'), ('riga', 'C7', 'fatto', '--punto', f'{CARTELLA}/C7-prova.md')):
+        prima = leggi(prog, 'C7-prova.md')
+        u5 = lancia(prog, *args)
+        controlla(u5[0] == 1 and '- <' in u5[2] and leggi(prog, 'C7-prova.md') == prima, f'{args[0]} col nome di un file: errore, niente cambiato {u5}')
     u4 = lancia(prog, 'punto', 'C7', 'x' * 1200)
     controlla(u4[0] == 0 and 'ponte' in u4[1], 'punto lungo: avviso che il ponte mostra solo la coda')
 u, o, e, t = caso({'C7-prova.md': '# C7\n## Piano x\nSigillo: 0123456789ab · Fable · 19/12 10:00 · base abc1234 · 1 passi\n'

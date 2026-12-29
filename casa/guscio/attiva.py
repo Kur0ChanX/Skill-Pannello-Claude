@@ -9,7 +9,7 @@ Un progetto è PRONTO quando ha `.claude/kit-unico.json` (salvato in git). Senza
 controlli dell'utente si fanno da parte e il progetto lavora con le sue copie, come prima. Tornare indietro = togliere
 il segnale. In un progetto pronto i file del kit sono collegamenti a ~/.kit-ynoy/corrente, nascosti a git
 (`.git/info/exclude`): percorsi uguali a sempre, niente da installare, niente da salvare."""
-import hashlib, json, os, re, subprocess, sys, tempfile, time
+import hashlib, importlib.util, json, os, re, subprocess, sys, tempfile, time
 
 KIT = os.path.dirname(os.path.abspath(__file__))
 UTENTE = os.path.join(os.path.expanduser('~'), '.claude')
@@ -274,6 +274,33 @@ def aggiorna_veri(progetto, file):
     return fatti
 
 
+def pezzi_nuovi(progetto, elenco, restano):
+    """Un kit nuovo può aggiungere un pezzo a un file vero (il 146: `mittente.py` a `scorta.py`). Diventa vero anche lui e va nel commit
+    dopo, sennò su GitHub quel lavoro non parte (RVC 29/12). Un file del progetto con lo stesso nome resta suo. → i pezzi aggiunti"""
+    try:
+        s = importlib.util.spec_from_file_location('passa', os.path.join(KIT, 'tools/passa-al-kit-unico.py'))
+        passa = importlib.util.module_from_spec(s)
+        s.loader.exec_module(passa)
+        servono = passa.pezzi([c for c in elenco if not c.startswith(('docs/', '.github/'))], [c for c in restano if c in elenco],
+                              lambda c: leggi(os.path.join(KIT, c)))
+    except Exception:  # noqa: BLE001 — un kit senza quel programma: come prima
+        return []
+    fatti = []
+    for c in sorted(servono - set(restano)):
+        p, testo = os.path.join(progetto, c), leggi(os.path.join(KIT, c))
+        if mio(p):
+            os.unlink(p)
+        if not os.path.lexists(p):
+            scrivi(p, testo)
+        if leggi(p) == testo:
+            fatti.append(c)
+    if fatti:
+        segnale = os.path.join(progetto, SEGNALE)
+        scrivi(segnale, json.dumps(dict(json.loads(leggi(segnale)), restano=sorted({*restano, *fatti})), ensure_ascii=False, indent=2) + '\n')
+        git(progetto, 'add', '-f', '--', SEGNALE, *fatti)
+    return fatti
+
+
 def scollega(progetto):
     """Il segnale non c'è (più): via i miei collegamenti, il progetto torna com'era in git."""
     if git(progetto, 'rev-parse', '--show-prefix'):              # sottocartella: l'elenco è del progetto che la contiene
@@ -369,7 +396,11 @@ def evento(ev, primo, nuovo):
         except (ValueError, AttributeError):
             notte = []
             dire.append(f'⚠️ {SEGNALE} è scritto male (unione a metà?): aggiustalo.')
-        nuovi = aggiorna_veri(progetto, [c for c in suoi if c in notte])
+        nuovi = pezzi_nuovi(progetto, suoi + messi, notte) if notte else []
+        if nuovi:
+            notte = notte + nuovi
+            suoi, messi = collega(progetto)                      # non sono più nascosti a git
+        nuovi = nuovi + aggiorna_veri(progetto, [c for c in suoi if c in notte and c not in nuovi])
         suoi = [c for c in suoi if c not in notte]
         if nuovi:
             dire.append(f'Ho messo alla versione del kit {len(nuovi)} file veri del progetto (li usano i lavori automatici su GitHub): '

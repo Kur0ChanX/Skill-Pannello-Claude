@@ -562,6 +562,24 @@ def di_forma(testo, dati):
         return True
 
 
+def mostra(blocchi, controlli, dati):
+    """La domanda rimasta indietro la scrive il programma sotto il messaggio (`systemMessage`: Mario la vede, B21 = 1 del 25/12). Fermare
+    la chat le faceva scrivere un secondo messaggio finale. La chat quel testo non lo vede: lo riceve col messaggio dopo, così un «1» di
+    Mario sa a cosa risponde. → False se la nota non si può lasciare: allora si ferma, come prima."""
+    try:
+        s = importlib.util.spec_from_file_location('nota_turno', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'nota-turno.py'))
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        if not m.mostrato(blocchi, controlli, str(dati.get('session_id') or '')):
+            return False
+        if git := cartella_git():
+            lette_oggi(git, blocchi)
+    except Exception:  # noqa: BLE001
+        return False
+    print(json.dumps({'systemMessage': '───\n' + blocchi}, ensure_ascii=False))
+    return True
+
+
 def da_solo(dati, chiedi='acceso_ora'):
     """Il modo «da solo» è acceso in questa chat? Con `lavora_ancora`: finito il turno la chat riparte da sola? (da-solo.py); nel dubbio no."""
     try:
@@ -632,7 +650,9 @@ def main():
                                                      (NUMERO_DOMANDA.findall(b) or ['0']) if nuova else ())
         except Exception:
             blocchi, controlli = '', ''
-        if blocchi:
+        if blocchi and os.environ.get('FORMA_FERMA') != '1' and mostra(blocchi, controlli, dati):
+            pass  # C25 (29/12): la vede Mario, sotto il messaggio, e la chat finisce qui
+        elif blocchi:
             print('Cose rimaste indietro (C16; Mario 20/12: «trovare un modo che non vengano scordate»): domande e cose '
                   'da fare di questa chat ancora aperte. Prima i CONTROLLO: se ci sono commit, leggi la coda indicata; '
                   'superata con prova → togli la riga da docs/DA-FARE.md e al posto del suo blocco UNA riga «<lettera><numero> '

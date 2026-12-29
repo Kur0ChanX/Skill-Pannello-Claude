@@ -242,7 +242,8 @@ try:
     scrivi(veri[1] + '/tools/arnese.py', 'ci sto lavorando\n')
     pari = [leggi(x + '/tools/arnese.py') for x in veri]
     progetto('madre/dentro')
-    pubblica(2, {'tools/arnese.py': 'print("arnese due")\n', 'tools/nuovo.py': 'pass\n', REGOLE: 'regole due\n'}, tabella(deny=('Bash(secondo*)',), extra=True))
+    pubblica(2, {'tools/arnese.py': 'import os, sys\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nimport nuovo\nprint("arnese due")\n',
+                 'tools/nuovo.py': 'pass\n', 'tools/passa-al-kit-unico.py': leggi(RADICE + '/tools/passa-al-kit-unico.py'), REGOLE: 'regole due\n'}, tabella(deny=('Bash(secondo*)',), extra=True))
     t, _ = guscio(H, P)
     ok('kit nuovo: lo dice e dice di rileggere le regole', 'Kit 2 acceso' in t and 'rileggi' in t, t)
     ok('kit nuovo: file, regole e file aggiunti subito', 'due' in leggi(P + '/tools/arnese.py') and leggi(f'{P}/{REGOLE}') == 'regole due\n'
@@ -256,7 +257,14 @@ try:
        pari[0] == BASE['tools/arnese.py'] and 'due' in leggi(veri[0] + '/tools/arnese.py') and 'tools/arnese.py' in detto[0], (pari, detto[0]))
     ok('Kit 145: … ma quello che la chat sta cambiando resta com\'è', leggi(veri[1] + '/tools/arnese.py') == 'ci sto lavorando\n', detto[1])
     ok('Kit 145: … e vale anche se il kit nuovo l\'ha preso un\'altra chat', 'due' in leggi(veri[2] + '/tools/arnese.py') and 'tools/arnese.py' in detto[2], detto[2])
+    # RVC 29/12: il 146 ha aggiunto un pezzo a due file veri; l'elenco era fermo al giorno del passaggio, e su GitHub il lavoro notturno si rompeva
     git(veri[0], 'commit', '-qam', 'pari al due')
+    CI2 = T + '/su-github-due'
+    git(T, 'clone', '-q', veri[0], CI2)
+    r = subprocess.run([sys.executable, '-I', 'tools/arnese.py'], capture_output=True, text=True, cwd=CI2)
+    ok('kit nuovo che aggiunge un pezzo a un file vero: il pezzo diventa vero, entra nel commit e su GitHub funziona', r.stdout == 'arnese due\n'
+       and json.loads(leggi(veri[0] + '/.claude/kit-unico.json'))['restano'] == ['tools/arnese.py', 'tools/nuovo.py'] and pulito(veri[0])
+       and not os.path.islink(veri[0] + '/tools/nuovo.py') and 'tools/nuovo.py' in detto[0], (r.stderr[-200:], detto[0], git(veri[0], 'status', '-s').stdout))
     scrivi(veri[0] + '/tools/arnese.py', 'scelta salvata dal progetto\n')
     git(veri[0], 'commit', '-qam', 'suo')
     ok('Kit 145: senza un kit nuovo un messaggio non tocca i file veri', guscio(HZ, veri[0])[0] == '' and 'scelta salvata' in leggi(veri[0] + '/tools/arnese.py') and pulito(veri[0]))
@@ -625,6 +633,7 @@ try:
         with open(V + '/tools/archivio-messaggi.py', 'a', encoding='utf-8') as f:
             f.write('# riga del progetto in un file di notte\n')
         scrivi(V + '/package.json', '{"scripts": {"misura": "node tools/allineamenti.mjs", "giri": "python3 tools/giri-fermi.py"}}\n')
+        scrivi(V + '/.github/workflows/mie-prove.yml', 'jobs:\n  prove:\n    steps:\n      - run: python3 -I tools/test-kit-check.py\n')
         s = json.loads(leggi(V + '/.claude/settings.json'))
         s['hooks'].setdefault('Stop', []).append({'hooks': [{'type': 'command', 'command': 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/solo-mio.py"'}]})
         scrivi(V + '/.claude/settings.json', json.dumps(s, indent=2))
@@ -642,6 +651,9 @@ try:
         ok('passaggio senza rete: si ferma e non tocca niente', r.returncode == 1 and 'contenitore' in r.stdout and pulito(V), r.stdout + r.stderr)
         r = passa()
         ok('passaggio: fatto', r.returncode == 0 and 'FATTO' in r.stdout, r.stdout + r.stderr)
+        # RVC 28/12: una prova del kit nominata da un lavoro automatico restava senza i file che legge, e su GitHub era rossa (14 su 85)
+        ok('passaggio: le prove del kit non restano nel progetto, e dice quale lavoro le lancia ancora', 'mie-prove.yml' in r.stdout
+           and 'test-kit-check.py' in r.stdout and 'tools/test-' not in git(V, 'ls-files').stdout, (r.stdout, git(V, 'ls-files', 'tools/test-*').stdout))
         git(V, 'commit', '-qm', 'Passo al kit unico')
         s, veri = tab_di(V), git(V, 'ls-files').stdout
         ok('passaggio: git pulito e molte copie in meno', pulito(V) and len(veri.split('\n')) < quanti_file - 80, (git(V, 'status', '-s').stdout, len(veri.split('\n')), quanti_file))

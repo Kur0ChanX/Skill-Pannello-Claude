@@ -53,16 +53,14 @@ def rete():
 CODICE = ('.js', '.mjs', '.cjs', '.ts', '.tsx', '.py', '.sh', '.json', '.yml', '.yaml', '.toml')
 
 
-def servono(kit, tracciati):
-    """I file del kit che servono dove il kit unico non c'è (GitHub, il PC delle prove): quelli nominati dai lavori automatici o
-    dal codice del progetto, e i pezzi che quelli caricano. Uno di troppo non fa danno: resta una copia vera, tenuta pari."""
-    nomi = {os.path.basename(p): p for p in kit}
-    testi = []
-    for p in tracciati - set(kit):
-        if p.endswith(CODICE) and not p.startswith(('.claude/', 'docs/', 'archivio/')) and os.path.isfile(p) and os.path.getsize(p) < 1_000_000:
-            testi.append(leggi(p))
-    parole = set(re.findall(r'[\w-]+\.\w+', '\n'.join(testi)))
-    trovati, coda = set(), [p for n, p in nomi.items() if n in parole]
+DI_PROVA = re.compile(r'(^|/)test-[^/]+$')
+
+
+def pezzi(kit, coda, leggi=leggi):
+    """I file `coda` del kit e tutti quelli che caricano (un import, o il nome fra virgolette), anche a catena; mai le prove. La usa
+    anche `attiva.py` a ogni kit nuovo: un pezzo aggiunto dopo il passaggio serve su GitHub come gli altri (RVC 29/12)."""
+    nomi = {os.path.basename(p): p for p in kit if not DI_PROVA.search(p)}
+    trovati, coda = set(), [p for p in coda if not DI_PROVA.search(p)]
     while coda:
         p = coda.pop()
         if p in trovati:
@@ -74,11 +72,27 @@ def servono(kit, tracciati):
             except SyntaxError:
                 continue
             for n in ast.walk(albero):
-                pezzi = ([os.path.basename(n.value)] if isinstance(n, ast.Constant) and isinstance(n.value, str) and ' ' not in n.value else
-                         [a.name + '.py' for a in n.names] if isinstance(n, ast.Import) else
-                         [(n.module or '') + '.py'] if isinstance(n, ast.ImportFrom) else [])
-                coda += [nomi[x] for x in pezzi if x in nomi]
+                nominati = ([os.path.basename(n.value)] if isinstance(n, ast.Constant) and isinstance(n.value, str) and ' ' not in n.value else
+                            [a.name + '.py' for a in n.names] if isinstance(n, ast.Import) else
+                            [(n.module or '') + '.py'] if isinstance(n, ast.ImportFrom) else [])
+                coda += [nomi[x] for x in nominati if x in nomi]
     return trovati
+
+
+def servono(kit, tracciati):
+    """I file del kit che servono dove il kit unico non c'è (GitHub, il PC delle prove): quelli nominati dai lavori automatici o
+    dal codice del progetto, e i pezzi che quelli caricano. Le prove del kit no: le fa la Casa prima di ogni uscita, e qui si
+    portavano dietro mezzo kit e restavano rosse lo stesso (RVC 28/12). → (i file, {file del progetto: prove del kit che lancia})"""
+    prova = [p for p in kit if DI_PROVA.search(p)]
+    nomi = {os.path.basename(p): p for p in kit if p not in prova}
+    parole, lanciate = set(), {}
+    for p in sorted(tracciati - set(kit)):
+        if p.endswith(CODICE) and not p.startswith(('.claude/', 'docs/', 'archivio/')) and os.path.isfile(p) and os.path.getsize(p) < 1_000_000:
+            sue = set(re.findall(r'[\w-]+\.\w+', leggi(p)))
+            parole |= sue
+            if sue & set(map(os.path.basename, prova)):
+                lanciate[p] = sorted(sue & set(map(os.path.basename, prova)))
+    return pezzi(kit, [p for n, p in nomi.items() if n in parole]), lanciate
 
 
 def metti(p, testo):
@@ -143,7 +157,7 @@ def main(prova):
             fermo('il contenitore unico non risponde: riprova più tardi, non ho toccato niente')
 
     tracciati = set((git('ls-files') or '').split('\n'))
-    lavori = servono([p for p in installati if p in tracciati and not p.startswith(('.github/', 'docs/'))], tracciati)
+    lavori, lanciate = servono([p for p in installati if p in tracciati and not p.startswith(('.github/', 'docs/'))], tracciati)
     via, suoi, notte = [], [], []
     for p, h in sorted(installati.items()):
         if p not in tracciati or p in (GUSCIO, '.mcp.json', IMPOSTAZIONI, 'CLAUDE.md') or p.startswith('.github/'):
@@ -182,6 +196,9 @@ def main(prova):
         print(f'Restano {len(suoi)} file con righe del progetto (vincono loro, non si aggiornano più da soli): ' + ', '.join(suoi))
     if notte:
         print(f'Restano veri {len(notte)} file usati su GitHub o dal codice del progetto (il guscio li tiene pari al kit): ' + ', '.join(notte))
+    for p, quali in lanciate.items():
+        print(f'DA TOGLIERE A MANO, nello stesso commit: {p} nomina prove del kit che qui non ci sono più ({", ".join(quali)}). Le fa la Casa '
+              'del Kit prima di ogni uscita; se quelle righe restano, su GitHub il lavoro diventa rosso.')
     print(CHI_DECIDE)
     if prova:
         print('Prova: non ho toccato niente.')

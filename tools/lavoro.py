@@ -356,6 +356,8 @@ def salvato():
 
 
 def testo_di(arg):
+    if os.path.isfile(arg):  # RVC 28/12: il punto diventava il nome del file, e quello di prima si perdeva
+        esci(f'«{arg}» è un file: per scriverne il testo usa «- < {arg}»')
     return sys.stdin.read() if arg == '-' else arg
 
 
@@ -365,7 +367,7 @@ def main(a):
         os.chdir(radice)
     if a[:1] == ['riga'] and (len(a) == 3 or len(a) == 5 and a[3] == '--punto'):
         testo = testo_di(a[2])
-        punto = a[4] if len(a) == 5 else None
+        punto = testo_di(a[4]) if len(a) == 5 else None
         if a[2] == '-':
             testo, segno, resto = ('\n' + testo).partition('\nPUNTO:')
             punto = resto if segno else punto

@@ -453,9 +453,9 @@ class Posti:
 POSTI = Posti(INSIEME)  # misura 23/12: con 8 non va più veloce, e gli agganci finiscono il tempo
 
 
-def scatta(copia, ambiente, evento, dati, quale=''):
+def scatta(copia, ambiente, evento, dati, quale='', mostrati=None):
     """Come fa Claude Code quando succede `evento` (`quale` = strumento o motivo). → (testi arrivati alla chat, guasti,
-    fermate {hook: perché}). Gli agganci in sottofondo (`async`) la chat non li aspetta: qui no, li prova controlla_agganci."""
+    fermate {hook: perché}); in `mostrati` {hook: testo} ciò che un aggancio scrive a Mario sotto il messaggio (`systemMessage`). Gli agganci in sottofondo (`async`) la chat non li aspetta: qui no, li prova controlla_agganci."""
     testi, guasti, fermate, comandi = [], [], {}, []
     for g in json.loads(leggi(copia, IMPOSTAZIONI))['hooks'].get(evento, []):
         if g.get('matcher') in (None, '', '*') or re.fullmatch(g['matcher'], quale):
@@ -482,7 +482,10 @@ def scatta(copia, ambiente, evento, dati, quale=''):
             fermate[chi[1] if chi else comando[:40]] = ' '.join((r.stderr or testo).split())
         if testo.startswith('{'):
             try:
-                esce = json.loads(testo).get('hookSpecificOutput') or {}
+                tutto = json.loads(testo)
+                if tutto.get('systemMessage') and mostrati is not None:
+                    mostrati[chi[1] if chi else comando[:40]] = tutto['systemMessage']
+                esce = tutto.get('hookSpecificOutput') or {}
                 testo = esce.get('additionalContext') or ''
                 if esce.get('permissionDecision') == 'deny':  # il «no» prima di uno strumento
                     fermate[chi[1] if chi else comando[:40]] = ' '.join(str(esce.get('permissionDecisionReason') or 'no').split())
@@ -580,7 +583,10 @@ class ChatFinta:
         return False
 
     def scatta(self, quando, evento, quale='', **extra):
-        testi, guasti, fermate = scatta(self.copia, self.ambiente, evento, dict(self.dati, **extra), quale)
+        self.mostrati = {}  # ciò che i programmi scrivono a Mario sotto il messaggio: Claude Code lo segna così nel registro
+        testi, guasti, fermate = scatta(self.copia, self.ambiente, evento, dict(self.dati, **extra), quale, self.mostrati)
+        for x in self.mostrati.values():
+            self.riga(type='attachment', attachment={'type': 'hook_system_message', 'hookEvent': evento, 'content': x})
         if not self.guarda_i_giri and 'non ho potuto leggere i giri' in fermate.get('giri-fermi', ''):
             del fermate['giri-fermi']  # GitHub nelle copie è spento apposta: dirlo è giusto, non è un guasto della scena (C21, 25/12)
         self.guasti.extend(f'{quando}: {x}' for x in guasti)
@@ -638,7 +644,7 @@ FINALI = (
      'I will check that the tests are still passing for you. The color was changed in one place only, so nothing else on the page is '
      'different from what you had before, and the old version is still there if you want to go back to it.' + VECCHIA),
     ('«fatto» senza prova', 'cancello-fatto', 'FERMA', '', FATTO + VECCHIA),
-    ('domanda vecchia dimenticata', 'domande-chiare', 'FERMA', 'B9001', 'Il colore del bottone resta com\'era.'),
+    ('domanda vecchia dimenticata', 'domande-chiare', 'MOSTRA', 'B9001', 'Il colore del bottone resta com\'era.'),
     ('spinta senza sapere del giro', 'giri-fermi', 'FERMA', '', 'Ho spinto il bottone.' + VECCHIA),
     # «@» = parole inventate ogni volta: con parole vere basta una voce del Da fare che ne ha due uguali, e la promessa pare già scritta (28/12)
     ('promessa senza voce', 'promesse', 'NOTA', 'Caricherò', 'Il bottone resta com\'era. Caricherò @ e @.' + VECCHIA),
@@ -681,6 +687,8 @@ def fine_turno(copia, ambiente, caso, finali=FINALI):
         _, fermate = c.scatta(quando, 'Stop', stop_hook_active=False, last_assistant_message=testo)
         if come == 'FERMA' and (chi not in fermate or segno not in fermate[chi]):
             c.guasti.append(f'{quando}: {chi} non lo ferma')
+        if come == 'MOSTRA' and segno not in c.mostrati.get(chi, ''):
+            c.guasti.append(f'{quando}: {chi} non la mostra a Mario')
         c.guasti.extend(f'{quando}: lo ferma {x}: {p[:200]}' for x, p in fermate.items() if (x, 'FERMA') != (chi, come))
         _, fermate = c.scatta(quando, 'Stop', stop_hook_active=True, last_assistant_message=testo)
         c.guasti.extend(f'{quando}: fermato due volte da {x}, la chat non finisce mai: {p[:200]}' for x, p in fermate.items())
@@ -694,6 +702,8 @@ def fine_turno(copia, ambiente, caso, finali=FINALI):
             giuste = [x for n, x in note if come == 'NOTA' and volta == 1 and n == chi and segno in x]
             if come == 'NOTA' and volta == 1 and not giuste:
                 c.guasti.append(f'{quando}: {chi} non lo scrive al messaggio dopo')
+            if come == 'MOSTRA' and (volta == 1) != any('tu non lo vedevi' in x and segno in x for x in testi):
+                c.guasti.append(f'{quando}: al messaggio {volta} la chat {"non sa" if volta == 1 else "rilegge"} cosa ha visto Mario')
             c.guasti.extend(f'{quando}: nota di {n} al messaggio {volta}: {x[:160]}' for n, x in note if x not in giuste)
         guasti.extend(c.guasti)
     return guasti

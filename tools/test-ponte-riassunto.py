@@ -596,6 +596,12 @@ controlla(ses_['NUOVA00000001'] == {'base': 5, 'r': 6, 'erede': True}, f'C24-z: 
 conta_.unlink() if prima_ is None else conta_.write_text(prima_, encoding='utf-8')
 rc_m = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Muta'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
 controlla('MANCA: messaggi → archivio/messaggi-mario/' in rc_m.stdout, '21/12: catena senza messaggi nell\'archivio → riga MANCA')
+# E127 (29/12): 4 domande della pagina erano rimaste intestate alla chat finita: il passo lo elenca `erede`, non la memoria
+controlla('DA PASSARE A TE' in rc_e.stdout and rc_e.stdout.index('DA PASSARE A TE') < rc_e.stdout.index('ULTIMI COMMIT'), 'E127: erede → le domande da passare alla chat nuova, in testa')
+(d / '.claude' / 'hooks' / 'avvio-check.py').write_text("print('⚠️ Aspettano te: 2\\n- MC463 · secondo giro · è in questa chat\\n- 👉 prova · B9 no')\n", encoding='utf-8')
+rc_m = subprocess.run([sys.executable, '-I', str(HOOK), 'erede', 'Prova'], input='', capture_output=True, text=True, timeout=60, env=AMB, cwd=d)
+controlla('DA PASSARE A TE' in rc_m.stdout and 'chat scritta nella scheda): MC463, e nella pagina' in rc_m.stdout, f'E127: coi nomi delle domande ({rc_m.stdout[:400]!r})')
+(d / '.claude' / 'hooks' / 'avvio-check.py').unlink()
 scorta_t = f'scorta-parallela-20261209-ABC123DE/{ramo_t}'
 subprocess.run(G + ['checkout', '-qb', scorta_t], check=True)
 (d / 'app' / 'a.js').write_text('lavoro nella scorta', encoding='utf-8')

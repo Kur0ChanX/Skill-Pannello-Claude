@@ -95,7 +95,10 @@ if __name__ == '__main__' and os.path.isfile(os.path.join(RADICE, '.claude', 'ho
             (FINE, 'lingua tolta', senza(r'lingua-check\.py'), 'lingua-check non lo ferma', finale('in inglese')),
             (FINE, 'nota persa', senza(r'nota-turno\.py" inizio'), 'non lo scrive al messaggio dopo', finale('promessa senza voce')),
             (FINE, 'fermo senza fine', hook_storto('lingua-check.py', "if dati.get('stop_hook_active'):", 'if False:'),
-             'fermato due volte da lingua-check', finale('in inglese'))]
+             'fermato due volte da lingua-check', finale('in inglese')),
+            (FINE, 'domanda mai mostrata', hook_storto('domande-chiare.py', "print(json.dumps({'systemMessage'", "str(({'systemMessage'"),
+             'non la mostra a Mario', finale('domanda vecchia dimenticata')),
+            (FINE, 'chat ignara', hook_storto('nota-turno.py', 'for n in leggi(suo):', 'for n in []:'), 'la chat non sa', finale('domanda vecchia dimenticata'))]
     lancia(CASI)
 
 if __name__ == '__main__':

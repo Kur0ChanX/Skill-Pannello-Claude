@@ -93,6 +93,21 @@ def ferma(nome, testo, sessione=''):
     return False
 
 
+def file_mostrato(sessione):
+    """Un file per chat, e lo scrive solo domande-chiare.py: i controlli dello Stop corrono insieme e in note-turno.json si coprirebbero."""
+    file = percorso()
+    return os.path.join(os.path.dirname(file), 'mostrato-' + (re.sub(r'[^\w-]', '', sessione) or 'chat') + '.json') if file else ''
+
+
+def mostrato(testo, controlli, sessione):
+    """Ciò che un programma ha scritto a Mario sotto il messaggio (domande-chiare.py): la chat non lo vede, qui lo riceve intero col messaggio
+    dopo. → True se la nota è scritta."""
+    file = file_mostrato(sessione)
+    if file:
+        scrivi(file, [{'nome': 'mostrato', 'testo': testo + ('\n\n' + controlli if controlli else '')}])
+    return bool(file)
+
+
 CODA = 3_000_000  # byte del registro da leggere, dalla fine
 
 
@@ -119,6 +134,10 @@ def finali_con_ora(registro):
         except ValueError:
             continue
         if not isinstance(d, dict) or d.get('isSidechain'):
+            continue
+        a = d.get('attachment')
+        if isinstance(a, dict) and a.get('type') == 'hook_system_message' and a.get('hookEvent') == 'Stop':
+            out.append((str(d.get('timestamp') or ''), str(a.get('content') or '')))  # l'ha scritto un programma, Mario l'ha letto (C25)
             continue
         if d.get('type') == 'attachment':  # messaggio di Mario arrivato a metà turno (visto nel registro il 21/12 21:56)
             if mittente.voce_di_mario(d):
@@ -235,10 +254,16 @@ def ramo_da_rifare():
 
 def inizio(dati):
     ramo_da_rifare()
+    mia = str(dati.get('session_id') or '')
+    suo = file_mostrato(mia)
+    for n in leggi(suo):
+        print('👁 SOTTO IL TUO MESSAGGIO DI PRIMA il programma ha mostrato a Mario questa cosa ancora aperta (tu non lo vedevi). Se risponde col '
+              'solo numero, vale questa; non ripeterla. Un CONTROLLO qui sotto è per te: superata con prova → togli la riga da docs/DA-FARE.md e '
+              f'dillo in una riga.\n{n["testo"]}')
+        os.remove(suo)
     file = percorso()
     if not file or not os.path.isfile(file):
         return 0
-    mia = str(dati.get('session_id') or '')
     note = leggi(file)
     mie = [n for n in note if n.get('sessione') in ('', mia)]
     if mie:
