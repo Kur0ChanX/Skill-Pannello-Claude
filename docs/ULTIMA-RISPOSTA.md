@@ -1,14 +1,15 @@
-# Ultima risposta di Claude (29/12/2026 14:50 ora italiana)
+# Ultima risposta di Claude (29/12/2026 21:52 ora italiana)
 
 ✅ FATTO
-Il Kit 147 in RVC non è arrivato del tutto bene: me l'ha segnalato la chat di RVC alle 14:27. Ho trovato la causa e la correzione è pronta, ma **non è uscita**: serve il tuo sì.
+Segnato: hai tolto la chiave vecchia. Dalla mia parte non posso vedere quell'ambiente, quindi la prova vera la fa la chat di Disneyland.
 
-## Domande a Mario
+**Manca l'ultimo passo.** Quella chat è accesa, ma non ha ancora ricevuto nessun messaggio: il suo ultimo lavoro è del 23/12.
 
-❓ DOMANDE
-DOMANDA MC525
-📌 Di cosa parliamo: **una correzione al kit uscito oggi**. RVC l'ha ricevuto, ma là **3 prove su 38 sono rosse** e la chat non salva i file nuovi. Lo sbaglio è mio.
+───
+👉 DA FARE TU
+**A cosa serve**: verificare che Disneyland ora scarichi il kit, e scoprire chi usa `api.openai.com`. Va bene il telefono.
+1. Apri la [chat di Disneyland](https://claude.ai/code/[segreto tolto dalla scorta]).
+2. Incolla e invia:
 
-**Perché succede**: in RVC erano rimaste due prove di un kit vecchio, che nessuno aggiorna più. E la guardia (il programma che ferma i comandi pericolosi) scritta nelle sue impostazioni era quella vecchia.
-
-**Cosa cambia per te**: niente da fare. Il kit se ne accorge da solo e dice alla chat del progetto il comando che toglie le prove vecchie e mette pari la guardia. Vale per tutti i progetti già passati …
+```
+Fatto: ho tolto la chiave vecchia. Prova se il kit si scarica. Poi dimmi …
