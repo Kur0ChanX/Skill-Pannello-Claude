@@ -633,7 +633,7 @@ def main():
                   + ', '.join('DOMANDA ' + titoli_kit.codice(n, progetto) for n in schede) + ' è nuova di questa chat ma nel registro non c\'è la sua '
                   'scheda nella pagina «Stato Avanzamento Progetti» (https://claude.ai/artifact/VKEQsDXECH91eVxZmdEhHy). Scrivila '
                   '(skill `domande` «Scheda della pagina»). Se qui lo strumento della pagina non c\'è, cercalo una volta con '
-                  'ToolSearch «ArtifactData»: vuoto = va bene così, a Mario niente.', dati):
+                  'ToolSearch «claude-artifacts db»: vuoto = va bene così, a Mario niente.', dati):
                 return 2
     b = blocco(finale)
     nuova = b is not None and any(forma == 'nuova' for _, forma, _ in pezzi(b))

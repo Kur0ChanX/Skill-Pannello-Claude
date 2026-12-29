@@ -2,6 +2,9 @@
 Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 
 ## Da parte
+- 29/12/2026 02:13 · il diario si salva anche con un lavoro a metà; via avvisi a vuoto e un falso fermo di fine turno
+- 29/12/2026 02:13 · il kit nuovo arriva intero anche in una chat già aperta, e una domanda di un altro progetto non cambia nome per sbaglio
+- 29/12/2026 02:13 · il limite della settimana quasi finito non ferma più la chat: un tuo ordine parte subito e intero
 
 ## Uscite
 - 28/12/2026 18:21 · UTILE: Ogni domanda ha la lettera del suo progetto e un numero che non si ripete (R520, P101), e te ne arrivano fino a tre per messaggio, ognuna con le sue scelte · le domande prendono la lettera del progetto e almeno tre cifre (R520), così due progetti non hanno più la stessa; fino a tre domande intere per messaggio; prove corte quando cambiano solo dei testi; la pagella tiene la lettura più completa; la lettera arriva da sola col kit in ogni progetto, senza chiederla a nessuno; la scheda della pagina cambia nome insieme alla domanda

@@ -142,7 +142,7 @@ def ordine(n):
 def senza_ordine(n):
     n.vuole('il piano accende da solo', n.finisce(), 'manca la sveglia', VOCI[0])
     n.tace('fine con la sveglia', n.finisce(sveglia=True))
-    n.vuole('ripartenza', n.suona(), 'ripartenza 1 di', VOCI[0], 'rate_limit_info')
+    n.vuole('ripartenza', n.suona(), 'ripartenza 1 di', VOCI[0])
     n.fatta(1)
     n.segna(2, 'aspetta', 'B9001')
     n.segna(3, 'aspetta', 'B9001')
