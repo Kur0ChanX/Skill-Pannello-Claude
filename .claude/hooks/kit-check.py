@@ -186,6 +186,7 @@ def controlla(base):
     claude = leggi(base, "CLAUDE.md")
     if claude is not None and IMPORTA not in (riga.strip() for riga in claude.splitlines()):
         avvisi.append(f"ATTENZIONE kit: CLAUDE.md non ha la riga «{IMPORTA}»: le regole del kit non arrivano a Claude. Aggiungila.")
+    casa, attesa = os.path.isfile(os.path.join(base, "casa", "elenco.txt")), pref
     for rel in PREFERENZE:
         testo = leggi(base, rel)
         if testo is None:
@@ -193,11 +194,11 @@ def controlla(base):
                 avvisi.append(f"ATTENZIONE kit: manca {rel} (testo delle Preferenze per la chat).")
             continue
         p = RE_PREF.search(testo)
-        if not p or p.group(1) != pref:
+        if casa and p and rel.startswith(KIT):
+            attesa = p.group(1)  # VERSIONE la riscrive il robot da qui (pubblica-kit.py): niente da fare a mano
+        if not p or p.group(1) != attesa:
             avvisi.append(f"ATTENZIONE kit: {rel} è {'v' + p.group(1) if p else 'senza riga «vNN · gg/mm/aaaa»'}, "
-                          f"VERSIONE dice Preferenze v{pref}: "
-                          + ("la riallinea il robot alla prossima uscita del kit, tu niente." if os.path.isfile(os.path.join(base, "casa", "elenco.txt"))
-                             else "riallinea."))
+                          f"serve Preferenze v{attesa}: riallinea.")
     for rel, tetto in TETTI:
         testo = leggi(base, rel)
         if testo is not None and round(len(testo) / CARATTERI_PER_TOKEN) > tetto:
@@ -208,7 +209,6 @@ def controlla(base):
     avvisi.append(controlla_casa(base, numero(m), impronta_di(versione)))
     # C19 (Mario 22/12, conflitti): il testo da incollare lo dà UNA chat sola, quella della casa del kit; sennò ogni progetto
     # dava a Mario lo stesso testo la stessa sera
-    casa = os.path.isfile(os.path.join(base, "casa", "elenco.txt"))
     avvisi.append(f"Kit {kit} ({data}), Preferenze v{pref}. Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
                   "vecchie o senza riga → " + (f"NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
                   "nuova-regola §5)" if casa else "niente: il testo nuovo glielo dà solo la casa del kit")
@@ -246,7 +246,7 @@ def guardia_ambiente():
     return ("ATTENZIONE guardia dell'ambiente (C569, E607): manca " + "; ".join(mancano) + ". Lo script d'avvio di "
             "questo ambiente non ha le righe della guardia: se gli hook del progetto si spengono (es. add_repo) nessun "
             "divieto ferma i comandi pericolosi. Dillo a Mario nel blocco «⚠️» (una riga, col nome dell'ambiente da "
-            "get_session); si ripara dalla chat che cura gli ambienti con update_environment e una chat-sonda, mai con "
+            "get_session); si ripara dalla chat che cura gli ambienti, con una chat-sonda, mai con "
             "righe da incollare a mano (E607).")
 
 

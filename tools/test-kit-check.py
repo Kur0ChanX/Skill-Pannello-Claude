@@ -118,7 +118,7 @@ try:
     controlla(g == u, "C569: sul PC (fuori dal cloud) silenzio anche senza guardia", g)
     g = riga(cartella, **nube)
     controlla(g.startswith("ATTENZIONE guardia dell'ambiente (C569") and g.endswith(u)
-              and all(x in g for x in ("~/.claude/guardia-sempre.sh", "git reset --hard", "PreToolUse", "update_environment")),
+              and all(x in g for x in ("~/.claude/guardia-sempre.sh", "git reset --hard", "PreToolUse")) and "update_environment" not in g and "chat che cura gli ambienti" in g,
               "C569: cloud senza niente → in testa, tutti e tre i pezzi e come si ripara, poi la riga del kit", g)
     open(marca, "w").close()
     r_ = riga(cartella, **nube)
@@ -315,7 +315,13 @@ try:
         controlla("CASA:" not in riga(nella), "K11 caso 8b: messo in un elenco → silenzio", riga(nella))
         scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(22, "22/10/2026"))
         u = riga(nella)
-        controlla("PREFERENZE-CHAT.txt è v22" in u and "la riallinea il robot" in u, "C24-y: nella casa la riallinea il robot", u)
+        controlla("ATTENZIONE" not in u, "Kit 145: nella casa la versione di VERSIONE la riscrive il robot dalle Preferenze: niente avviso «tu niente»", u)
+        scrivi(nella, "docs/PREFERENZE-CLAUDE.md", "# Preferenze\n\n```\n" + pref(23) + "```\n")
+        u = riga(nella)
+        controlla("docs/PREFERENZE-CLAUDE.md è v23" in u and "v22: riallinea." in u, "Kit 145: nella casa i due testi delle Preferenze diversi fra loro: il robot non lo fa, avviso", u)
+        os.remove(os.path.join(nella, "docs/PREFERENZE-CLAUDE.md"))
+        scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", "Preferenze senza versione\n")
+        controlla("PREFERENZE-CHAT.txt è senza riga" in riga(nella), "Kit 145: nella casa, Preferenze senza versione: avviso", riga(nella))
         scrivi(nella, "docs/kit-progetto/PREFERENZE-CHAT.txt", pref(23))
         scrivi(nella, "casa/elenco.txt", "uguale  docs/kit-progetto/VERSIONE\nuguale  tools/manca.py\n")
         u = riga(nella)

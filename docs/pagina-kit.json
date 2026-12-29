@@ -660,7 +660,7 @@
     ],
     [
      "Motore e pensiero li scegli tu",
-     "Il kit non li tocca e non dà consigli.",
+     "Il kit non dà consigli: un tuo ordine parte subito, anche a limite vicino.",
      "la legge Claude"
     ],
     [
@@ -929,7 +929,7 @@
    "Ti preparo i passi"
   ]
  ],
- "regole_viste": "7883983343",
+ "regole_viste": "84ae77bfe8",
  "breve": "Regole e piccoli programmi che tengono Claude in riga. Ogni componente è un settore: scegli un momento e guarda chi si accende.",
  "momenti": [
   {

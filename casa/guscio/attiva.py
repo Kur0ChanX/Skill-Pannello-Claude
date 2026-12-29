@@ -363,7 +363,7 @@ def evento(ev, primo, nuovo):
         dire.append(f'Hai cambiato {len(mie)} file del kit ({", ".join(mie[:5])}): non finisce in git e al prossimo kit sparisce. Solo per questo '
                     'progetto → fanne un file suo: `cp --remove-destination "$(readlink -f FILE)" FILE` se è un collegamento, poi `git add -f FILE`. '
                     'Per tutti → proposta per il kit (skill chat-parallela).')
-    if ev == 'SessionStart':
+    if ev == 'SessionStart' or nuovo == 'nuovo' or leggi(regole) != di_prima:      # a chat aperta il resto è già nuovo: due versioni insieme (Kit 145)
         try:
             notte = json.loads(leggi(os.path.join(progetto, SEGNALE)) or '{}').get('restano', [])
         except (ValueError, AttributeError):

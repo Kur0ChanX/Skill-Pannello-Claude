@@ -276,7 +276,7 @@ def main():
         nel_turno = tg.titoli_del_turno(registro) if registro else []
         if giusto == titolo and (nel_turno or not chiede):
             giusto = ''
-        lungo = modulo('titolo_forma', '.claude', 'hooks', 'titolo-forma.py').controlla(giusto) if giusto and arg.cosa else ''
+        lungo = (tf := modulo('titolo_forma', '.claude', 'hooks', 'titolo-forma.py')).controlla(giusto or titolo, tf.linee(progetto))
         if lungo.startswith('cosa fa'):  # sennò il titolo proposto qui lo rifiuta titolo-forma.py (due volte il 23/12)
             da_fare.append(f'titolo: {lungo}: rilancia con --cosa più corto')
             giusto = ''

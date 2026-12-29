@@ -248,6 +248,30 @@ c, out, err, s = lancia(file_bozza("fermata", FERMATA), "--progetto", P, "--regi
 controlla(c == 1 and "domande-chiare:" in out, "messaggio nuovo dopo il blocco: di nuovo primo giro", out + err)
 controlla(impronta(P) == PRIMA, "stato del progetto identico anche dopo le prove della trappola 7")
 
+# Kit 145: la chat riparte da sola → niente domande intere né titolo giallo, come lo Stop vero (28/12: «2 fermano» su un messaggio poi passato tre volte)
+SOLO = progetto("da-solo", [OGGI + " · 📒 Casa del Kit r9 · 📮 B5 · ❓ il colore: 1 · Blu · 2 · Rosso"])
+MIO = titolo("📗 🧩 Casa del Kit r9 ❓1 · regole unite")
+MIO["message"]["content"][0]["input"]["session_id"] = "session_PROVA"
+REG_S = registro("REGSOLO", [utente("vai avanti da solo"), MIO])
+LAVORO = "✅ **FATTO**\nIl primo pezzo è provato e salvato.\n\n📮 Domande aperte: 1 · quando mi fermo: B5"
+c, out, err, s = lancia(file_bozza("lavoro", LAVORO), "--progetto", SOLO, "--registro", REG_S)
+controlla(c == 1 and "titolo-giallo:" in out, "chat che si ferma: il titolo giallo serve ancora", out + err)
+MODO = {"attivo": True, "fino": "2099-01-01T00:00:00+00:00", "ultimo_mario": "2098-12-31T23:00:00+00:00", "giri": 0}
+os.makedirs(os.path.join(SOLO, ".git", "da-solo"))
+for che, stato, voce in (("modo acceso", MODO, ""), ("cercato, ma nel piano c'è una voce libera", dict(MODO, cercato=True), "coda")):
+    with open(os.path.join(SOLO, ".git", "da-solo", "REGSOLO.json"), "w", encoding="utf-8") as f:
+        json.dump(stato, f)
+    if voce:
+        os.makedirs(os.path.join(SOLO, "docs", "richieste"))
+        shutil.copytree(os.path.join(RADICE, "tools"), os.path.join(SOLO, "tools"), ignore=shutil.ignore_patterns("__pycache__", "test-*", "giro-*"))
+        with open(os.path.join(SOLO, "docs", "richieste", "2026-12-PROVA.md"), "w", encoding="utf-8") as f:
+            f.write("2026-12-13 09:10 · PROVA · 1/1 · coda · «metti il logo nuovo» · p1\n")
+    veri = lambda: [impronta(os.path.join(SOLO, x)) for x in (".git", "docs")]
+    prima = veri()
+    c, out, err, s = lancia(file_bozza("lavoro", LAVORO), "--progetto", SOLO, "--registro", REG_S)
+    controlla(c == 0, "da solo, " + che + ": nessun falso fermo", out + err)
+    controlla(veri() == prima, "da solo, " + che + ": la memoria vera non cambia")
+
 # C24 F3: progetto in una cartella col nome non UTF-8: la memoria di git non si trovava, in silenzio
 _s = importlib.util.spec_from_file_location("prevolo_f3", ATTREZZO)
 _m = importlib.util.module_from_spec(_s)
