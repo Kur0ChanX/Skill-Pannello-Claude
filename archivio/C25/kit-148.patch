@@ -501,8 +501,226 @@ index 421617ab..b431b80e 100644
                          letta = True
      except Exception:
          return False
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index ab004263..83030662 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -7,8 +7,9 @@ Costa zero token finché va tutto bene: è un programma, legge la trascrizione e
+                          («dillo a Mario in una riga»); poi azzera i contatori del turno. Con l'interruttore
+                          "avviso_telefono" (C10 B4): l'ultimo messaggio aveva ❓ DOMANDE o 👉 DA FARE TU dopo più
+                          di TELEFONO caratteri → un richiamo, una volta al giorno, nessun blocco.
+-  spreco-token.py tool   (PostToolUse): stesso strumento con lo stesso ingresso RIPETUTO volte nel turno → una riga
+-                         subito («fermati e cambia strada»), una volta sola per comando. Con l'interruttore
++  spreco-token.py tool   (PostToolUse e PostToolUseFailure: il primo i comandi falliti non li vede): stesso comando con lo
++                         stesso esito RIPETUTO volte nel turno → una riga subito («fermati e cambia strada»), una volta sola
++                         per giro. Sei push riusciti non sono un giro a vuoto: l'esito cambia. Con l'interruttore
+                          "avviso_meccanica" di .claude/progetto.json (C10 B2): MECCANICA_FILA letture o comandi di
+                          fila con Fable → una riga, una volta nel turno («mettili in UN comando o a un cercatore»).
+   spreco-token.py fine   (Stop): conti del turno dalla trascrizione (messaggi contati una volta, per id) → anomalie
+@@ -41,7 +42,7 @@ except ImportError:  # kit installato a metà: il guasto si vede dentro main, ch
+ 
+ # Tetti (regolabili qui; tutti in token, tranne dove detto)
+ USCITA_KB = 40            # un esito di strumento più grande (≈ 12k token)
+-RIPETUTO = 4              # stesso strumento con lo stesso ingresso, nello stesso turno
++RIPETUTO = 3              # stesso comando con lo stesso esito, nello stesso turno: dopo 2 tentativi uguali si cambia strada
+ CRESCITA_TURNO = 100_000  # contesto cresciuto in un turno solo
+ AVVIO = 130_000           # contesto dopo le letture d'avvio (prime AVVIO_CHIAMATE chiamate del primo turno)
+ # C469 A10: le letture d'avvio (CLAUDE, ERRORI, lavoro in corso, messaggi) stanno nelle prime ~12 chiamate; prima si misurava la
+@@ -133,20 +134,35 @@ def inizio_turno(voce):
+     return False
+ 
+ 
+-def voci(percorso):
++def lungo(percorso):
++    try:
++        return os.path.getsize(percorso)
++    except OSError:
++        return 0
++
++
++def voci(percorso, contato=None):
++    """→ (voci della coda del registro, quante stanno prima del byte `contato`, byte letti fin qui). La coda è di 4 MB, di più
++    se quello che c'è da contare comincia prima. `contato` che manca o non torna → None voci prima."""
++    fondo = lungo(percorso)
++    vale = isinstance(contato, int) and 0 <= contato <= fondo
++    qui = max(0, min(fondo - 4_000_000, contato - 1_000_000 if vale else fondo))
++    uscita, prima = [], 0
+     try:
+         with open(percorso, 'rb') as f:
+-            f.seek(max(0, os.path.getsize(percorso) - 4_000_000))
+-            righe = f.read().decode('utf-8', 'ignore').splitlines()
+-    except Exception:
+-        return None
+-    uscita = []
+-    for r in righe:
+-        try:
+-            uscita.append(json.loads(r))
+-        except Exception:
+-            continue
+-    return uscita
++            f.seek(qui)
++            for r in f:
++                if not r.endswith(b'\n'):
++                    break  # riga ancora in scrittura: la conta il giro dopo
++                try:
++                    uscita.append(json.loads(r))
++                    prima += vale and qui < contato
++                except ValueError:
++                    pass
++                qui += len(r)
++    except OSError:
++        return [], None, 0
++    return uscita, prima if vale else None, qui
+ 
+ 
+ _GEMELLO = []  # C10 A1: una sola tabella dei prezzi, `PREZZI` di tools/gemello-token.py (qui nessuna copia)
+@@ -206,11 +222,30 @@ def minuti(a, b):
+         return None
+ 
+ 
+-def conti_turno(tutte):
+-    """→ dict coi conti dell'ultimo turno (dall'ultimo messaggio che apre un turno alla fine)."""
+-    inizio = max((i for i, v in enumerate(tutte) if inizio_turno(v)), default=0)
++ORE_E_TEMPI = re.compile(r'\b\d\d?:\d\d(:\d\d)?\b|\b\d+([.,]\d+)?\s?(ms|s|sec|seconds?|secondi)\b')
++
++
++def giro(nome, ingresso, esito):
++    """La firma di una chiamata: comando ed esito, senza ore e durate. '' = non prova niente (nessuna risposta). La
++    descrizione di un comando non conta: la stessa cosa detta con altre parole è la stessa cosa."""
++    if isinstance(esito, dict) and 'stdout' in esito:
++        esito = f"{esito.get('stdout') or ''}{esito.get('stderr') or ''}"
++    elif isinstance(esito, list) and all(isinstance(x, dict) and x.get('type') == 'text' for x in esito):
++        esito = ' '.join(str(x.get('text') or '') for x in esito)
++    testo = esito if isinstance(esito, str) else json.dumps(esito, sort_keys=True, ensure_ascii=False) if esito else ''
++    if not testo.strip() or testo.startswith('(Bash completed with no output'):
++        return ''
++    cosa = ingresso.get('command') if nome == 'Bash' and isinstance(ingresso, dict) else json.dumps(ingresso, sort_keys=True, ensure_ascii=False)
++    return nome + '{' + hashlib.sha1(f"{cosa}\n{ORE_E_TEMPI.sub('', testo)}".encode('utf-8', 'replace')).hexdigest()[:12]
++
++
++def conti_turno(tutte, inizio=None):
++    """→ dict coi conti del turno: dalla voce `inizio`, la prima non ancora contata, alla fine. Senza saperla (stato perso),
++    dall'ultimo messaggio: è meno del vero, perché un messaggio può arrivare a lavoro in corso (C25, 29/12)."""
++    if inizio is None:
++        inizio = max((i for i, v in enumerate(tutte) if inizio_turno(v)), default=0)
+     turno, prima = tutte[inizio:], tutte[:inizio]
+-    usi, tempi, visti = [], [], set()
++    usi, tempi, visti = [], [], {(v.get('message') or {}).get('id') for v in prima if v.get('type') == 'assistant'}
+     for v in turno:
+         m = v.get('message') or {}
+         u = m.get('usage')
+@@ -233,14 +268,14 @@ def conti_turno(tutte):
+             break
+     peso = sum(int(u.get('input_tokens') or 0) + 1.25 * int(u.get('cache_creation_input_tokens') or 0)
+                + 0.1 * int(u.get('cache_read_input_tokens') or 0) + 5 * int(u.get('output_tokens') or 0) for u in usi)
+-    primo_turno = not any(inizio_turno(v) for v in prima)
++    primo_turno = not any(v.get('type') == 'assistant' or inizio_turno(v) for v in prima)
+     rifatte = [int(u.get('cache_creation_input_tokens') or 0) for u in (usi[1:] if primo_turno else usi)]
+     rifatte = [n for n in rifatte if n >= SCADUTA]
+     # C497: ogni ripartenza = [contesto in migliaia, minuti dalla risposta prima, 0 a inizio turno · 1 dentro il turno]
+     fredde = [[ctx(u) // 1000, minuti(tempi[i - 1] if i else t_prima, tempi[i]), 1 if i else 0]
+               for i, u in enumerate(usi)
+               if not (primo_turno and i == 0) and int(u.get('cache_creation_input_tokens') or 0) >= SCADUTA]
+-    chiamate, grandi = {}, []
++    chiamate, grandi, lanciate = {}, [], {}
+     aiutanti, strumenti, errori, scritti, motore = 0, 0, 0, [], ''
+     for v in turno:
+         m = v.get('message') or {}
+@@ -255,8 +290,7 @@ def conti_turno(tutte):
+                 continue
+             if b.get('type') == 'tool_use':
+                 nome = str(b.get('name', ''))
+-                k = nome + json.dumps(b.get('input'), sort_keys=True, ensure_ascii=False)
+-                chiamate[k] = chiamate.get(k, 0) + 1
++                lanciate[b.get('id')] = nome, b.get('input')
+                 strumenti += 1
+                 if nome in ('Agent', 'Task'):
+                     aiutanti += 1
+@@ -267,6 +301,9 @@ def conti_turno(tutte):
+                 if b.get('is_error'):
+                     errori += 1
+                 dentro = b.get('content')
++                k = giro(*lanciate.get(b.get('tool_use_id'), ('', None)), dentro)
++                if k:
++                    chiamate[k] = chiamate.get(k, 0) + 1
+                 peso_kb = peso_uscita(dentro) // 1024  # stesso conto di «USCITA ENORME»: una foto non pesa il suo base64 (RVC 23/12)
+                 if peso_kb > USCITA_KB:
+                     grandi.append(peso_kb)
+@@ -303,7 +340,7 @@ def anomalie(c, da_solo=False):
+         a.append(f"{len(c['grandi'])} uscite di strumento enormi ({max(c['grandi'])} KB la più grande): leggere a pezzi (grep -n, sed -n)")
+     if c['ripetuti']:
+         nome = c['ripetuti'][0].split('{', 1)[0][:30]
+-        a.append(f"stesso comando {RIPETUTO}+ volte ({nome}): giro a vuoto")
++        a.append(f"stesso comando con lo stesso esito {RIPETUTO}+ volte ({nome}): giro a vuoto")
+     avvio = c.get('ctx_avvio', c['ctx_fine'])
+     crescita = c['ctx_fine'] - (avvio if c['primo_turno'] else c['ctx_prima'])
+     if c['primo_turno'] and avvio > AVVIO:
+@@ -523,18 +560,20 @@ def strumenti_nuovi(tutte):
+ 
+ 
+ def fine(dati):
+-    tutte = voci(dati.get('transcript_path') or '')
++    contato = leggi_stato(dati).get('contato')
++    tutte, inizio, letti = voci(dati.get('transcript_path') or '', contato)
+     if not tutte:
+         return 0
+     conta_blocchi(dati, tutte)  # anche al secondo giro: il blocco dello Stop arriva dopo il primo
+     if dati.get('stop_hook_active'):
+         return 0
+-    c = conti_turno(tutte)
++    c = conti_turno(tutte, inizio)
+     c['strumenti_nuovi'] = strumenti_nuovi(tutte)
+     nuove = anomalie(c, da_solo_acceso(dati))
+     st = leggi_stato(dati)
+     if nuove:
+         st['da_dire'] = (st.get('da_dire') or []) + nuove
++    st['contato'] = letti
+     scrivi_stato(dati, st)
+     salva_consumo(dati, c, nuove)
+     return 0
+@@ -618,7 +657,8 @@ def inizio(dati):
+     if righe:
+         contesto('UserPromptSubmit', ' '.join(righe))
+     # Risparmio 18: i blocchi già contati restano (azzerati, a ogni turno nuovo si ricontavano tutti)
+-    scrivi_stato(dati, {'chiamate': {}, 'detti': [],
++    # «contato»: fin dove il registro è già nei totali. Al primo messaggio di una chat, o in un contenitore nuovo: fin qui
++    scrivi_stato(dati, {'chiamate': {}, 'detti': [], 'contato': st.get('contato', lungo(dati.get('transcript_path') or '')),
+                         'blocchi_visti': st.get('blocchi_visti') or [], 'telefono': telefono})
+     return 0
+ 
+@@ -688,17 +728,16 @@ def avviso_meccanica(dati, st):
+ 
+ def tool(dati):
+     # C469 fase 2 (rapporto 13 M6): ogni aiutante conta i suoi comandi (aiutanti lanciati insieme fanno lo stesso primo Glob)
+-    k = (str(dati.get('agent_id') or '') + str(dati.get('tool_name', ''))
+-         + json.dumps(dati.get('tool_input'), sort_keys=True, ensure_ascii=False))
+-    h = hashlib.sha1(k.encode()).hexdigest()[:12]
++    k = giro(str(dati.get('tool_name', '')), dati.get('tool_input'), dati.get('error') or dati.get('tool_response'))
++    h = str(dati.get('agent_id') or '') + k
+     st = leggi_stato(dati)
+     chiamate = st.setdefault('chiamate', {})
+-    chiamate[h] = chiamate.get(h, 0) + 1
++    chiamate[h] = chiamate.get(h, 0) + 1 if k else 0
+     detti = st.setdefault('detti', [])
+     righe = []
+     if chiamate[h] >= RIPETUTO and h not in detti:
+         detti.append(h)
+-        righe.append(f'SPRECO TOKEN ({CODICE}): stesso comando ({dati.get("tool_name")}) {chiamate[h]} volte in questo '
++        righe.append(f'SPRECO TOKEN ({CODICE}): stesso comando con lo stesso esito ({dati.get("tool_name")}) {chiamate[h]} volte in questo '
+                      'turno. Fermati e cambia strada (dopo 2 tentativi falliti: cosa ho capito, cosa no, via nuova).')
+     # C469 B3: un esito enorme si rilegge a ogni chiamata fino alla fine della sessione (57 oltre 40 KB in 7 giorni,
+     # ≥12M token al mese): lo si dice SUBITO, non a fine turno; al massimo 2 volte per turno.
+@@ -715,7 +754,7 @@ def tool(dati):
+     if riga:
+         righe.append(riga)
+     if righe:
+-        contesto('PostToolUse', ' '.join(righe))
++        contesto(str(dati.get('hook_event_name') or 'PostToolUse'), ' '.join(righe))
+     scrivi_stato(dati, st)
+     return 0
+ 
 diff --git a/.claude/settings.json b/.claude/settings.json
-index 131dc82d..6510c5d8 100644
+index 131dc82d..4800254b 100644
 --- a/.claude/settings.json
 +++ b/.claude/settings.json
 @@ -260,7 +260,7 @@
@@ -559,6 +777,46 @@ index 131dc82d..6510c5d8 100644
            }
          ]
        },
+@@ -425,6 +430,17 @@
+           }
+         ]
+       }
++    ],
++    "PostToolUseFailure": [
++      {
++        "hooks": [
++          {
++            "type": "command",
++            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/spreco-token.py\" tool 2>/dev/null || true",
++            "timeout": 10
++          }
++        ]
++      }
+     ]
+   },
+   "permissions": {
+diff --git a/casa/modelli/.claude/settings.json.modello b/casa/modelli/.claude/settings.json.modello
+index 3bef7095..8627d9ed 100644
+--- a/casa/modelli/.claude/settings.json.modello
++++ b/casa/modelli/.claude/settings.json.modello
+@@ -420,6 +420,17 @@
+           }
+         ]
+       }
++    ],
++    "PostToolUseFailure": [
++      {
++        "hooks": [
++          {
++            "type": "command",
++            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/spreco-token.py\" tool 2>/dev/null || true",
++            "timeout": 10
++          }
++        ]
++      }
+     ]
+   },
+   "permissions": {
 diff --git a/kit/hooks/guardia.py b/kit/hooks/guardia.py
 index a7b843ea..d9737990 100644
 --- a/kit/hooks/guardia.py
@@ -888,3 +1146,133 @@ index 56ff466f..5c530943 100644
  controlla(r("riga", "20/12 09:02", "aspetta", "cambia i colori", "la pagella, fino al 28/12")[0] == 0 and "cambia i colori" not in r("prossima", ora="2026-12-27 23:59")[1]
            and "1 con una data" in r("conto")[1], "con una data dorme fino a quel giorno", r("conto")[1])
  controlla("«cambia i colori» · a metà: è arrivato il 28/12" in r("conto", ora="2026-12-28 00:01")[1], "… e quel giorno si sveglia", r("conto", ora="2026-12-28 00:01")[1])
+diff --git a/tools/test-spreco-token.py b/tools/test-spreco-token.py
+index 894a2c90..aad0f99c 100644
+--- a/tools/test-spreco-token.py
++++ b/tools/test-spreco-token.py
+@@ -41,6 +41,13 @@ def lancia(modo, voci=None, sessione="s1", acc="conto-A", oggi="2026-11-03", **e
+     with open(percorso, "w", encoding="utf-8") as f:
+         for v in voci or []:
+             f.write(json.dumps(v, ensure_ascii=False) + "\n")
++    stato = os.path.join(TMP, ".git", "spreco-" + "".join(c for c in sessione if c.isalnum())[:12] + ".json")
++    if voci is not None and os.path.exists(stato):  # qui il registro si riscrive da capo (dal vivo cresce e basta): segno di prima via
++        with open(stato, encoding="utf-8") as f:
++            st = json.load(f)
++        st.pop("contato", None)
++        with open(stato, "w", encoding="utf-8") as f:
++            json.dump(st, f, ensure_ascii=False)
+     dati = dict({"session_id": sessione, "transcript_path": percorso}, **extra)
+     amb = dict(os.environ, CLAUDE_PROJECT_DIR=TMP, CLAUDE_CODE_ACCOUNT_UUID=acc, SPRECO_OGGI=oggi, SPRECO_NO_GIT="1")
+     r = subprocess.run([sys.executable, "-I", HOOK, modo], input=json.dumps(dati), capture_output=True, text=True, timeout=30, env=amb)
+@@ -53,6 +60,48 @@ c, out = lancia("fine", BASE + [claude("b", 70_000, strumento="Bash", ingresso={
+ controlla(c == 0 and out == "", "fine, turno normale: muto", out)
+ c, out = lancia("inizio")
+ controlla(c == 0 and out == "", "inizio dopo un turno normale: muto", out)
++# C25 (29/12): il turno va da un salvataggio all'altro, non dall'ultimo messaggio. Un messaggio o una notifica a lavoro in
++# corso, e il pezzo dopo un blocco dello Stop, non fanno perdere token: il 28/12 ne mancavano 390 mila su 1,16 milioni.
++REG = os.path.join(TMP, "intero.jsonl")
++
++
++def in_coda(*nuove):
++    with open(REG, "a", encoding="utf-8") as f:
++        for v in nuove:
++            f.write(json.dumps(v, ensure_ascii=False) + "\n")
++
++
++def intero(modo, sess="sint", **extra):
++    out = lancia(modo, sessione=sess, transcript_path=REG, **extra)[1]
++    p = os.path.join(TMP, ".git", "consumo", f"2026-11-03-{sess}.json")
++    if not os.path.exists(p):
++        return out, 0, 0
++    with open(p, encoding="utf-8") as f:
++        t = json.load(f)
++    return out, t["uscita"], t["turni"]
++
++
++in_coda(utente("[AVVIO]"), claude("v1", 50_000, out=7_000))  # storia di prima: la chat riparte in un contenitore nuovo
++intero("inizio")
++in_coda(utente("fai x"), claude("i1", 60_000, out=1_000), utente("<task-notification>finito</task-notification>"), claude("i2", 61_000, out=200))
++intero("inizio")  # il messaggio a lavoro in corso fa partire anche l'aggancio d'inizio
++in_coda(claude("i3", 62_000, out=30))
++controlla(intero("fine")[1:] == (1_230, 1), "un messaggio a lavoro in corso: contato anche ciò che c'era prima, la storia vecchia no", intero("inizio"))
++in_coda({"type": "user", "isMeta": True, "message": {"content": "Stop hook feedback:\n[command hook 5]: manca"}}, claude("i4", 63_000, out=4))
++controlla(intero("fine", stop_hook_active=True)[1:] == (1_230, 1), "secondo Stop: non è un turno in più")
++intero("inizio")
++in_coda(utente("ancora"), claude("i5", 64_000, out=500))
++controlla(intero("fine")[1:] == (1_734, 2), "il pezzo dopo un blocco dello Stop entra nel conto dopo")
++intero("inizio")
++controlla(intero("fine")[1:] == (1_734, 3), "niente di nuovo: niente contato due volte")
++in_coda(claude("i5", 64_000, out=500))
++controlla(intero("fine")[1] == 1_734, "la coda di un messaggio già contato, scritta tardi: non si riconta")
++os.remove(REG)
++in_coda(utente("[AVVIO]"), claude("k1", 60_000, out=10))
++intero("inizio", "slungo")
++in_coda(utente("vai"), *[claude(f"k{i}", 60_000 + i, out=10, strumento="Bash", ingresso={"command": "x" * 60_000}) for i in range(2, 102)])
++controlla(intero("fine", "slungo")[1] == 1_000, "un turno di oltre 4 MB si conta tutto", intero("inizio", "slungo"))
++os.remove(REG)
+ # Uscita enorme + giro a vuoto + contesto cresciuto: detto al messaggio dopo, una volta sola.
+ grande = "x" * 50 * 1024
+ giro = [claude(f"g{i}", 80_000 + i, strumento="Bash", ingresso={"command": "git status"}) for i in range(4)]
+@@ -111,19 +160,54 @@ lungo = [utente("[AVVIO]")] + [claude(f"l{i}", 90_000) for i in range(12)] + [cl
+ lancia("fine", lungo, sessione="s2b")
+ out = lancia("inizio", sessione="s2b")[1]
+ controlla("avvio pesante" not in out and "aggiunto" not in out, "A10: lavoro tutto nel primo turno, avvio leggero: muto", out)
+-# Ripetuto dal vivo: al 4° uguale una riga, poi silenzio.
++# Ripetuto dal vivo: al 3° uguale una riga, poi silenzio. Uguale = stesso comando E stesso esito (C25, 29/12).
++
++
++def dal_vivo(comando, esito_vivo, sessione="s3", descrizione="", **extra):
++    risposta = {} if esito_vivo is None else {"tool_response": {"stdout": esito_vivo, "stderr": ""}}
++    return lancia("tool", sessione=sessione, tool_name="Bash", tool_input={"command": comando, "description": descrizione}, **{**risposta, **extra})[1]
++
++
++lancia("inizio", sessione="s3")
++uscite = [dal_vivo("git log", "a1") for _ in range(4)]
++controlla(uscite[:2] == ["", ""] and "3 volte" in uscite[2] and uscite[3] == "", "tool: avviso al 3° giro uguale, una volta", uscite)
++controlla(dal_vivo("git diff", "a1") == "", "tool: comando diverso muto")
++lancia("inizio", sessione="s3")
++controlla(dal_vivo("git log", "a1") == "", "tool: turno nuovo, conti azzerati")
+ lancia("inizio", sessione="s3")
+-uscite = [lancia("tool", sessione="s3", tool_name="Bash", tool_input={"command": "git log"})[1] for _ in range(5)]
+-controlla(uscite[:3] == ["", "", ""] and "4 volte" in uscite[3] and uscite[4] == "", "tool: avviso al 4° comando uguale, una volta", uscite)
+-controlla(lancia("tool", sessione="s3", tool_name="Bash", tool_input={"command": "git diff"})[1] == "", "tool: comando diverso muto")
++uscite = [dal_vivo("git push -u origin r", f"{i}aa..{i}bb  r -> r") for i in range(6)]
++controlla(uscite == [""] * 6, "tool: 6 push riusciti, ognuno col suo commit = lavoro, muto (28/12: 7 in un turno)", uscite)
++uscite = [dal_vivo("git add -A", "") for _ in range(5)]
++controlla(uscite == [""] * 5, "tool: un comando che non risponde niente non prova un giro a vuoto", uscite)
++uscite = [dal_vivo("ls", "a b", descrizione=f"Guarda {i}") for i in range(3)]
++controlla("3 volte" in uscite[2], "tool: cambia solo la descrizione = stesso comando", uscite)
+ lancia("inizio", sessione="s3")
+-controlla(lancia("tool", sessione="s3", tool_name="Bash", tool_input={"command": "git log"})[1] == "", "tool: turno nuovo, conti azzerati")
++uscite = [dal_vivo("npm test", None, hook_event_name="PostToolUseFailure", error=f"Exit code 1\nmanca express ({i}.31 s, 05:1{i})") for i in range(3)]
++controlla("3 volte" in uscite[2] and json.loads(uscite[2])["hookSpecificOutput"]["hookEventName"] == "PostToolUseFailure",
++          "tool: stesso errore 3 volte, cambia solo il tempo = avviso nel formato dei falliti", uscite)
++uscite = [dal_vivo("npm run x", None, hook_event_name="PostToolUseFailure", error=f"Exit code 1\n{9 - i} prove rosse") for i in range(4)]
++controlla(uscite == [""] * 4, "tool: le prove rosse calano = si va avanti, muto", uscite)
++# Lo stesso conto a fine turno, dal registro: lì ci sono anche le chiamate negate, che non fanno partire nessun aggancio.
++for nome, esiti, parla in (("3 volte negato", ["Permission denied"] * 3, True), ("3 push riusciti", ["1a..2b", "2b..3c", "3c..4d"], False)):
++    voci_g = list(BASE)
++    for i, e in enumerate(esiti):
++        voci_g += [claude(f"n{i}", 70_000 + i, strumento="Bash", ingresso={"command": "git push", "description": f"d{i}"}), esito(e)]
++    lancia("fine", voci_g, sessione="s3g")
++    out = lancia("inizio", sessione="s3g")[1]
++    controlla(("giro a vuoto" in out) == parla, f"fine: {nome} → " + ("detto" if parla else "muto"), out)
++for posto in ("casa/modelli/.claude/settings.json.modello", ".claude/settings.json"):
++    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", posto)
++    if os.path.exists(p):
++        with open(p, encoding="utf-8") as f:
++            falliti = json.load(f)["hooks"].get("PostToolUseFailure", [])
++        controlla(any("spreco-token.py" in h["command"] and " tool" in h["command"] for g in falliti for h in g["hooks"]),
++                  f"{posto}: i comandi falliti arrivano al conto")
+ # C469 fase 2 (rapporto 13 M6): 4 aiutanti lanciati insieme fanno lo stesso primo Glob: non è un comando ripetuto.
+ lancia("inizio", sessione="s4")
+-uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern": "**/*.md"}, agent_id=f"ag{i}")[1] for i in range(4)]
++uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern": "**/*.md"}, tool_response="a.md", agent_id=f"ag{i}")[1] for i in range(4)]
+ controlla(uscite == ["", "", "", ""], "tool: stesso comando in 4 aiutanti diversi = muto", uscite)
+-uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern": "**/*.md"}, agent_id="ag9")[1] for _ in range(4)]
+-controlla("4 volte" in uscite[3], "tool: 4 volte nello stesso aiutante = avviso", uscite)
++uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern": "**/*.md"}, tool_response="a.md", agent_id="ag9")[1] for _ in range(3)]
++controlla("3 volte" in uscite[2], "tool: 3 volte nello stesso aiutante = avviso", uscite)
+ # Mario 25/12: motore e pensiero li sceglie lui; il kit li fissava su «medium» e vinceva sul pulsante dell'app.
+ modello = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "casa", "modelli", ".claude", "settings.json.modello")
+ if os.path.exists(modello):  # solo nella casa del kit
