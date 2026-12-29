@@ -230,8 +230,17 @@ try:
     ok('registro del kit: l\'ora scritta è quella italiana', abs(roma - scritta) < timedelta(minutes=10), riga)
 
     # 4. kit nuovo a chat aperta
-    HS, HM = T + '/hs', T + '/hm'
-    installa(HS), installa(HM)
+    HS, HM, HZ = T + '/hs', T + '/hm', T + '/h-veri'
+    installa(HS), installa(HM), installa(HZ)
+    veri = []                       # Kit 145: file veri («restano»): pari al kit, uno che la chat sta cambiando, secondo progetto sullo stesso kit
+    for nome in ('veri', 'veri-toccati', 'veri-secondo'):
+        V0 = progetto(nome, copie=['tools/arnese.py'])
+        scrivi(V0 + '/.claude/kit-unico.json', '{"restano": ["tools/arnese.py"]}\n')
+        guscio(HZ, V0, 'SessionStart')
+        git(V0, 'commit', '-qam', 'pari')
+        veri.append(V0)
+    scrivi(veri[1] + '/tools/arnese.py', 'ci sto lavorando\n')
+    pari = [leggi(x + '/tools/arnese.py') for x in veri]
     progetto('madre/dentro')
     pubblica(2, {'tools/arnese.py': 'print("arnese due")\n', 'tools/nuovo.py': 'pass\n', REGOLE: 'regole due\n'}, tabella(deny=('Bash(secondo*)',), extra=True))
     t, _ = guscio(H, P)
@@ -242,6 +251,15 @@ try:
     ok('kit nuovo: tabella e divieti cambiati, quelli non miei restano', 'Stop' in s['hooks'] and 'Bash(secondo*)' in s['permissions']['deny']
        and 'Bash(primo*)' not in s['permissions']['deny'] and 'Bash(suo)' in s['permissions']['deny'] and 'echo suo' in json.dumps(s), s['permissions'])
     ok('kit nuovo: nessun controllo doppio', quanti(H, 'corrente/.claude/hooks/guardia.py') == 1)
+    detto = [guscio(HZ, x)[0] for x in veri]
+    ok('Kit 145: kit nuovo a chat aperta: anche i file veri vanno pari subito, e lo dice (Stato Avanzamento, 28/12: numero col sistema vecchio)',
+       pari[0] == BASE['tools/arnese.py'] and 'due' in leggi(veri[0] + '/tools/arnese.py') and 'tools/arnese.py' in detto[0], (pari, detto[0]))
+    ok('Kit 145: … ma quello che la chat sta cambiando resta com\'è', leggi(veri[1] + '/tools/arnese.py') == 'ci sto lavorando\n', detto[1])
+    ok('Kit 145: … e vale anche se il kit nuovo l\'ha preso un\'altra chat', 'due' in leggi(veri[2] + '/tools/arnese.py') and 'tools/arnese.py' in detto[2], detto[2])
+    git(veri[0], 'commit', '-qam', 'pari al due')
+    scrivi(veri[0] + '/tools/arnese.py', 'scelta salvata dal progetto\n')
+    git(veri[0], 'commit', '-qam', 'suo')
+    ok('Kit 145: senza un kit nuovo un messaggio non tocca i file veri', guscio(HZ, veri[0])[0] == '' and 'scelta salvata' in leggi(veri[0] + '/tools/arnese.py') and pulito(veri[0]))
     t, _ = guscio(HS, N, 'SessionStart')
     ok('C32: kit nuovo in un progetto senza segnale (lavora con le sue copie): si accende e tace, le sue regole non sono cambiate', acceso(HS) == 2 and t == '', t)
     t, _ = guscio(HM, T + '/madre', 'SessionStart')

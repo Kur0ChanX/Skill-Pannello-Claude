@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (28/12/2026 18:32 ora italiana)
+# Ultimo messaggio di Mario (29/12/2026 02:09 ora italiana)
 
-Usa per 20 minuti massimo studia per 20m le cose più difficili solo che può fare fable max ultracode e poi fermati a lavoro finito max 20minuti
+cerchiamo di eliminare i conflittinse si possono eliminare senza fare danno non mettere mai una pezza risolvi dalla radice ricordatelo sempre se no allunghiamo sempre il brodo con le pezze e aumentano i problemi perché una regola corregge l'altra e non si finisce mai
