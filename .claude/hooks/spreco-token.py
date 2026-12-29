@@ -7,8 +7,9 @@ Costa zero token finché va tutto bene: è un programma, legge la trascrizione e
                          («dillo a Mario in una riga»); poi azzera i contatori del turno. Con l'interruttore
                          "avviso_telefono" (C10 B4): l'ultimo messaggio aveva ❓ DOMANDE o 👉 DA FARE TU dopo più
                          di TELEFONO caratteri → un richiamo, una volta al giorno, nessun blocco.
-  spreco-token.py tool   (PostToolUse): stesso strumento con lo stesso ingresso RIPETUTO volte nel turno → una riga
-                         subito («fermati e cambia strada»), una volta sola per comando. Con l'interruttore
+  spreco-token.py tool   (PostToolUse e PostToolUseFailure: il primo i comandi falliti non li vede): stesso comando con lo
+                         stesso esito RIPETUTO volte nel turno → una riga subito («fermati e cambia strada»), una volta sola
+                         per giro. Sei push riusciti non sono un giro a vuoto: l'esito cambia. Con l'interruttore
                          "avviso_meccanica" di .claude/progetto.json (C10 B2): MECCANICA_FILA letture o comandi di
                          fila con Fable → una riga, una volta nel turno («mettili in UN comando o a un cercatore»).
   spreco-token.py fine   (Stop): conti del turno dalla trascrizione (messaggi contati una volta, per id) → anomalie
@@ -41,7 +42,7 @@ except ImportError:  # kit installato a metà: il guasto si vede dentro main, ch
 
 # Tetti (regolabili qui; tutti in token, tranne dove detto)
 USCITA_KB = 40            # un esito di strumento più grande (≈ 12k token)
-RIPETUTO = 4              # stesso strumento con lo stesso ingresso, nello stesso turno
+RIPETUTO = 3              # stesso comando con lo stesso esito, nello stesso turno: dopo 2 tentativi uguali si cambia strada
 CRESCITA_TURNO = 100_000  # contesto cresciuto in un turno solo
 AVVIO = 130_000           # contesto dopo le letture d'avvio (prime AVVIO_CHIAMATE chiamate del primo turno)
 # C469 A10: le letture d'avvio (CLAUDE, ERRORI, lavoro in corso, messaggi) stanno nelle prime ~12 chiamate; prima si misurava la
@@ -133,20 +134,35 @@ def inizio_turno(voce):
     return False
 
 
-def voci(percorso):
+def lungo(percorso):
+    try:
+        return os.path.getsize(percorso)
+    except OSError:
+        return 0
+
+
+def voci(percorso, contato=None):
+    """→ (voci della coda del registro, quante stanno prima del byte `contato`, byte letti fin qui). La coda è di 4 MB, di più
+    se quello che c'è da contare comincia prima. `contato` che manca o non torna → None voci prima."""
+    fondo = lungo(percorso)
+    vale = isinstance(contato, int) and 0 <= contato <= fondo
+    qui = max(0, min(fondo - 4_000_000, contato - 1_000_000 if vale else fondo))
+    uscita, prima = [], 0
     try:
         with open(percorso, 'rb') as f:
-            f.seek(max(0, os.path.getsize(percorso) - 4_000_000))
-            righe = f.read().decode('utf-8', 'ignore').splitlines()
-    except Exception:
-        return None
-    uscita = []
-    for r in righe:
-        try:
-            uscita.append(json.loads(r))
-        except Exception:
-            continue
-    return uscita
+            f.seek(qui)
+            for r in f:
+                if not r.endswith(b'\n'):
+                    break  # riga ancora in scrittura: la conta il giro dopo
+                try:
+                    uscita.append(json.loads(r))
+                    prima += vale and qui < contato
+                except ValueError:
+                    pass
+                qui += len(r)
+    except OSError:
+        return [], None, 0
+    return uscita, prima if vale else None, qui
 
 
 _GEMELLO = []  # C10 A1: una sola tabella dei prezzi, `PREZZI` di tools/gemello-token.py (qui nessuna copia)
@@ -206,11 +222,30 @@ def minuti(a, b):
         return None
 
 
-def conti_turno(tutte):
-    """→ dict coi conti dell'ultimo turno (dall'ultimo messaggio che apre un turno alla fine)."""
-    inizio = max((i for i, v in enumerate(tutte) if inizio_turno(v)), default=0)
+ORE_E_TEMPI = re.compile(r'\b\d\d?:\d\d(:\d\d)?\b|\b\d+([.,]\d+)?\s?(ms|s|sec|seconds?|secondi)\b')
+
+
+def giro(nome, ingresso, esito):
+    """La firma di una chiamata: comando ed esito, senza ore e durate. '' = non prova niente (nessuna risposta). La
+    descrizione di un comando non conta: la stessa cosa detta con altre parole è la stessa cosa."""
+    if isinstance(esito, dict) and 'stdout' in esito:
+        esito = f"{esito.get('stdout') or ''}{esito.get('stderr') or ''}"
+    elif isinstance(esito, list) and all(isinstance(x, dict) and x.get('type') == 'text' for x in esito):
+        esito = ' '.join(str(x.get('text') or '') for x in esito)
+    testo = esito if isinstance(esito, str) else json.dumps(esito, sort_keys=True, ensure_ascii=False) if esito else ''
+    if not testo.strip() or testo.startswith('(Bash completed with no output'):
+        return ''
+    cosa = ingresso.get('command') if nome == 'Bash' and isinstance(ingresso, dict) else json.dumps(ingresso, sort_keys=True, ensure_ascii=False)
+    return nome + '{' + hashlib.sha1(f"{cosa}\n{ORE_E_TEMPI.sub('', testo)}".encode('utf-8', 'replace')).hexdigest()[:12]
+
+
+def conti_turno(tutte, inizio=None):
+    """→ dict coi conti del turno: dalla voce `inizio`, la prima non ancora contata, alla fine. Senza saperla (stato perso),
+    dall'ultimo messaggio: è meno del vero, perché un messaggio può arrivare a lavoro in corso (C25, 29/12)."""
+    if inizio is None:
+        inizio = max((i for i, v in enumerate(tutte) if inizio_turno(v)), default=0)
     turno, prima = tutte[inizio:], tutte[:inizio]
-    usi, tempi, visti = [], [], set()
+    usi, tempi, visti = [], [], {(v.get('message') or {}).get('id') for v in prima if v.get('type') == 'assistant'}
     for v in turno:
         m = v.get('message') or {}
         u = m.get('usage')
@@ -233,14 +268,14 @@ def conti_turno(tutte):
             break
     peso = sum(int(u.get('input_tokens') or 0) + 1.25 * int(u.get('cache_creation_input_tokens') or 0)
                + 0.1 * int(u.get('cache_read_input_tokens') or 0) + 5 * int(u.get('output_tokens') or 0) for u in usi)
-    primo_turno = not any(inizio_turno(v) for v in prima)
+    primo_turno = not any(v.get('type') == 'assistant' or inizio_turno(v) for v in prima)
     rifatte = [int(u.get('cache_creation_input_tokens') or 0) for u in (usi[1:] if primo_turno else usi)]
     rifatte = [n for n in rifatte if n >= SCADUTA]
     # C497: ogni ripartenza = [contesto in migliaia, minuti dalla risposta prima, 0 a inizio turno · 1 dentro il turno]
     fredde = [[ctx(u) // 1000, minuti(tempi[i - 1] if i else t_prima, tempi[i]), 1 if i else 0]
               for i, u in enumerate(usi)
               if not (primo_turno and i == 0) and int(u.get('cache_creation_input_tokens') or 0) >= SCADUTA]
-    chiamate, grandi = {}, []
+    chiamate, grandi, lanciate = {}, [], {}
     aiutanti, strumenti, errori, scritti, motore = 0, 0, 0, [], ''
     for v in turno:
         m = v.get('message') or {}
@@ -255,8 +290,7 @@ def conti_turno(tutte):
                 continue
             if b.get('type') == 'tool_use':
                 nome = str(b.get('name', ''))
-                k = nome + json.dumps(b.get('input'), sort_keys=True, ensure_ascii=False)
-                chiamate[k] = chiamate.get(k, 0) + 1
+                lanciate[b.get('id')] = nome, b.get('input')
                 strumenti += 1
                 if nome in ('Agent', 'Task'):
                     aiutanti += 1
@@ -267,6 +301,9 @@ def conti_turno(tutte):
                 if b.get('is_error'):
                     errori += 1
                 dentro = b.get('content')
+                k = giro(*lanciate.get(b.get('tool_use_id'), ('', None)), dentro)
+                if k:
+                    chiamate[k] = chiamate.get(k, 0) + 1
                 peso_kb = peso_uscita(dentro) // 1024  # stesso conto di «USCITA ENORME»: una foto non pesa il suo base64 (RVC 23/12)
                 if peso_kb > USCITA_KB:
                     grandi.append(peso_kb)
@@ -303,7 +340,7 @@ def anomalie(c, da_solo=False):
         a.append(f"{len(c['grandi'])} uscite di strumento enormi ({max(c['grandi'])} KB la più grande): leggere a pezzi (grep -n, sed -n)")
     if c['ripetuti']:
         nome = c['ripetuti'][0].split('{', 1)[0][:30]
-        a.append(f"stesso comando {RIPETUTO}+ volte ({nome}): giro a vuoto")
+        a.append(f"stesso comando con lo stesso esito {RIPETUTO}+ volte ({nome}): giro a vuoto")
     avvio = c.get('ctx_avvio', c['ctx_fine'])
     crescita = c['ctx_fine'] - (avvio if c['primo_turno'] else c['ctx_prima'])
     if c['primo_turno'] and avvio > AVVIO:
@@ -523,18 +560,20 @@ def strumenti_nuovi(tutte):
 
 
 def fine(dati):
-    tutte = voci(dati.get('transcript_path') or '')
+    contato = leggi_stato(dati).get('contato')
+    tutte, inizio, letti = voci(dati.get('transcript_path') or '', contato)
     if not tutte:
         return 0
     conta_blocchi(dati, tutte)  # anche al secondo giro: il blocco dello Stop arriva dopo il primo
     if dati.get('stop_hook_active'):
         return 0
-    c = conti_turno(tutte)
+    c = conti_turno(tutte, inizio)
     c['strumenti_nuovi'] = strumenti_nuovi(tutte)
     nuove = anomalie(c, da_solo_acceso(dati))
     st = leggi_stato(dati)
     if nuove:
         st['da_dire'] = (st.get('da_dire') or []) + nuove
+    st['contato'] = letti
     scrivi_stato(dati, st)
     salva_consumo(dati, c, nuove)
     return 0
@@ -618,7 +657,8 @@ def inizio(dati):
     if righe:
         contesto('UserPromptSubmit', ' '.join(righe))
     # Risparmio 18: i blocchi già contati restano (azzerati, a ogni turno nuovo si ricontavano tutti)
-    scrivi_stato(dati, {'chiamate': {}, 'detti': [],
+    # «contato»: fin dove il registro è già nei totali. Al primo messaggio di una chat, o in un contenitore nuovo: fin qui
+    scrivi_stato(dati, {'chiamate': {}, 'detti': [], 'contato': st.get('contato', lungo(dati.get('transcript_path') or '')),
                         'blocchi_visti': st.get('blocchi_visti') or [], 'telefono': telefono})
     return 0
 
@@ -688,17 +728,16 @@ def avviso_meccanica(dati, st):
 
 def tool(dati):
     # C469 fase 2 (rapporto 13 M6): ogni aiutante conta i suoi comandi (aiutanti lanciati insieme fanno lo stesso primo Glob)
-    k = (str(dati.get('agent_id') or '') + str(dati.get('tool_name', ''))
-         + json.dumps(dati.get('tool_input'), sort_keys=True, ensure_ascii=False))
-    h = hashlib.sha1(k.encode()).hexdigest()[:12]
+    k = giro(str(dati.get('tool_name', '')), dati.get('tool_input'), dati.get('error') or dati.get('tool_response'))
+    h = str(dati.get('agent_id') or '') + k
     st = leggi_stato(dati)
     chiamate = st.setdefault('chiamate', {})
-    chiamate[h] = chiamate.get(h, 0) + 1
+    chiamate[h] = chiamate.get(h, 0) + 1 if k else 0
     detti = st.setdefault('detti', [])
     righe = []
     if chiamate[h] >= RIPETUTO and h not in detti:
         detti.append(h)
-        righe.append(f'SPRECO TOKEN ({CODICE}): stesso comando ({dati.get("tool_name")}) {chiamate[h]} volte in questo '
+        righe.append(f'SPRECO TOKEN ({CODICE}): stesso comando con lo stesso esito ({dati.get("tool_name")}) {chiamate[h]} volte in questo '
                      'turno. Fermati e cambia strada (dopo 2 tentativi falliti: cosa ho capito, cosa no, via nuova).')
     # C469 B3: un esito enorme si rilegge a ogni chiamata fino alla fine della sessione (57 oltre 40 KB in 7 giorni,
     # ≥12M token al mese): lo si dice SUBITO, non a fine turno; al massimo 2 volte per turno.
@@ -715,7 +754,7 @@ def tool(dati):
     if riga:
         righe.append(riga)
     if righe:
-        contesto('PostToolUse', ' '.join(righe))
+        contesto(str(dati.get('hook_event_name') or 'PostToolUse'), ' '.join(righe))
     scrivi_stato(dati, st)
     return 0
 

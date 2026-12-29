@@ -335,7 +335,8 @@
      "nata": "Il 22/12 hai scritto: «io non lo sapevo che ti mancavano queste cose da fare».",
      "tu": "Chiedi «cosa ti manca da fare?», o scrivi «prima la 3» per cambiare l’ordine.",
      "file": [
-      "tools/richieste.py"
+      "tools/richieste.py",
+      ".claude/skills/domande/PIANO.md"
      ],
      "prove": [
       "tools/test-richieste.py"
@@ -517,7 +518,8 @@
      "tu": "Rispondi con un numero: «1».",
      "file": [
       ".claude/hooks/domande-chiare.py",
-      ".claude/skills/domande/SKILL.md"
+      ".claude/skills/domande/SKILL.md",
+      ".claude/skills/domande/DRIVE.md"
      ],
      "prove": [
       "tools/test-domande-chiare.py"
@@ -536,7 +538,8 @@
      "tu": "Rispondi «B400: 1», col numero della tua domanda.",
      "file": [
       "tools/domanda.py",
-      "tools/numero-scheda.py"
+      "tools/numero-scheda.py",
+      ".claude/skills/domande/PAGINA.md"
      ],
      "prove": [
       "tools/test-domanda.py",
@@ -808,7 +811,8 @@
      "nata": "",
      "tu": "Chiedi «cosa manca?».",
      "file": [
-      ".claude/skills/nuova-funzione/SKILL.md"
+      ".claude/skills/nuova-funzione/SKILL.md",
+      ".claude/skills/nuova-funzione/ALLINEAMENTI.md"
      ],
      "prove": [
       "tools/test-skill-intestazioni.py",
@@ -1262,7 +1266,8 @@
      "tu": "Chiedi «chi sta facendo cosa?».",
      "file": [
       "docs/CHI-FA-COSA.md",
-      ".claude/skills/chat-parallela/SKILL.md"
+      ".claude/skills/chat-parallela/SKILL.md",
+      ".claude/skills/chat-parallela/AIUTANTI.md"
      ],
      "prove": [
       "tools/test-skill-intestazioni.py"
@@ -1789,19 +1794,19 @@
    "gruppo": "Domande e lavori aperti",
    "scrivi": "B249: 1",
    "succede": "Risponde alla domanda B249 con la scelta 1.",
-   "dove": ".claude/skills/domande/SKILL.md:75"
+   "dove": ".claude/skills/domande/PAGINA.md:15"
   },
   {
    "gruppo": "Domande e lavori aperti",
    "scrivi": "prima la 3",
    "succede": "La richiesta numero 3 passa in cima ai lavori.",
-   "dove": ".claude/skills/domande/SKILL.md:99"
+   "dove": ".claude/skills/domande/PIANO.md:7"
   },
   {
    "gruppo": "Domande e lavori aperti",
    "scrivi": "non serve più",
    "succede": "Toglie quella domanda dalla lista.",
-   "dove": ".claude/skills/domande/SKILL.md:86"
+   "dove": ".claude/skills/domande/SKILL.md:72"
   },
   {
    "gruppo": "Come ti risponde",
@@ -1838,7 +1843,7 @@
     "mi sono bloccato",
     "dove vado?"
    ],
-   "dove": ".claude/skills/domande/SKILL.md:30"
+   "dove": ".claude/skills/domande/SKILL.md:29"
   },
   {
    "gruppo": "Se qualcosa non va",

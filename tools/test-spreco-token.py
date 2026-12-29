@@ -41,6 +41,13 @@ def lancia(modo, voci=None, sessione="s1", acc="conto-A", oggi="2026-11-03", **e
     with open(percorso, "w", encoding="utf-8") as f:
         for v in voci or []:
             f.write(json.dumps(v, ensure_ascii=False) + "\n")
+    stato = os.path.join(TMP, ".git", "spreco-" + "".join(c for c in sessione if c.isalnum())[:12] + ".json")
+    if voci is not None and os.path.exists(stato):  # qui il registro si riscrive da capo (dal vivo cresce e basta): segno di prima via
+        with open(stato, encoding="utf-8") as f:
+            st = json.load(f)
+        st.pop("contato", None)
+        with open(stato, "w", encoding="utf-8") as f:
+            json.dump(st, f, ensure_ascii=False)
     dati = dict({"session_id": sessione, "transcript_path": percorso}, **extra)
     amb = dict(os.environ, CLAUDE_PROJECT_DIR=TMP, CLAUDE_CODE_ACCOUNT_UUID=acc, SPRECO_OGGI=oggi, SPRECO_NO_GIT="1")
     r = subprocess.run([sys.executable, "-I", HOOK, modo], input=json.dumps(dati), capture_output=True, text=True, timeout=30, env=amb)
@@ -53,6 +60,48 @@ c, out = lancia("fine", BASE + [claude("b", 70_000, strumento="Bash", ingresso={
 controlla(c == 0 and out == "", "fine, turno normale: muto", out)
 c, out = lancia("inizio")
 controlla(c == 0 and out == "", "inizio dopo un turno normale: muto", out)
+# C25 (29/12): il turno va da un salvataggio all'altro, non dall'ultimo messaggio. Un messaggio o una notifica a lavoro in
+# corso, e il pezzo dopo un blocco dello Stop, non fanno perdere token: il 28/12 ne mancavano 390 mila su 1,16 milioni.
+REG = os.path.join(TMP, "intero.jsonl")
+
+
+def in_coda(*nuove):
+    with open(REG, "a", encoding="utf-8") as f:
+        for v in nuove:
+            f.write(json.dumps(v, ensure_ascii=False) + "\n")
+
+
+def intero(modo, sess="sint", **extra):
+    out = lancia(modo, sessione=sess, transcript_path=REG, **extra)[1]
+    p = os.path.join(TMP, ".git", "consumo", f"2026-11-03-{sess}.json")
+    if not os.path.exists(p):
+        return out, 0, 0
+    with open(p, encoding="utf-8") as f:
+        t = json.load(f)
+    return out, t["uscita"], t["turni"]
+
+
+in_coda(utente("[AVVIO]"), claude("v1", 50_000, out=7_000))  # storia di prima: la chat riparte in un contenitore nuovo
+intero("inizio")
+in_coda(utente("fai x"), claude("i1", 60_000, out=1_000), utente("<task-notification>finito</task-notification>"), claude("i2", 61_000, out=200))
+intero("inizio")  # il messaggio a lavoro in corso fa partire anche l'aggancio d'inizio
+in_coda(claude("i3", 62_000, out=30))
+controlla(intero("fine")[1:] == (1_230, 1), "un messaggio a lavoro in corso: contato anche ciò che c'era prima, la storia vecchia no", intero("inizio"))
+in_coda({"type": "user", "isMeta": True, "message": {"content": "Stop hook feedback:\n[command hook 5]: manca"}}, claude("i4", 63_000, out=4))
+controlla(intero("fine", stop_hook_active=True)[1:] == (1_230, 1), "secondo Stop: non è un turno in più")
+intero("inizio")
+in_coda(utente("ancora"), claude("i5", 64_000, out=500))
+controlla(intero("fine")[1:] == (1_734, 2), "il pezzo dopo un blocco dello Stop entra nel conto dopo")
+intero("inizio")
+controlla(intero("fine")[1:] == (1_734, 3), "niente di nuovo: niente contato due volte")
+in_coda(claude("i5", 64_000, out=500))
+controlla(intero("fine")[1] == 1_734, "la coda di un messaggio già contato, scritta tardi: non si riconta")
+os.remove(REG)
+in_coda(utente("[AVVIO]"), claude("k1", 60_000, out=10))
+intero("inizio", "slungo")
+in_coda(utente("vai"), *[claude(f"k{i}", 60_000 + i, out=10, strumento="Bash", ingresso={"command": "x" * 60_000}) for i in range(2, 102)])
+controlla(intero("fine", "slungo")[1] == 1_000, "un turno di oltre 4 MB si conta tutto", intero("inizio", "slungo"))
+os.remove(REG)
 # Uscita enorme + giro a vuoto + contesto cresciuto: detto al messaggio dopo, una volta sola.
 grande = "x" * 50 * 1024
 giro = [claude(f"g{i}", 80_000 + i, strumento="Bash", ingresso={"command": "git status"}) for i in range(4)]
@@ -111,19 +160,54 @@ lungo = [utente("[AVVIO]")] + [claude(f"l{i}", 90_000) for i in range(12)] + [cl
 lancia("fine", lungo, sessione="s2b")
 out = lancia("inizio", sessione="s2b")[1]
 controlla("avvio pesante" not in out and "aggiunto" not in out, "A10: lavoro tutto nel primo turno, avvio leggero: muto", out)
-# Ripetuto dal vivo: al 4° uguale una riga, poi silenzio.
+# Ripetuto dal vivo: al 3° uguale una riga, poi silenzio. Uguale = stesso comando E stesso esito (C25, 29/12).
+
+
+def dal_vivo(comando, esito_vivo, sessione="s3", descrizione="", **extra):
+    risposta = {} if esito_vivo is None else {"tool_response": {"stdout": esito_vivo, "stderr": ""}}
+    return lancia("tool", sessione=sessione, tool_name="Bash", tool_input={"command": comando, "description": descrizione}, **{**risposta, **extra})[1]
+
+
 lancia("inizio", sessione="s3")
-uscite = [lancia("tool", sessione="s3", tool_name="Bash", tool_input={"command": "git log"})[1] for _ in range(5)]
-controlla(uscite[:3] == ["", "", ""] and "4 volte" in uscite[3] and uscite[4] == "", "tool: avviso al 4° comando uguale, una volta", uscite)
-controlla(lancia("tool", sessione="s3", tool_name="Bash", tool_input={"command": "git diff"})[1] == "", "tool: comando diverso muto")
+uscite = [dal_vivo("git log", "a1") for _ in range(4)]
+controlla(uscite[:2] == ["", ""] and "3 volte" in uscite[2] and uscite[3] == "", "tool: avviso al 3° giro uguale, una volta", uscite)
+controlla(dal_vivo("git diff", "a1") == "", "tool: comando diverso muto")
 lancia("inizio", sessione="s3")
-controlla(lancia("tool", sessione="s3", tool_name="Bash", tool_input={"command": "git log"})[1] == "", "tool: turno nuovo, conti azzerati")
+controlla(dal_vivo("git log", "a1") == "", "tool: turno nuovo, conti azzerati")
+lancia("inizio", sessione="s3")
+uscite = [dal_vivo("git push -u origin r", f"{i}aa..{i}bb  r -> r") for i in range(6)]
+controlla(uscite == [""] * 6, "tool: 6 push riusciti, ognuno col suo commit = lavoro, muto (28/12: 7 in un turno)", uscite)
+uscite = [dal_vivo("git add -A", "") for _ in range(5)]
+controlla(uscite == [""] * 5, "tool: un comando che non risponde niente non prova un giro a vuoto", uscite)
+uscite = [dal_vivo("ls", "a b", descrizione=f"Guarda {i}") for i in range(3)]
+controlla("3 volte" in uscite[2], "tool: cambia solo la descrizione = stesso comando", uscite)
+lancia("inizio", sessione="s3")
+uscite = [dal_vivo("npm test", None, hook_event_name="PostToolUseFailure", error=f"Exit code 1\nmanca express ({i}.31 s, 05:1{i})") for i in range(3)]
+controlla("3 volte" in uscite[2] and json.loads(uscite[2])["hookSpecificOutput"]["hookEventName"] == "PostToolUseFailure",
+          "tool: stesso errore 3 volte, cambia solo il tempo = avviso nel formato dei falliti", uscite)
+uscite = [dal_vivo("npm run x", None, hook_event_name="PostToolUseFailure", error=f"Exit code 1\n{9 - i} prove rosse") for i in range(4)]
+controlla(uscite == [""] * 4, "tool: le prove rosse calano = si va avanti, muto", uscite)
+# Lo stesso conto a fine turno, dal registro: lì ci sono anche le chiamate negate, che non fanno partire nessun aggancio.
+for nome, esiti, parla in (("3 volte negato", ["Permission denied"] * 3, True), ("3 push riusciti", ["1a..2b", "2b..3c", "3c..4d"], False)):
+    voci_g = list(BASE)
+    for i, e in enumerate(esiti):
+        voci_g += [claude(f"n{i}", 70_000 + i, strumento="Bash", ingresso={"command": "git push", "description": f"d{i}"}), esito(e)]
+    lancia("fine", voci_g, sessione="s3g")
+    out = lancia("inizio", sessione="s3g")[1]
+    controlla(("giro a vuoto" in out) == parla, f"fine: {nome} → " + ("detto" if parla else "muto"), out)
+for posto in ("casa/modelli/.claude/settings.json.modello", ".claude/settings.json"):
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", posto)
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as f:
+            falliti = json.load(f)["hooks"].get("PostToolUseFailure", [])
+        controlla(any("spreco-token.py" in h["command"] and " tool" in h["command"] for g in falliti for h in g["hooks"]),
+                  f"{posto}: i comandi falliti arrivano al conto")
 # C469 fase 2 (rapporto 13 M6): 4 aiutanti lanciati insieme fanno lo stesso primo Glob: non è un comando ripetuto.
 lancia("inizio", sessione="s4")
-uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern": "**/*.md"}, agent_id=f"ag{i}")[1] for i in range(4)]
+uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern": "**/*.md"}, tool_response="a.md", agent_id=f"ag{i}")[1] for i in range(4)]
 controlla(uscite == ["", "", "", ""], "tool: stesso comando in 4 aiutanti diversi = muto", uscite)
-uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern": "**/*.md"}, agent_id="ag9")[1] for _ in range(4)]
-controlla("4 volte" in uscite[3], "tool: 4 volte nello stesso aiutante = avviso", uscite)
+uscite = [lancia("tool", sessione="s4", tool_name="Glob", tool_input={"pattern": "**/*.md"}, tool_response="a.md", agent_id="ag9")[1] for _ in range(3)]
+controlla("3 volte" in uscite[2], "tool: 3 volte nello stesso aiutante = avviso", uscite)
 # Mario 25/12: motore e pensiero li sceglie lui; il kit li fissava su «medium» e vinceva sul pulsante dell'app.
 modello = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "casa", "modelli", ".claude", "settings.json.modello")
 if os.path.exists(modello):  # solo nella casa del kit

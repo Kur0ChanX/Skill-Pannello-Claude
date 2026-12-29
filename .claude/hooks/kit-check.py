@@ -209,7 +209,8 @@ def controlla(base):
     avvisi.append(controlla_casa(base, numero(m), impronta_di(versione)))
     # C19 (Mario 22/12, conflitti): il testo da incollare lo dà UNA chat sola, quella della casa del kit; sennò ogni progetto
     # dava a Mario lo stesso testo la stessa sera
-    avvisi.append(f"Kit {kit} ({data}), Preferenze v{pref}. Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
+    # nella casa il numero uscito sta nel progetto pubblico (B381): VERSIONE qui è ferma al 111, e dirlo sarebbe falso (C25)
+    avvisi.append((f"Kit della casa, Preferenze v{attesa}" if casa else f"Kit {kit} ({data}), Preferenze v{pref}") + ". Confrontala con la riga «v…» delle Preferenze di claude.ai: più "
                   "vecchie o senza riga → " + (f"NON adesso, a fine giornata il testo di {KIT}/PREFERENZE-CHAT.txt a Mario (skill "
                   "nuova-regola §5)" if casa else "niente: il testo nuovo glielo dà solo la casa del kit")
                   + "; più nuove → niente a mano, il kit nuovo arriva da solo: dillo in una riga.")
@@ -352,7 +353,7 @@ def per_riavvio(base, testo, vecchio=300):
             return testo
     except OSError:
         return testo
-    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|SPAZZATURA|Kit \d)", testo)
+    return " ".join(p for p in re.split(r"(?<=\.)\s+(?=ATTENZIONE kit:|ATTENZIONE guardia|KIT NUOVO|KIT DIVERSO|KIT A METÀ|CASA:|SPAZZATURA|Kit (?:\d|della casa))", testo)
                     if p.startswith(("ATTENZIONE", "KIT NUOVO", "KIT DIVERSO", "KIT A METÀ", "CASA:")))
 
 

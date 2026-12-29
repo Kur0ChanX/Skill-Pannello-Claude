@@ -13,7 +13,7 @@ QUI = os.path.dirname(os.path.abspath(__file__))
 RADICE = os.path.dirname(os.path.dirname(QUI))
 SEGNALE = '.claude/kit-unico.json'
 # col kit unico non c'è niente da installare: questi due controlli non servono più
-INUTILI = ('kit-aggiorna.py', 'kit-sentinella.py')
+INUTILI = ('kit-aggiorna.py',)
 PROVE_CHE_SERVONO = ('tools/test-guardia.py',)          # la lanciano i progetti con le loro «difese»
 RESTANO = ('.mcp.json', '.claude/kit/guscio.py')         # servono prima che il kit ci sia: restano file veri del progetto
 GUSCIO, INSTALLATO = '.claude/kit/guscio.py', 'docs/kit-progetto/INSTALLATO.txt'

@@ -81,6 +81,28 @@ with tempfile.TemporaryDirectory() as cart:
     controlla(out == "", "lettura: passa", out)
     c, out = esegui(pubblica(os.path.join(cart, "non-c-e.html"), capabilities={"db": {}}))
     controlla(c == 0 and out == "", "file che non c'è: silenzio", out)
+    # Kit 148: nel cloud le pagine passano dal connettore, con altri nomi; il controllo era legato al solo «Artifact» e non scattava mai
+    CLOUD = "mcp__claude-artifacts__"
+    segnata = "<!-- chi-la-usa: con-account (Mario) -->"
+    js = pagina("app.js", "const db = await claude.use('db')")
+    for nome, strumento, ing, ferma in [
+            ("publish_version senza segno", "publish_version", {"content": db}, True),
+            ("publish_version col segno", "publish_version", {"content": segnata + db}, False),
+            ("publish_version che non salva", "publish_version", {"content": "<h1>Ciao</h1>"}, False),
+            ("publish_files senza segno", "publish_files", {"files": [{"as": "index.html", "path": senza}]}, True),
+            ("publish_files, il salvataggio sta nel file js", "publish_files", {"files": [{"as": "index.html", "path": semplice}, {"as": "app.js", "path": js}]}, True),
+            ("publish_files, segno nella pagina e salvataggio nel js", "publish_files", {"files": [{"as": "index.html", "path": con}, {"as": "app.js", "path": js}]}, False),
+            ("publish_files con una foto", "publish_files", {"files": [{"as": "foto.png", "path": os.path.join(cart, "foto.png")}]}, False),
+            ("edit_version che aggiunge il salvataggio", "edit_version", {"edits": [{"old_text": "<p>", "new_text": db}]}, True),
+            ("edit_version su una riga che salvava già", "edit_version", {"edits": [{"old_text": db, "new_text": db + "<p>"}]}, False),
+            ("edit_version di un testo", "edit_version", {"edits": [{"old_text": "a", "new_text": "b"}]}, False),
+            ("lettura della pagina", "read_artifact", {"slug": "x"}, False)]:
+        c, out = esegui({"tool_name": CLOUD + strumento, "tool_input": ing, "cwd": cart})
+        controlla(c == 0 and (negata(out, "SENZA account Claude") if ferma else out == ""), nome + (": ferma" if ferma else ": passa"), out)
+    with open(os.path.join(QUI, "..", ".claude", "settings.json"), encoding="utf-8") as f:
+        agganci = [set(g["matcher"].split("|")) for g in json.load(f)["hooks"]["PreToolUse"] if any("artifact-salva.py" in h["command"] for h in g["hooks"])]
+    controlla(agganci == [{"Artifact", CLOUD + "publish_version", CLOUD + "publish_files", CLOUD + "edit_version"}], "agganciato allo strumento vecchio e ai tre del cloud", agganci)
+
     c, out = esegui("non è json")
     controlla(c == 0 and out == "", "ingresso rotto: silenzio", out)
     c, out = esegui({"tool_name": "Bash", "tool_input": {"command": "ls"}})

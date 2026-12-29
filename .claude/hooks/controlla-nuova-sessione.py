@@ -8,6 +8,7 @@ Una sessione aperta con `create_session` deve nascere col repository e col motor
   letto dal registro; se ignoto l'ultimo Opus, `MOTORE` (E295);
 - `effort` = l'impegno di questa sessione (C474); senza, solo se il testo d'avvio dice «impegno rifiutato (C474)»
   (la piattaforma ha rifiutato il campo: la nuova chiede a Mario di metterlo dal selettore);
+- un altro motore o impegno passa solo se Mario l'ha nominato nei suoi ultimi messaggi: li sceglie lui (Kit 148);
 - nel testo d'avvio mai la parola «ultra code» scritta attaccata (C483, Mario 12/11 ~20:10): in un messaggio accende da
   sola la modalità della piattaforma «un copione per ogni lavoro»; i copioni si decidono caso per caso.
 Manca qualcosa → nega lo strumento col motivo e i valori giusti. Qualunque errore del controllo: silenzio.
@@ -18,8 +19,17 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
+sys.dont_write_bytecode = True
+try:
+    from mittente import scelte_di_mario
+except ImportError:  # kit installato a metà: vale il motore di serie, come prima
+    def scelte_di_mario(registro):
+        return set()
+
 MOTORE = 'claude-opus-5-6'  # solo di riserva: Mario vuole sempre l'ultima versione, e di norma vale quella della chat
 STRUMENTO = re.compile(r'(?:^|__)create_session$')
+MOTORI = ('haiku', 'sonnet', 'opus', 'fable')
 SEGNO_SENZA_IMPEGNO = 'impegno rifiutato (C474)'
 PAROLA_ULTRA = re.compile(r'ultra\s*code', re.I)  # C483
 # C17 K14 (Mario 18/12, D1 lettera c; GD 28): sulla casa del kit si apre una sessione; da un altro progetto solo la
@@ -82,8 +92,8 @@ def ramo_di_lavoro(progetto):
         return ''
 
 
-def problemi(entrata, progetto, mio_motore='', mio_impegno=''):
-    """→ elenco dei problemi (vuoto = va bene)."""
+def problemi(entrata, progetto, mio_motore='', mio_impegno='', suoi=()):
+    """→ elenco dei problemi (vuoto = va bene). suoi = motori e livelli nominati da Mario adesso."""
     uscita = []
     url = str(entrata.get('source_url') or '').strip()
     giusto = repo_del_progetto(progetto)
@@ -113,7 +123,7 @@ def problemi(entrata, progetto, mio_motore='', mio_impegno=''):
         impegno = str(entrata.get('effort') or '').strip()
         if impegno != 'low' and not (not impegno and SEGNO_SENZA_IMPEGNO in testo):
             uscita.append(f'effort deve essere «low» (la postina scrive la proposta e chiude), non «{impegno or "vuoto"}»')
-    elif motore != (mio_motore or MOTORE):
+    elif motore != (mio_motore or MOTORE) and not any(s in motore for s in suoi if s in MOTORI):
         uscita.append(f'model deve essere «{mio_motore or MOTORE}» (il motore di questa sessione, C474), '
                       f'non «{motore or "vuoto"}»')
     impegno = str(entrata.get('effort') or '').strip()
@@ -122,7 +132,7 @@ def problemi(entrata, progetto, mio_motore='', mio_impegno=''):
     elif not impegno and SEGNO_SENZA_IMPEGNO not in str(entrata.get('prompt') or ''):
         uscita.append(f'manca effort: la sessione nuova deve avere l\'impegno di questa (C474: '
                       f'«{mio_impegno or "effort_level di get_session"}»)')
-    elif impegno and mio_impegno and impegno != mio_impegno:
+    elif impegno and mio_impegno and impegno != mio_impegno and impegno not in suoi:
         uscita.append(f'effort deve essere «{mio_impegno}» (impegno di questa sessione, C474), non «{impegno}»')
     # C483 (Mario 12/11 ~20:10): la parola nel testo d'avvio accende da sola i copioni nella sessione nuova; niente eredità.
     if PAROLA_ULTRA.search(str(entrata.get('prompt') or '')):
@@ -143,13 +153,13 @@ def main():
     if not isinstance(entrata, dict):
         return 0
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or dati.get('cwd') or os.getcwd()
-    elenco = problemi(entrata, progetto, *questa_sessione(dati))
+    elenco = problemi(entrata, progetto, *questa_sessione(dati), suoi=scelte_di_mario(dati.get('transcript_path')))
     if not elenco:
         return 0
     print(json.dumps({'hookSpecificOutput': {
         'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
         'permissionDecisionReason': 'Sessione nuova non aperta: ' + '; '.join(elenco)
-        + '. Rifai create_session con source_url, source_revision, model ed effort giusti (skill `chat-parallela`).',
+        + '. Rifai create_session con source_url, source_revision, model ed effort giusti (skill `chat-parallela`); un motore diverso solo se l\'ha scritto Mario.',
     }}, ensure_ascii=False))
     return 0
 

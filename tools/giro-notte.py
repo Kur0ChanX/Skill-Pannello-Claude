@@ -61,6 +61,7 @@ MOMENTI = {n: None for n in (
 
 
 SKILL = '.claude/skills/{}/SKILL.md'.format
+PIANO = '.claude/skills/domande/PIANO.md'
 # Modo c: un numero detto a parole e quello del programma: (cosa, regola, come si legge, programma, come si legge, quanto in meno a parole)
 NUMERI = (
     ('riassunto a tot mila', TESTI[1], r'si riassume da sola a ~(\d+)k', '.claude/riassunto.json', r'"riassunto_a": *(\d+)000\b', 0),
@@ -68,11 +69,11 @@ NUMERI = (
     ('giorni di una scorta', TESTI[1], r'quelle di oltre (\d+) giorni', 'tools/pulisci-scorte.py', r'^GIORNI = (\d+)', 0),
     ('domande per messaggio', TESTI[1], r'al massimo (\d+), ognuna con le scelte', 'tools/riproponi.py', r'^def scegli\(.*posti=(\d+)', 0),
     ('minuti di un turno', SKILL('domande'), r'Oltre (\d+) minuti lo ricorda', '.claude/hooks/turno-breve.py', r'^SOGLIA = (\d+)', 0),
-    ('ore di «ferma»', SKILL('domande'), r'«ferma» \((\d+) ore', '.claude/hooks/da-solo.py', r'^ORE_BASE = (\d+)', 0),
-    ('ore da solo', SKILL('domande'), r'a (\d+) ore o \d+ ripartenze', '.claude/hooks/da-solo.py', r'^ORE_MAX = (\d+)', 0),
-    ('ripartenze da solo', SKILL('domande'), r'a \d+ ore o (\d+) ripartenze', '.claude/hooks/da-solo.py', r'^MAX_GIRI = (\d+)', 0),
-    ('ore prima di riguardare una chat', SKILL('domande'), r'ogni (\d+) ore torna in testa', 'tools/richieste.py', r'^RIGUARDA_ORE = (\d+)', 0),
-    ('righe di «Aspettano te»', SKILL('domande'), r'fino a (\d+) righe in tutto', '.claude/hooks/avvio-check.py', r'^def aspettano_te\(.*quante=(\d+)', 0),
+    ('ore di «ferma»', PIANO, r'«ferma» \((\d+) ore', '.claude/hooks/da-solo.py', r'^ORE_BASE = (\d+)', 0),
+    ('ore da solo', PIANO, r'a (\d+) ore o \d+ ripartenze', '.claude/hooks/da-solo.py', r'^ORE_MAX = (\d+)', 0),
+    ('ripartenze da solo', PIANO, r'a \d+ ore o (\d+) ripartenze', '.claude/hooks/da-solo.py', r'^MAX_GIRI = (\d+)', 0),
+    ('ore prima di riguardare una chat', PIANO, r'ogni (\d+) ore torna in testa', 'tools/richieste.py', r'^RIGUARDA_ORE = (\d+)', 0),
+    ('righe di «Aspettano te»', PIANO, r'fino a (\d+) righe in tutto', '.claude/hooks/avvio-check.py', r'^def aspettano_te\(.*quante=(\d+)', 0),
     ('giorni fra due scremature', SKILL('domande'), r'`avvio-check\.py` dopo (\d+) giorni', '.claude/hooks/avvio-check.py', r'giorni < (\d+):', 0),
     ('lettere di un titolo', SKILL('compattazione'), r'ferma oltre (\d+)', '.claude/hooks/titolo-forma.py', r'^TETTO_COSA = (\d+)', 0),
     ('giorni del sì di Mario', SKILL('nuova-regola'), r'vale (\d+) giorni', 'tools/pubblica-kit.py', r'\.days > (\d+)', 0),

@@ -6,7 +6,8 @@ la collega di HK» salvava le risposte col database della pagina (`claude.use("d
 è `null` (guida della piattaforma, skill `artifact-capabilities`, «db»). La collega ha risposto dal suo iPhone senza account:
 risposte rimaste sul telefono, database vuoto. Il limite era noto, ma la pagina è stata provata solo con l'accesso a Claude.
 
-PreToolUse (Artifact): una pubblicazione (action publish o assente, non `asset`) che dichiara `db`, `artifact`, `self`,
+PreToolUse (Artifact, e nel cloud mcp__claude-artifacts__publish_version, publish_files, edit_version: dal 12/2026 le pagine passano di lì e
+il controllo, legato al solo «Artifact», non scattava più; Kit 148): una pubblicazione (action publish o assente, non `asset`) che dichiara `db`, `artifact`, `self`,
 `comments` o `assets`, o il cui file chiama `use("db")` / `use("artifact")` / `use("self")`, passa solo se il file ha il
 segno `chi-la-usa:` (di solito un commento HTML in cima) con UNA di queste:
 - `con-account` → chi la usa ha sempre l'account Claude (es. Mario);
@@ -36,6 +37,33 @@ MOTIVO_PROVA = ("Pagina «senza-account» (E654): manca `provata-disconnessa` ne
                 "arrivino dove li leggi; poi aggiungi `provata-disconnessa` e rilancia.")
 
 
+def testo_pubblicato(nome, ing, cwd):
+    """→ (testo che sta per andare nella pagina, dichiara capacità che salvano?), per lo strumento vecchio e per quelli del cloud."""
+    def leggi(percorso, estensioni=('.html', '.htm')):
+        percorso = str(percorso or '')
+        if not percorso.lower().endswith(estensioni):
+            return ''
+        try:
+            with open(percorso if os.path.isabs(percorso) else os.path.join(cwd, percorso), encoding='utf-8', errors='ignore') as f:
+                return f.read()
+        except OSError:
+            return ''
+    if nome == 'Artifact':
+        if str(ing.get('action') or 'publish') != 'publish' or ing.get('asset') or ing.get('type_url'):
+            return '', False
+        testo, capacita = leggi(ing.get('file_path')), ing.get('capabilities')
+        return testo, bool(testo) and isinstance(capacita, dict) and bool(SALVANO & set(capacita))
+    voci = lambda campo: [v for v in ing.get(campo) or [] if isinstance(v, dict)]
+    if nome.endswith('__publish_version'):
+        return str(ing.get('content') or ''), False
+    if nome.endswith('__publish_files'):
+        return '\n'.join(leggi(v.get('path'), ('.html', '.htm', '.js', '.mjs')) for v in voci('files')), False
+    if nome.endswith('__edit_version'):  # conta solo ciò che la correzione aggiunge: il resto della pagina è già passato di qui
+        nuovi = [v for v in voci('edits') if not USA.search(str(v.get('old_text') or ''))]
+        return '\n'.join(str(v.get('new_text') or '') for v in nuovi), False
+    return '', False
+
+
 def nega(motivo):
     print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PreToolUse', 'permissionDecision': 'deny',
                                              'permissionDecisionReason': motivo}}, ensure_ascii=False))
@@ -46,23 +74,7 @@ def main():
         dati = json.load(sys.stdin)
     except Exception:
         return 0
-    if str(dati.get('tool_name') or '') != 'Artifact':
-        return 0
-    ing = dati.get('tool_input') or {}
-    if str(ing.get('action') or 'publish') != 'publish' or ing.get('asset') or ing.get('type_url'):
-        return 0
-    percorso = str(ing.get('file_path') or '')
-    if not percorso.lower().endswith(('.html', '.htm')):
-        return 0
-    if not os.path.isabs(percorso):
-        percorso = os.path.join(str(dati.get('cwd') or os.getcwd()), percorso)
-    try:
-        with open(percorso, encoding='utf-8', errors='ignore') as f:
-            testo = f.read()
-    except OSError:
-        return 0
-    capacita = ing.get('capabilities')
-    dichiara = isinstance(capacita, dict) and bool(SALVANO & set(capacita))
+    testo, dichiara = testo_pubblicato(str(dati.get('tool_name') or ''), dati.get('tool_input') or {}, str(dati.get('cwd') or os.getcwd()))
     if not dichiara and not USA.search(testo):
         return 0
     segno = SEGNO.search(testo)

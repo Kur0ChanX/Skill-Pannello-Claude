@@ -56,6 +56,13 @@ with tempfile.TemporaryDirectory() as d:
     prova('C474: Fable Medio → Fable Medio', dict(giusta, model='claude-fable-5-2'), True, d, registro=('claude-fable-5-2', 'medium'))
     prova('C474: Fable Medio → Opus Medio', giusta, False, d, registro=('claude-fable-5-2', 'medium'))
     prova('C474: motore col suffisso [1m] nel registro', giusta, True, d, registro=('claude-opus-5-6[1m]', 'medium'))
+    # Kit 148: motore e pensiero li sceglie Mario; il suo ordine passa, la dimenticanza no
+    sonnet = dict(giusta, model='claude-sonnet-5-6', effort='low')
+    su_opus = ('claude-opus-5-6', 'max')
+    prova('Mario ha chiesto Sonnet a pensiero basso', sonnet, True, d, registro=su_opus, mario=('apri una chat con sonnet, pensiero basso',))
+    prova('Mario ha chiesto Sonnet, il livello no', sonnet, False, d, registro=su_opus, mario=('apri una chat con sonnet',))
+    prova('nessuno ha chiesto un altro motore', sonnet, False, d, registro=su_opus, mario=('apri una chat',))
+    prova('«al massimo» non apre a un altro motore', dict(giusta, model='claude-sonnet-5-6', effort='max'), False, d, registro=su_opus, mario=('vai al massimo',))
     prova('altro strumento: silenzio', {}, True, d, strumento='mcp__claude-code-remote__set_session_title')
     # C483 (Mario 12/11 ~20:10): la parola nel testo d'avvio accende da sola i copioni nella sessione nuova → mai, neanche
     # se qui Mario li ha accesi (niente eredità: caso per caso).

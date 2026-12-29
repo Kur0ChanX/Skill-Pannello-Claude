@@ -108,6 +108,43 @@ exit 1
     env = dict(os.environ, CLAUDE_PROJECT_DIR=cartella)
     r = subprocess.run([sys.executable, "-I", HOOK], input="non è json", capture_output=True, text=True, env=env)
     controlla(r.returncode == 0, "entrata rotta: silenzio")
+    # Kit 148: i file si cambiano quasi sempre con un comando (28-29/12: 355 volte contro 2 con Edit): si guardano i file cambiati, non lo strumento
+    comandi = os.path.join(cartella, "comandi")
+    scrivi(comandi, "package.json", '{ "type": "module" }\n')
+
+    def bash(comando, progetto=comandi):
+        dati = json.dumps({"tool_name": "Bash", "tool_input": {"command": comando}})
+        r = subprocess.run([sys.executable, "-I", HOOK], input=dati, capture_output=True, text=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=progetto), cwd=progetto)
+        return r.returncode, r.stderr
+
+    g = ["git", "-C", comandi, "-c", "user.name=p", "-c", "user.email=p@p.invalid", "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null"]
+    subprocess.run(["git", "init", "-q", comandi], check=True)
+    for f in ("app/b.js", "app/uno.js", "app/due.js", "docs/nota.js"):
+        scrivi(comandi, f, buono if f != "app/b.js" else "export const a = 1;\n")
+    subprocess.run(g + ["add", "-A"], check=True)
+    subprocess.run(g + ["commit", "-q", "-m", "inizio"], check=True)
+    controlla(bash("cat app/uno.js") == (0, ""), "Bash: niente di cambiato → zitto")
+    scrivi(comandi, "app/uno.js", rotto)
+    c, u = bash("python3 - <<'X'\nopen('app/uno.js','w').write('…')\nX")
+    controlla(c == 2 and "app/uno.js" in u, "Bash che rompe un file del codice → lo dice subito")
+    controlla(bash("cat app/uno.js") == (0, ""), "già detto e non cambiato: non lo ripete")
+    scrivi(comandi, "app/uno.js", buono)
+    controlla(bash("sed -i s/a/b/ app/uno.js") == (0, ""), "corretto → zitto")
+    scrivi(comandi, "app/due.js", rotto)
+    controlla(bash("ls") == (0, ""), "comando che non nomina file .js: non si guarda")
+    c, u = bash("sed -i s/a/b/ app/due.js app/uno.js")
+    controlla(c == 2 and "app/due.js" in u, "al primo comando che nomina .js si vede anche quello rimasto rotto")
+    scrivi(comandi, "app/nuovo.mjs", rotto)
+    controlla(bash("cp x app/nuovo.mjs")[0] == 2, "file nuovo, mai salvato in git: guardato")
+    scrivi(comandi, "app/due.js", "export const x = ;;\n")
+    subprocess.run(g + ["commit", "-qam", "salvato nello stesso comando"], check=True)
+    c, u = bash("sed -i s/a/b/ app/due.js && git add -A && git commit -qm x")
+    controlla(c == 2 and "app/due.js" in u, "cambiato e salvato nello stesso comando: guardato lo stesso")
+    scrivi(comandi, "docs/nota.js", rotto)
+    controlla(bash("sed -i s/a/b/ docs/nota.js") == (0, ""), "fuori dal codice: non si guarda")
+    with open(os.path.join(QUI, "..", ".claude", "settings.json"), encoding="utf-8") as f:
+        dove = [g["matcher"] for g in json.load(f)["hooks"]["PostToolUse"] if any("controlla-js.py" in h["command"] for h in g["hooks"])]
+    controlla(len(dove) == 1 and set(dove[0].split("|")) == {"Edit", "Write", "Bash"}, "agganciato anche ai comandi")
 finally:
     shutil.rmtree(cartella)
 

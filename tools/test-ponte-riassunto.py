@@ -197,6 +197,29 @@ controlla('nessun file di docs/lavori-in-corso/' not in t and 'CODA DI docs/lavo
           '03-3: heredoc su un file del lavoro + «git add -A» → niente avviso «nessun file», e la coda del file c\'è')
 t = ponte_di(chiamate(20) + BASH('cat docs/lavori-in-corso/C1-mio.md | head -3 > /tmp/x.txt'))
 controlla('nessun file di docs/lavori-in-corso/' in t and 'CODA DI' not in t, '03-3: file del lavoro solo letto con Bash → l\'avviso resta')
+# C25 (29/12): il ponte rimetteva davanti il «prossimo passo» di un lavoro finito in un tratto di prima (13 volte su 19), e per
+# fargli posto tagliava a metà quello giusto: solo i file del lavoro di QUESTO tratto; se non ce n'è, il solo ultimo salvato
+FINITO = d / 'docs' / 'lavori-in-corso' / 'C3-finito.md'
+FINITO.write_text('# C3\nPUNTO ESATTO: LAVORO FINITO IERI\n', encoding='utf-8')
+subprocess.run(G + ['add', str(FINITO)], check=True); subprocess.run(G + ['commit', '-qm', 'C3', str(FINITO)], check=True)
+(d / 'docs' / 'lavori-in-corso' / 'C1-mio.md').write_text('# C1\nPUNTO ESATTO: LAVORO DI ADESSO\n', encoding='utf-8')
+subprocess.run(G + ['add', '-A', 'docs'], check=True); subprocess.run(G + ['commit', '-qm', 'C1', 'docs'], check=True)
+os.utime(FINITO)  # il contenitore nuovo rimette le date dei file: l'ora del disco non dice qual è l'ultimo
+SCRIVE = lambda m, i, n: {'type': 'assistant', 'timestamp': T(m), 'message': {'content': [
+    {'type': 'tool_use', 'id': i, 'name': 'Bash', 'input': {'command': f"cat >> docs/lavori-in-corso/{n} <<'EOF'\nriga\nEOF"}}]}}
+FERMO = lambda m: {'compactMetadata': {'trigger': 'auto'}, 'timestamp': T(m)}
+# tre righe per tratto: sotto le 3 un confine non apre un tratto (la regola di `ultimo_tratto`)
+due = [U('10:01', 'primo'), SCRIVE('10:02', 'q1', 'C3-finito.md'), IO('10:03', 'uno'), FERMO('10:20'),
+       U('10:21', 'secondo'), SCRIVE('10:22', 'q2', 'C1-mio.md'), IO('10:23', 'due'), FERMO('10:40')]
+def code_di(voci):
+    (d / 'c25.jsonl').write_text('\n'.join(json.dumps(r, ensure_ascii=False) for r in voci) + '\n', encoding='utf-8')
+    return lancia('dopo2', json.dumps({'transcript_path': str(d / 'c25.jsonl')}))[1]
+t = code_di(due)
+controlla('LAVORO DI ADESSO' in t and 'LAVORO FINITO IERI' not in t, 'C25: solo il file del lavoro scritto in questo tratto, non quello di un tratto di prima')
+t = code_di(due + [U('10:41', 'terzo')] + [{**c, 'timestamp': T('10:42')} for c in chiamate(2)] + [FERMO('10:50')])
+controlla('LAVORO DI ADESSO' in t and 'LAVORO FINITO IERI' not in t, 'C25: tratto senza file del lavoro → il solo ultimo salvato (git), non il più nuovo sul disco')
+controlla('.claude/rules/codice.md' in t, 'C25: regole di zona anche per i file cambiati con un comando (li dicono i miei salvataggi del tratto)')
+FINITO.unlink(); (d / 'docs' / 'lavori-in-corso' / 'C1-mio.md').write_text('lungo ' * 3000, encoding='utf-8')  # com'era: non salvato
 def scritti_con(cmd):
     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys,json; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
                         'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); '
@@ -466,7 +489,7 @@ shutil.rmtree(q)
 def versione(nome, n, sid):
     r = subprocess.run([sys.executable, '-I', '-c', 'import importlib.util,sys; s=importlib.util.spec_from_file_location("p", sys.argv[1]); '
                         'm=importlib.util.module_from_spec(s); s.loader.exec_module(m); v=m.versione_r(sys.argv[2], sys.argv[3]); '
-                        'print(v[0] if v else None, m.metodo_riassunto(sys.argv[2]))', str(HOOK), nome, str(n)],
+                        'print(v[0] if v else None)', str(HOOK), nome, str(n)],
                        capture_output=True, text=True, env=dict(AMB, CLAUDE_CODE_REMOTE_SESSION_ID=sid), cwd=d)
     return r.stdout.strip() or r.stderr[-300:]
 
@@ -476,10 +499,10 @@ def versione(nome, n, sid):
 vfile = d / '.claude' / 'riassunti' / 'Cucina.json'
 if vfile.exists():
     vfile.unlink()
-controlla(versione('Cucina', 1, 'cse_A') == '1 True', 'B311: primo riassunto della catena → r1')
-controlla(versione('Cucina', 3, 'cse_A') == '3 True', 'B311: stessa sessione, riassunto 3 → r3')
-controlla(versione('Cucina', 3, 'cse_A') == '3 True', 'B311: lo stesso riassunto rifatto → ancora r3')
-controlla(versione('Cucina', 1, 'cse_B') == '4 True', 'B311: sessione nuova della catena → riparte da r4, mai da r1')
+controlla(versione('Cucina', 1, 'cse_A') == '1', 'B311: primo riassunto della catena → r1')
+controlla(versione('Cucina', 3, 'cse_A') == '3', 'B311: stessa sessione, riassunto 3 → r3')
+controlla(versione('Cucina', 3, 'cse_A') == '3', 'B311: lo stesso riassunto rifatto → ancora r3')
+controlla(versione('Cucina', 1, 'cse_B') == '4', 'B311: sessione nuova della catena → riparte da r4, mai da r1')
 controlla(json.loads(vfile.read_text(encoding='utf-8')) == {'r': 4, 'prossima': None, 'sessioni': {'A': {'base': 0, 'r': 3}, 'B': {'base': 3, 'r': 4}}},
           'B311: contatore salvato nel file della catena')
 # B311 dalla radice (Mario 10/12 «perché ti chiami ancora con il numero»): la versione c'è da quando la chat nasce
@@ -506,13 +529,13 @@ controlla(funz("m.versione_chat('Cucina')", 'cse_D') == '6', 'B311 radice: chi h
 controlla(funz("m.versione_chat('Cucina')", 'cse_E') == '7', 'B311 radice: la chat nuova prende la riservata r7')
 # giro del kit (23/12): la chat vecchia torna viva quando l'erede c'è già → mai due chat con lo stesso numero
 controlla([funz("m.versione_chat('Forno')", x) for x in ('cse_V', 'cse_E')] == ['1', '2'], 'Forno: la chat vecchia r1, l\'erede r2')
-controlla(versione('Forno', 1, 'cse_V') == '3 True', 'chat vecchia (r1) riassunta con l\'erede viva (r2) → r3, non r2')
-controlla(versione('Forno', 1, 'cse_V') == '3 True', 'lo stesso riassunto rifatto → ancora r3')
-controlla(versione('Forno', 1, 'cse_E') == '4 True', 'l\'erede (r2) si riassume → r4, non r3')
-controlla(versione('Forno', 2, 'cse_E') == '5 True' and versione('Forno', 2, 'cse_V') == '6 True', 'riassunti incrociati → sempre numeri nuovi')
+controlla(versione('Forno', 1, 'cse_V') == '3', 'chat vecchia (r1) riassunta con l\'erede viva (r2) → r3, non r2')
+controlla(versione('Forno', 1, 'cse_V') == '3', 'lo stesso riassunto rifatto → ancora r3')
+controlla(versione('Forno', 1, 'cse_E') == '4', 'l\'erede (r2) si riassume → r4, non r3')
+controlla(versione('Forno', 2, 'cse_E') == '5' and versione('Forno', 2, 'cse_V') == '6', 'riassunti incrociati → sempre numeri nuovi')
 forno = d / '.claude' / 'riassunti' / 'Forno.json'
 controlla(json.loads(forno.read_text(encoding='utf-8'))['sessioni']['V'] == {'base': 1, 'r': 6, 'salti': [2, 4, 5]}, 'i numeri degli altri restano in «salti»')
-controlla(funz("m.riserva_prossima('Forno', None, 'Forno')", 'cse_V') == '7' and versione('Forno', 3, 'cse_V') == '8 True'
+controlla(funz("m.riserva_prossima('Forno', None, 'Forno')", 'cse_V') == '7' and versione('Forno', 3, 'cse_V') == '8'
           and funz("m.versione_chat('Forno')", 'cse_N') == '7', 'riservata r7 a una chat che deve nascere: il mio riassunto fa r8, lei prende r7')
 # C24 F1b (rilettura del Kit 125): il ponte salta un riassunto della chat vecchia mentre l'erede c'è già → il numero dell'erede
 # resta in «salti» anche se il mio numero nuovo cade più su. Prima restava «mio», e con lui le domande dell'altra chat.
@@ -525,23 +548,23 @@ def mie(titolo, righe, sid):
 
 
 controlla([funz("m.versione_chat('Griglia')", x) for x in ('cse_V', 'cse_E')] == ['1', '2'], 'Griglia: la chat vecchia r1, l\'erede r2')
-controlla(versione('Griglia', 2, 'cse_V') == '4 True', 'C24 F1b: riassunto 1 saltato dal ponte, arriva il 2 → r4 (r2 è dell\'erede, r3 era del riassunto saltato)')
-controlla(versione('Griglia', 2, 'cse_V') == '4 True', 'C24 F1b: lo stesso riassunto rifatto → ancora r4')
+controlla(versione('Griglia', 2, 'cse_V') == '4', 'C24 F1b: riassunto 1 saltato dal ponte, arriva il 2 → r4 (r2 è dell\'erede, r3 era del riassunto saltato)')
+controlla(versione('Griglia', 2, 'cse_V') == '4', 'C24 F1b: lo stesso riassunto rifatto → ancora r4')
 griglia = json.loads((d / '.claude' / 'riassunti' / 'Griglia.json').read_text(encoding='utf-8'))['sessioni']['V']
 controlla(griglia == {'base': 1, 'r': 4, 'salti': [2]}, f'C24 F1b: il numero dell\'erede resta in «salti» anche col riassunto saltato: {griglia}')
 righe_g = ['- 23/12 · 🟢 Griglia r2 · 📮 B9 · ❓ domanda dell\'altra chat', '- 23/12 · 🟢 Griglia r4 · 📮 B10 · ❓ domanda mia']
 controlla(mie('🏠 🟢 Griglia r4 · lavoro', righe_g, 'cse_V') == json.dumps(righe_g[1:], ensure_ascii=False),
           f"C24 F1b: la domanda dell'altra chat (r2) non torna «mia»: {mie('🏠 🟢 Griglia r4 · lavoro', righe_g, 'cse_V')[:200]}")
-controlla(versione('Griglia', 1, 'cse_E') == '5 True' and versione('Griglia', 3, 'cse_V') == '6 True', 'C24 F1b: dopo il salto i numeri restano tutti nuovi (erede r5, vecchia r6)')
+controlla(versione('Griglia', 1, 'cse_E') == '5' and versione('Griglia', 3, 'cse_V') == '6', 'C24 F1b: dopo il salto i numeri restano tutti nuovi (erede r5, vecchia r6)')
 forno.unlink()
-controlla(versione('Cucina', 1, 'cse_E') == '8 True', 'B311 radice: dopo il suo primo riassunto la chat r7 diventa r8')
+controlla(versione('Cucina', 1, 'cse_E') == '8', 'B311 radice: dopo il suo primo riassunto la chat r7 diventa r8')
 controlla(funz("m.riserva_prossima('Cucina', None, 'Altra')", 'cse_F') == '9'
           and json.loads(vfile.read_text(encoding='utf-8'))['prossima'] == 9, 'B311 radice: chat di un\'altra catena apre una Cucina → r9 riservata')
-controlla(versione('Cucina', 2, 'cse_G') == '11 True', 'B311 radice: chat nuova senza titolo al riassunto 2 → prende la riservata (9 + 2)')
+controlla(versione('Cucina', 2, 'cse_G') == '11', 'B311 radice: chat nuova senza titolo al riassunto 2 → prende la riservata (9 + 2)')
 vfile.write_text(json.dumps({'sessione': 'X', 'base': 0, 'r': 20}), encoding='utf-8')
 controlla(funz("m.versione_chat('Cucina')", 'cse_X') == '20' and funz("m.versione_chat('Cucina')", 'cse_Y') == '21',
           'B311 radice: file di prima {sessione, base, r} letto (X resta r20, nuova r21)')
-controlla(versione('Altra', 1, 'cse_A') == '1 True', 'B311: ogni catena col riassunto, chiavi vecchie «metodo» e «rete» ignorate')
+controlla(versione('Altra', 1, 'cse_A') == '1', 'B311: ogni catena col riassunto, chiavi vecchie «metodo» e «rete» ignorate')
 controlla(versione('../x', 1, 'cse_A').startswith('None'), 'B311: nome strano → nessun file')
 # C18 (Mario 18/12 «Casa del Kit»): nome di più parole → file col trattino; «r2» non è una parola del nome
 controlla(funz("m._versioni('Casa del Kit')", 'cse_A') == '.claude/riassunti/Casa-del-Kit.json', 'C18: più parole → Casa-del-Kit.json')
@@ -793,15 +816,15 @@ controlla(subprocess.run(['git', '-C', str(o), 'rev-parse', '-q', '--verify', f'
           and subprocess.run(G[:3] + ['merge-base', '--is-ancestor', punta_s, 'HEAD'], capture_output=True).returncode != 0,
           'C9: l\'hook non spinge né unisce la scorta (solo l\'avviso)')
 subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', 'HEAD'], check=True)
-controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: scorta già nel ramo → niente riga')
+controlla('SCORTA DA' not in parte_a(), 'C9: scorta già nel ramo → niente riga')
 subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', punta_s], check=True)
 controlla(f'git merge --no-edit refs/{nome_s}' in parte_a(), 'C9: scorta solo locale (push non riuscito) → la riga col riferimento locale')
 subprocess.run(G[:3] + ['update-ref', f'refs/{nome_s}', 'HEAD'], check=True)
 # la scorta copia anche il lavoro non salvato di questa chat (git add -A): se qui c'è già (anche più nuovo) → muto
 (d / 'app' / 'scorta.js').write_text('versione più nuova, non salvata\n', encoding='utf-8')
 subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
-controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: la scorta ha solo il lavoro non salvato di questa chat → niente riga')
-# … ma un messaggio di Mario che il ramo non ha → la riga, anche con il lavoro non salvato
+controlla('SCORTA DA' not in parte_a(), 'C9: la scorta ha solo il lavoro non salvato di questa chat → niente riga')
+# … e neanche per un messaggio di Mario che il ramo non ha
 subprocess.run(G[:3] + ['read-tree', punta_s], check=True, env=idx)
 blob = subprocess.run(G[:3] + ['hash-object', '-w', '--stdin'], capture_output=True, text=True, check=True,
                       input='# Messaggi di Mario\n\n## 2026-12-14 16:00 · ABC123DEF456\nmessaggio arrivato prima del riassunto\n').stdout.strip()
@@ -811,16 +834,13 @@ punta_m = subprocess.run(G + ['commit-tree', albero_m, '-p', 'HEAD', '-m', 'Scor
 subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_m], check=True)
 t = parte_a()
 riga_s = next((x for x in testo_di(t).split('\n') if 'SCORTA DA' in x), '')
-controlla(riga_s.startswith('SCORTA DA UNIRE') and 'solo messaggi' in riga_s and 'senza rischi' in riga_s
-          and f'git merge --no-edit origin/{nome_s}' in riga_s and 'lavoro che il ramo non ha' not in riga_s,
-          'C9 + P9: messaggio di Mario solo nella scorta (il resto è lavoro non salvato qui) → «solo messaggi … senza rischi»: ' + riga_s[:200])
+controlla(not riga_s, 'C25: messaggio di Mario solo nella scorta → niente riga, lo porta nel ramo il lavoro della notte: ' + riga_s[:200])
 (d / 'app' / 'scorta.js').unlink()
 (gitdir_t / 'scorta-sessione').write_text('ALTRA999 20261214\n', encoding='utf-8')
 subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_s], check=True)
-controlla('SCORTA DA UNIRE' not in parte_a(), 'C9: scorta di un\'altra sessione → niente riga (si unisce solo la propria)')
+controlla('SCORTA DA' not in parte_a(), 'C9: scorta di un\'altra sessione → niente riga (si unisce solo la propria)')
 # C19 T1bis P9 (caso del 19/12): la scorta ha i messaggi e una versione PIÙ VECCHIA di un file che il ramo ha già più nuovo
-# (aggiunto da tutte e due le parti: conflitto). Il testo dice i messaggi e il conflitto PRIMA del merge, e non dice
-# «lavoro che il ramo non ha».
+# (aggiunto da tutte e due le parti: conflitto): non è lavoro della scorta.
 (gitdir_t / 'scorta-sessione').write_text('ABC123DEF456 20261214\n', encoding='utf-8')
 base_p9 = subprocess.run(G[:3] + ['rev-parse', 'HEAD'], capture_output=True, text=True, check=True).stdout.strip()
 subprocess.run(G[:3] + ['read-tree', base_p9], check=True, env=idx)
@@ -838,10 +858,7 @@ subprocess.run(G + ['commit', '-qm', 'nuovo.js finito'], check=True)
 subprocess.run(G[:3] + ['update-ref', f'refs/remotes/origin/{nome_s}', punta_v], check=True)
 t = parte_a()
 riga_s = next((x for x in testo_di(t).split('\n') if 'SCORTA DA' in x), '')
-controlla(riga_s.startswith('SCORTA DA UNIRE') and 'solo messaggi' in riga_s and 'lavoro che il ramo non ha' not in riga_s
-          and 'conflitto' in riga_s and 'app/nuovo.js' in riga_s and 'più vecchia' in riga_s and 'senza rischi' not in riga_s
-          and riga_s.index('conflitto') < riga_s.index('git merge --no-edit'),
-          'P9: messaggi + versione più vecchia di un file del ramo → «solo messaggi», il conflitto detto prima del merge: ' + riga_s[:300])
+controlla(not riga_s, 'P9 + C25: messaggi + versione più vecchia di un file del ramo → niente riga: ' + riga_s[:300])
 # … e se nella scorta c'è anche lavoro vero (un file che il ramo non ha), allora sì «lavoro che il ramo non ha», col conflitto
 b_ = subprocess.run(G[:3] + ['hash-object', '-w', '--stdin'], input='solo nella scorta\n', capture_output=True, text=True, check=True).stdout.strip()
 subprocess.run(G[:3] + ['update-index', '--add', '--cacheinfo', f'100644,{b_},app/altro.js'], check=True, env=idx)
@@ -1550,8 +1567,13 @@ s1 = [CONF('10:00'), U('10:01', 'vai'),
       SV('10:05', 'sv3', LONTANO, 'SVEGLIA ANNULLATA'), RIS('10:05', 'sv3', '{"trigger_id":"trig_abc123"}'),
       SV('10:06', 'sv4', LONTANO, 'SVEGLIA RIFIUTATA'), RIS('10:06', 'sv4', 'no', True),
       CHB('10:07', 'del', 'mcp__claude-code-remote__delete_trigger', {'trigger_id': 'trig_abc123'}),
+      # C25 (29/12): un comando fermato da me non manda nessun avviso: restava «in sospeso» per 12 ore, a ogni riassunto
+      CHB('10:07', 'bg1', 'Bash', {'command': 'giro', 'run_in_background': True, 'description': 'GIRO FERMATO'}),
+      RIS('10:07', 'bg1', 'Command running in background with ID: b3e6nom75. Output is being written to: /tmp/x'),
+      CHB('10:07', 'bg2', 'Bash', {'command': 'giro', 'run_in_background': True, 'description': 'GIRO CHE GIRA'}),
+      RIS('10:07', 'bg2', 'Command running in background with ID: bgyn448v1. Output is being written to: /tmp/y'),
       IO('10:08', 'primo'), CONF('10:20')]
-s2 = [U('10:21', 'avanti'), IO('10:22', 'secondo'), CONF('10:30')]
+s2 = [U('10:21', 'avanti'), CHB('10:21', 'st', 'TaskStop', {'task_id': 'b3e6nom75'}), IO('10:22', 'secondo'), CONF('10:30')]
 s3 = [U('10:31', 'ancora'), IO('10:32', 'terzo'), CONF('10:59')]
 fatte = []
 for tratto, confine in ((s1[:-1], s1[-1]), (s2[:-1], s2[-1]), (s3[:-1], s3[-1])):  # `prima` gira col confine non ancora scritto
@@ -1565,6 +1587,7 @@ controlla('COPIONE APERTO' in u and 'SVEGLIA CHE ASPETTA' in u and 'sveglia' in 
           f'B512: copione e sveglia di due tratti prima ancora elencati: {u[u.find("IN SOSPESO"):][:400]!r}')
 controlla(not any(x in u for x in ('SVEGLIA SUONATA', 'SVEGLIA ANNULLATA', 'SVEGLIA RIFIUTATA')),
           'B512: suonate, annullate e rifiutate non si elencano')
+controlla('GIRO CHE GIRA' in u and 'GIRO FERMATO' not in u, 'C25: un comando fermato da me, anche un tratto dopo, non è in sospeso; quello che gira sì')
 shutil.rmtree(o)
 shutil.rmtree(c.parent)
 shutil.rmtree(d)

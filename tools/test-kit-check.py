@@ -82,6 +82,7 @@ try:
     scrivi(cartella, "casa/elenco.txt", "x\n")
     casa_ = riga(cartella)
     controlla("fine giornata" in casa_ and "NON adesso" in casa_ and "PREFERENZE-CHAT.txt" in casa_, "casa del kit: a Mario, solo a fine giornata", casa_)
+    controlla("Kit della casa, Preferenze v23." in casa_ and "Kit 23.0 (" not in casa_, "casa del kit: niente numero fermo di VERSIONE (C25)", casa_)
     shutil.rmtree(os.path.join(cartella, "casa"))
 
     codice, uscita = esegui(cartella)

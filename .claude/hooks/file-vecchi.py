@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""File vecchi (hook PreToolUse Edit|Write|Bash, E319; Mario 09/11 23:38: «aggiungi una regola che stai attento a non
+"""File vecchi (hook PreToolUse Edit|Write|Bash; `dopo`: PostToolUse Bash; E319; Mario 09/11 23:38: «aggiungi una regola che stai attento a non
 prendere file vecchi non aggiornati»; prima, 23:17: «stai lavorando su un file vecchio … l'hai fatto molte volte»).
 
 Ferma Claude UNA volta per caso e sessione (al secondo tentativo passa) e dice cosa controllare. Una copia fatta con git
@@ -7,10 +7,10 @@ Ferma Claude UNA volta per caso e sessione (al secondo tentativo passa) e dice c
 giorni, 16 rifatte uguali, nessuna aveva preso un file vecchio). Quattro casi:
   1. ramo indietro: Edit/Write su un file che il ramo remoto (dall'ultimo `git fetch`) ha cambiato in commit che il
      ramo locale non ha ancora → prima il merge, poi si rilegge il file.
-  2. gemelli: Edit/Write su un file di un gruppo «a | b» di `.claude/gemelli.txt` (lo stesso disegno in più file)
-     → ultime correzioni di tutti (`git log`), la correzione su TUTTI.
-  3. copia generata: Edit/Write su una copia «copia <- fonte» di `.claude/gemelli.txt` → si cambia la fonte e si
-     rigenera.
+  2. gemelli: un commit cambia solo una parte di un gruppo «a | b» di `.claude/gemelli.txt` (lo stesso disegno in più file)
+     → la correzione su TUTTI, o il perché nel messaggio del commit («gemelli: …»).
+  3. copia generata: un commit cambia una copia «copia <- fonte» di `.claude/gemelli.txt` e non la sua fonte → si cambia la
+     fonte e si rigenera. 2 e 3 sono avvisi dopo il commit (Kit 148): di lì passa ogni cambio, anche fatto con un comando.
   4. copia vecchia fuori dal progetto: Bash, Edit o Write che toccano una cartella in /tmp (scratchpad) con una copia
      del progetto (git worktree o clone, oppure cartella con `app/`) diversa dal progetto di adesso → elenca i file
      diversi (fuori da docs/ e archivio/). Cartelle con «prima» o «vecchi» nel nome: il vecchio voluto, passano.
@@ -23,12 +23,14 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 TEMPO = 4  # secondi al massimo per ogni comando git (E224: l'hook resta ben sotto il suo limite)
 PERCORSI_TMP = re.compile(r'''(/tmp/[^\s'"`;|&<>()]+)''')
 NON_CONTANO = ('docs/', 'archivio/', 'proposte/', '.claude/riassunti/', 'casa/pubblicata.json')  # diari e contatori: non rendono vecchia una copia
 VOLUTI = re.compile(r'prima|vecchi', re.I)
 MAX_ELENCO = 8
+COMMIT, FRESCO = re.compile(r'\bgit\b.*\bcommit\b'), 120  # secondi dal commit
 MAX_MEMORIA = 400
 
 
@@ -90,25 +92,30 @@ def caso_ramo(progetto, rel):
             'rifai la modifica sulla versione nuova.')
 
 
-def caso_gemelli(rel, gruppi):
-    for gruppo in gruppi:
-        if rel in gruppo:
-            altri = [g for g in gruppo if g != rel]
-            return ('gemelli|' + '|'.join(sorted(gruppo)),
-                    f'🧬 Gemelli (E319): lo stesso disegno di {rel} vive anche in {", ".join(altri)}. Prima le '
-                    'ultime correzioni di tutti (`git log -5 --format="%h %ad %s" --date=short -- '
-                    + ' '.join(gruppo) + '`), poi la correzione su TUTTI, o scrivi perché uno no.')
-    return None
-
-
-def caso_copia_generata(rel, copie):
-    for copia, fonte in copie:
-        if rel == copia or (copia.endswith('/') and rel.startswith(copia)):
-            vera = fonte + rel[len(copia):] if copia.endswith('/') else fonte
-            return ('generata|' + rel,
-                    f'📑 Copia generata (E319): {rel} si rifà da {vera} (`.claude/gemelli.txt`). Cambia la fonte, '
-                    'poi rifai la copia da lì: la copia cambiata a mano si perde o resta vecchia.')
-    return None
+def dopo_il_commit(progetto, comando):
+    """→ gli avvisi sull'ultimo commit: gemelli cambiati a metà, copie cambiate senza la loro fonte."""
+    gruppi, copie = leggi_gemelli(progetto)
+    if not (gruppi or copie) or not COMMIT.search(comando):
+        return []
+    quando, _, messaggio = (git(progetto, 'log', '-1', '--format=%ct%n%B') or '0').partition('\n')
+    if abs(time.time() - int(quando)) > FRESCO:  # il commit non è riuscito: l'ultimo è uno vecchio, già guardato
+        return []
+    cambiati = set((git(progetto, 'diff-tree', '-r', '--root', '--no-commit-id', '--name-only', 'HEAD') or '').splitlines())  # un merge non dà niente
+    avvisi = []
+    for gruppo in gruppi if 'gemell' not in messaggio.lower() else []:
+        fatti, altri = [g for g in gruppo if g in cambiati], [g for g in gruppo if g not in cambiati]
+        if fatti and altri:
+            avvisi.append(f'🧬 Gemelli (E319): nel commit appena fatto c\'è {elenco(fatti)}, ma lo stesso disegno vive anche in {elenco(altri)}. Guarda le '
+                          'ultime correzioni (`git log -5 --format="%h %ad %s" --date=short -- ' + ' '.join(gruppo) + '`) e portale su TUTTI in un commit '
+                          'nuovo; se uno deve restare diverso, scrivi il perché nel messaggio del commit («gemelli: …»).')
+    for rel in sorted(cambiati):
+        for copia, fonte in copie:
+            if rel == copia or (copia.endswith('/') and rel.startswith(copia)):
+                vera = fonte + rel[len(copia):] if copia.endswith('/') else fonte
+                if vera not in cambiati:
+                    avvisi.append(f'📑 Copia generata (E319): {rel} si rifà da {vera} (`.claude/gemelli.txt`), che in questo commit non cambia. Cambia la '
+                                  'fonte, poi rifai la copia da lì: la copia cambiata a mano si perde o resta vecchia.')
+    return avvisi[:MAX_ELENCO]
 
 
 def radice_copia(percorso, progetto):
@@ -182,11 +189,9 @@ def casi(progetto, strumento, entrata):
             return trovati
         assoluto = percorso if os.path.isabs(percorso) else os.path.join(progetto, percorso)
         if dentro(os.path.realpath(assoluto), os.path.realpath(progetto)):
-            rel = relativo(progetto, assoluto)
-            gruppi, copie = leggi_gemelli(progetto)
-            for caso in (caso_copia_generata(rel, copie), caso_gemelli(rel, gruppi), caso_ramo(progetto, rel)):
-                if caso:
-                    trovati.append(caso)
+            caso = caso_ramo(progetto, relativo(progetto, assoluto))
+            if caso:
+                trovati.append(caso)
         else:
             cartella = radice_copia(assoluto, progetto)
             caso = caso_copia(progetto, cartella) if cartella else None
@@ -212,6 +217,11 @@ def file_memoria(progetto):
 def main():
     dati = json.load(sys.stdin)
     progetto = os.environ.get('CLAUDE_PROJECT_DIR') or os.getcwd()
+    if sys.argv[1:2] == ['dopo']:
+        avvisi = dopo_il_commit(progetto, str((dati.get('tool_input') or {}).get('command') or ''))
+        if avvisi:
+            print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': '\n'.join(avvisi)}}, ensure_ascii=False))
+        return 0
     trovati = casi(progetto, dati.get('tool_name'), dati.get('tool_input') or {})
     if not trovati:
         return 0

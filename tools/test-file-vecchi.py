@@ -74,21 +74,38 @@ try:
         return hook(prog, "Edit", {"file_path": os.path.join(prog, rel), "old_string": "a", "new_string": "b"},
                     sessione)
 
-    # Caso 2, gemelli: ferma una volta per gruppo e sessione, col nome dell'altro file e il git log.
-    m = edit("app/src/ui/logo.js")
-    controlla("Gemelli" in m and "app/src/ui/intro.js" in m, "gemelli: fermato col nome del gemello")
-    controlla("git log" in m and "TUTTI" in m, "gemelli: dice di guardare le correzioni e cambiarli tutti")
-    controlla(edit("app/src/ui/logo.js") == "", "gemelli: secondo tentativo passa")
-    controlla(edit("app/src/ui/intro.js") == "", "gemelli: stesso gruppo nella stessa sessione passa")
-    controlla(edit("app/src/ui/intro.js", "s2") != "", "gemelli: sessione nuova, fermato di nuovo")
-    controlla(edit("app/src/altro.js") == "", "file senza gemelli, ramo allineato: passa")
+    # Casi 2 e 3 (Kit 148): si guardano al salvataggio, da cui passano i file cambiati con qualunque strumento. Prima solo Edit e Write
+    def salva(messaggio, *cambi, comando="git add -A && git commit -qm x"):
+        for rel, testo in cambi:
+            scrivi(prog, rel, testo)
+        if cambi:
+            git(prog, "add", "-A")
+            git(prog, "commit", "-qm", messaggio)
+        r = subprocess.run([sys.executable, "-I", HOOK, "dopo"], input=json.dumps({"tool_name": "Bash", "tool_input": {"command": comando}}),
+                           capture_output=True, text=True, env=dict(os.environ, CLAUDE_PROJECT_DIR=prog), cwd=prog)
+        controlla(r.returncode == 0, "dopo il commit: uscita 0 sempre")
+        d = json.loads(r.stdout)["hookSpecificOutput"] if r.stdout.strip() else {}
+        controlla(not d or d["hookEventName"] == "PostToolUse", "dopo il commit: avviso, mai un blocco")
+        return d.get("additionalContext", "")
 
-    # Caso 3, copia generata: cartella e file singolo.
-    m = edit("docs/kit-progetto/skills/pr/SKILL.md")
-    controlla("Copia generata" in m and ".claude/skills/pr/SKILL.md" in m, "copia generata: dice la fonte vera")
-    m = hook(prog, "Write", {"file_path": os.path.join(prog, "docs/kit/P.md"), "content": "x"})
-    controlla("docs/P.md" in m, "copia generata, file singolo: dice la fonte")
-    controlla(edit(".claude/skills/pr/SKILL.md") == "", "la fonte si cambia libera")
+    LOGO, INTRO = "app/src/ui/logo.js", "app/src/ui/intro.js"
+    m = salva("logo nuovo", (LOGO, "logo 2\n"))
+    controlla("Gemelli" in m and INTRO in m and "git log" in m, "gemelli: cambiato uno solo → col nome dell'altro e le sue correzioni")
+    controlla(salva("tutti e due", (LOGO, "logo 3\n"), (INTRO, "intro 3\n")) == "", "gemelli: cambiati tutti → zitto")
+    controlla(salva("intro da solo", (INTRO, "intro 4\n")) != "", "gemelli: la volta dopo si rivede (una chat dura settimane)")
+    controlla(salva("logo nuovo\n\ngemelli: l'intro resta com'è, lo vuole Mario", (LOGO, "logo 4\n")) == "", "gemelli: il perché è scritto nel commit → zitto")
+    controlla(salva("altro file", ("app/src/altro.js", "altro 1b\n")) == "", "file senza gemelli: zitto")
+    controlla(edit(LOGO) == "" and edit(INTRO) == "", "gemelli: aprire il primo dei due non ferma più")
+    m = salva("copia a mano", ("docs/kit-progetto/skills/pr/SKILL.md", "pr a mano\n"))
+    controlla("Copia generata" in m and ".claude/skills/pr/SKILL.md" in m, "copia generata cambiata senza la fonte: dice la fonte vera")
+    controlla("docs/P.md" in salva("copia singola", ("docs/kit/P.md", "x\n")), "copia generata, file singolo: dice la fonte")
+    controlla(salva("fonte e copia", (".claude/skills/pr/SKILL.md", "pr 2\n"), ("docs/kit-progetto/skills/pr/SKILL.md", "pr 2\n")) == "", "fonte e copia insieme: zitto")
+    controlla(salva("", comando="git status") == "", "comando che non salva: zitto")
+    scrivi(prog, LOGO, "logo 5\n")
+    git(prog, "add", "-A")
+    subprocess.run(["git", "-C", prog, "commit", "-qm", "vecchio"], check=True, env=dict(os.environ, GIT_COMMITTER_DATE="2026-01-01T10:00:00+0000"))
+    controlla(salva("") == "", "commit non riuscito: l'ultimo è vecchio, già guardato: zitto")
+    git(prog, "push", "-q")
 
     # Caso 1, ramo indietro: un'altra chat cambia altro.js sul remoto; il fetch lo porta, il merge no.
     altra = os.path.join(base, "altra")

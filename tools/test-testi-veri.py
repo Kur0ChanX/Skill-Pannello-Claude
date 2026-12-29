@@ -5,6 +5,8 @@ Perché: le prove lanciano i programmi, ma nessuna leggeva i testi che li raccon
 25 vecchie, alcune mandavano a file che non esistono più. Qui, per ogni file che viaggia (`casa/elenco.txt`): ogni
 programma, documento, opzione «--x» e skill che nomina c'è nel kit, o sta qui in NOTI col suo perché. Nome nuovo
 senza riga = rossa: o si corregge il testo, o si scrive il motivo vero.
+Dal Kit 148 (C25) anche i pezzi: la sezione nominata con «…» dopo una skill sta in quella skill o in un file accanto, il file
+«accanto a questo file» c'è, e chi nomina uno strumento col nome vecchio dice anche quello nuovo (E129).
 NON vede una frase che nomina cose vere ma dice una regola superata: quella la trova solo chi rilegge.
 """
 import os, re, sys, tempfile
@@ -15,6 +17,10 @@ RE_FILE = re.compile(r"(?<![\w/<.*$}-])(" + CARTELLE + r"/[\w./-]+?\.(?:py|md|tx
 RE_SOLO = re.compile(r"(?<![\w/.*<$}-])([a-z][a-z0-9]*(?:-[a-z0-9]+)+\.py)\b")
 RE_COMANDO = re.compile(r"([\w-]+\.py)((?:[ \t]+(?:--[a-z][\w-]*|<[^>\n]*>|[\w./:«»-]+))*)")
 RE_SKILL = re.compile(r"skill `([a-z0-9][a-z0-9-]*)`")
+RE_SEZIONE = re.compile(r"(?:skill |di )`([a-z0-9][a-z0-9-]*)`,? «([^»]+)»")
+RE_ACCANTO = re.compile(r"`([A-Z][A-Z-]*\.md)` accanto a questo file")
+NOMI_CAMBIATI = {"ArtifactData": "mcp__claude-artifacts__", "create_pull_request": "gh api", "get_check_runs": "gh api",
+                 "actions_run_trigger": "gh api"}  # nome vecchio di uno strumento: quello nuovo
 STORIA = {"docs/kit-progetto/PROPOSTE.md"}  # il registro delle proposte finite: nomina le cose com'erano
 NOTI = """\
 .claude/hooks/handoff-check.py · tolto: il testo parla del kit vecchio, che ce l'ha ancora
@@ -28,7 +34,6 @@ docs/kit-progetto/ESITO-KIT.txt · nasce quando un kit viene annullato
 docs/kit-progetto/KIT-FERMO.txt · lo mette Mario per fermare gli aggiornamenti
 docs/kit-progetto/INSTALLATO.txt · nasce all'installazione
 tools/classe-cambio.py · solo nella casa: il testo dice «nella casa del kit»
-tools/copia-pubblico.py · solo nella casa: il testo dice «nella casa del kit»
 tools/manifesto-kit.py · solo nella casa: il testo dice «nella casa del kit»
 tools/pubblica-kit.py · solo nella casa: il testo dice «nella casa del kit»
 tools/uscita-kit.py · solo nella casa: il testo dice «nella casa del kit»
@@ -90,14 +95,22 @@ def sbagliati(base, elenco):
     kit, usati, fuori = viaggiano(base), set(), []
     nomi = {os.path.basename(p): p for p in kit if p.endswith(".py")}
     skill = {p.split("/")[2] for p in kit if p.startswith(".claude/skills/")}
-    codice = {}
+    codice, carte = {}, {}
+    for p, vero in kit.items():
+        if vero and p.startswith(".claude/skills/") and p.endswith(".md"):
+            carte[p.split("/")[2]] = carte.get(p.split("/")[2], "") + leggi(os.path.join(base, vero)).lower()
     for p, vero in sorted(kit.items()):
         if not vero or p in STORIA or os.path.basename(p).startswith("test-") or p.endswith((".json", ".js")):
             continue
-        for n, riga in enumerate(leggi(os.path.join(base, vero)).split("\n"), 1):
+        intero = leggi(os.path.join(base, vero))
+        for n, riga in enumerate(intero.split("\n"), 1):
             visti = [x for x in RE_FILE.findall(riga) if x not in kit]
             visti += [x for x in RE_SOLO.findall(riga) if x not in nomi and not any(v.endswith("/" + x) for v in visti)]
             visti += [f"skill {x}" for x in RE_SKILL.findall(riga) if x not in skill]
+            visti += [f"skill {s} «{x}»" for s, x in RE_SEZIONE.findall(riga) if s in carte and x.lower() not in carte[s]]
+            visti += [f"{x} accanto" for x in RE_ACCANTO.findall(riga) if os.path.join(os.path.dirname(p), x) not in kit]
+            if p.endswith(".md"):
+                visti += [f"{v} senza {w}…" for v, w in NOMI_CAMBIATI.items() if v in riga and w not in intero]
             for prog, resto in RE_COMANDO.findall(riga):
                 if prog in nomi and kit[nomi[prog]]:
                     if prog not in codice:
@@ -113,8 +126,9 @@ def sbagliati(base, elenco):
 
 
 def finto(base, testo):
-    for rel, t in (("casa/elenco.txt", "uguale  tools/uno.py\nuguale  tools/guida.md\nuguale  .claude/skills/pr/SKILL.md\n"),
-                   ("tools/uno.py", "# usa --vero\n"), ("tools/guida.md", testo), (".claude/skills/pr/SKILL.md", "x\n")):
+    for rel, t in (("casa/elenco.txt", "uguale  tools/uno.py\nuguale  tools/guida.md\nuguale  .claude/skills/pr/SKILL.md\nuguale  .claude/skills/pr/FOTO.md\n"),
+                   ("tools/uno.py", "# usa --vero\n"), ("tools/guida.md", testo), (".claude/skills/pr/SKILL.md", "x\n"),
+                   (".claude/skills/pr/FOTO.md", "## Le foto (B1)\n")):
         os.makedirs(os.path.dirname(os.path.join(base, rel)), exist_ok=True)
         with open(os.path.join(base, rel), "w", encoding="utf-8") as f:
             f.write(t)
@@ -122,13 +136,16 @@ def finto(base, testo):
 
 
 with tempfile.TemporaryDirectory(prefix="testi-veri-") as d:
-    buono = "`tools/uno.py --vero`, skill `pr`, `tools/solo-casa.py`"
+    buono = "`tools/uno.py --vero`, skill `pr` «Le foto», `tools/solo-casa.py`"
     controlla(finto(d, buono) == ([], set()), "testo giusto: niente da dire", str(finto(d, buono)))
     for nome, testo, atteso in (
             ("file che non c'è", buono + "\npoi `python3 -I tools/fai-kit.py`", "tools/guida.md:2 · tools/fai-kit.py"),
             ("programma nominato senza cartella", buono + " e fai-kit.py", "tools/guida.md:1 · fai-kit.py"),
             ("opzione che non c'è", buono + "\ntools/uno.py <x> --ho-chiesto", "tools/guida.md:2 · uno.py --ho-chiesto"),
-            ("skill che non c'è", buono + "\nskill `e2e-testing`", "tools/guida.md:2 · skill e2e-testing")):
+            ("skill che non c'è", buono + "\nskill `e2e-testing`", "tools/guida.md:2 · skill e2e-testing"),
+            ("sezione che non c'è", buono + "\nskill `pr` «Video»", "tools/guida.md:2 · skill pr «Video»"),
+            ("file accanto che non c'è", buono + "\n`FOTO.md` accanto a questo file", "tools/guida.md:2 · FOTO.md accanto"),
+            ("strumento col solo nome vecchio", buono + "\ncon `ArtifactData`", "tools/guida.md:2 · ArtifactData senza mcp__claude-artifacts__…")):
         controlla(finto(d, testo)[0] == [atteso], "la vede: " + nome, str(finto(d, testo)))
     controlla(finto(d, "niente")[1] == {"tools/solo-casa.py"}, "nome noto che nessuno dice più: lo dice")
 

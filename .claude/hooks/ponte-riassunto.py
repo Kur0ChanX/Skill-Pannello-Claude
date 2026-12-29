@@ -371,7 +371,7 @@ def suona(nata, inp):
 def aperti(cc, righe, prima):
     """C575 B3 + B512 (Mario 27/12: al riassunto non si perde ciò che è programmato): ciò che è lanciato o programmato e non
     chiuso, riportato di riassunto in riassunto (`prima` = la lista fino alle righe di prima). In sottofondo (Bash, Agent,
-    Task, Workflow): chiuso dal suo avviso task-notification. Sveglie: via se annullate o rifiutate (le suonate le toglie
+    Task, Workflow): chiuso dal suo avviso task-notification, o fermato da me (TaskStop: lì l'avviso non arriva). Sveglie: via se annullate o rifiutate (le suonate le toglie
     in_sospeso). Voce: [nata, id della chiamata, strumento, descrizione, suona ('' = ripetuta), risposta dello strumento]."""
     voci = {v[1]: list(v) for v in prima}
     for _, r in righe:
@@ -383,8 +383,8 @@ def aperti(cc, righe, prima):
                 inp = b.get('input') if isinstance(b.get('input'), dict) else {}
                 nome = str(b.get('name'))
                 corto = nome.rsplit('__', 1)[-1]
-                if corto in ('delete_trigger', 'CronDelete') or corto == 'update_trigger' and inp.get('enabled') is False:
-                    via = str(inp.get('trigger_id') or inp.get('id') or '')
+                if corto in ('delete_trigger', 'CronDelete', 'TaskStop') or corto == 'update_trigger' and inp.get('enabled') is False:
+                    via = str(inp.get('trigger_id') or inp.get('id') or inp.get('task_id') or '')
                     voci = {i: v for i, v in voci.items() if not (via and via in v[5])}
                 elif corto in SVEGLIE:
                     desc = inp.get('name') or inp.get('message') or inp.get('reason') or inp.get('prompt') or ''
@@ -397,8 +397,8 @@ def aperti(cc, righe, prima):
                     voci[b.get('id')] = [q, b.get('id'), nome, str(desc)[:40], '', '']
         elif r.get('type') in ('user', 'attachment'):
             for b in c if isinstance(c, list) else []:
-                if isinstance(b, dict) and b.get('type') == 'tool_result' and voci.get(b.get('tool_use_id'), [''] * 3)[2] == 'sveglia':
-                    if b.get('is_error'):
+                if isinstance(b, dict) and b.get('type') == 'tool_result' and b.get('tool_use_id') in voci:
+                    if b.get('is_error'):  # rifiutata, o mai partita
                         del voci[b['tool_use_id']]
                     else:
                         voci[b['tool_use_id']][5] = str(cc.testo_di(b.get('content')))[:300]
@@ -430,7 +430,7 @@ def in_sospeso(cc, voci, da, a):
 # 30). `prima` salva in ponte-pronto.json, voce «ripresa», le somme di tutte le righe PRIMA del tratto e il byte dove comincia;
 # il giro dopo riparte da lì. Una sola cosa che non torna → lettura intera. Cambia una regola che riempie le somme
 # (file_della_chat, dal_titolo, pezzi o VOCE di cerca-chat)? FORMATO su di 1.
-FORMATO = 2  # 2 = B512: la lista «aperti»
+FORMATO = 3  # 2 = B512: la lista «aperti» · 3 = con la risposta anche dei comandi in sottofondo (C25)
 PESO_IMPRONTA = 64 * 1024
 
 
@@ -1049,12 +1049,6 @@ def porta_misura(percorso):
     return riga[:120] if r.returncode == 0 and ' scritto' in riga else ''
 
 
-def metodo_riassunto(nome):
-    """Ogni catena lavora col riassunto (Mario 21/12: niente più passaggi a una chat nuova): sempre vero, anche se
-    .claude/riassunto.json ha ancora una chiave «metodo». Resta per chi la chiama (titolo-forma.py)."""
-    return True
-
-
 def _versioni(nome):
     """B311: contatore delle versioni «r<N>» della catena, .claude/riassunti/<Nome>.json = {r: l'ultima data, prossima: N
     riservata alla chat nuova o null, sessioni: {id: {base, r}}}; legge anche il file di prima {sessione, base, r}.
@@ -1203,8 +1197,9 @@ def ponte_cambiato(nome):
 
 
 def scorta_da_unire():
-    """C9 (nuova, 14/12): dopo un riassunto nessuno unisce più la PROPRIA scorta (l'avvio la guarda solo
-    in una sessione nuova) e il registro dei messaggi di Mario nel ramo resta indietro. Solo riferimenti locali scritti da
+    """C9 (nuova, 14/12): dopo un riassunto nessuno guarda più il lavoro rimasto nella PROPRIA scorta (l'avvio lo fa solo in una
+    sessione nuova). I soli messaggi dell'utente non si uniscono da qui: li porta nel ramo il lavoro della notte (pulisci-scorte.yml);
+    unirli a mano dava 230 copie automatiche su 385 salvataggi in due giorni (C25, 29/12). Solo riferimenti locali scritti da
     scorta.py (`refs/<nome>` e `refs/remotes/origin/<nome>`): niente rete, e mai un merge qui dentro (albero sporco o
     conflitto lascerebbero il ramo a metà mentre parte il riassunto). Una riga, o '' (nel dubbio: muto)."""
     try:
@@ -1229,19 +1224,16 @@ def scorta_da_unire():
             return ''
         resto = max(1.0, OLTRE - (time.monotonic() - INIZIO))  # sotto i 15 s lavoro_della_scorta non scava (niente fetch)
         esito = sc.lavoro_della_scorta(rif, 'HEAD', time.time() + min(10.0, resto))
-        messaggi = bool(sc.messaggi_nuovi(rif, 'HEAD')) if esito != 'niente' else False
-        if esito == 'niente' or (esito == 'vecchia' and not messaggi):
+        if esito == 'niente':
             return ''
-        # C19 T1bis P9 (F17): due frasi. Solo messaggi dell'utente → unione senza rischi; lavoro che il ramo non ha →
-        # elenco corto e «guarda prima di unire». Il conflitto (git merge-tree) si dice prima del merge; un file che il
+        # C19 T1bis P9 (F17): lavoro che il ramo non ha → elenco corto e «guarda prima di unire». Il conflitto (git merge-tree) si dice prima del merge; un file che il
         # ramo ha cambiato DOPO la scorta (es. aggiunto da tutte e due le parti, qui più nuovo) non è lavoro della scorta.
         fuori = lambda f: f in sc.FILE_SCORTA or f.startswith((sc.ARCHIVIO + '/', sc.CONSUMO))
         rc, out = sc.run('merge-tree', '--write-tree', '--name-only', 'HEAD', rif, timeout=min(10.0, resto))
         righe = out.splitlines() if rc in (0, 1) else []
         albero = (righe or [''])[0].strip()
         if not albero:  # merge-tree non riuscito (storie senza base, copia corta, tempo): non so dire, mai «senza rischi»
-            return (f'SCORTA DA GUARDARE (git merge-tree non riuscito: non so dire cosa porta' +
-                    (', ha messaggi dell\'utente' if messaggi else '') + f'): guarda prima di unire (git diff --stat HEAD '
+            return (f'SCORTA DA GUARDARE (git merge-tree non riuscito: non so dire cosa porta): guarda prima di unire (git diff --stat HEAD '
                     f'{rif}); se va bene: git merge --no-edit {rif}, poi git push; con un conflitto fermati e dillo.')
         conflitti = [f for f in (righe[1:righe.index('')] if '' in righe else righe[1:]) if rc == 1 and not fuori(f)]
         portati = [f for f in git('diff', '--name-only', 'HEAD', albero).splitlines() if not fuori(f)] if albero else []
@@ -1253,7 +1245,7 @@ def scorta_da_unire():
         sporchi = set(git('diff', '--name-only', 'HEAD').splitlines()) | \
             set(git('ls-files', '--others', '--exclude-standard').splitlines())  # cambiati qui (anche non aggiunti)
         lavoro = [f for f in dict.fromkeys(portati + conflitti) if f not in sporchi and f not in vecchi]
-        if not lavoro and not messaggi:
+        if not lavoro:
             return ''
         corto = lambda fs: ', '.join(fs[:5]) + (f' e altri {len(fs) - 5}' if len(fs) > 5 else '')
         avviso, tieni = '', [f for f in conflitti if f in vecchi or f in sporchi]  # qui la versione buona è quella del ramo
@@ -1266,12 +1258,7 @@ def scorta_da_unire():
         # conflitto mi fermo»). Provato il 19/12: dopo un commit la scorta si rifà sopra il ramo e l'unione torna pulita.
         risolvi = (' (NON unire finché merge-tree vede il conflitto: prima commit e push del lavoro provato; la scorta dopo '
                    'si rifà sopra il ramo e l\'unione torna pulita; se il conflitto resta, fermati e dillo)' if tieni else '')
-        if not lavoro:
-            return (f'SCORTA DA UNIRE (solo messaggi dell\'utente): la tua scorta ha messaggi che il ramo non ha e nessun '
-                    f'lavoro in più. ' + (avviso if avviso else 'Unione senza rischi: ') +
-                    f'git merge --no-edit {rif}{risolvi}, poi git push.')
-        return (f'SCORTA DA GUARDARE (lavoro che il ramo non ha: {corto(lavoro)}' +
-                (', più messaggi dell\'utente' if messaggi else '') + f'): guarda prima di unire (git diff HEAD {rif} -- '
+        return (f'SCORTA DA GUARDARE (lavoro che il ramo non ha: {corto(lavoro)}): guarda prima di unire (git diff HEAD {rif} -- '
                 '<file>): lavoro a metà di un aiutante o non provato non entra nel ramo. ' + avviso +
                 f'Se va bene: git merge --no-edit {rif}{risolvi}, poi git push; con un altro conflitto fermati e dillo.')
     except Exception:
@@ -1373,7 +1360,7 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
                   (' Dopo ne sono arrivate altre: sezione «ARRIVATO DURANTE IL RIASSUNTO».' if nuovi and nuovi[-1][1] != ultimi[-1][1] else ''))
     quiz = [T_QUIZ] if quiz_previsto(p.get('catena') or '') else []
 
-    vr = versione_r(p.get('catena') or '', p.get('n')) if metodo_riassunto(p.get('catena') or '') else None
+    vr = versione_r(p.get('catena') or '', p.get('n'))
     porta = ''
     if vr and os.path.isfile(os.path.join(DIR, 'tools', 'registro.py')):
         esito = porta_misura(percorso)
@@ -1385,14 +1372,15 @@ def parte_a(cc, percorso, p, ripiego, sacco=None):
 def parte_b(cc, percorso, p, ripiego, sacco=None):
     manca, _, altre = sacco[:3] if sacco else ([], [], [])
     tardi = orologio(manca)
-    scritti = set(p['scritti'])
+    scritti, del_tratto = set(p['scritti']), set(p['scritti_tratto'])
     firma, da = mia_firma(), p.get('da')
     if tardi('salvataggi', '`git log --oneline -12`'):
         righe, nota = [], ''
     elif da and len(firma) >= 10:
         righe, nota = git('log', f'--since={da}', f'--grep={firma}', '--format=%h %s').splitlines(), ''
         for h in [r.split()[0] for r in righe[:12]]:
-            scritti.update(git('show', '--name-only', '--format=', h).splitlines())
+            del_tratto.update(git('show', '--name-only', '--format=', h).splitlines())
+        scritti |= del_tratto
     elif da and scritti:
         righe = git('log', f'--since={da}', '--format=%h %s', '--', *sorted(scritti)[:40]).splitlines()
         nota = '\n(senza firma della sessione: commit che toccano i miei file, forse anche di altre chat)'
@@ -1405,8 +1393,13 @@ def parte_b(cc, percorso, p, ripiego, sacco=None):
                       (f'\n… e altri {len(righe) - 6}' if len(righe) > 6 else ''), 1100))
     lavoro = sorted((n for n in scritti if n.startswith('docs/lavori-in-corso/') and n.endswith('.md')
                      and os.path.exists(os.path.join(DIR, n))), key=lambda n: os.path.getmtime(os.path.join(DIR, n)))
-    scelti = list(reversed(lavoro[-2:])) if not tardi(
-        'coda del file del lavoro', '`tail -c 1200 docs/lavori-in-corso/<C>.md`') else []
+    scelti = []
+    if not tardi('coda del file del lavoro', '`tail -c 1200 docs/lavori-in-corso/<C>.md`'):
+        # C25 (29/12): i file di questo tratto; un lavoro di un tratto di prima è finito o fermo, e il suo «prossimo passo» inganna
+        scelti = list(reversed([n for n in lavoro if n in del_tratto][-2:]))
+        if not scelti and lavoro:  # nessuno: il solo ultimo salvato, chiesto a git (nel contenitore nuovo le date del disco sono tutte uguali)
+            salvati = git('log', '-1', '--format=', '--name-only', '--', *lavoro).splitlines()
+            scelti = [n for n in lavoro if n in salvati][-1:] or lavoro[-1:]
     for i, n in enumerate(scelti):
         try:
             coda = coda_lavoro(open(os.path.join(DIR, n), encoding='utf-8').read(), 1800 // len(scelti))
@@ -1448,7 +1441,7 @@ def parte_b(cc, percorso, p, ripiego, sacco=None):
         if promesse:
             altre.append((2, 60, 'PROMESSE APERTE DI QUESTA CATENA (👁):\n' + '\n'.join(taglia(x, 200) for x in promesse), 1100))
     regole = [] if tardi('regole di zona', 'rileggi con Read le regole di .claude/rules/ della zona che tocchi') \
-        else regole_di_zona(set(p['scritti_tratto']) | set(p['letti_tratto']))
+        else regole_di_zona(del_tratto | set(p['letti_tratto']))  # C25: anche i file cambiati con un comando, dai miei salvataggi
     if regole:
         altre.append((0, 70, 'REGOLE DI ZONA: il riassunto le ha tolte dalla memoria. Tornano da sole quando apri un file '
                       'della zona con Read (provato); con il solo Bash NO. Prima di scrivere o lanciare prove in una zona '
@@ -1558,11 +1551,6 @@ def catena_vera(nome):
     k = chiave_catena(nome)
     trovate = [(n, ids) for n, ids in tabella_catene() + contatori() if k and chiave_catena(n) == k]
     return (trovate[0][0], list(dict.fromkeys(i for _, ids in trovate for i in ids))) if trovate else (None, None)
-
-
-def sessioni_catena(nome):
-    """Id corti (12) delle sessioni della riga di <nome>; None se la riga non c'è."""
-    return catena_vera(nome)[1]
 
 
 def da_riprendere(mia):

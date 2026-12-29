@@ -8,6 +8,7 @@ Prima sei pezzi del kit avevano la loro lista di «testi della macchina»: su 10
   ha il testo ma non chi l'ha scritto): si tolgono i blocchi chiusi della macchina e si guarda come comincia ciò che resta. Nel dubbio è di
   Mario: una sua parola persa è peggio di un avviso letto per suo.
 Non è un hook: lo importano gli hook. Prova: python3 -I tools/test-mittente.py"""
+import json
 import re
 
 BLOCCO = re.compile(r'<(system-reminder|task-notification|cross-session-message|agent-message|other-session|artifact-content[\w-]*|wake|'
@@ -44,3 +45,32 @@ def voce_di_mario(voce):
     if origine and origine != 'human' or not origine and voce.get('promptSource') == 'system':
         return ''
     return di_mario(testo_di(a.get('prompt') if a is not None else (voce.get('message') or {}).get('content')))
+
+
+SCELTE = {'haiku': r'haiku', 'sonnet': r'sonnet', 'opus': r'opus', 'fable': r'fable', 'low': r'bass[oi]|low', 'medium': r'medi[oa]|medium',
+          'high': r'alt[oi]|high', 'xhigh': r'extra|x-?high', 'max': r'massim[oa]|max'}
+TETTO = 60_000_000  # caratteri di registro letti al massimo: oltre, niente scelta trovata (il controllo chiede come prima)
+
+
+def scelte_di_mario(registro, quanti=5):
+    """→ motori e livelli di pensiero (nomi della piattaforma) nominati da Mario nei suoi ultimi messaggi: li sceglie solo lui, e un suo ordine
+    parte intero. Un controllo che ne pretende uno di serie guarda qui prima di fermare (Kit 148: fermavano anche l'ordine)."""
+    trovate, letti = set(), 0
+    try:
+        import fondo_registro
+        for riga in fondo_registro.righe_dal_fondo(registro):
+            letti += len(riga)
+            if quanti <= 0 or letti > TETTO:
+                break
+            if '"tool_result"' in riga or '"user"' not in riga and 'queued_command' not in riga:
+                continue
+            try:
+                testo = voce_di_mario(json.loads(riga))
+            except ValueError:  # riga tagliata
+                continue
+            if testo:
+                quanti -= 1
+                trovate |= {nome for nome, modo in SCELTE.items() if re.search(rf'\b(?:{modo})\b', testo, re.I)}
+    except (ImportError, OSError, TypeError):
+        return set()
+    return trovate

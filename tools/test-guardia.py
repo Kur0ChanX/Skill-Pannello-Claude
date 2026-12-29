@@ -3,14 +3,8 @@
 import json, os, subprocess, sys, tempfile
 
 QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# GUARDIA_DEL_KIT=<cartella del plugin «kit»>: gli stessi casi contro la guardia del kit, lanciata dal suo lanciatore come
-# fa la voce di kit/hooks/hooks.json (C10 C3: la seconda guardia risponde come la prima). La usa tools/test-kit-guardia.py.
-KIT = os.environ.get("GUARDIA_DEL_KIT") or ""
-GUARDIA = os.path.join(KIT, "hooks", "guardia.py") if KIT else os.path.join(QUI, ".claude", "hooks", "guardia.py")
-COMANDO = [sys.executable, "-I"] + ([os.path.join(KIT, "hooks", "lancia.py"), "guardia"] if KIT else [GUARDIA])
-if KIT:
-    sys.dont_write_bytecode = True      # più sotto la guardia si importa anche come modulo: niente __pycache__ nel plugin
-    os.environ["CLAUDE_PLUGIN_ROOT"] = KIT
+GUARDIA = os.path.join(QUI, ".claude", "hooks", "guardia.py")
+COMANDO = [sys.executable, "-I", GUARDIA]
 # Il progetto di chi lancia la prova, dall'indirizzo di origin: il file è uguale in ogni progetto (idea di RVC, 22/12).
 _PEZZI = [p for p in subprocess.run(["git", "config", "--get", "remote.origin.url"], capture_output=True, text=True, cwd=QUI)
           .stdout.strip().rstrip("/").removesuffix(".git").replace(":", "/").split("/") if p]
@@ -179,6 +173,9 @@ for cmd, atteso in BASH:
     avuto = decide("Bash", {"command": cmd})
     if avuto != atteso:
         MANCATE.append(("Bash", {"command": cmd}, atteso, avuto, f"Bash «{cmd}»: atteso {atteso}, avuto {avuto}", MOTIVO[0]))
+# Kit 148: nel cloud il web si legge col connettore, che manda un elenco di indirizzi: stesse risposte di WebFetch, anche in mezzo ad altri
+LETTORE_WEB = "mcp__Parallel_Search__web_fetch"
+ALTRI += [(LETTORE_WEB, {"urls": ["https://esempio.com", i["url"]], "objective": "x"}, a) for n, i, a in ALTRI if n == "WebFetch"]
 for nome, ingresso, atteso in ALTRI:
     avuto = decide(nome, ingresso)
     if avuto != atteso:
@@ -324,7 +321,7 @@ with tempfile.TemporaryDirectory() as rep:
 impostazioni = json.load(open(os.path.join(QUI, ".claude", "settings.json"), encoding="utf-8"))
 matcher = "|".join(h.get("matcher", "") for h in impostazioni["hooks"]["PreToolUse"]
                    if any("guardia.py" in x.get("command", "") for x in h["hooks"]))
-STRUMENTI = ["Bash", "WebFetch", "mcp__claude-code-remote__add_repo", "mcp__claude-code-remote__list_sessions",
+STRUMENTI = ["Bash", "WebFetch", LETTORE_WEB, "mcp__claude-code-remote__add_repo", "mcp__claude-code-remote__list_sessions",
              "mcp__github__merge_pull_request", "mcp__github__push_files", "mcp__github__create_or_update_file",
              "mcp__github__create_pull_request", "mcp__github__update_pull_request"]
 for s in STRUMENTI:
@@ -499,6 +496,5 @@ for testo, ok in SUE:
         errori += SEVERA
         print(("✗" if SEVERA else "AVVISO (file del progetto, non del kit: rosso con --difese)") + f" · difese di questo progetto · {testo}")
 totale = len(BASH) + len(ALTRI) + len(MOD) + len(CORPI) + len(PR) + len(GH) + len(A_META) + len(STRUMENTI) + len(DIFESE) + (len(SUE) if SEVERA else 0)
-print((f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
-      + (" · guardia del kit, dal lanciatore" if KIT else ""))
+print(f"{totale - errori}/{totale} prove della guardia verdi" if errori == 0 else f"{errori} prove ROSSE su {totale}")
 sys.exit(1 if errori else 0)

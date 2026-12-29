@@ -201,5 +201,14 @@ for nome, codice, atteso in (('lenta ma viva', piano, (0, 'finita')), ('bloccata
 if sorted(p for p, _ in finta) != ['.git/segno-finto', *guaste]:
     rosse.append(('guasto finto', 'una prova che legge casa/, legge i file del progetto o lascia un segno non è uscita rossa'))
     print('FALLITA: una prova che legge casa/, legge i file del progetto o lascia un segno doveva uscire nel progetto finto:', finta)
+# C25 (29/12): i controlli accesi stanno in due copie, la casa e il modello per i progetti: una cura accesa solo nella prima, nei
+# progetti restava spenta. Le due copie devono avere gli stessi «hooks»; il resto (permessi, skill) può essere diverso
+with open(os.path.join(RADICE, '.claude/settings.json'), encoding='utf-8') as f, \
+        open(os.path.join(RADICE, 'casa/modelli/.claude/settings.json.modello'), encoding='utf-8') as g:
+    casa_, progetti = json.load(f)['hooks'], json.load(g)['hooks']
+diversi = [ev for ev in {**casa_, **progetti} if casa_.get(ev) != progetti.get(ev)]
+if diversi:
+    print(f'ROSSA: «hooks» diversi fra .claude/settings.json e il suo modello per i progetti ({", ".join(diversi)}): copiali nel modello')
+    rosse.append('hooks del modello')
 print(f'ERRORI: {len(rosse)}' if rosse else f'OK: {len(prove)} prove cambiate guardate nel progetto finto, più i 3 guasti finti')
 sys.exit(1 if rosse else 0)

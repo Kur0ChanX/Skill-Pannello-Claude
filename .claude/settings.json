@@ -40,11 +40,6 @@
           },
           {
             "type": "command",
-            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/kit-sentinella.py\" 2>/dev/null || true",
-            "timeout": 10
-          },
-          {
-            "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/kit-aggiorna.py\" 2>/dev/null || true",
             "timeout": 5
           }
@@ -260,7 +255,7 @@
         ]
       },
       {
-        "matcher": "Artifact",
+        "matcher": "Artifact|mcp__claude-artifacts__publish_version|mcp__claude-artifacts__publish_files|mcp__claude-artifacts__edit_version",
         "hooks": [
           {
             "type": "command",
@@ -270,7 +265,7 @@
         ]
       },
       {
-        "matcher": "Bash|WebFetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request",
+        "matcher": "Bash|WebFetch|mcp__Parallel_Search__web_fetch|mcp__claude-code-remote__add_repo|mcp__claude-code-remote__list_sessions|mcp__github__merge_pull_request|mcp__github__push_files|mcp__github__create_or_update_file|mcp__github__create_pull_request|mcp__github__update_pull_request",
         "hooks": [
           {
             "type": "command",
@@ -380,11 +375,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
-            "timeout": 30
-          },
-          {
-            "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/piano.py\" scritto 2>/dev/null || true",
             "timeout": 15
           }
@@ -393,6 +383,11 @@
       {
         "matcher": "Edit|Write|Bash",
         "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/controlla-js.py\"; [ -f \"$f\" ] || exit 1; python3 -I \"$f\"",
+            "timeout": 30
+          },
           {
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-snelli.py\" 2>/dev/null || true",
@@ -412,6 +407,11 @@
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/ora-futura.py\" 2>/dev/null || true",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/file-vecchi.py\" dopo 2>/dev/null || true",
+            "timeout": 10
           }
         ]
       },
@@ -421,6 +421,17 @@
           {
             "type": "command",
             "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/uscite-corte.py\" 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/spreco-token.py\" tool 2>/dev/null || true",
             "timeout": 10
           }
         ]

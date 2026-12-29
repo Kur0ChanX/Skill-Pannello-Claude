@@ -78,7 +78,7 @@ def main():
         if not nuove_soltanto(gf, [f'{f} {c[:12]} MUTO' for f, (c, _) in attesi.items()]):
             return 0
         print(f"GIRI FERMI (hook, C476 P13): non ho potuto leggere i giri ({errore}). Hai fatto un push che doveva far "
-              f"partire: {', '.join(sorted(attesi))}. Guardali con actions_list (`list_workflow_runs`) prima di "
+              f"partire: {', '.join(sorted(attesi))}. Guardali con `gh api repos/<repo>/actions/runs?per_page=5` prima di "
               'chiudere: in coda da oltre 5 minuti senza lavori = lancio a mano (E396).', file=sys.stderr)
         return 2
     dette = nuove_soltanto(gf, [chiave(v) for v in voci])

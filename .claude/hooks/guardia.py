@@ -558,6 +558,9 @@ def main():
         return
     nome = dati.get("tool_name") or ""
     ingresso = dati.get("tool_input") or {}
+    if nome.endswith("__web_fetch"):  # Kit 148: nel cloud si legge il web col connettore (campo «urls»): stesse regole di WebFetch
+        voci = ingresso.get("urls") or ingresso.get("url") or ""
+        nome, ingresso = "WebFetch", {"url": " ".join(map(str, voci)) if isinstance(voci, list) else str(voci)}
     if nome == "Bash":
         controlla_bash(str(ingresso.get("command") or ""))
         controlla_progetto(nome, ingresso)  # C469 B1: dopo le regole del kit

@@ -74,7 +74,7 @@ for nome, rete in (("cercatore", ("effort: medium", "maxTurns: 50")), ("analista
     controlla(all(r in corpo for r in RIMANDI), f"B1 caso 1, {nome}: le due righe, parola per parola", corpo[-3:])
     controlla(all(r in righe_testa for r in rete), f"B1 caso 2, {nome}: {' e '.join(rete)} nell'intestazione", righe_testa)
     controlla("**Rapporto a strati**" not in testo, f"B1, {nome}: «Rapporto a strati» sta nella skill, non nel suo file")
-with open(os.path.join(QUI, "..", ".claude", "skills", "chat-parallela", "SKILL.md"), encoding="utf-8") as f:
+with open(os.path.join(QUI, "..", ".claude", "skills", "chat-parallela", "AIUTANTI.md"), encoding="utf-8") as f:
     skill = f.read()
 aiutanti = skill.split("\n## Aiutanti\n", 1)[-1].split("\n## ", 1)[0] if "\n## Aiutanti\n" in skill else ""
 # 20/12 (Mario: «la base della ricerca la fa sonnet medio dai non esiste»): ricerche sul web col motore e il livello della chat
@@ -122,6 +122,26 @@ for reg, i, nome in [(registro("claude-opus-5-5", "claude-fable-5-2"), OPUS_MAX,
                       "analista (Opus) senza model con la chat su Fable")]:
     c, out = lancia(dict(agente(**i), transcript_path=reg))
     controlla(c == 0 and negato(out) and "sotto quello della chat (fable)" in out, f"ricerca: {nome} → fermato", out)
+
+
+def con_mario(motore, *parole):  # Kit 148: motore e pensiero li sceglie Mario, un suo ordine passa intero
+    p = registro(motore)
+    with open(p, "a", encoding="utf-8") as f:
+        for testo, chi in parole:
+            f.write(json.dumps({"type": "user", "origin": {"kind": chi}, "message": {"content": testo}}) + "\n")
+    return p
+
+
+SONNET = dict(subagent_type="analista", model="sonnet", effort="medium", prompt=WEB)
+for parole, i, passa, nome in [
+        ([("fai la ricerca con sonnet medio", "human")], SONNET, True, "Mario ha detto Sonnet medio"),
+        ([("fai la ricerca con sonnet", "human")], SONNET, False, "ha detto Sonnet, non il livello medio"),
+        ([("fai la ricerca con sonnet medio", "task-notification")], SONNET, False, "lo dice la macchina, non Mario"),
+        ([("fai la ricerca", "human")], SONNET, False, "Mario non ha nominato il motore"),
+        ([("usa opus al massimo", "human")], OPUS_MAX, True, "chat su Fable, Mario ha detto Opus"),
+        ([("usa sonnet medio", "human")] + [("altro", "human")] * 5, SONNET, False, "detto troppo indietro")]:
+    c, out = lancia(dict(agente(**i), transcript_path=con_mario("claude-fable-5-2", *parole)))
+    controlla(c == 0 and (out.strip() == "" if passa else negato(out)), f"scelta di Mario: {nome} → {'passa' if passa else 'fermato'}", out)
 c, out = lancia(agente(subagent_type="Explore", effort="max", prompt=WEB))
 controlla(c == 0 and negato(out) and "motore non scelto" in out, "ricerca: Explore senza model → fermato", out)
 for reg, i, nome in [(registro("claude-fable-5-2", "claude-opus-5-5"), OPUS_MAX, "Opus con la chat su Opus"),

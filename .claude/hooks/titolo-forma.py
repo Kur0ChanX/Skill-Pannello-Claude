@@ -158,8 +158,6 @@ def versione_attesa(titolo, progetto, nuova, bersaglio):
         pr = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(pr)
         pr.DIR = progetto
-        if not pr.metodo_riassunto(m.group(1)):
-            return None
         if not nuova:
             return pr.versione_chat(m.group(1), sid)[0]
         mia, dentro = '', False  # la mia catena: riga della tabella «## Catene» con la mia sessione

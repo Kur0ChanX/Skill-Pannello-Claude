@@ -281,6 +281,11 @@ def esito_di(voci):
     return max([ESITI[v['stato']] for v in voci] or [0])
 
 
+def a_mano(flusso, ramo, resto=''):
+    """Lo stesso lancio dal terminale: nel cloud lo strumento `actions_run_trigger` non c'è (C25, Kit 148)."""
+    return (f" Senza quello strumento: `gh api -X POST repos/{{owner}}/{{repo}}/actions/workflows/{flusso}/dispatches -f ref={ramo}{resto}`.")
+
+
 def righe(voci, flussi, ramo, guasti=None):
     """Il testo per Claude: una riga per voce, il rilancio esatto, la pagina dei guasti, la riga per Mario."""
     if not voci:
@@ -308,7 +313,8 @@ def righe(voci, flussi, ramo, guasti=None):
                        f'macchina di casa: {perche}.')
             if 'dove' in flussi.get(v['flusso'], {}).get('ingressi', []):
                 out.append(f"  Passalo ADESSO al server: actions_run_trigger · method run_workflow · workflow_id {v['flusso']} · "
-                           f"ref {g.get('head_branch') or ramo} · inputs dove=github (il giro nuovo annulla quello in attesa).")
+                           f"ref {g.get('head_branch') or ramo} · inputs dove=github (il giro nuovo annulla quello in attesa)."
+                           + a_mano(v['flusso'], g.get('head_branch') or ramo, ' -f "inputs[dove]=github"'))
             else:
                 out.append('  Ripiega sul posto dopo (skill `pr`: Blacksmith, poi GitHub); il giro in coda si annulla da «Actions».')
             out.append(f'  A Mario, una riga col motivo vero: «Il tuo PC di casa non ha preso il lavoro: {perche}. Lo passo '
@@ -331,7 +337,8 @@ def righe(voci, flussi, ramo, guasti=None):
         out.append(f"- {v['stato']} · {v['flusso']} · {chi}: {fatto} da {minuti} min.")
         if flussi.get(v['flusso'], {}).get('mano'):
             out.append(f"  Rilancia ADESSO a mano, UNA volta: actions_run_trigger · method run_workflow · workflow_id "
-                       f"{v['flusso']} · ref {(g or {}).get('head_branch') or ramo} (prima guarda gli `inputs` in testa al file).")
+                       f"{v['flusso']} · ref {(g or {}).get('head_branch') or ramo} (prima guarda gli `inputs` in testa al file)."
+                       + a_mano(v['flusso'], (g or {}).get('head_branch') or ramo))
         else:
             out.append(f"  Non si lancia a mano: in {v['flusso']} manca `workflow_dispatch` (voluto dove il giro gira su "
                        "una macchina di casa). Rifai il push del suo file d'innesco con una riga nuova, UNA volta.")
@@ -443,7 +450,7 @@ if __name__ == '__main__':
     try:
         voci, flussi, ramo = controlla(tutti='--tutti' in sys.argv)
     except SystemExit as e:
-        print(f'STATO: NON SO ({e}). Guarda i giri con actions_list (`list_workflow_runs`, `status` queued).')
+        print(f'STATO: NON SO ({e}). Guarda i giri con `gh api "repos/<repo>/actions/runs?status=queued"`.')
         raise SystemExit(1)
     guasti = leggi_guasti() if any(v['stato'] in GUASTO for v in voci) and '--senza-guasti' not in sys.argv else None
     print('\n'.join(righe(voci, flussi, ramo, guasti)))
