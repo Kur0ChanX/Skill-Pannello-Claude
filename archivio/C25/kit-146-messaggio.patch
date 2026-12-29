@@ -1,0 +1,760 @@
+From cc171de48a9f3901d8151ba979aa454e1772697a Mon Sep 17 00:00:00 2001
+From: x <x@x>
+Date: Tue, 29 Dec 2026 01:19:05 +0000
+Subject: [PATCH] Kit 146: un lettore solo del messaggio (non ancora provato
+ sugli altri controlli)
+
+---
+ .claude/hooks/da-solo.py        | 44 ++---------------
+ .claude/hooks/domande-chiare.py | 37 +++-----------
+ .claude/hooks/messaggio.py      | 85 +++++++++++++++++++++++++++++++++
+ .claude/hooks/nota-turno.py     | 22 ++++-----
+ .claude/hooks/promesse.py       | 35 +++-----------
+ .claude/hooks/scorta.py         |  8 ++--
+ .claude/hooks/spreco-token.py   | 14 ++++--
+ .claude/hooks/titolo-giallo.py  | 42 +++-------------
+ casa/elenco.txt                 |  2 +
+ tools/domanda.py                |  6 +--
+ tools/test-messaggio.py         | 73 ++++++++++++++++++++++++++++
+ 11 files changed, 212 insertions(+), 156 deletions(-)
+ create mode 100644 .claude/hooks/messaggio.py
+ create mode 100644 tools/test-messaggio.py
+
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index b241726d..9c141d41 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -49,6 +49,9 @@ Storia: prototipo e 81 casi veri in archivio/C9/rapporti/16-*; scelta della sveg
+ """
+ import datetime as D, json, os, re, subprocess, sys
+ 
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++import messaggio
++
+ # B364 «1» (Mario 21/12 08:48): «Tetto lungo: 12 ore e 30 ripartenze, poi la notifica» (prima 4 ore, al massimo 8, e 10)
+ ORE_BASE = 12     # senza ora detta: 12 ore dall'ordine
+ ORE_MAX = 12      # anche con un'ora detta, mai più di 12 ore dall'ultimo messaggio di Mario
+@@ -104,11 +107,6 @@ SISTEMA = re.compile(r"^\s*(?:<|\[(?!AVVIO\])|This session is being continued|An
+ 
+ # Dal 21/12 ferma solo il blocco ❓ DOMANDE dell'ultimo messaggio, intestazione a inizio riga (aspetta_mario); 👉 DA FARE TU resta in
+ # sospeso e il modo va avanti.
+-DOMANDA_FINE = re.compile(r"(?m)^[\s>*_#]*❓\s*\**\s*DOMANDE")
+-TESTA_DOMANDA = re.compile(r"^[\s>*_#🔁]*DOMANDA\s+(?:[A-Z]{1,2})?\d")
+-# 🛑 nuova: una riga con 🛑 e «DOMANDA» o una scelta numerata; o «🛑 Ora metti Opus»: Fable ha finito e si ferma del tutto (Mario 25/12).
+-DECISIVA = re.compile(r"(?m)^(?=.*🛑)(?:.*\bDOMANDA\b|[\s*_]*\d+\s*[.·)]|[\s>*_#]*🛑[\s*_]*Ora metti Opus)")
+-ORA_OPUS = re.compile(r"(?m)^[\s>*_#]*🛑[\s*_]*Ora metti Opus")  # ferma anche con lavoro libero nel piano: quel lavoro tocca a Opus
+ SVEGLIA_NOMI = ("mcp__claude-code-remote__send_later",)
+ SVEGLIA_VIA = "mcp__claude-code-remote__delete_trigger"
+ # C24-zt (NZXT r33 e Concierge r52 di RVC, 23-24/12): una chat nata da troppe chat in fila («lineage depth 8 (limit 8)») non può mettersi
+@@ -561,41 +559,9 @@ def turno(percorso):
+     return righe[::-1], None, ""
+ 
+ 
+-def senza_aspettano(t):
+-    """Toglie la sezione «⚠️ Aspettano te» (righe vecchie che aspettano Mario, ripetute in ogni messaggio)."""
+-    out, salta = [], False
+-    for r in t.splitlines():
+-        if "Aspettano te" in r:
+-            salta = True
+-            continue
+-        if salta and (not r.strip() or r.startswith("───") or r.startswith("#")
+-                      or r.strip().startswith(("✅", "❓", "👉", "💡"))):  # il blocco finisce alla prima riga vuota
+-            salta = False
+-        if not salta:
+-            out.append(r)
+-    return "\n".join(out)
+-
+-
+-def decisiva(testi):
+-    """Una 🛑 nuova nel turno (quelle del blocco «⚠️ Aspettano te» sono vecchie e non contano; C16, E58: neanche le
+-    righe «🔁 te la ripropongo» di tools/riproponi.py, già chieste prima)."""
+-    return any(DECISIVA.search("\n".join(r for r in senza_aspettano(t).splitlines() if "🔁" not in r)) for t in testi)
+-
+-
+-def domanda_nuova(testo):
+-    """Il blocco ❓ DOMANDE ha una domanda mai chiesta prima. Con sole domande riproposte («🔁», tools/fine-turno.py) il modo
+-    va avanti: ciò che dipende da loro è già fermo (B380; Mario 21/12 20:07: «Ti fermi quando vedi una domanda importante»)."""
+-    testo = senza_aspettano(testo)
+-    m = DOMANDA_FINE.search(testo)
+-    if not m:
+-        return False
+-    teste = [r for r in testo[m.end():].splitlines() if TESTA_DOMANDA.search(r)]
+-    return not teste or any("🔁" not in r for r in teste)
+-
+-
+ def aspetta_mario(testi):
+     """Una ❓ DOMANDE nuova nell'ultimo messaggio (Mario 21/12) o una 🛑 nuova: la chat ha bisogno della sua risposta."""
+-    return decisiva(testi) or (bool(testi) and domanda_nuova(testi[-1]))
++    return any(map(messaggio.decisiva, testi)) or bool(testi) and messaggio.chiede(testi[-1], "domande")
+ 
+ 
+ def chiuso(c):
+@@ -758,7 +724,7 @@ def stato(dati, s, ora, voce, testi):
+     motore = motore if isinstance(motore, list) else None
+     if s.get("agenti") and motore != []:  # quando finisce la sveglia lui
+         return LAVORA
+-    if not acceso(s, ora) or s.get("in_attesa") or testi and ORA_OPUS.search(testi[-1]):
++    if not acceso(s, ora) or s.get("in_attesa") or testi and messaggio.opus(testi[-1]):
+         return FERMA
+     if in_volo(s, ora):
+         return LAVORA if data(s["sveglia_fino"]) < ora + D.timedelta(hours=1, minutes=5) else FERMA
+diff --git a/.claude/hooks/domande-chiare.py b/.claude/hooks/domande-chiare.py
+index f7a0b134..82823aa6 100644
+--- a/.claude/hooks/domande-chiare.py
++++ b/.claude/hooks/domande-chiare.py
+@@ -47,11 +47,9 @@ import sys
+ import zoneinfo
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import messaggio  # noqa: E402
+ import titoli as titoli_kit  # noqa: E402
+ 
+-BLOCCHI_CODICE = re.compile(r'```.*?```', re.S)
+-INIZIO = re.compile(r'^[\s>*#_]*❓', re.M)
+-FINE = re.compile(r'^\s*─{3,}', re.M)
+ LETTERE = titoli_kit.sigle()  # le lettere delle domande in questo progetto
+ SIGLE = re.compile(r'(?<![\w/.#-])(?!' + LETTERE + r'\d{3})(?:[CEPM]\d{1,3}|#\d{2,3})(?![\w])')
+ SCELTA = lambda n: re.compile(rf'(?<![\d.]){n}\**\s*·')  # anche in grassetto: «**1** · Sì» (C24-yj, 25/12)
+@@ -61,9 +59,6 @@ MEDIA = re.compile(r'archivio/[\w./+-]+\.(?:mp4|webm|mov|gif|png|jpe?g)', re.I)
+ VIDEO = ('.mp4', '.webm', '.mov', '.gif')
+ # C18 (Mario 18/12 «Casa del Kit»): nome della catena fino a 4 parole; «r2» o un numero non sono parole del nome
+ RIGA_CATENA = re.compile(r"^-\s*\d{2}/\d{2}\s*·\s*\S+\s+([^\W\d][\w'’]*(?: (?!r\d+\b)[^\W\d_][\w'’]*){0,3})\s+(\d+|r[1-9]\d*)(?:\s*→\s*(\d+))?\s*·")
+-# C469 fase 2 (rodato dal vivo): la riga corta in fondo a ogni messaggio non ripete la domanda; la foto va con quella intera
+-# kit 38.27 (Mario 11/11 19:3x): il promemoria è un blocco: la riga «Aspettano te: N» più le righe «- …» sotto
+-RIGA_CORTA = re.compile(r'^[\s>*_]*(?:⚠️\s*)?Aspettano te\s*:.*$(?:\n[ \t]*[-·•].*$)*', re.M)
+ 
+ 
+ def con_scelte(testo):
+@@ -73,28 +68,12 @@ def con_scelte(testo):
+ 
+ def blocco(testo):
+     """→ il testo del blocco delle domande, o None se il messaggio non ne ha."""
+-    pulito = BLOCCHI_CODICE.sub(' ', testo)
+-    inizio = INIZIO.search(pulito)
+-    if not inizio:
+-        return None
+-    resto = pulito[inizio.start():]
+-    fine = FINE.search(resto)
+-    # 10/11 (rodato dal vivo): la riga corta «⚠️ Aspettano te» attaccata senza «───» non fa parte delle domande
+-    return RIGA_CORTA.sub('', resto[:fine.start()] if fine else resto)
+-
+-
+-DA_FARE = re.compile(r'^[\s>*#_]*👉[^\n]*DA FARE TU', re.M)
++    return messaggio.blocco(testo, 'domande') or None
+ 
+ 
+ def blocco_da_fare(testo):
+-    """→ il blocco «👉 DA FARE TU» (fino a «───» o alla fine) senza i riquadri di codice; '' se non c'è."""
+-    pulito = BLOCCHI_CODICE.sub(' ', testo)
+-    m = DA_FARE.search(pulito)
+-    if not m:
+-        return ''
+-    resto = pulito[m.start():]
+-    fine = FINE.search(resto)
+-    return resto[:fine.start()] if fine else resto
++    """→ il blocco «👉 DA FARE TU» senza i riquadri di codice; '' se non c'è."""
++    return messaggio.blocco(testo, 'passi')
+ 
+ 
+ def manca_a_cosa_serve(testo):
+@@ -113,13 +92,11 @@ def manca_a_cosa_serve(testo):
+ VAI_LI = re.compile(r"(?<![\w'’«])(?:apri\s+(?:l['’]|la\s|il\s|lo\s|le\s|i\s|gli\s|«)|vai\s+(?:(?:in|su|a|al|alla|allo|ai|"
+                     r"alle|nella|nel|nello|negli|nelle|sulla|sul|sullo|sui|sulle)\s|(?:all|nell|sull)['’]))", re.I)
+ LINK = re.compile(r'https?://\S')
+-# Come RIGA_CORTA, anche col titolo in grassetto («⚠️ **Aspettano te: 34**», forma vera del 27/11).
+-ASPETTANO = re.compile(r'^[\s>*_]*(?:⚠️\s*)?[*_]*Aspettano te\b.*$(?:\n[ \t]*[-·•].*$)*', re.M)
+ 
+ 
+ def posti_senza_link(testo):
+     """→ le righe (corte) che mandano Mario in un posto senza il suo link sulla stessa riga o sulla riga dopo."""
+-    pulito = ASPETTANO.sub('', BLOCCHI_CODICE.sub(' ', testo))
++    pulito = messaggio.senza(testo, 'fondo')
+     piene = [r.strip() for r in pulito.splitlines() if r.strip()]
+     righe = []
+     for i, r in enumerate(piene):
+@@ -150,7 +127,7 @@ CITATO = re.compile(r'«[^»\n]*»')
+ 
+ def scelte_al_posto_di_mario(testo):
+     """→ le righe (corte) che dicono a Mario che senza la sua risposta la chat va avanti con una scelta."""
+-    pulito = ASPETTANO.sub('', BLOCCHI_CODICE.sub(' ', testo))
++    pulito = messaggio.senza(testo, 'fondo')
+     righe = []
+     for r in pulito.splitlines():
+         r = r.strip()
+@@ -490,7 +467,7 @@ def file_aspetta_mario(progetto, finale, catena):
+         c = RIGA_CATENA.match(riga.strip())
+         if not c or c.group(1) != catena:
+             continue
+-        resto = RIGA_CORTA.sub('', finale)
++        resto = messaggio.senza(finale, 'fondo')
+         if not any(re.search(rf'\b{re.escape(c.group(1))}\s+{n}\b', resto) for n in (c.group(2), c.group(3)) if n):
+             continue
+         out += [f for f in MEDIA.findall(riga) if os.path.isfile(os.path.join(progetto, f))]
+diff --git a/.claude/hooks/messaggio.py b/.claude/hooks/messaggio.py
+new file mode 100644
+index 00000000..1e4e8bcb
+--- /dev/null
++++ b/.claude/hooks/messaggio.py
+@@ -0,0 +1,85 @@
++#!/usr/bin/env python3
++"""Il messaggio a Mario letto UNA volta, uguale per tutti i controlli (C25, Kit 146).
++
++Prima sette pezzi del kit cercavano la domanda e il fondo del messaggio ognuno a modo suo: su 15 messaggi di prova 10 risposte diverse (studio
++del 28/12, `archivio/C25/rapporti/fable-kit-leggero.md` prova E1). Ogni forma nuova chiedeva una correzione in un posto e ne rompeva un altro
++(Mario 29/12: «una regola corregge l'altra e non si finisce mai»). Qui la forma si legge in un posto solo; cosa farne lo decide chi chiama.
++
++Un messaggio è fatto di blocchi: una testata (riga che comincia col suo segno, anche in grassetto o come titolo) e ciò che c'è sotto, fino alla
++testata dopo o al filo «───». Il codice fra ``` non conta. Un segno in mezzo a una riga o in un elenco non è una testata.
++Non è un hook: lo importano gli hook e tools/fine-turno.py. Prova: python3 -I tools/test-messaggio.py"""
++import re
++
++CODICE = re.compile(r'```.*?```', re.S)
++FILO = re.compile(r'\s*─{3,}')
++ORNI = r'[\s>*#_]*'
++TESTATE = [(nome, re.compile(ORNI + segno, re.I)) for nome, segno in (
++    ('fondo', r'(?:[⚠⏳]️?[\s*_]*)?Aspettano te\b|📮[\s*_]*Domande aperte'),
++    ('opus', r'🛑[\s*_]*Ora metti Opus'),
++    ('domande', r'❓'),
++    ('passi', r'👉[\s*_]*DA FARE TU'),
++    ('provare', r'🔎[\s*_]*DA PROVARE'),
++    ('fatto', r'✅'),
++    ('parere', r'💡'),
++    ('attenzione', r'⚠️?[\s*_]*ATTENZIONE'),
++)]
++ELENCO = re.compile(r'[ \t]*[-·•*][ \t]')
++DOMANDA = re.compile(r'[^\w\n]*DOMANDA\W{0,4}([A-Z]{1,2})(\d+)\b')
++CHIEDONO = ('domande', 'passi', 'provare')
++
++
++def blocchi(testo):
++    """→ [(nome, testo del blocco con la sua testata)] in ordine; nome «corpo» = righe senza testata."""
++    fuori, nome = [], None
++    for riga in CODICE.sub(' ', testo or '').split('\n'):
++        testata = next((n for n, segno in TESTATE if segno.match(riga)), None)
++        if testata:
++            nome = testata
++            fuori.append((nome, [riga]))
++        elif FILO.match(riga):
++            nome = None
++        elif nome == 'fondo' and not ELENCO.match(riga):  # il fondo è la sua riga più l'elenco sotto
++            nome = 'corpo'
++            fuori.append((nome, [riga]))
++        elif nome is None:
++            nome = 'corpo'
++            fuori.append((nome, [riga]))
++        else:
++            fuori[-1][1].append(riga)
++    return [(n, '\n'.join(r)) for n, r in fuori]
++
++
++def blocco(testo, *nomi):
++    """→ il testo di quei blocchi, uno sotto l'altro; '' se non ci sono."""
++    return '\n'.join(t for n, t in blocchi(testo) if n in nomi)
++
++
++def senza(testo, *nomi):
++    """→ il messaggio senza quei blocchi (e senza codice)."""
++    return '\n'.join(t for n, t in blocchi(testo) if n not in nomi)
++
++
++def riproposto(testo):
++    """Un blocco (o una domanda) con «🔁» nella testata o nella prima riga è già stato chiesto: non chiede di nuovo (tools/riproponi.py)."""
++    return any('🔁' in r for r in [r for r in testo.split('\n') if r.strip()][:2])
++
++
++def nuove(testo):
++    """→ i codici («R520») delle domande che il messaggio fa adesso: righe che APRONO con «DOMANDA <codice>», fuori dal fondo, senza «🔁»."""
++    return [m[1] + m[2] for r in senza(testo, 'fondo').split('\n') if '🔁' not in r for m in [DOMANDA.match(r)] if m]
++
++
++def chiede(testo, *nomi):
++    """Il messaggio chiede a Mario qualcosa di nuovo? `nomi`: quali blocchi guardare (di solito tutti e tre)."""
++    return any(not riproposto(t) or nuove(t) for n, t in blocchi(testo) if n in (nomi or CHIEDONO))
++
++
++def decisiva(testo):
++    """Una 🛑 nuova: nella testata o nel titolo di una domanda, in una scelta numerata, o «🛑 Ora metti Opus». Nel fondo o con «🔁» è vecchia."""
++    return opus(testo) or any('🛑' in r and '🔁' not in r and (re.search(r'\bDOMAND[AE]\b|❓', r) or re.match(r'[\s*_]*\d+\s*[.·)]', r))
++                              for r in senza(testo, 'fondo').split('\n'))
++
++
++def opus(testo):
++    """«🛑 Ora metti Opus»: Fable ha finito, la chat si ferma del tutto (Mario 25/12)."""
++    return bool(blocco(testo, 'opus'))
+diff --git a/.claude/hooks/nota-turno.py b/.claude/hooks/nota-turno.py
+index b37a758d..20f8f22f 100644
+--- a/.claude/hooks/nota-turno.py
++++ b/.claude/hooks/nota-turno.py
+@@ -29,6 +29,9 @@ import re
+ import subprocess
+ import sys
+ 
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++import messaggio  # noqa: E402
++
+ NOME = 'note-turno.json'
+ QUANTE = 6      # note al massimo, le più nuove
+ LUNGA = 420     # caratteri al massimo per nota
+@@ -88,10 +91,6 @@ def ferma(nome, testo, sessione=''):
+ CODA = 3_000_000  # byte del registro da leggere, dalla fine
+ MACCHINA = re.compile(r'\s*(?:<(?:task-notification|system-reminder|local-command|command-|cross-session|agent-message|wake\b)|\[SYSTEM NOTIFICATION|Another Claude session|'
+                       r'Stop hook feedback|This session is being continued|Continue the conversation|Tool loaded)')
+-FONDO = re.compile(r'^[\s>*_]*⚠️[\s*_]*Aspettano te\b.*$(?:\n\s*[-•*][ \t].*$)*', re.M)
+-# C32: le domande in fondo le fa riscrivere tools/fine-turno.py (una uscita mentre la chat lavorava Mario non l'ha vista): se una è di troppo
+-# lo dice domande-chiare.py, un posto solo
+-DOMANDE = re.compile(r'^[\s>*_#]*❓[\s*_]*DOMANDE\b.*?(?=^\s*───|\Z)', re.M | re.S)
+ 
+ 
+ def finali(registro):
+@@ -153,7 +152,6 @@ def finali_con_ora(registro):
+ # C24-n (video di Mario del 24/12, B457 = 1): di notte 38 messaggi, quasi tutti di 600-1.300 lettere, coi numeri che cambiavano
+ # dall'uno all'altro. Mentre la chat lavora e Mario non scrive basta una riga; il riassunto va nel messaggio in cui si ferma.
+ CRONACA_RIGHE, CRONACA_LETTERE = 3, 500
+-DOMANDE_O_PASSI = re.compile(r'(?m)^[\s>*_#]*(?:❓|👉)')
+ 
+ 
+ def lavora_ancora(dati):
+@@ -167,7 +165,7 @@ def lavora_ancora(dati):
+ def righe_piene(testo):
+     """→ le righe che dicono qualcosa (30 lettere o più), senza segni, senza il fondo («Aspettano te», «Domande aperte») e senza le domande."""
+     out = []
+-    for r in DOMANDE.sub('', FONDO.sub('', testo)).split('\n'):
++    for r in messaggio.senza(testo, 'fondo', 'domande').split('\n'):
+         r = ' '.join(re.sub(r'[*_`>#|]', ' ', r).split()).lstrip('-•· ')
+         if len(r) >= 30 and not r.startswith(('⚙️', '🧠', '🔁', '📌', '📮')):
+             out.append(r)
+@@ -186,14 +184,13 @@ def stop(dati):
+     if not isinstance(testo, str) or not testo.strip():
+         return 0
+     file = percorso()
+-    m = FONDO.search(testo)
+-    if file and m:
++    fondo = messaggio.blocco(testo, 'fondo').strip()
++    if file and fondo:
+         try:
+             segno = os.path.getmtime(os.path.join(os.path.dirname(file), 'scorta-msg.md'))
+         except OSError:
+             segno = 0
+-        visto, fondo = os.path.join(os.path.dirname(file), 'fondo-visto.json'), m.group(0).strip()
+-        scrivi(visto, {'segno': segno, 'fondo': fondo})
++        scrivi(os.path.join(os.path.dirname(file), 'fondo-visto.json'), {'segno': segno, 'fondo': fondo})
+     if file:
+         piano = os.path.join(os.path.dirname(file), 'ti-devo-visto.json')  # di fine-turno.py: uscito = Mario l'ha letto davvero
+         p, piatto = ricordo(piano), ' '.join(testo.replace('*', '').split())
+@@ -201,15 +198,14 @@ def stop(dati):
+         if voci and p.get('uscito') != p['testo'] and sum(v in piatto for v in voci) * 2 > len(voci):
+             scrivi(piano, dict(p, uscito=p['testo']))
+     prima = finali(dati.get('transcript_path') or '')
+-    corpo = DOMANDE_O_PASSI.split(testo)[0]
+-    righe = righe_piene(corpo)
++    righe = righe_piene(messaggio.senza(testo, *messaggio.CHIEDONO))
+     troppo = prima and (len(righe) > CRONACA_RIGHE or sum(map(len, righe)) > CRONACA_LETTERE) and lavora_ancora(dati)
+     if troppo:
+         ferma('cronaca', f'Mario non ha scritto e tu stai ancora lavorando: {len(righe)} righe di cronaca. Mentre lavori UNA riga (il pezzo '
+               'finito, senza conti che cambiano); dettagli e numeri nel diario del lavoro, il riassunto nel messaggio in cui ti fermi.',
+               str(dati.get('session_id') or ''))
+     doppie = ripetute(testo, prima)
+-    if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo)) and not DOMANDE.search(testo)):  # con una domanda il messaggio serve
++    if len(doppie) >= 2 or (doppie and len(doppie) == len(righe_piene(testo)) and not messaggio.blocco(testo, 'domande')):  # con una domanda il messaggio serve
+         ferma('doppione', f'Hai ripetuto a Mario {len(doppie)} righe che aveva già letto senza aver scritto in mezzo («'
+               + '» · «'.join(r[:60] for r in doppie[:3]) + '»). Prima del messaggio: tools/fine-turno.py, parte «GIÀ DETTO»; '
+               'solo il nuovo, e se non c\'è niente di nuovo per lui una riga.', str(dati.get('session_id') or ''))
+diff --git a/.claude/hooks/promesse.py b/.claude/hooks/promesse.py
+index 5c60d96a..1b007c80 100644
+--- a/.claude/hooks/promesse.py
++++ b/.claude/hooks/promesse.py
+@@ -28,6 +28,9 @@ import re
+ import subprocess
+ import sys
+ 
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++import messaggio  # noqa: E402
++
+ DA_FARE = os.path.join('docs', 'DA-FARE.md')
+ FATTE = os.path.join('docs', 'DA-FARE-FATTE.md')
+ CONTROLLATE = os.path.join('.git', 'promesse-controllate')  # il punto fermo di `perse` (C24 F1); lo legge anche cancello-fatto.py
+@@ -59,22 +62,13 @@ PROMESSE = [
+ # sono il prossimo passo del lavoro in corso, che sta già in coda al file del lavoro. Ferma solo con un segno dell'app
+ # o un tempo oltre la sessione nella stessa frase («poi pubblico la versione», «dopo lo metto online»).
+ PASSO = re.compile(rf"\b(?:poi|dopo|appena\s+\S+|subito)\s+(?:{PRESENTE})\b", re.I)
+-CODICE = re.compile(r'```.*?```', re.S)
+ # C6 08-3 / 07-3 (13/12: 3-5 blocchi su 7 erano previsioni): la frase che si dichiara stima o ipotesi non promette
+ STIMA = re.compile(r'\b(?:stima|stime|stimat[oaie]|ipotesi)\b', re.I)
+ CITAZIONE = re.compile(r'«[^»\n]*»')
+-INIZIO_SALTO = re.compile(r'^[\s>*#_]*(?:❓|👉)')
+-# C19 T1 D3 (19/12): il blocco «💡 PARERE» (dalla riga che lo contiene al «───» dopo, o alla fine) è un parere, non una
+-# promessa: regola sulla forma del messaggio, non sul senso delle frasi.
+-PARERE = re.compile(r'💡\s?(?:\*\*)?PARERE')
+-FINE_SALTO = re.compile(r'^\s*─{3,}')
+ SEPARATORE = re.compile(r'^\s*\|?\s*:?-{3,}')
+ SCELTA = re.compile(r'^[\s>*_-]*\d+\s*·')
+-# Risparmio 25 (blocchi falsi del 12/11): righe non mie, che ripetono parole d'altri: «Ho capito: …» (la domanda di
+-# Mario) e il blocco «⚠️ Aspettano te: N» con le righe «- …» sotto (domande delle catene)
++# Risparmio 25 (blocchi falsi del 12/11): riga che ripete parole d'altri: «Ho capito: …» (la domanda di Mario)
+ HO_CAPITO = re.compile(r'^[\s>*_]*Ho capito\s*:', re.I)
+-ASPETTANO = re.compile(r'^[\s>*_]*(?:[⚠⏳]️?\s*)?Aspettano te\s*(?::|$)', re.I)  # intestazione, non una frase
+-VOCE_ELENCO = re.compile(r'^[ \t]*[-·•]')
+ SE_MARIO = re.compile(r'\bse\s+(?:mi\s+)?(?:dici|rispondi|scegli|confermi|vuoi|preferisci|dai|approvi)\b', re.I)
+ CONDIZIONE = re.compile(r'^[\s>*_]*se\s', re.I)  # Risparmio 29 (C455 P3): «Se succede, lo correggo» è una condizione
+ NEGATA = re.compile(r'\bnon\b[^.!?\n]{0,18}$', re.I)
+@@ -260,34 +254,19 @@ def controlla(progetto):
+ 
+ def frasi_promesse(testo):
+     """Frasi del messaggio che promettono qualcosa a Mario (esclusi codice, citazioni, domande, passi di Mario)."""
+-    testo = CITAZIONE.sub('«»', CODICE.sub('', testo or ''))
+-    trovate, salto, aspettano, parere = [], False, False, False
+-    righe = testo.splitlines()
++    righe = CITAZIONE.sub('«»', messaggio.senza(testo, 'fondo', 'parere', *messaggio.CHIEDONO)).splitlines()
++    trovate = []
+     # Risparmio 22 (blocchi falsi dell'11/11): l'intestazione di una tabella è fatta di nomi di colonna, non promette
+     # («| Domanda | Cosa farà l'app |» fermava il turno); le righe sotto si controllano come sempre.
+     testate = {i for i in range(len(righe) - 1)
+                if righe[i].lstrip().startswith('|') and SEPARATORE.match(righe[i + 1])}
+     for i, riga in enumerate(righe):
+-        if PARERE.search(riga):  # C19 T1 D3: dentro il «💡 PARERE» fino al «───»
+-            parere = True
+-        if parere:
+-            parere = not FINE_SALTO.match(riga)
+-            salto = salto and parere  # il «───» chiude anche un blocco ❓/👉 aperto prima, come sempre
+-            continue
+         if i in testate:
+             continue
+-        aspettano = bool(ASPETTANO.match(riga)) or (aspettano and bool(VOCE_ELENCO.match(riga)))
+-        if aspettano:
+-            continue
+         if HO_CAPITO.match(riga):  # la prima frase ripete Mario; il resto (il parere) si controlla come sempre
+             fine = re.search(r'[.;!?](?:\s|$)', riga)
+             riga = riga[fine.end():] if fine else ''
+-        if FINE_SALTO.match(riga):
+-            salto = False
+-            continue
+-        if INIZIO_SALTO.match(riga):
+-            salto = True
+-        if salto or not riga.strip() or riga.rstrip().endswith('?') or SCELTA.match(riga) or SE_MARIO.search(riga):
++        if not riga.strip() or riga.rstrip().endswith('?') or SCELTA.match(riga) or SE_MARIO.search(riga):
+             continue
+         for modello in PROMESSE + [PASSO]:
+             frase = None
+diff --git a/.claude/hooks/scorta.py b/.claude/hooks/scorta.py
+index 00a5825b..4669edc5 100644
+--- a/.claude/hooks/scorta.py
++++ b/.claude/hooks/scorta.py
+@@ -31,6 +31,9 @@
+ # che si legge ancora. Le scorte di chat ferme da più di SCORTE_GIORNI non si guardano più all'avvio (una riga le conta).
+ import datetime, glob, hashlib, json, os, re, shutil, subprocess, sys, time
+ 
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++import messaggio  # noqa: E402
++
+ CWD = os.environ.get("CLAUDE_PROJECT_DIR") or os.getcwd()
+ RUOLI = ("principale", "parallela")
+ # ogni chat il suo file: unendo le due scorte nel ramo comune il messaggio non va in conflitto
+@@ -278,8 +281,6 @@ VOCE_ETICHETTA = "🎙️ chiamata a voce (non scritta da Mario: «Voice assista
+ # C469 rapporto 12 voce 6: la domanda a cui Mario risponde («1», «vai come consiglio») in coda alla voce dell'archivio
+ RISPONDEVA = "> Rispondeva a:"
+ DOMANDA_MAX = 2_000
+-INIZIO_DOMANDE = re.compile(r"^[\s>*#_]*❓", re.M)  # come domande-chiare.py: il blocco inizia a capo
+-RIGA_CORTA = re.compile(r"^[\s>*_]*(?:⚠️\s*)?Aspettano te\s*:.*$(?:\n[ \t]*[-·•].*$)*\n?", re.M)  # blocco, kit 38.27
+ CODA_DOMANDA = re.compile(r"\n*^> Rispondeva a:.*\Z", re.M | re.S)
+ # avviso del riavvio del contenitore (E104, 25/10 P16): da solo prendeva il posto del messaggio di Mario; attaccato a un
+ # messaggio vero si toglie e resta il messaggio
+@@ -631,8 +632,7 @@ def salva_risposta(dati, gitdir):
+         return (corto.rsplit(None, 1)[0] if " " in corto else corto) + " …"
+     # C469 rapporto 12 voce 6: il blocco ❓ (a capo, senza la riga corta «Aspettano te») per la prossima voce di Mario
+     # nell'archivio; una risposta senza domande lo cancella (Mario allora non sta rispondendo a una domanda)
+-    inizio = INIZIO_DOMANDE.search(testo)
+-    blocco = RIGA_CORTA.sub("", testo[inizio.start():].split("───")[0]).strip() if inizio else ""
++    blocco = messaggio.blocco(testo, "domande").strip()
+     percorso = os.path.join(gitdir, "scorta-domanda.md")
+     if blocco:
+         with open(percorso, "w", encoding="utf-8") as f:
+diff --git a/.claude/hooks/spreco-token.py b/.claude/hooks/spreco-token.py
+index a3228c63..3d5c5b92 100644
+--- a/.claude/hooks/spreco-token.py
++++ b/.claude/hooks/spreco-token.py
+@@ -32,6 +32,9 @@ import os
+ import re
+ import sys
+ 
++sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # con -I la cartella dell'hook non c'è
++import messaggio  # noqa: E402
++
+ # Tetti (regolabili qui; tutti in token, tranne dove detto)
+ USCITA_KB = 40            # un esito di strumento più grande (≈ 12k token)
+ RIPETUTO = 4              # stesso strumento con lo stesso ingresso, nello stesso turno
+@@ -54,8 +57,7 @@ CODICE_RIPETUTI = 'Mod Claude 12/12'
+ MECCANICA_FILA = 5        # C10 B2: letture o comandi di fila con Fable prima di dirlo (una volta nel turno)
+ SCRIVE = ('Edit', 'Write', 'NotebookEdit')  # scrivere un file non conta (e rompe la fila, come ogni altro strumento)
+ TELEFONO = 400            # C10 B4: caratteri prima di ❓ DOMANDE o 👉 DA FARE TU oltre cui il richiamo (una volta al giorno)
+-# Il blocco che aspetta Mario, solo come intestazione a inizio riga.
+-ASPETTA = re.compile(r"(?m)^[\s>*_#]*(?:❓\s*DOMANDE|👉\s*DA FARE TU)")
++
+ 
+ 
+ def progetto():
+@@ -587,8 +589,12 @@ def avviso_telefono(dati, detto):
+     if detto == oggi() or not acceso('avviso_telefono'):
+         return ''
+     testo = ultimo_messaggio(dati)
+-    m = ASPETTA.search(testo)
+-    n = len(testo[:m.start()].strip(' \t\r\n─')) if m else 0
++    n, prima = 0, 0
++    for nome, t in messaggio.blocchi(testo):
++        if nome in ('domande', 'passi'):
++            n = prima
++            break
++        prima += len(t) + 1
+     if n <= TELEFONO:
+         return ''
+     return (f'A MISURA DI TELEFONO (C10 B4): nel tuo ultimo messaggio, domanda dopo {n} caratteri (misura: {TELEFONO}). '
+diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
+index 5ab1d736..819a0e7b 100644
+--- a/.claude/hooks/titolo-giallo.py
++++ b/.claude/hooks/titolo-giallo.py
+@@ -59,6 +59,7 @@ import tempfile
+ 
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ try:
++    import messaggio  # noqa: E402
+     import titoli as forma_titoli  # noqa: E402
+ except ImportError as guasto:  # kit installato a metà: si scrive il guasto (tools/controlli-rotti.py) e il titolo passa
+     if __name__ != '__main__':
+@@ -73,8 +74,6 @@ except ImportError as guasto:  # kit installato a metà: si scrive il guasto (to
+ # C469 fase 2 (rapporto 14 voce 4): gli avvisi dello stesso Stop arrivano insieme; niente ordini opposti
+ ALTRI = ' (se un altro avviso di questo Stop chiede di riscrivere una parte, riscrivi solo quella)'
+ 
+-BLOCCHI_CODICE = re.compile(r'```.*?```', re.S)
+-TOCCA_A_MARIO = re.compile(r'^[\s>*#_]*(?:❓|👉\s*DA FARE TU|🔎\s*DA PROVARE)', re.M)
+ # C561: riga di «0. Aspetta Mario» che è un controllo: «🔎» fra i segni subito dopo la data («- 30/11 · 🔎 · 📒 Bacheca 24 · …»,
+ # anche dopo 🔴 · 🛑 · 📨). Stessa regola in avvio-check.py e in tools/atlante/bacheca.mjs (SEGNI_INIZIO), E158.
+ CONTROLLO = re.compile(r'^\s*(?:-\s*)?(?:\d{1,2}/\d{1,2}\s*·\s*)?(?:(?:🛑|📨|🔴)\s*·\s*)*🔎')
+@@ -89,22 +88,6 @@ SEZIONE_0 = '## 0. Aspetta Mario'
+ DECISIVA = '🛑'
+ 
+ 
+-# C527 (Codice 33-34): il blocco «⚠️ Aspettano te» elenca domande di ALTRE chat (anche 🛑): fino al prossimo «───» o al blocco ❓ non conta.
+-ASPETTANO_TE = re.compile(r'^.*⚠️\W*aspettano te.*$(?:\n(?!───|\W*❓).*)*', re.I | re.M)
+-
+-
+-def decisiva(testo):
+-    return DECISIVA in ASPETTANO_TE.sub(' ', BLOCCHI_CODICE.sub(' ', testo))
+-
+-
+-# C16 (20/12): un blocco «🔁 te la ripropongo» (tools/riproponi.py) è una cosa già chiesta, con la sua riga: non chiede di nuovo
+-RIPROPOSTA = re.compile(r'(?m)^[\s>*#_]*(?:❓[^\n]*|👉\s*DA FARE TU[^\n]*)\n(?=[^\n]*🔁)')
+-
+-
+-def tocca_a_mario(testo):
+-    return bool(TOCCA_A_MARIO.search(RIPROPOSTA.sub('', BLOCCHI_CODICE.sub(' ', testo))))
+-
+-
+ def chiesto(percorso):
+     """→ True se in QUESTA sessione un messaggio di Claude ha già chiesto qualcosa a Mario (blocco «❓», «👉 DA FARE TU» o «🔎 DA PROVARE»
+     fuori dai blocchi di codice), in tutta la trascrizione (C536); trascrizione illeggibile: True (conta le righe come prima)."""
+@@ -124,7 +107,7 @@ def chiesto(percorso):
+             if isinstance(contenuto, str):
+                 contenuto = [{'type': 'text', 'text': contenuto}]
+             for b in contenuto if isinstance(contenuto, list) else []:
+-                if isinstance(b, dict) and b.get('type') == 'text' and tocca_a_mario(str(b.get('text', ''))):
++                if isinstance(b, dict) and b.get('type') == 'text' and messaggio.chiede(str(b.get('text', ''))):
+                     return True
+     return False
+ 
+@@ -351,18 +334,10 @@ def riparte(dati):
+         return False
+ 
+ 
+-def senza_fondo(finale):
+-    """→ il messaggio senza il fondo «⚠️ Aspettano te»."""
+-    try:
+-        return nota_turno().FONDO.sub('', finale or '')
+-    except Exception:  # noqa: BLE001
+-        return finale or ''
+-
+-
+ def parte_nuova(finale):
+     """→ il messaggio senza il fondo e senza ciò che è riproposto («🔁»)."""
+     nuovo = []
+-    for r in senza_fondo(finale).split('\n'):
++    for r in messaggio.senza(finale, 'fondo').split('\n'):
+         if '🔁' in r:
+             break
+         nuovo.append(r)
+@@ -374,16 +349,13 @@ def numerata(finale):
+     return bool(re.search(r'DOMANDA\W{0,4}[A-Z]{1,2}\d', parte_nuova(finale)))
+ 
+ 
+-TESTA_DOMANDA = re.compile(r'(?m)^[^\w\n🔁]*DOMANDA\W{0,4}[A-Z]{1,2}(\d+)\b(.*)$')
+-
+-
+ def chieste(finale):
+     """C24 F1g (23/12, dai fatti veri): → i numeri delle domande NUOVE che il messaggio fa: le righe che APRONO con «DOMANDA
+     <lettera><numero>» (davanti solo segni: «**», «🛑»), senza «🔁» nel titolo (una riproposta ha già la sua riga). Un «DOMANDA B7»
+     citato dentro una frase non è una domanda (22/12 11:37: fermata ingiusta, la riga della domanda vera c'era; E414), e
+     dove sta nel messaggio non conta: una domanda nuova scritta sotto una riproposta è nuova lo stesso (prima sfuggiva).
+     Stessa regola di `pezzi()` in domande-chiare.py."""
+-    return [n for n, resto in TESTA_DOMANDA.findall(senza_fondo(finale)) if '🔁' not in resto]
++    return [re.sub(r'\D', '', c) for c in messaggio.nuove(finale)]
+ 
+ 
+ def righe_sue(finale, righe):
+@@ -400,7 +372,7 @@ def righe_sue(finale, righe):
+     if re.search(r'📌|\bDOMANDA\b|^\W*1\s*·', nuovo, re.M):
+         return []
+     m = re.search(r'👉|🔎', nuovo)
+-    return [r for n in re.findall(r'\b' + LETTERE + r'(\d+)\b', nuovo[m.start():] if m else senza_fondo(finale)) for r in di(n)]
++    return [r for n in re.findall(r'\b' + LETTERE + r'(\d+)\b', nuovo[m.start():] if m else messaggio.senza(finale, 'fondo')) for r in di(n)]
+ 
+ 
+ def di_macchina(testo):
+@@ -470,7 +442,7 @@ def main():
+     if dati.get('stop_hook_active'):
+         return 0
+     finale = dati.get('last_assistant_message')
+-    domanda = isinstance(finale, str) and tocca_a_mario(finale)
++    domanda = isinstance(finale, str) and messaggio.chiede(finale)
+     titoli = titoli_del_turno(dati.get('transcript_path') or '')
+     if titoli is None:
+         return 0
+@@ -504,7 +476,7 @@ def main():
+     # kit); senza domanda (giallo e basta) basta che ci sia una riga
+     sue = righe_sue(finale, righe or [])
+     manca_riga = righe is not None and not (sue or (righe and not domanda) or (not numerata(finale) and any(giorno in r for r in righe)))
+-    manca_stop = (domanda and decisiva(finale) and righe is not None and not manca_riga
++    manca_stop = (domanda and messaggio.decisiva(finale) and righe is not None and not manca_riga
+                   and not any((giorno in r or r in sue) and DECISIVA in r for r in righe))
+     if not manca_titolo and not manca_riga and not manca_stop:
+         giusto = segno_domande((titoli or ultimo)[-1], righe, ha_chiesto, progetto)
+diff --git a/casa/elenco.txt b/casa/elenco.txt
+index 70a5f004..c557856b 100644
+--- a/casa/elenco.txt
++++ b/casa/elenco.txt
+@@ -29,6 +29,7 @@ uguale  .claude/hooks/kit-aggiorna.py
+ uguale  .claude/hooks/kit-check.py
+ uguale  .claude/hooks/kit-push.py
+ uguale  .claude/hooks/lingua-check.py
++uguale  .claude/hooks/messaggio.py
+ uguale  .claude/hooks/nastro-check.py
+ uguale  .claude/hooks/notifiche-lette.py
+ uguale  .claude/hooks/numeri-doppi.py
+@@ -149,6 +150,7 @@ uguale  tools/test-kit-check.py
+ uguale  tools/test-kit-push.py
+ uguale  tools/test-lavoro.py
+ uguale  tools/test-lingua-check.py
++uguale  tools/test-messaggio.py
+ uguale  tools/test-nastro-check.py
+ uguale  tools/test-notifiche-lette.py
+ uguale  tools/test-numeri-doppi.py
+diff --git a/tools/domanda.py b/tools/domanda.py
+index 9636b7d0..b506022f 100644
+--- a/tools/domanda.py
++++ b/tools/domanda.py
+@@ -118,7 +118,7 @@ def con_numero(blocco, nome, decisiva, dc):
+     parola = f'DOMANDA {nome}' if nome else 'DOMANDA'  # senza numero: la forma da controllare (il numero non cambia i controlli)
+     if PAROLA.search(blocco):
+         return PAROLA.sub(parola + segno, blocco, count=1)
+-    inizio = dc.INIZIO.search(blocco)
++    inizio = re.search('❓', blocco)
+     fine = blocco.find('\n', inizio.start())
+     fine = len(blocco) if fine < 0 else fine
+     return blocco[:fine] + f'\n{parola}{segno}' + blocco[fine:]
+@@ -205,7 +205,7 @@ def main():
+     ti = modulo('titolo_attrezzo', os.path.join(QUI, 'titolo.py'))
+     tg = ti.controllo()
+     pv = modulo('prevolo', os.path.join(QUI, 'prevolo.py'))
+-    if not dc.INIZIO.search(dc.BLOCCHI_CODICE.sub(' ', blocco)):
++    if not dc.blocco(blocco):
+         blocco = '❓ DOMANDE\n' + blocco  # senza «❓» lo Stop non lo guarderebbe come domanda
+     registro = os.path.abspath(arg.registro) if arg.registro else ti.registro_di_base(progetto)
+ 
+@@ -273,7 +273,7 @@ def main():
+         if m and (m.group(2).strip() == cosa or (dato and int(m.group(1)) == dato)):
+             trovata = (i, int(m.group(1)))
+             break
+-    decisiva = arg.decisiva or tg.decisiva(blocco) or bool(trovata and '🛑' in righe[trovata[0]].split('📮', 1)[0])
++    decisiva = arg.decisiva or tg.messaggio.decisiva(blocco) or bool(trovata and '🛑' in righe[trovata[0]].split('📮', 1)[0])
+     importante = arg.importante or bool(trovata and '❗' in righe[trovata[0]].split('📮', 1)[0])  # F38: mai tolto
+     if trovata:
+         n, stato = trovata[1], 'già preso'
+diff --git a/tools/test-messaggio.py b/tools/test-messaggio.py
+new file mode 100644
+index 00000000..dcac9219
+--- /dev/null
++++ b/tools/test-messaggio.py
+@@ -0,0 +1,73 @@
++#!/usr/bin/env python3
++"""Prova di .claude/hooks/messaggio.py: lo stesso messaggio, una risposta sola per tutti i controlli (C25, Kit 146). I primi 15 casi sono quelli
++dello studio del 28/12 (prova E1), dove sette pezzi del kit rispondevano in modo diverso su 10."""
++import os
++import re
++import sys
++
++RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++HOOK = os.path.join(RADICE, '.claude', 'hooks')
++sys.path.insert(0, HOOK)
++import messaggio as m  # noqa: E402
++
++errori = 0
++
++
++def ok(cosa, vero, extra=''):
++    global errori
++    errori += not vero
++    print(('ok    ' if vero else 'ROSSA ') + cosa + ('' if vero else f' · {extra}'))
++
++
++C, D = '✅ FATTO: pezzo finito e provato.\n\n', '\n**DOMANDA B9** Colore del tasto?\n1 · rosso\n2 · blu'
++CASI = [  # (messaggio, chiede, codici nuovi, decisiva)
++    (C + '❓ DOMANDE' + D, True, ['B9'], False),
++    (C + '❓ DOMANDA B9\nColore del tasto?\n1 · rosso\n2 · blu', True, ['B9'], False),
++    (C + '❓ Domande' + D, True, ['B9'], False),
++    (C + '❓ **DOMANDE**' + D, True, ['B9'], False),
++    (C + '## ❓ DOMANDE' + D, True, ['B9'], False),
++    (C + '- ❓ DOMANDE' + D, False, ['B9'], False),                          # in un elenco è una citazione, non una testata
++    (C + 'Ti chiedo una cosa: ❓ DOMANDE' + D, False, ['B9'], False),
++    (C + '👉 DA FARE TU\nApri il link e premi Salva.', True, [], False),
++    (C + '👉 **DA FARE TU**\nApri il link e premi Salva.', True, [], False),
++    (C + '🔎 DA PROVARE\nApri la pagina e guarda il tasto.', True, [], False),
++    (C + '🛑 Ora metti Opus: il resto è lavoro semplice.', False, [], True),
++    (C + 'Vuoi che vada avanti col secondo pezzo?', False, [], False),
++    (C + '❓ Una cosa sola: rosso o blu?', True, [], False),
++    (C + '📮 Domande aperte: 2 · quando mi fermo: B506, B488', False, [], False),
++    (C + 'Tutto salvato su GitHub.', False, [], False),
++    # già chieste prima
++    ('Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no', False, [], False),
++    ('Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare', False, [], False),
++    ('❓ DOMANDE\n🔁 Te la ripropongo · B14 · x?\n1 · sì\n\n**DOMANDA B16** nuova?\n1 · sì', True, ['B16'], False),
++    # decisive
++    ('❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no', True, ['B16'], True),
++    ('⚠️ Aspettano te: 2\n- B1 · 🛑 DOMANDA vecchia\n- B2 · ❓ altra', False, [], False),
++    ('⚠️ **Aspettano te: 34**\n- B1 · 🛑 x\n❓ DOMANDE\n**DOMANDA B3** y?\n1 · sì', True, ['B3'], False),
++    ('Ho tolto la 🛑 dal titolo.', False, [], False),
++    # codice e citazioni
++    ('Così:\n```\n❓ DOMANDE\n**DOMANDA B9** x\n```\nfatto.', False, [], False),
++    ('La DOMANDA B7 era già chiusa.', False, [], False),
++    ('', False, [], False),
++]
++for testo, chiede, nuove, decisiva in CASI:
++    fuori = (m.chiede(testo), m.nuove(testo), bool(m.decisiva(testo)))
++    ok(repr(testo[-60:]), fuori == (chiede, nuove, decisiva), f'{fuori}, attesi {(chiede, nuove, decisiva)}')
++
++t = 'Prima.\n\n⚠️ Aspettano te: 2\n- B1 · x\n- B2 · y\nDopo il fondo.\n───\n💡 PARERE\nParere.\n───\n❓ DOMANDE\n**DOMANDA B3** z?\n1 · sì'
++ok('i blocchi, in ordine', [n for n, _ in m.blocchi(t)] == ['corpo', 'fondo', 'corpo', 'parere', 'domande'], m.blocchi(t))
++ok('il fondo è la sua riga più il suo elenco', m.blocco(t, 'fondo') == '⚠️ Aspettano te: 2\n- B1 · x\n- B2 · y', m.blocco(t, 'fondo'))
++ok('ciò che sta sotto il fondo resta', 'Dopo il fondo.' in m.senza(t, 'fondo') and 'B1' not in m.senza(t, 'fondo'), m.senza(t, 'fondo'))
++
++# La difesa: nessun altro pezzo del kit torna a cercare da solo la testata della domanda, dei passi o del fondo
++SUA = re.compile(r're\.compile\([^\n]*(?:❓|👉|🔎)[^\n]*(?:DOMAND|DA FARE TU|DA PROVARE)|re\.compile\([^\n]*Aspettano te', re.I)
++altri = []
++for cartella in ('.claude/hooks', 'tools'):
++    for f in sorted(os.listdir(os.path.join(RADICE, cartella))):
++        if f.endswith('.py') and f != 'messaggio.py' and not f.startswith(('test-', 'giro-')):
++            with open(os.path.join(RADICE, cartella, f), encoding='utf-8') as x:
++                altri += [f'{cartella}/{f}:{n}' for n, r in enumerate(x, 1) if SUA.search(r)]
++ok('un lettore solo: nessun altro file cerca le testate da sé', not altri, altri)
++
++print('ERRORI:', errori)
++sys.exit(1 if errori else 0)
+-- 
+2.43.0
+
