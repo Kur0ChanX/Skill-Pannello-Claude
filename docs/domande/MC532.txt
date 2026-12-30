@@ -1,0 +1,16 @@
+❓ DOMANDE
+DOMANDA MC532
+📌 Di cosa parliamo: **il Kit 149**, pronto in una copia. Se dici sì, arriva nei progetti che hanno già il kit nuovo; qualche chat può chiederti ancora un sì. Finché non rispondi, resta tutto com'è.
+
+Cosa cambia:
+- **Meno token**: la chat chiude ogni risposta in meno passaggi.
+- **Testo incollato**: se dentro c'è «fermati», la chat non si ferma più per sbaglio.
+- **Numeri delle domande**: due domande non prendono più lo stesso numero.
+- **Scritte attaccate**: la misura della grafica adesso le vede.
+- **Lingua**: se una chat ti scrive in spagnolo, il controllo se ne accorge.
+
+1 · **Pubblicalo.** Rifaccio tutte le prove, poi esce. Se una è rossa, non esce e resta il 148.
+2 · **Aspetta una settimana.** Misuro ancora il risparmio, e intanto i difetti restano.
+3 · **Non pubblicarlo.** Resta il 148.
+
+Consiglio la 1: il risparmio è piccolo, circa il 5% (stima), ma corregge difetti veri.
