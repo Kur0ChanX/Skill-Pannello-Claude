@@ -112,3 +112,9 @@
 - MISURE FATTE (30/12, programmi nello scratchpad `conf/`): conti dello studio tutti giusti; il 21% di azioni inutili senza le azioni di servizio scende al 10% (quasi tutte della chat A, app per computer). Qui prima del kit 229 azioni, dopo 212. Carte del kit (registri, titoli, fermate) da 2% a 41% delle azioni. Riletti per scritto 176 prima, 206 dopo: il «doppio» visto dalla Casa c'era già senza kit. 37 fermate col kit: 9 utili a Mario o alla sicurezza, 2 della piattaforma, 26 a vuoto o di sola forma. Dopo le 21:16 del 21/12 nessun fine turno respinto.
 - SECONDO GIUDICE (aiutante, cieco sui miei numeri): 10 messaggi su 50 con correzione o ripetizione (6 su 24 prima, 4 su 26 dopo: può essere il caso); 3 «pronto» falsi (1 prima, 2 dopo); 6 informazioni sbagliate (2 e 4); 26 richieste: 17 finite, 6 a metà, 1 dopo sollecito, 1 aspetta un sì, 1 non lo so.
 - PROSSIMO PASSO: scrivere `archivio/leggi-video/confronto-chat-skill.md`, commit e push, POI un messaggio unico alla Casa (session_01WTjqUxA9Z1yqgvFDZo6wYt), POI il resoconto a Mario. La MC529 si risponde nella Casa: qui solo il mio parere.
+
+## PUNTO ESATTO (30/12, dopo il confronto, sostituisce quelli sopra)
+- FATTO: rapporto `archivio/leggi-video/confronto-chat-skill.md` (commit 139660a3), messaggio unico alla Casa consegnato, con le due proposte del 21/12 che avevo perso (regole dei modelli vecchi, pulizia settimanale degli errori).
+- Mio parere sulla MC529 (si risponde nella Casa): scelta 3, ma dimezzare insieme registri, titoli e fermate a vuoto.
+- Aspetta Mario qui: solo B6 (skill YouTube, sessione nuova per la lettura con Gemini).
+- Il Kit qui è il 108, quello pubblicato è il 111 e la Casa lavora al 148 (kit in un posto solo): non installo niente a mano, lo decide la Casa.
