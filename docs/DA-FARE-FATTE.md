@@ -211,3 +211,4 @@
 - 28/12 · C25 · 📮 B522 = 2, solo la lettera (Mario 28/12 16:57, a parole sue: «rilevi la parola R e poi il suo numero … senza aggiungere un migliaio»): lettera del progetto e numero, poi esce il Kit 144 a prove verdi
 - 29/12 · C26 · 📮 MC488 fatta: Mario ha tolto la chiave vecchia dall'ambiente di Disneyland (21:51) e ha scritto alla sua chat (22:16); prova: la chat dice «kit downloads now; install hook running» (`get_session`, turno finito alle 21:59)
 - 29/12 · C29 · 📮 MC526 = 1 (Mario 29/12 23:17 «sì, col prossimo kit»): controllo dei file vecchi con `--no-renames`, da parte per il prossimo kit
+- 29/12 · C25 · 📮 MC523 = 1 e MC524 = 1 (Mario 29/12 13:39 «si tutto»): Kit 147 e 148 usciti insieme alle 14:02
