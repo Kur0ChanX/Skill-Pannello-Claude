@@ -1,0 +1,135 @@
+diff --git a/.claude/hooks/lingua-check.py b/.claude/hooks/lingua-check.py
+index fef3e5a9..4f5529dd 100644
+--- a/.claude/hooks/lingua-check.py
++++ b/.claude/hooks/lingua-check.py
+@@ -1,10 +1,10 @@
+ #!/usr/bin/env python3
+ """Messaggi a Mario solo in italiano (hook Stop, E139; Mario, parallela C227 P9: «perché in inglese ?!?!» → «hook lingua sì»).
+ 
+-Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se il messaggio finale è in inglese:
++Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se il messaggio finale è in inglese o in spagnolo:
+   - si tolgono codice (``` e `…`), indirizzi, percorsi e nomi di file, citazioni «…» e "…" (testi d'altri);
+-  - si contano le parole che ci sono solo in inglese (the, and, will, I'm…) e quelle solo in italiano (il, che, è…);
+-  - inglese se le parole inglesi sono almeno 2 e almeno il triplo di quelle italiane.
++  - si contano le parole straniere (the, and, will, I'm… · pero, también, ahora…) e quelle solo in italiano (il, che, è…);
++  - straniero se le parole straniere sono almeno 2 e almeno il triplo di quelle italiane; «No response requested.» sempre.
+ Parole uguali nelle due lingue o usate anche in italiano (a, in, come, test, merge, push…) non contano.
+ Avvisa (nota al messaggio dopo, mai un fermo: nota-turno.py) se rimando a «domani» senza scrivere il perché nella stessa riga:
+ Mario 22/12 22:00 e 23:53, 23/12 00:46 «quando un lavoro si può fare subito non si aspetta» (E93; 11 volte in 475 messaggi).
+@@ -25,6 +25,12 @@ about into over from or on at if all any some every each nothing something every
+ waiting wait ready done resume resuming merged running sorry thanks please yes i'll i'm i've i'd let's you're we're
+ that's there's what's
+ '''.split())
++# spagnolo (Kit 149: Ynoy Agente, 29/12, un pezzo di messaggio): solo parole che in italiano non esistono
++SPAGNOLO = set('''
++el los las pero muy más está están estoy estamos hay qué cómo también ahora aquí allí entonces todavía porque para por cuando
++donde desde hasta sin puedo puede puedes tengo tiene quieres quieras hacer hecho listo nuevo nueva eres soy sólo usted
++'''.split())
++FISSE = re.compile(r'^\W*no response requested\W*$', re.I)  # la frase che resta dopo un'interruzione
+ ITALIANO = set('''
+ il lo la gli le un una uno di da che e è non per con su del della dello dei degli delle al alla allo ai alle
+ nel nella nei nelle sul sulla sui dal dalla dai l dell nell dall sull c o
+@@ -42,13 +48,13 @@ PAROLE = re.compile(r"[A-Za-zÀ-ÿ]+(?:'[A-Za-z]+)?")
+ 
+ 
+ def conta(testo):
+-    """→ (parole solo inglesi, parole solo italiane) nel testo, senza codice, indirizzi e citazioni."""
++    """→ (parole solo inglesi o spagnole, parole solo italiane) nel testo, senza codice, indirizzi e citazioni."""
+     pulito = CODICE.sub(' ', testo.replace('’', "'"))
+     pulito = INDIRIZZI.sub(' ', CITAZIONI.sub(' ', pulito))
+     en = it = 0
+     for parola in PAROLE.findall(pulito):
+         p = parola.lower()
+-        if p in INGLESE:
++        if p in INGLESE or p in SPAGNOLO:
+             en += 1
+             continue
+         pezzi = p.split("'")  # «dell'app», «c'è», «l'ho» contano come italiano
+@@ -61,7 +67,7 @@ def in_inglese(testo):
+     """Il messaggio intero, o un suo pezzo (C24-u): una riga in inglese non passa perché sotto c'è una domanda in italiano.
+     Misura 24/12: 1.713 messaggi veri, 5.201 pezzi, nessun falso."""
+     en, it = conta(testo)
+-    return en >= 2 and en >= 3 * it or any(e >= 3 and e >= 3 * i for e, i in map(conta, PEZZI.split(testo)))
++    return bool(FISSE.match(testo)) or en >= 2 and en >= 3 * it or any(e >= 3 and e >= 3 * i for e, i in map(conta, PEZZI.split(testo)))
+ 
+ 
+ def rimanda(testo):
+@@ -94,7 +100,7 @@ def main():
+         riga = rimanda(finale)
+         return 2 if riga and nota(f'Rimandi a domani senza un perché: «{riga[:90]}». Si può fare subito? Fallo adesso. Sennò scrivi '
+                                   'il motivo nella stessa riga (REGOLE.md «Prova»).', str(dati.get('session_id') or '')) else 0
+-    print('Messaggio per Mario in inglese (E139): riscrivilo tutto in italiano, frasi corte. '
++    print('Messaggio per Mario in inglese o in spagnolo (E139): riscrivilo tutto in italiano, frasi corte. '
+           'Codice, comandi e nomi tecnici possono restare come sono.', file=sys.stderr)
+     return 2
+ 
+diff --git a/.claude/skills/domande/PAGINA.md b/.claude/skills/domande/PAGINA.md
+index e96ed94f..b3af0df8 100644
+--- a/.claude/skills/domande/PAGINA.md
++++ b/.claude/skills/domande/PAGINA.md
+@@ -15,7 +15,7 @@ Con `"pagina_da_fare": "altro account"` in `.claude/progetto.json` questa sezion
+ - **👣 Passi** (C558, Mario 29/11 «a prova di stupido»): se chiede di guardare, provare o fare, `passi` dall'inizio («Apri l'app», «In alto tocca «…»», … l'ultimo «Cosa devi vedere: …»), un'azione per passo, nomi copiati dallo schermo (`it.js`, guida del sito), link interi.
+ - **Foto** (Kit 65, C564, Mario 01/12 «mi devi allegare qualche foto in modo chiaro, tipo un prima e un dopo, oppure evidenziandomi la cosa»): OGNI domanda ha almeno una foto (prima e dopo, la cosa evidenziata, o lo schermo dove sta; scritta in alto); un controllo con la foto della prova fatta da me. Caricata nella pagina con lo strumento della pagina; nella scheda l'`url` del risultato (`/_blob/…`). Solo se non c'è niente da vedere (soldi, gusti), il perché in una frase nel `contesto`.
+ - **Il silenzio non è un sì** (Mario 21/12: «scelgo solo io»; superato il silenzio-assenso del 04/12): se la pagina manda «⏰ Silenzio-assenso» dopo 7 giorni è solo un promemoria: ricontrollo che la domanda valga ancora e la ripropongo, non applico il consiglio.
+-- **Risposta**: in chat arriva «📮 Risposta di Mario dalla pagina «Da fare» (scheda domande/<id>)» (vale come suo messaggio; «✓ Accetta tutti i consigli» porta più schede in un messaggio: le chiudo tutte), oppure Mario scrive «B249: 1». Faccio il lavoro, tolgo la riga da «0. Aspetta Mario», poi `get` e `update` della scheda con `if_version`: `stato: "chiusa"`, `aggiornata`; se ha risposto in chat anche `risposta: { "scelta": 1, "testo": "<sue parole>", "da": "chat" }`. Non serve più: `stato: "superata"` + `superata_perche`. Una scheda non si cancella mai.
++- **Risposta**: in chat arriva «📮 Risposta di Mario dalla pagina «Da fare» (scheda domande/<id>)» (vale come suo messaggio; «✓ Accetta tutti i consigli» porta più schede in un messaggio: le chiudo tutte), oppure Mario scrive «B249: 1». Faccio il lavoro, tolgo la riga da «0. Aspetta Mario», poi `get` e `update` della scheda con `if_version`: `stato: "chiusa"`, `aggiornata`, `esito` (sempre: una riga semplice, cosa è cambiato e dove lo vede, senza sigle né file, al massimo 600 caratteri; la stessa di `docs/DA-FARE-FATTE.md`; a metà = cosa succede adesso, e si riscrive); se ha risposto in chat anche `risposta: { "scelta": 1, "testo": "<sue parole>", "da": "chat" }`. Non serve più: `stato: "superata"` + `superata_perche`. Una scheda non si cancella mai.
+ - **Scheda che cambia nome** (Kit 144; lo dice `numero-scheda.py`: «B520 → R520»): nello stesso momento, sennò pagina e chat chiamano la stessa domanda in due modi. Una scrittura sola di più schede, al massimo 50 per volta: per ogni nome `set` di `<progetto>--R520` = la scheda intera di `<progetto>--B520` con in più `"nome_vecchio": "B520"`, e `delete` della vecchia con la sua `if_version`. Con `nome_vecchio` la pagina la trova anche col nome di prima. Scheda vecchia che non c'è = niente da fare.
+ - **Le risposte me le leggo da sola** (C16-h, scelta di Mario sulla pagina, 25/12): a inizio chat e prima di fermarmi ad aspettare Mario, UNA lettura (`query`, `stato` = `risposta`, `limit` 200); tengo solo le schede con `chat.id` = questa sessione, o della mia catena nello stesso repository, e faccio come alla riga sopra, più `consegna: { "stato": "fatta", "da": "la chat" }`. Lo strumento della pagina qui manca → niente tentativi: le porta il postino, una volta al giorno. Mai richiedere a Mario una cosa a cui ha già risposto lì.
+ - **Chat nuova della catena** (cambio account, chat morta): all'avvio fa `update` del campo `chat` delle schede aperte, sospese o con risposta della sua catena (i `📮 <lettera><n>` delle sue righe): `chat` = sé stessa (`chat_nata` resta). Skill `compattazione` «Avvio».
+diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
+index 6db3dcb7..c9ef268f 100644
+--- a/.claude/skills/domande/SKILL.md
++++ b/.claude/skills/domande/SKILL.md
+@@ -19,7 +19,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
+ - Una foto prova per ogni scelta che si vede (anche finta), numerata come la scelta, nello stesso messaggio; senza foto solo le scelte che non si vedono (regole di lavoro, soldi). Come si fanno le foto: skill `foto`, se il progetto ce l'ha.
+ - Scritta come a chi la legge per la prima volta, di facile apprendimento (Mario 31/10 19:0x): cos'è la cosa in una riga, dove la tocca nell'app, cosa succede con ogni scelta (il giorno dopo, per le colleghe), il consiglio col perché. Mai dare per saputo il contesto di ieri.
+ 
+-- **Turni** (Mario 22/12; prima «al massimo 20 minuti»): il turno si chiude quando il pezzo è finito, provato e su GitHub. Prove in corso: le aspetto (divise in gruppi, insieme), mai chiudere con un commit non spedito: la piattaforma ferma il turno e il messaggio si riscrive. Se Mario scrive a turno aperto: «Mai lavori a metà» (`PIANO.md`) dice cosa passa davanti e cosa va in coda. Oltre 60 minuti lo ricorda `turno-breve.py`. Ultimo passo prima del messaggio: `tools/fine-turno.py`, poi insieme titolo e sveglia che ha detto lui; niente file nuovi dopo. Avviso della piattaforma «uncommitted changes» a lavoro a metà: salvo e spingo solo i documenti, il codice non provato resta nel contenitore (lo copre `scorta.py`); rispondo in 3 parole (C455, 176 blocchi in 7 giorni).
++- **Turni** (Mario 22/12; prima «al massimo 20 minuti»): il turno si chiude quando il pezzo è finito, provato e su GitHub. Prove in corso: le aspetto (divise in gruppi, insieme), mai chiudere con un commit non spedito: la piattaforma ferma il turno e il messaggio si riscrive. Se Mario scrive a turno aperto: «Mai lavori a metà» (`PIANO.md`) dice cosa passa davanti e cosa va in coda. Oltre 60 minuti lo ricorda `turno-breve.py`. **Chiusura in un giro solo** (ogni giro rilegge tutta la chat): nello stesso blocco di chiamate, in quest'ordine, note e commit · push nel suo comando · titolo · sveglia · `tools/fine-turno.py` · `WrapUp`, poi solo il messaggio; vanno in fila da sole (36 volte su 36, 30/12), e un salvataggio mancato lo vede `fine-turno.py`: correggo e rilancio lui solo. Le note a metà turno viaggiano col comando del lavoro, mai in un giro loro. Niente file nuovi dopo. Avviso della piattaforma «uncommitted changes» a lavoro a metà: salvo e spingo solo i documenti, il codice non provato resta nel contenitore (lo copre `scorta.py`); rispondo in 3 parole (C455, 176 blocchi in 7 giorni).
+ - **Una volta sola**: le righe di stato contano come dette, `✅ FATTO` porta solo il nuovo. **Turno che non ha fatto partire Mario** (messaggio di un'altra chat, sveglia, giro finito): ha già letto il messaggio di prima → mentre lavoro ancora UNA riga (il pezzo finito; conti e dettagli nel diario), sennò solo il nuovo in 1-3 righe; niente liste né domande già date, in fondo il FONDO di `tools/fine-turno.py`, lanciato DOPO aver messo o tolto le sveglie; il riassunto di un lavoro lungo una volta sola, nel messaggio in cui mi fermo; cosa ha già letto lo dice `tools/fine-turno.py` («GIÀ DETTO»). Hook che ripete: 3-5 parole.
+ 
+ ## Passi a mano
+diff --git a/tools/richieste.py b/tools/richieste.py
+index 5e60b976..09e8a29d 100644
+--- a/tools/richieste.py
++++ b/tools/richieste.py
+@@ -495,6 +495,8 @@ def scrivi(progetto, sessione, ora, pezzo, esito, parole, dettaglio, chi='', ver
+         if any(x[1:4] == (k[0], k[1], n) and suo.startswith('session_' + x[0][8:-3]) and aspetta_me(x, chat_mie(progetto, sessione)) for x in righe(progetto)):
+             return 'quella chat aspetta proprio te: questa la fai tu (se ti manca qualcosa di suo: «metà», e un messaggio a lei con cosa manca)'
+         dettaglio = VISTA.sub('', dettaglio) + f' · vista {adesso():%Y-%m-%d %H:%M}'  # guardata adesso: l'ora la mette il programma
++    if esito not in APERTI:
++        dettaglio = re.sub(r'^p[0-3](?:\s*·\s*|\s+)', '', dettaglio)  # una chiusa non ha priorità: «p1» si ignora, non si rifiuta
+     perche = regge(progetto, k[0], esito, dettaglio, nuovo=True)
+     if perche:
+         return perche
+diff --git a/tools/test-lingua-check.py b/tools/test-lingua-check.py
+index 7402fa4a..61293708 100644
+--- a/tools/test-lingua-check.py
++++ b/tools/test-lingua-check.py
+@@ -51,6 +51,11 @@ passa("✅ FATTO\n- P9 avviata. Motore e impegno uguali alla P8.\n- La v65 (PR 6
+       "resoconto in italiano")
+ passa("Sto scrivendo l'hook della lingua.", "riga di stato in italiano (con elisione)")
+ passa("Fatto.", "una parola")
++blocca("Ahora está todo listo, pero todavía hay que revisar los colores.", "spagnolo (chat Ynoy Agente, 29/12)")
++blocca("Il video è pronto.\n\nTambién puedes cambiar el título cuando quieras, pero no es necesario.", "un pezzo in spagnolo sotto uno in italiano")
++blocca("No response requested.", "la frase fissa dopo un'interruzione (PC di Mario, 3 volte)")
++passa("Il titolo «Hasta el fin» resta così: è il nome del film.", "titolo in spagnolo citato")
++passa("Ho messo El Paso e Los Angeles nell'elenco delle città, come chiesto.", "nomi di città")
+ passa("Ok", "due lettere")
+ passa("Ho capito: c'è un problema nell'app, l'ho visto dopo il giro.", "elisioni c'è, nell', l'ho")
+ passa("Ripresa: PR ready, check passed, merge fatto.", "termini tecnici inglesi in una riga italiana")
+diff --git a/tools/test-richieste.py b/tools/test-richieste.py
+index 5c530943..17ef6c41 100644
+--- a/tools/test-richieste.py
++++ b/tools/test-richieste.py
+@@ -180,6 +180,10 @@ shutil.rmtree(os.path.join(P, "docs", "richieste"))
+ controlla(r("prossima") == (0, ""), "piano vuoto: nessuna prossima")
+ controlla(r("righe", entrata="20/12 09:01 | coda | metti il logo | p1\n20/12 09:02 | coda | cambia i colori\n20/12 09:04 | aspetta | la scelta | p1 B12\n")[0] == 0, "tre voci scritte")
+ controlla(r("riga", "20/12 09:05", "coda", "voce di un'altra chat", "p1", chi=ALTRA)[0] == 0, "una voce di un'altra chat")
++cod, usc = r("riga", "20/12 09:05", "niente", "voce di un'altra chat", "p1 domanda sua", chi=ALTRA)
++scritte = [x for b, _, ff in os.walk(P) for f in ff if b.endswith("richieste") for x in open(os.path.join(b, f), encoding="utf-8").read().splitlines() if "voce di un'altra chat" in x]
++controlla(cod == 0 and scritte and scritte[-1].endswith("» · domanda sua"), "«p1» in una chiusa: si ignora (3 rifiuti il 30/12)", (cod, usc, scritte))
++r("riga", "20/12 09:05", "coda", "voce di un'altra chat", "p1", chi=ALTRA)
+ controlla(r("prossima") == (0, "20/12 · «metti il logo» · in coda"), "la prossima: la prima libera di QUESTA chat", r("prossima"))
+ c, u = r("riga", "20/12 09:01", "dopo", "metti il logo", "p1", "20/12 09:02")
+ controlla(c == 0 and r("prossima")[1] == "20/12 · «cambia i colori» · in coda", "ferma finché l'altra è aperta: si salta", (u, r("prossima")))
