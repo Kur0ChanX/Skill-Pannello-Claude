@@ -1,0 +1,50 @@
+{
+"account": "108763",
+"sessione": "ebd0bd09540c",
+"giorno": "2026-12-30",
+"turni": 2,
+"peso": 1485921,
+"uscita": 50028,
+"contesto_max": 220810,
+"anomalie": [],
+"remota": "01WTjqUxA9Z1",
+"aiutanti": 0,
+"strumenti": 81,
+"motori": {
+"opus": 1485921
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+69,
+6402864,
+476340,
+0,
+50028
+]
+},
+"costo": 6.0921,
+"costo_fredde": 2.5765,
+"memoria_scaduta": 2,
+"ricreati": 322060,
+"fredde": [
+[
+265,
+102,
+0
+],
+[
+101,
+0,
+1
+]
+],
+"blocchi": {
+"Stop 14 · Modo «da solo» acceso fino": 1
+},
+"esempi_blocchi": {
+"Stop 14 · Modo «da solo» acceso fino": [
+"01:36 · Modo «da solo» acceso fino alle 13:32 (dal piano di lavoro: 12 ore dall'ultimo messaggio di Mario), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da"
+]
+}
+}
