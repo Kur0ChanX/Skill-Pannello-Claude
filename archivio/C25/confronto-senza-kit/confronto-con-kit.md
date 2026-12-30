@@ -31,3 +31,18 @@ Periodo: 28/12 02:54 → 30/12 02:23, come le chat B e C dello studio del PC (`c
 2. Kit piccolo per il PC Windows: storia delle versioni, elenco delle richieste, niente chiusure a forza, una fila sola per la scheda video.
 3. Lingua: il controllo vede solo l'inglese lungo. Aggiungere lo spagnolo e la riga «No response requested.».
 4. Già fatto col 148: ogni kit si prova anche sopra quello di prima, come nei progetti (E132).
+
+## Correzioni del 30/12, dopo il terzo studio (chat Skill, stessa chat prima e dopo il kit)
+Rapporto: `archivio/leggi-video/confronto-chat-skill.md`, ramo `claude/eager-fermi-ej46ed`, commit 139660a3. Ricontrollati da me due punti, tutti e due giusti:
+1. «Azioni inutili 13 % contro 21 %» **non è un guadagno del kit**: 958 delle 2.003 sono azioni di servizio della sola chat A (riga 100 dello studio del PC); la chat B senza kit fa lo stesso 13 %.
+2. «Riletti per scritto: col kit il doppio» **non è colpa del kit da solo**: in quella chat era 176 prima del kit e 206 dopo.
+
+## Dove va il consumo in questa chat (misure mie, programmi in `archivio/C25/chiusura-un-giro/`)
+Giro = una mia risposta con o senza strumenti: ogni volta si rilegge tutta la chat. Dal 28/12: 1.583 giri, in media 206 mila token riletti.
+| Cosa | Quanto |
+|---|---|
+| Parte fissa (dopo ogni riassunto si riparte da ~98 mila) | quasi metà di tutto il riletto; il primo giro della chat era già 83 mila, quasi tutto della piattaforma |
+| Giri senza lavoro (note, salvataggi, titoli, controlli) | 302 su 1.583, 19 %: il numero che si può abbassare |
+| Testo scritto due volte (doppioni) | 2-3 %: la mia prima ipotesi, **smentita** |
+| Un altro progetto: risposte di sole carte | 24 su 183, 13 % (chat Skill, conto loro) |
+Chiudere un turno costa in media 2-3 giri; ne basta uno: le chiamate insieme vanno in fila (36 volte su 36). STIMA: circa 75 giri in meno su 1.583, il 5 %.
