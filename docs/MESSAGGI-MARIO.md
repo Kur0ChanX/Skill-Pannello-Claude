@@ -84,3 +84,6 @@ Domanda B7, vai come consiglio.
 
 ## 2026-12-30 04:13 · 01WTjqUwTK9K
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/ddd97df4-confronto-senza-kit.md"
+
+## 2026-12-30 04:15 · 01WTjqUwTK9K
+Ok, la B6 però di quale progetto parliamo?
