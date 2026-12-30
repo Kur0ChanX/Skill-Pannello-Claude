@@ -213,3 +213,4 @@
 - 29/12 · C29 · 📮 MC526 = 1 (Mario 29/12 23:17 «sì, col prossimo kit»): controllo dei file vecchi con `--no-renames`, da parte per il prossimo kit
 - 29/12 · C25 · 📮 MC523 = 1 e MC524 = 1 (Mario 29/12 13:39 «si tutto»): Kit 147 e 148 usciti insieme alle 14:02
 - 30/12 · C25 · 📮 MC528 = 1 (Mario 30/12 02:07, dal PC: testo incollato nella chat NZXT): studio arrivato, `archivio/C25/confronto-senza-kit/confronto-senza-kit.md`
+- 30/12 · C25 · 📮 MC529 = 3 (Mario 30/12 04:19 «Proviamo la 3 e poi li facciamo dei test per vedere come lavora»): prima registri dimezzati, poi kit piccolo per il PC, poi le prove
