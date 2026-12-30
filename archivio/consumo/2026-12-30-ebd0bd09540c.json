@@ -2,31 +2,31 @@
 "account": "108763",
 "sessione": "ebd0bd09540c",
 "giorno": "2026-12-30",
-"turni": 6,
-"peso": 3850469,
-"uscita": 175919,
-"contesto_max": 289005,
+"turni": 11,
+"peso": 5157011,
+"uscita": 203485,
+"contesto_max": 295178,
 "anomalie": [],
 "remota": "01WTjqUxA9Z1",
 "aiutanti": 0,
-"strumenti": 184,
+"strumenti": 229,
 "motori": {
-"opus": 3850469
+"opus": 5157011
 },
 "bilancia": 2,
 "grezzi": {
 "opus": [
-167,
-16822123,
-1030795,
+218,
+23490221,
+1432276,
 0,
-175919
+203485
 ]
 },
-"costo": 15.1297,
-"costo_fredde": 5.3366,
-"memoria_scaduta": 4,
-"ricreati": 667076,
+"costo": 20.2266,
+"costo_fredde": 8.091,
+"memoria_scaduta": 6,
+"ricreati": 1011366,
 "fredde": [
 [
 265,
@@ -47,14 +47,28 @@
 98,
 0,
 1
+],
+[
+286,
+106,
+0
+],
+[
+102,
+0,
+1
 ]
 ],
 "blocchi": {
-"Stop 14 · Modo «da solo» acceso fino": 1
+"Stop 14 · Modo «da solo» acceso fino": 1,
+"Stop 16 · There are uncommitted changes in": 1
 },
 "esempi_blocchi": {
 "Stop 14 · Modo «da solo» acceso fino": [
 "01:36 · Modo «da solo» acceso fino alle 13:32 (dal piano di lavoro: 12 ore dall'ultimo messaggio di Mario), ripartenze 0 di 30: manca la sveglia per ripartire. Metti send_later (delay_minutes 1, messaggio «da"
+],
+"Stop 16 · There are uncommitted changes in": [
+"07:28 · There are uncommitted changes in the repository. Please commit and push these changes to the remote branch."
 ]
 }
 }
