@@ -9,7 +9,7 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json, lancia python3 -I tools/pagina-kit.py e metti la pagina online (C33) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 30/12 · 📒 Casa del Kit r175 · 📮 MC527 · ❓ C26, portare il kit nel tuo account Ynoy , sempre aggiornato da questa chat: 1 · Il kit di là, chi decide resta qui . Pochi minuti, si torna indietro cancellando il testo  (consiglio) · 2 · Il kit di là, e ci si sposta anche questa chat . Il lavoro sul kit non consuma più i limit · 3 · No , l'account Ynoy resta senza kit
+- 30/12 · 📒 Casa del Kit r176 · 📮 MC527 · ❓ C26 (richiesta 30/12 01:32), portare il kit nel tuo account Ynoy, sempre aggiornato da questa chat: 1 · Il kit di là, chi decide resta qui . Pochi minuti, si torna indietro cancellando il testo  (consiglio) · 2 · Il kit di là, e ci si sposta anche questa chat . Il lavoro sul kit non consuma più i limit · 3 · No , l'account Ynoy resta senza kit
 - 26/12 · 📒 Casa del Kit r144 · 📮 MC506 · 👉 C29: dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita (il kit nuovo in RVC c'è dal 28/12)
 - 25/12 · 📒 Casa del Kit r174 · 📮 MC470 · 👉 [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): creare la regola nuova «Solo PR su main» (tuo sì del 25/12 01:15); passi dati in chat il 29/12 14:13, poi «470 fatto» e la controllo io
 - 24/12 · 📒 Casa del Kit r94 · 📮 MC463 · 👉 C24, secondo giro di prova in RVC, quando vuole: resta la I «un codice da solo» col Kit 135, poi S, K e F (testi ed esiti in `archivio/C24/rapporti/78-serie-2.md`). H tolta il 26/12: provava due domande insieme, ma dal 25/12 la regola è una sola domanda con le scelte per messaggio
