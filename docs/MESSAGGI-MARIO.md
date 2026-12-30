@@ -93,3 +93,6 @@ Sì, massima priorità e massima cura, attenzione allo studio e nel confronto, m
 
 ## 2026-12-30 07:07 · 01WTjqUwTK9K
 @"/root/.claude/uploads/[segreto tolto dalla scorta]/e3fc7976-confronto-senza-kit_1.md"
+
+## 2026-12-30 15:11 · 01WTjqUwTK9K
+Per ora la skill che registra YouTube la mettiamo, la sospendiamo per ora. Ti avviso io quando continuare.

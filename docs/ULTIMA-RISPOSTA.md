@@ -1,22 +1,22 @@
-# Ultima risposta di Claude (30/12/2026 04:23 ora italiana)
+# Ultima risposta di Claude (30/12/2026 15:13 ora italiana)
 
-Ho capito: vuoi lo studio valutato in ogni dettaglio e confrontato col lavoro col kit. L'ho confrontato con questa chat, dove il kit è entrato a metà strada: si vedono il prima e il dopo.
+Ho capito: la skill per YouTube è **sospesa**. Riparto solo quando me lo dici tu.
 
-**Il kit protegge, ma oggi pesa troppo. E che faccia sbagliare meno non è dimostrato.**
+───
+✅ FATTO
+- La domanda B6 è chiusa: non te la richiedo più.
+- Niente può ripartire da solo: ho guardato le sveglie accese e i lavori automatici, e nessuno usa la skill o Gemini.
+- Il punto esatto è su GitHub, così si riprende senza rifare niente.
+- Ho trovato un difetto del kit: aveva dato a una domanda nuova un numero già usato. Qui l'ho sistemato e ho scritto alla Casa del Kit come curarlo.
 
-| Cosa | Prima del kit | Dopo |
-|---|---|---|
-| Azioni che toccano le carte del kit (note, titoli, fermate) | 2 % | **41 %** |
-| Tuoi messaggi in cui mi correggi o ripeti | 6 su 24 | 4 su 26 |
-| «Pronto» che non lo era | 1 | 2 |
-| Informazioni sbagliate | 2 | 4 |
-
-Gli errori li ha contati un aiutante che non conosceva …
+| A che punto è la skill | Stato |
+|---|---|
+| Programma e scheda | pronti, prove automatiche verdi il 22/12 |
+| …
 
 ## Domande a Mario
 
 ❓ DOMANDE
-DOMANDA B6 🔁
-📌 Di cosa parliamo: progetto **Skill Pannello**, la skill che studia YouTube per te. Il 22/12 Google ha rifiutato la chiave di Gemini. La chat di prova è nata prima che tu la cambiassi, e una chiave cambiata vale solo in una chat nuova. La risposta serve per finire la skill.
-1 · Apro io una chat di prova nuova nel tuo ambiente Ynoy e riprovo una volta sola: tu non fai niente; contro, una chat in più · 2 · Aspettiamo: nessuna chat in più; contro, la skill resta a metà · 3 · Non serve più: chiudo il lavoro; contro, niente lettura con Gemini
-Consiglio: 1, è gratis e ci …
+DOMANDA B8
+📌 Di cosa parliamo: progetto **Skill Pannello**. È uscito il kit 148 (qui c'è il 111). Quattro file vanno uniti a mano e uno è la guardia, il programma che blocca i comandi pericolosi: per quella serve il tuo sì. Li ho confrontati: nessun divieto sparisce, tre si aggiungono. La risposta serve per sapere se aggiornarlo mentre il progetto è fermo.
+1 · Lo unisco adesso: il progetto è subito in pari; contro, consumo token su un progetto fermo e il 149 è già in preparazione · 2 · Lo unisco quando riprendiamo: un aggiornamento solo, col kit più nuovo; contro, fino ad allora …

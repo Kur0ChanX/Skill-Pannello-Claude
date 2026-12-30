@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (30/12/2026 07:07 ora italiana)
+# Ultimo messaggio di Mario (30/12/2026 15:11 ora italiana)
 
-@"/root/.claude/uploads/[segreto tolto dalla scorta]/e3fc7976-confronto-senza-kit_1.md"
+Per ora la skill che registra YouTube la mettiamo, la sospendiamo per ora. Ti avviso io quando continuare.
