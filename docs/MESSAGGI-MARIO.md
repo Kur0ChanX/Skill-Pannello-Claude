@@ -78,3 +78,9 @@ mandarmela tutta copiabile tanto ci metto 2 secondi
 
 ## 2026-12-22 02:00 · 01WTjqUwTK9K
 fatto, unisci adesso il kit
+
+## 2026-12-22 10:26 · 01WTjqUwTK9K
+Domanda B7, vai come consiglio.
+
+## 2026-12-30 04:13 · 01WTjqUwTK9K
+@"/root/.claude/uploads/[segreto tolto dalla scorta]/ddd97df4-confronto-senza-kit.md"
