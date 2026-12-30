@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (30/12/2026 01:54 ora italiana)
+# Ultimo messaggio di Mario (30/12/2026 04:20 ora italiana)
 
-No, ti abilito io a guardare quelle chat, solo lettura. A guardare tutte quelle 3 chat, solo lettura. Ci serve per migliorarci, quindi non creiamo nessun danno, è solo lettura.
+Però meno registri, quali sono i vantaggi che possiamo avere e quali sono gli svantaggi con meno registri?
