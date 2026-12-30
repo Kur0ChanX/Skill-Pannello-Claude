@@ -2,6 +2,8 @@
 
 Studio del 30/12/2026 sui registri di tre chat dello stesso PC Windows, in sola lettura. Azioni contate con un programma; richieste, correzioni ed errori classificati a mano.
 
+**Aggiornato il 30/12 alle 07:** nuova parte 7, un lavoro fatto insieme allo schermo dopo la prima consegna. I totali delle parti 1-5 sono fermi alla prima versione.
+
 | Chat | Cosa fa | Periodo |
 |---|---|---|
 | **A** | il PC di casa e un po' di tutto | 24/12 – 30/12 |
@@ -140,6 +142,42 @@ Che sia merito dell'assenza di regole **non si può dimostrare**. Questi sono i 
 **I tre da fare per primi:** «pronto» solo con la prova, elenco delle richieste aperte, regole rilette prima di rispondere.
 
 **Un avviso per il Kit:** scrivere la regola non basta, una era già negli appunti e non l'ho seguita. Meglio poche regole, e un controllo automatico dove si può.
+
+## 7. Aggiornamento: un lavoro fatto insieme allo schermo (chat A, 30/12, 05:02-06:24)
+
+Il lavoro: le passkey non si salvavano sul PC. Lui cliccava, la chat guardava lo schermo e gli accendeva una luce sul tasto giusto. **Risolto in Edge**, dove prima non ne era mai riuscita una. Da altri programmi il salvataggio non è stato riprovato.
+
+| Misura | Valore |
+|---|---|
+| Messaggi suoi | 44 |
+| Correzioni o proteste | 21 (48%) |
+| di cui per la lentezza | 8 |
+| di cui per luce o finestra sbagliata | 6 |
+| Luci con esito noto | 24: 16 cliccate, 8 scadute |
+
+Nel resto della chat A le correzioni pesavano il 16%: **guidare dal vivo è il lavoro in cui la chat è andata peggio.** Qualche luce è scaduta perché lui aveva già cliccato.
+
+**Cosa è andato storto**
+- **Luce sul posto sbagliato.** La finestra era dietro a un'altra, e nella foto dello schermo non si vedeva. L'ha capito lui: «se non apri l'immagine prima in primo piano, mi metti la finestra in un posto sbagliato».
+- **Chi fa cosa, cambiato a metà.** «A volte scrivi tu e a volte scrivo io mi fa uscire fuori di testa.»
+- **Strada cercata mentre lui aspettava.** Pagina trovata per tentativi, con clic a vuoto.
+- **Lasciato solo.** La chat ha chiuso il turno con una finestra aperta che aspettava lui: «mi molli così?»
+- **Una finestra che vedeva solo la chat.** Gli ha detto di chiuderla, e lui ha chiuso quella buona.
+
+**Cosa è andato bene**
+- Provare prima sull'altro PC: ha escluso l'account e il PIN, e ha indicato dove stava il guasto.
+- Leggere la finestra di conferma prima di fargli premere «Conferma».
+- Dire quanto era sicura la causa: «quasi del tutto», non «certa».
+
+| Problema visto | Cosa serve | Tipo |
+|---|---|---|
+| Luce nel posto sbagliato | Controllare quale finestra è davvero davanti, prima di ogni luce | controllo |
+| Clic a vuoto | Trovare prima pagina e tasti, poi chiamare lui | regola |
+| Ruoli confusi | Dire all'inizio chi clicca e chi scrive, e non cambiare | regola |
+| Turno chiuso a metà | Non fermarsi se una finestra aspetta lui | controllo |
+| 8 proteste per la lentezza | Un'azione per volta, luce di 15-20 secondi, poi guardare | regola |
+
+**Già corretto dopo la prima versione:** le 6 cartelle di A senza storia ora ce l'hanno, solo sul PC. Le regole qui sopra sono negli appunti della chat. Se basteranno, **non lo so**: vanno viste al prossimo lavoro insieme.
 
 ## Per rifare lo stesso conto su una chat col Kit
 
