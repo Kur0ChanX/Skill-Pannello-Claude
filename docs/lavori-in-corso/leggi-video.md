@@ -123,3 +123,11 @@
 - Mario 30/12 ha mandato lo studio aggiornato (`confronto-senza-kit_1.md`, copia già nella Casa, commit 37e83b61): nuova solo la parte 7, lavoro guidato allo schermo. Valutata nel rapporto `archivio/leggi-video/confronto-chat-skill.md`, detto alla Casa.
 - MC529 = 3 e MC530 = 1: Mario ha già risposto nella Casa. Lì si aspetta il resoconto della prova del kit piccolo sul PC. Qui non c'è altro da fare sul confronto.
 - Aspetta Mario qui: solo B6 (skill YouTube, sessione nuova per la lettura con Gemini).
+
+## PUNTO ESATTO (30/12 15:11, SOSPESA, sostituisce quelli sopra)
+- MARIO 30/12 15:11 (parole intere): «Per ora la skill che registra YouTube la mettiamo, la sospendiamo per ora. Ti avviso io quando continuare.»
+- La B6 è superata: non si richiede più. Niente chat di prova, niente promemoria. Nessuna sveglia e nessun lavoro automatico di questo progetto usa la skill o Gemini (guardato il 30/12).
+- DOVE SIAMO: programma e scheda pronti, 43 prove della skill verdi il 22/12. MANCA: una lettura vera con la chiave nuova (l'ultima, 22/12 9:15, rifiutata da Google), poi pacchetto `.skill`, prova di `/youtube`, giro completo, unione della PR 1 (aperta, in bozza).
+- ALLA RIPRESA: chat nuova nell'ambiente Ynoy, UNA volta `python3 skill/leggi-video/scripts/leggi_video.py "https://youtu.be/19HDQ9HppOA" --cartella studi-video-gemini --durata 37:08`, senza commit né push; confronto con `studi-video/19HDQ9HppOA/scheda.md`; poi l'elenco «⏸️» in `docs/DA-FARE.md`.
+- Kit 148: 4 file aspettano il sì di Mario. Confrontati: nessun divieto tolto, 3 aggiunti; da tenere il nostro `effortLevel` medium e le righe del progetto in CLAUDE.md.
+- Aspetta Mario: solo B8 (Kit 148 adesso o alla ripresa; mio consiglio: alla ripresa).

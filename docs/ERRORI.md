@@ -30,3 +30,4 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
 Solo se il progetto ha codice e prove: righe nel modulo `moduli/app-con-prove.md` del kit.
 
 ## Errori di questo progetto
+- 30/12 · Numero di domanda dato due volte (B7: Kit 108 il 22/12, di nuovo il 30/12, testo vecchio coperto e rimesso) · PROVATA: `tools/numero-scheda.py` non guarda `docs/domande/B<n>.txt` e il conto della chat non aveva il 7 · difesa: prima di `tools/domanda.py` un `ls docs/domande`; la cura nello strumento la fa la Casa del Kit (scritta a loro il 30/12).
