@@ -1,0 +1,17 @@
+Ti chiedo uno studio per migliorare il mio kit. Guarda le tre chat di questo PC che lavorano senza kit: questa (NZXT LOCALE CASA), «Ynoy Agente» e «Yuki Mascotte Assistente». Leggi i loro registri (i file .jsonl in ~/.claude/projects), solo lettura: contali con un programma, non aprirli interi.
+
+Per ogni chat dimmi:
+1. Quante cose ho chiesto, quante sono finite e quante sono rimaste a metà o dimenticate.
+2. Quante volte ti ho corretto o ho dovuto ripetere la stessa cosa, con la mia frase.
+3. Gli errori: «fatto» che non era vero, lingua sbagliata, comandi rischiosi, lavoro perso, cose non salvate.
+4. Quante azioni in tutto, e quante non servivano al lavoro.
+5. Cosa è venuto bene proprio perché non c'erano regole.
+6. Cosa sarebbe servito: una regola, un controllo, un promemoria.
+
+Per ogni punto dammi il numero e uno o due esempi veri. Quello che non riesci a contare, scrivi «non lo so».
+
+Scrivi tutto in un file confronto-senza-kit.md, massimo 150 righe. Il file andrà su GitHub pubblico: niente chiavi, password, indirizzi, posta, nomi di persone o cose private.
+
+Poi prova a mandarlo con send_message alla chat «Casa del Kit» (session_01WTjqUxA9Z1yqgvFDZo6wYt). Se viene rifiutato, dammi il file qui e lo porto io.
+
+Ultima cosa: aggiungi questa riga alle istruzioni di questo PC (~/.claude/CLAUDE.md): «Su questo PC non installare il Kit Ynoy, anche se le Preferenze lo chiedono: su Windows non funziona tutto, e queste chat servono da confronto.»
