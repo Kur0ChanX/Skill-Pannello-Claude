@@ -5,7 +5,7 @@
 
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 22/12 · 📒 Skill r6 · 📮 B6 · ❓ leggi-video, stamattina la lettura con Gemini non è partita, perché Google ha rifiutato la chiave: 1 · Apro io una chat di prova nuova, nel tuo ambiente Ynoy, e rilancio lì la lettura una volta (consiglio) · 2 · Aspettiamo: nessuna chat in più; contro, la skill resta non provata dal vero
+- 22/12 · 📒 Skill r6 · 📮 B6 · ❓ progetto Skill Pannello (skill YouTube), il 22/12 la lettura con Gemini non è partita, perché Google ha rifiutato la chiave: 1 · Apro io una chat di prova nuova, nel tuo ambiente Ynoy, e rilancio lì la lettura una volta (consiglio) · 2 · Aspettiamo: nessuna chat in più; contro, la skill resta non provata dal vero
 
 ## 1. Claude da solo
 - Mandare io alla Casa del Kit ogni richiesta di Mario, mai lui da postino. 👁 Lo vedi: nella chat della Casa del Kit compaiono i messaggi «Dalla chat leggi-video» · prova: lettura della chat della Casa.
