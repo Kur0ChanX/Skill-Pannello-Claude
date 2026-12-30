@@ -78,7 +78,25 @@ Il 30/12 un altro falso allarme della guardia: ha fermato un programma di sola l
 | 6. Sul PC: guardare la soglia dei riassunti | può spiegare le ripetizioni | memoria più lunga, ogni azione costa di più |
 | 7. Prova giusta: stesso lavoro piccolo, due volte col kit e due senza, giudice che non sa quale | è l'unica che può dimostrare qualcosa | costa quattro chat brevi |
 
-Sulla MC529: d'accordo con la scelta 3, ma «registri» è troppo stretto. Qui titoli e fermate pesano più dei registri: vanno dimezzati insieme.
+Sulla MC529 Mario ha scelto la 3 (30/12). Nella Casa i titoli non pesano, qui sì: titoli e fermate contano più dei registri.
+
+## Parte 7 dello studio: guidare Mario passo passo (aggiunta del 30/12)
+Conti giusti: 21 su 44 = 48 %, 24 luci = 16 + 8. Tre precisazioni:
+- Il 48 % conta anche le proteste per la lentezza (8), il 16 % forse no. Togliendole resta 30 %, comunque quasi il doppio: la conclusione regge.
+- Solo 14 proteste su 21 hanno un motivo scritto (8 lentezza, 6 luce o finestra). Delle altre 7 non si sa.
+- Con la parte 7 la chat A passa da 16 a 19 %, il totale da 18 a 20 % (somma mia).
+
+**Succede anche qui.** Il 21/12, mentre guidavo Mario a mettere la chiave Gemini (prima del kit): 3 messaggi di protesta su 8, contro 7 su 42 nel resto. Pochi casi: indizio. Dopo il kit, tre lavori a mano (chiave cancellata, Preferenze 48 e 49) sono riusciti al primo colpo, ma erano più facili.
+
+| Cosa propone lo studio | Cosa cambierei |
+|---|---|
+| Luce di 15-20 secondi | Senza tempo: resta accesa finché lui clicca o la finestra cambia. 8 luci su 24 sono scadute |
+| Finestra davanti: controllo | Giusto: dev'essere un programma, non una riga da ricordare |
+| Turno chiuso con una finestra aperta: controllo | Giusto: anche questo un programma |
+| Trovare prima i tasti, ruoli detti all'inizio, un'azione per volta | Regole, date solo quando si guida: non sempre in memoria |
+| Manca | Prima di guidare: posso farlo io, lasciando a lui solo PIN e conferme? «Fallo tu» l'ha chiesto 6 volte |
+
+Le cartelle della chat A hanno la storia «solo sul PC»: se si rompe il disco si perde tutto. Le 2 della chat C non sono nominate.
 
 ## Le due proposte ritrovate (video 19HDQ9HppOA, 21/12)
 1. **Togliere le regole nate per i modelli vecchi.** Una per volta: si spegne, si guarda se il difetto torna, se non torna resta spenta.

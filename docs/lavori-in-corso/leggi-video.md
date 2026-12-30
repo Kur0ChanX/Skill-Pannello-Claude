@@ -118,3 +118,8 @@
 - Mio parere sulla MC529 (si risponde nella Casa): scelta 3, ma dimezzare insieme registri, titoli e fermate a vuoto.
 - Aspetta Mario qui: solo B6 (skill YouTube, sessione nuova per la lettura con Gemini).
 - Il Kit qui è il 108, quello pubblicato è il 111 e la Casa lavora al 148 (kit in un posto solo): non installo niente a mano, lo decide la Casa.
+
+## PUNTO ESATTO (30/12 mattina, dopo la parte 7, sostituisce quelli sopra)
+- Mario 30/12 ha mandato lo studio aggiornato (`confronto-senza-kit_1.md`, copia già nella Casa, commit 37e83b61): nuova solo la parte 7, lavoro guidato allo schermo. Valutata nel rapporto `archivio/leggi-video/confronto-chat-skill.md`, detto alla Casa.
+- MC529 = 3 e MC530 = 1: Mario ha già risposto nella Casa. Lì si aspetta il resoconto della prova del kit piccolo sul PC. Qui non c'è altro da fare sul confronto.
+- Aspetta Mario qui: solo B6 (skill YouTube, sessione nuova per la lettura con Gemini).
