@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Scarica il kit dalla sua casa pubblica (C17 K10, P3): il repo Kur0ChanX/Skill-Pannello-Claude, ramo
+# Scarica il kit dalla sua casa pubblica (C17 K10, P3): il repo Kur0ChanX/kit-ynoy, ramo
 # claude/kit-ramo-definitivo. Legge prima `casa/pubblicata.json` dalla cima del ramo (dice l'ultimo numero pubblicato e
 # il suo commit), poi tutto il resto da QUEL commit: così una pubblicazione a metà non si scarica mai.
 # Il repo è pubblico: nessuna chiave, mai (nessuna intestazione Authorization). Scarica soltanto: non scrive mai .claude/
@@ -19,7 +19,7 @@ import hashlib, json, os, re, shutil, subprocess, sys, urllib.error, urllib.requ
 
 RAMO = "claude/kit-ramo-definitivo"
 FONTE = (os.environ.get("KIT_URL") or os.environ.get("RVC_KIT_URL")
-         or "https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude").rstrip("/")
+         or "https://raw.githubusercontent.com/Kur0ChanX/kit-ynoy").rstrip("/")
 KP = "docs/kit-progetto"
 NON_RAGGIUNGIBILE = "Kit della fonte: non raggiungibile"
 NON_PRONTO = "Kit della fonte: non ancora pronto"

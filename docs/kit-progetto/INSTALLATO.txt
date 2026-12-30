@@ -28,7 +28,7 @@ faf5d77f219ebbcc  faf5d77f219ebbcc  .claude/hooks/notifiche-lette.py
 c1e5b873a880ecd8  c1e5b873a880ecd8  .claude/hooks/numeri-doppi.py
 7b819621d102b0af  7b819621d102b0af  .claude/hooks/ora-futura.py
 6b07b0b2caf664d5  6b07b0b2caf664d5  .claude/hooks/piano.py
-40b650a3ad92e2d2  40b650a3ad92e2d2  .claude/hooks/ponte-riassunto.py
+bfe080b5d5902c49  bfe080b5d5902c49  .claude/hooks/ponte-riassunto.py
 28b3600f2245ce91  28b3600f2245ce91  .claude/hooks/promesse.py
 2db724c02a719b53  2db724c02a719b53  .claude/hooks/regole-prove.py
 8b4474fd45dc8412  8b4474fd45dc8412  .claude/hooks/riquadro-sessioni.py
@@ -37,7 +37,7 @@ dac866c786f978be  dac866c786f978be  .claude/hooks/soglia-riassunto.py
 3ad66d3dcbae3d71  3ad66d3dcbae3d71  .claude/hooks/spreco-token.py
 a0cf2c9c81c0560e  a0cf2c9c81c0560e  .claude/hooks/titoli.py
 29483038d269d86f  29483038d269d86f  .claude/hooks/titolo-forma.py
-aa8dba9a433c1499  aa8dba9a433c1499  .claude/hooks/titolo-giallo.py
+4dc3e2d046e8eafe  4dc3e2d046e8eafe  .claude/hooks/titolo-giallo.py
 e117e9a37c2bb866  e117e9a37c2bb866  .claude/hooks/turno-breve.py
 56362857f859987d  56362857f859987d  .claude/hooks/uscite-corte.py
 b846d7f36378c5cb  b846d7f36378c5cb  .claude/hooks/workflow-mario.py
@@ -48,7 +48,7 @@ fd2140daa0aceb4c  fd2140daa0aceb4c  .claude/settings.json
 7d6e963140caa4ef  7d6e963140caa4ef  .claude/skills/compattazione/SKILL.md
 41837c392ef3c7d6  41837c392ef3c7d6  .claude/skills/debug/SKILL.md
 4c88cc0414b715fe  4c88cc0414b715fe  .claude/skills/domande/GIRO-DEL-PASSATO.md
-4fe3531334c971c9  4fe3531334c971c9  .claude/skills/domande/SKILL.md
+c6708178d9586674  c6708178d9586674  .claude/skills/domande/SKILL.md
 c79c096ebfa763e2  c79c096ebfa763e2  .claude/skills/fable-opus/SKILL.md
 81f2e6b0f3e06450  81f2e6b0f3e06450  .claude/skills/foto/SKILL.md
 e9f3ea7001269ba9  e9f3ea7001269ba9  .claude/skills/minuti-github/SKILL.md
@@ -61,13 +61,13 @@ e1c5ac9190a859ed  e1c5ac9190a859ed  .claude/skills/pr/SKILL.md
 b55d245fde118e91  -  .github/workflows/pulisci-scorte.yml
 fce4dbd6f3476e6b  fce4dbd6f3476e6b  .mcp.json
 90bfa45658966176  -  CLAUDE.md
-0dc0fe21f631382e  0dc0fe21f631382e  docs/PREFERENZE-CLAUDE.md
+6da4276dfa00a5f6  6da4276dfa00a5f6  docs/PREFERENZE-CLAUDE.md
 b5f707183958026f  b5f707183958026f  docs/kit-progetto/CAMBIO-ACCOUNT.md
 a459d1e716896d0e  a459d1e716896d0e  docs/kit-progetto/LEGGIMI-AGGIORNA.md
-ddcb01b63ec0e553  ddcb01b63ec0e553  docs/kit-progetto/PREFERENZE-CHAT.txt
+136fd4760bdc490b  136fd4760bdc490b  docs/kit-progetto/PREFERENZE-CHAT.txt
 a3402a36cc57044d  a3402a36cc57044d  docs/kit-progetto/PROPOSTE.md
-3f5fe2ec10097a96  3f5fe2ec10097a96  docs/kit-progetto/REGOLE.md
-94834d66484027d1  94834d66484027d1  docs/kit-progetto/VERSIONE
+a2ced8d38b9dadf6  a2ced8d38b9dadf6  docs/kit-progetto/REGOLE.md
+80c7c66795a95d3a  80c7c66795a95d3a  docs/kit-progetto/VERSIONE
 366eb82c5a2b19ce  366eb82c5a2b19ce  moduli/app-con-prove.md
 7afaec8af8ef71c4  7afaec8af8ef71c4  tools/allineamenti.mjs
 d875bb871221b332  d875bb871221b332  tools/archivio-messaggi.py
@@ -93,7 +93,7 @@ b892b926faeb962e  b892b926faeb962e  tools/pulizia-kit.py
 7e388455f9b14ae9  7e388455f9b14ae9  tools/registro.py
 bdeee451b270d009  bdeee451b270d009  tools/richieste.py
 3fe019ace60892a4  3fe019ace60892a4  tools/riproponi.py
-a761631345532f6d  a761631345532f6d  tools/scarica-kit.py
+de1a22ab84133849  de1a22ab84133849  tools/scarica-kit.py
 c54ae82674b417e6  c54ae82674b417e6  tools/scegli-giro.py
 dfa9eb92b01ff889  dfa9eb92b01ff889  tools/taglia-foto.py
 1ba717a672fd7c1c  1ba717a672fd7c1c  tools/test-aiutanti.py
@@ -142,7 +142,7 @@ c64671ff1b896cb1  c64671ff1b896cb1  tools/test-numeri-doppi.py
 3ec835b0be9377ec  3ec835b0be9377ec  tools/test-pacco.py
 a866c695f8dc800d  a866c695f8dc800d  tools/test-pagella.py
 ac79d36d95d91594  ac79d36d95d91594  tools/test-piano.py
-de0823ca9c62bb04  de0823ca9c62bb04  tools/test-ponte-riassunto.py
+f3f8d43a0620c219  f3f8d43a0620c219  tools/test-ponte-riassunto.py
 fc1b7a9e6bae8857  fc1b7a9e6bae8857  tools/test-prevolo.py
 4595b504344a04db  4595b504344a04db  tools/test-promesse.py
 24a3c6a0826db66e  24a3c6a0826db66e  tools/test-pulisci-scorte.py
@@ -166,8 +166,8 @@ b4f58b9cd88c71c4  b4f58b9cd88c71c4  tools/test-skill-intestazioni.py
 9c6954fdf1803dcd  9c6954fdf1803dcd  tools/test-tetti.py
 dcbecc4cf0226ed3  dcbecc4cf0226ed3  tools/test-titoli.py
 6e735e66b5a6ac53  6e735e66b5a6ac53  tools/test-titolo-forma.py
-8cc5a128103dd2f6  8cc5a128103dd2f6  tools/test-titolo-giallo.py
-f26406edd69890ac  f26406edd69890ac  tools/test-titolo.py
+1af953b4719d4bea  1af953b4719d4bea  tools/test-titolo-giallo.py
+ab193f26db0afa1a  ab193f26db0afa1a  tools/test-titolo.py
 fd5feaf04aedc10c  fd5feaf04aedc10c  tools/test-turno-breve.py
 a5c460dec59f90eb  a5c460dec59f90eb  tools/test-tutte-le-prove.py
 54fac713f437ed89  54fac713f437ed89  tools/test-unisci-json.py

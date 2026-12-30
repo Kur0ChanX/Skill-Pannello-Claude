@@ -40,9 +40,9 @@ def registro(nome, voci):
     return r
 
 
-def titolo(t):
+def titolo(t, sessione="s"):
     return {"type": "assistant", "message": {"role": "assistant", "content": [
-        {"type": "tool_use", "id": "t", "name": "mcp__claude-code-remote__set_session_title", "input": {"session_id": "s", "title": t}}]}}
+        {"type": "tool_use", "id": "t", "name": "mcp__claude-code-remote__set_session_title", "input": {"session_id": sessione, "title": t}}]}}
 
 
 def detto(testo):
@@ -104,6 +104,11 @@ c, out, err = lancia("🟢", "lavoro", "--registro", REG, "--progetto", R9)
 controlla(c == 0 and out == "🧩 📗 Casa del Kit r9 ❓1 · lavoro\n", "forma scelta dal progetto: libri", repr(out) + err)
 c, out, err = lancia("📗", "lavoro", "--titolo", "🧩 🟢 KIT Main 5 · prima", "--progetto", R9)
 controlla(c == 0 and out == "🧩 📗 KIT Main 5 · lavoro\n", "titolo già nuovo: sigla una volta sola", repr(out) + err)
+# 22/12: la chat ha rinominato UN'ALTRA chat dopo il suo ultimo titolo → il mio titolo resta il mio
+ALTRUI = registro("altrui", [utente("a"), titolo("🧩 🟢 Casa del Kit r8 · lavoro", "session_PROVA1234567"),
+                             titolo("🧩 🟡 Skill r6 ❓1 · chiave", "session_ALTRA7654321"), utente("b")])
+c, out, err = lancia("🟢", "lavoro", "--registro", ALTRUI, "--progetto", VUOTO)
+controlla(c == 0 and out == "🧩 🟢 Casa del Kit r8 · lavoro\n", "titolo dato a un'altra chat: non è il mio", repr(out) + err)
 VUOTO_REG = registro("nessun-titolo", [utente("a"), detto("ciao")])
 c, out, err = lancia("📗", "lavoro", "--registro", VUOTO_REG, "--progetto", KIT)
 controlla(c != 0 and out == "" and "--titolo" in err, "nessun titolo nel registro: errore che chiede --titolo", repr(out) + err)
