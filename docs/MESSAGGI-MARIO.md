@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-28 01:47 · 01WTjqUtM4X1
-Scusa, il permesso, la causa permesso che gli ho dato il 25 alle 12:06. Non sto capendo. Cioè, non va bene che gli altri chat scrivono a lei.
-
-## 2026-12-28 01:48 · 01WTjqUtM4X1
-Non ci credo che una cosa che ho fatto è irrecuperabile, cioè un comando che ho dato non si può più tornare indietro, è impossibile, dai.
-
 ## 2026-12-28 02:33 · 01WTjqUtM4X1
 sì, apro la chat nuova, dammi i passi
 
@@ -133,3 +127,9 @@ sì, col prossimo kit
 
 ## 2026-12-29 23:50 · 01WTjqUxA9Z1
 fatto, ho risposto nella chat di Disneyland
+
+## 2026-12-30 01:32 · 01WTjqUxA9Z1
+Vorrei passare al kit, sempre aggiornabile quando lo aggiorni tu. Tu sei il master però, che prende le decisioni, per portarlo sull'altro account che ti ho mostrato. Come possiamo fare? In tutte le sessioni dell'altro account. Si può fare? Me lo consigli, no?
+
+## 2026-12-30 01:41 · 01WTjqUxA9Z1
+Cioè, vedendo, una domanda, vedendo anche come ragiona una sessione come NZXT in locale, reputi che il kit mi dia più benefici che più malus, più pro che malus? O veramente ci sono troppe cose che vanno a creare che Claude lavora peggio?

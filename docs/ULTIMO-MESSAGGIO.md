@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (29/12/2026 23:50 ora italiana)
+# Ultimo messaggio di Mario (30/12/2026 01:41 ora italiana)
 
-fatto, ho risposto nella chat di Disneyland
+Cioè, vedendo, una domanda, vedendo anche come ragiona una sessione come NZXT in locale, reputi che il kit mi dia più benefici che più malus, più pro che malus? O veramente ci sono troppe cose che vanno a creare che Claude lavora peggio?
