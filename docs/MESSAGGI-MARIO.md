@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-28 05:16 · 01WTjqUxA9Z1
-via
-
 ## 2026-12-28 05:22 · 01WTjqUxA9Z1
 Vai avanti tutto da solo, io vado a letto.
 
@@ -133,3 +130,6 @@ Però meno registri, quali sono i vantaggi che possiamo avere e quali sono gli s
 
 ## 2026-12-30 04:58 · 01WTjqUxA9Z1
 530 1, prova e installa
+
+## 2026-12-30 15:10 · 01WTjqUxA9Z1
+Cosa ci manca da fare? Hai domande da farmi?
