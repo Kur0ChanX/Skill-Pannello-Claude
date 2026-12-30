@@ -1,0 +1,17 @@
+❓ DOMANDE
+DOMANDA MC527
+📌 Di cosa parliamo: **portare il kit nel tuo account Ynoy**, sempre aggiornato da questa chat.
+
+**Come funziona**: il kit sta in un posto pubblico su GitHub. Questa chat lo cambia, tutte le altre lo leggono soltanto, da qualunque account.
+
+**Cosa cambia per te**: incolli una volta le Preferenze (le regole su come lavoro con te) nell'account Ynoy, poi i kit nuovi arrivano da soli.
+
+**Non provato**: le chat che girano sul tuo PC con Windows, come «Ynoy Agente». Il kit è nato per le chat nel cloud (sui computer di Claude): lì prima faccio una prova.
+Se non rispondi: resta tutto com'è.
+
+Come lo portiamo?
+1 · **Il kit di là, chi decide resta qui**. Pochi minuti, si torna indietro cancellando il testo incollato.
+2 · **Il kit di là, e ci si sposta anche questa chat**. Il lavoro sul kit non consuma più i limiti di questo account, ma il passaggio è più lungo.
+3 · **No**, l'account Ynoy resta senza kit.
+
+Consiglio la 1 adesso: è semplice, e serve comunque prima della 2.
