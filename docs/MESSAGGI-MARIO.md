@@ -2,12 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-28 03:34 · 01WTjqUxA9Z1
-sì, fai uscire il Kit 142
-
-## 2026-12-28 03:54 · 01WTjqUxA9Z1
-Guarda, pensa bene se è la migliore soluzione possibile e poi ascolto il tuo consiglio. Valuta bene, però.
-
 ## 2026-12-28 04:09 · 01WTjqUxA9Z1
 1
 
@@ -133,3 +127,9 @@ Non ho ben capito. Cioè, come possiamo migliorare il kit? Dobbiamo prendere spu
 
 ## 2026-12-30 01:54 · 01WTjqUxA9Z1
 No, ti abilito io a guardare quelle chat, solo lettura. A guardare tutte quelle 3 chat, solo lettura. Ci serve per migliorarci, quindi non creiamo nessun danno, è solo lettura.
+
+## 2026-12-30 04:19 · 01WTjqUxA9Z1
+Proviamo la 3 e poi li facciamo dei test per vedere come lavora.
+
+## 2026-12-30 04:20 · 01WTjqUxA9Z1
+Però meno registri, quali sono i vantaggi che possiamo avere e quali sono gli svantaggi con meno registri?
