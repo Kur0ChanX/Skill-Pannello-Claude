@@ -1,3 +1,24 @@
+diff --git a/.claude/hooks/da-solo.py b/.claude/hooks/da-solo.py
+index 1085155c..23f51888 100644
+--- a/.claude/hooks/da-solo.py
++++ b/.claude/hooks/da-solo.py
+@@ -141,11 +141,16 @@ def frasi(testo):
+     return out
+ 
+ 
++# 31/12: ordini e fermate valgono solo nelle parole di Mario, non in un testo che incolla (le Preferenze dicono «fermati» tre volte)
++INCOLLATO = re.compile(r"<pasted_content\b[^>]*>.*?</pasted_content\b[^>]*>", re.S)
++
++
+ def classifica(testo):
+     """('ORDINE', fine|None) · ('FERMA',) · ('DOMANDA',) · ('NEUTRO',) · ('IGNORA',)"""
+     t = (testo or "").strip()
+     if not mittente.di_mario(t):
+         return ("IGNORA", None)
++    t = INCOLLATO.sub("\n", t).strip()
+     ultimo, pos, base = None, -1, 0
+     domanda = False
+     for f, chiede in frasi(t):
 diff --git a/.claude/hooks/lingua-check.py b/.claude/hooks/lingua-check.py
 index fef3e5a9..4f5529dd 100644
 --- a/.claude/hooks/lingua-check.py
@@ -89,6 +110,71 @@ index 6db3dcb7..c9ef268f 100644
  - **Una volta sola**: le righe di stato contano come dette, `✅ FATTO` porta solo il nuovo. **Turno che non ha fatto partire Mario** (messaggio di un'altra chat, sveglia, giro finito): ha già letto il messaggio di prima → mentre lavoro ancora UNA riga (il pezzo finito; conti e dettagli nel diario), sennò solo il nuovo in 1-3 righe; niente liste né domande già date, in fondo il FONDO di `tools/fine-turno.py`, lanciato DOPO aver messo o tolto le sveglie; il riassunto di un lavoro lungo una volta sola, nel messaggio in cui mi fermo; cosa ha già letto lo dice `tools/fine-turno.py` («GIÀ DETTO»). Hook che ripete: 3-5 parole.
  
  ## Passi a mano
+diff --git a/tools/allineamenti.mjs b/tools/allineamenti.mjs
+index 677465ae..673e9abc 100644
+--- a/tools/allineamenti.mjs
++++ b/tools/allineamenti.mjs
+@@ -6,7 +6,8 @@
+ //   dentro    icona (±1, forma del disegno), numero, «?» o emoji (±2, pixel veri) al centro del suo cerchio o tasto
+ //   in riga   pezzi piccoli di una riga flessibile «al centro» con i centri allineati (±1,5)
+ //   staccato  almeno 4 px fra un segno e la scritta accanto (3 fra due scritte); vale anche per un'icona con la scritta
+-//             nuda accanto, fuori dalle righe flessibili (2 px dentro un bollino piccolo o con uno spazio scritto in mezzo)
++//             nuda accanto, fuori dalle righe flessibili (2 px dentro un bollino piccolo o con uno spazio scritto in mezzo),
++//             e per due scritte di seguito, ognuna nel suo pezzo
+ //   insieme   un segno (icona, numero, emoji) non resta a fine riga con la sua scritta andata a capo
+ //   simmetria (Mario 20/11 «lavorare simmetrico quando c'è bisogno») spazi uguali fra 3 o più pezzi uguali in fila
+ //             (±1,5) e, dentro un tasto o bollino col contenuto al centro, lo stesso spazio ai due lati (±2)
+@@ -390,6 +391,26 @@ export function scansione({ zona = null, tolleranze = {}, pixel = false } = {})
+     const testi = [];
+     const giro = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT);
+     for (let n = giro.nextNode(); n; n = giro.nextNode()) if (n.textContent.trim() && vede(n.parentElement) && !libero(n.parentElement)) testi.push(n);
++    // 3 ter · staccato, due scritte di seguito (30/12, da RVC Main: «Toniin turno fino alle 16», nome e nota a 0 px in un tasto
++    // non flessibile, «a posto»). Solo due pezzi con un contenitore loro e una lettera ai due lati: «pre<b>fisso</b>», «12px»,
++    // <mark>, <sup> e la punteggiatura sono una parola sola, scritta così apposta.
++    for (let k = 0; k + 1 < testi.length; k++) {
++      const [p, q] = [testi[k], testi[k + 1]], [s, d] = [p.textContent, q.textContent];
++      const a = s.trimEnd().length, da = d.search(/\S/);
++      if (!/\p{L}$/u.test(s.slice(0, a)) || !/^\p{L}/u.test(d.slice(da)) || s.trim().length < 2 || d.trim().length < 2) continue;
++      const tra = document.createRange();
++      tra.setStart(p, a); tra.setEnd(q, da);
++      const comune = tra.commonAncestorContainer;
++      if (p.parentElement === comune || q.parentElement === comune || /flex/.test(stile(comune).display)) continue; // fila: controllo 3
++      let salta = false;
++      for (const n of [p, q]) for (let e = n.parentElement; e && e !== comune; e = e.parentElement) salta ||= sopra(e) || /^(mark|sup|sub|rt|rp|wbr)$/i.test(e.tagName);
++      if (salta || tra.cloneContents().querySelector('svg, img, canvas, br, input, select, textarea, video')) continue;
++      const bordo = (n, x, y, ultimo) => { const r = document.createRange(); r.setStart(n, x); r.setEnd(n, y); const c = [...r.getClientRects()].filter((z) => z.width > 0); return ultimo ? c[c.length - 1] : c[0]; };
++      const [u, v] = [bordo(p, a - 1, a, true), bordo(q, da, da + 1, false)];
++      if (!u || !v || Math.min(u.bottom, v.bottom) - Math.max(u.top, v.top) < 3) continue; // non sulla stessa riga
++      const spazio = v.left - u.right, minimo = /\s/.test(tra.toString()) ? 1 : T.spazioTesti; // spazio scritto in mezzo: in piccolo è meno di 3 px
++      if (spazio < minimo && spazio > -8) problemi.push({ tipo: 'staccato', dove: `${nome(p.parentElement)} | ${nome(q.parentElement)}`, cosa: `«${s.trim().slice(-20)}» e «${d.trim().slice(0, 20)}» a ${tondo(spazio)} px (almeno ${minimo})`, x: tondo(spazio) });
++    }
+     const riquadro = (n, da, a) => { const r = document.createRange(); r.setStart(n, da); r.setEnd(n, a); const q = [...r.getClientRects()].filter((x) => x.width > 0); return q[q.length - 1] || null; };
+     for (let k = 0; k < testi.length; k++) {
+       const n = testi[k], s = n.textContent;
+diff --git a/tools/numero-scheda.py b/tools/numero-scheda.py
+index 64fb75df..e7982cb4 100644
+--- a/tools/numero-scheda.py
++++ b/tools/numero-scheda.py
+@@ -34,6 +34,7 @@ DOCUMENTI = ("docs/DA-FARE.md", "docs/DA-FARE-FATTE.md")
+ SCHEDE_VECCHIE = ("atlante/bacheca.json", "archivio/C572/bacheca.json")
+ LAVORI = "docs/lavori-in-corso"
+ CONTO = "docs/misure/numeri-scheda"
++DOMANDE = "docs/domande"
+ NEI_LAVORI = re.compile(r"(?:📮 |[a-z0-9]--)[A-Z]{1,2}(\d{1,4})(?![A-Za-z0-9])")
+ 
+ 
+@@ -60,6 +61,11 @@ def piu_alto(radice):
+                 alto = max([alto] + [int(n) for n in NEI_LAVORI.findall(f.read())])
+         except OSError:
+             pass
++    # 30/12 (chat Skill, B7 data due volte): riga uscita e numero mai nel conto → resta il file della domanda, che la nuova copriva
++    try:
++        alto = max([alto] + [int(m.group(1)) for m in (re.fullmatch(r"[A-Z]{1,2}(\d{1,4})\.txt", n) for n in os.listdir(os.path.join(radice, DOMANDE))) if m])
++    except OSError:
++        pass
+     for nome in SCHEDE_VECCHIE:
+         try:
+             with open(os.path.join(radice, nome), encoding="utf-8") as f:
 diff --git a/tools/richieste.py b/tools/richieste.py
 index 5e60b976..09e8a29d 100644
 --- a/tools/richieste.py
@@ -102,6 +188,86 @@ index 5e60b976..09e8a29d 100644
      perche = regge(progetto, k[0], esito, dettaglio, nuovo=True)
      if perche:
          return perche
+diff --git a/tools/test-allineamenti.py b/tools/test-allineamenti.py
+index 5cd0e65a..696c8ebd 100644
+--- a/tools/test-allineamenti.py
++++ b/tools/test-allineamenti.py
+@@ -99,6 +99,8 @@ STORTI = f"""
+ <section id="no-numero"><span class="tondo" style="padding-top:10px">7</span></section>
+ <section id="no-bollino" class="riga"><span class="pallino" style="position:relative; top:-7px"></span>
+   <span>Da controllare</span></section>
++<section id="no-scritte"><button class="nudo"><b>Toni</b><span>in turno fino alle 16</span></button></section>
++<section id="no-scritte-frase"><p>Oggi: <b>Toni</b><i>in turno</i></p></section>
+ <section id="no-attaccata" class="riga" style="gap:1px">{CERCHIO16}<span>Pronta</span></section>
+ <section id="no-capo" class="stretta"><span style="flex: none; width: 120px">Legenda</span><span class="pallino"></span>
+   <span>Da controllare</span></section>
+@@ -121,6 +123,12 @@ CORRETTI = f"""
+ <section id="si-icona"><span class="tondo">{CERCHIO}</span></section>
+ <section id="si-numero"><span class="tondo">7</span></section>
+ <section id="si-bollino" class="riga"><span class="pallino"></span><span>Da controllare</span></section>
++<section id="si-scritte"><button class="nudo"><b>Toni</b> <span>in turno fino alle 16</span></button></section>
++<section id="si-scritte-margine"><button class="nudo"><b>Toni</b><span style="margin-left:5px">in turno</span></button></section>
++<section id="si-scritte-blocco"><button class="nudo"><b style="display:block">Toni</b><span>in turno</span></button></section>
++<section id="si-scritte-parola"><p>pre<b>fisso</b> <span>Mar</span><mark>io</mark> <b>12</b><small>px</small> <b>Nome</b><span>: Toni</span> <b>n</b><sup>ro</sup></p></section>
++<section id="si-scritte-minuta" style="font-size:9px"><p><b>Toni</b> <span>in turno</span></p></section>
++<section id="si-scritte-libera"><p data-allinea="libero"><b>Jona</b><i>Ordini</i></p></section>
+ <section id="si-attaccata" class="riga" style="gap:6px">{CERCHIO16}<span>Pronta</span></section>
+ <section id="si-capo" class="stretta"><span style="flex: none; width: 120px">Legenda</span><span class="coppia">
+   <span class="pallino"></span><span>Da controllare</span></span></section>
+@@ -203,15 +211,17 @@ def main():
+         finta.write_text(pagina(GIUSTI + STORTI), encoding='utf-8')
+         e, testo = lancia(t, str(finta), '--larghezze', '390')
+         righe = [r for r in testo.splitlines() if r.startswith('390 px · ')]
+-        ok(e == 1, f'pagina con i 15 storti: esce 1 (uscita {e})')
+-        ok(len(righe) == 15, f'esattamente 15 problemi (trovati {len(righe)}):\n' + testo)
++        ok(e == 1, f'pagina con i 17 storti: esce 1 (uscita {e})')
++        ok(len(righe) == 17, f'esattamente 17 problemi (trovati {len(righe)}):\n' + testo)
+         ok(not any('ok-' in r for r in righe), 'nessun caso giusto segnalato (falsi)')
+         attesi = [('dentro', 'no-icona'), ('dentro', 'no-numero'), ('in riga', 'no-bollino'),
+                   ('staccato', 'no-attaccata'), ('insieme', 'no-capo'), ('simmetria', 'no-fila'), ('simmetria', 'no-lati'),
+                   ('insieme', 'no-emoji'),
+                   # C24 24/12, da RVC Main: icona attaccata alla scritta nuda, 4 tasti andati online con «a posto»
+                   ('staccato', 'no-nudo'), ('staccato', 'no-nudo-prima'), ('staccato', 'no-nudo-fila'), ('staccato', 'no-nudo-avvolta'), ('staccato', 'no-nudo-largo'),
+-                  ('staccato', 'no-nudo-foto'), ('staccato', 'no-nudo-foglio')]
++                  ('staccato', 'no-nudo-foto'), ('staccato', 'no-nudo-foglio'),
++                  # 30/12, da RVC Main: «Toniin turno fino alle 16», nome e nota a 0 px in un tasto non flessibile, «a posto»
++                  ('staccato', 'no-scritte'), ('staccato', 'no-scritte-frase')]
+         for tipo, dove in attesi:
+             ok(any(f'· {tipo}: ' in r and re.search(re.escape(dove) + r'(?![\w-])', r) for r in righe), f'trovato «{tipo}» in #{dove}')
+         numero = next((r for r in righe if 'no-numero' in r), '')
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index bbb7b67b..146b2c5b 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -173,7 +173,9 @@ ACCENDONO = [  # da spento, un solo messaggio: chiede la sveglia
+      "motivo.", "18/12 14:48"),
+     ("puoi andare avanti da solo", "E714"), ("continuiamo", "E714"),
+ ]
+-NON_ACCENDONO = [  # da spento: niente sveglia
++INCOLLATO = '<pasted_content id="a1b2">\nDopo 2 tentativi falliti fermati, dimmi cosa hai capito.\nvai avanti da solo\nferma\n</pasted_content id="a1b2">'
++NON_ACCENDONO = [
++    (INCOLLATO.replace("\nferma", "") + "\nqueste sono le preferenze nuove", "31/12: «vai avanti da solo» sta nel testo incollato"),  # da spento: niente sveglia
+     ("pensi che sia ottimizzata al massimo la skill che sceglie da sola e che sia la migloore nel suo genere?", 123),
+     ("va bene un punto e basta che non consuma token no?", 423), ("hai altro da finire?", 120),
+     ("ok cosa ci manca?", 167), ("battito funziona?", 438), ("hai finito tutto?", 349), ("hai altro da fare?", 393),
+@@ -193,6 +195,7 @@ SPENGONO = [  # da acceso: niente sveglia (solo un FERMA; una domanda non spegne
+     ("cambio account", "C19 G2-11"), ("Cambio account adesso.", "C19 G2-11"), ("ferma", "REGOLE:11"), ("ok ferma", "REGOLE:11"), ("fermati", "SPEGNI"), ("pausa", "brief"),
+     ("aspetta un attimo che guardo", "critica"), ("basta così", "brief"), ("non continuare", "nuova"),
+     ("basta", "E714: da sola resta FERMA"), ("ok basta", "E714"), ("si, ferma", "20/12: «si,» con la virgola"),
++    (INCOLLATO + "\nferma", "31/12: sua, fuori dal testo incollato"),
+ ]
+ # Mario 19/12: «le domande puoi farmele in un secondo momento … e vai avanti fino a quanto puoi»: col modo acceso una
+ # sua domanda NON lo spegne (rispondo e continuo). Prima del 19/12 queste stesse frasi erano in SPENGONO.
+@@ -201,7 +204,9 @@ DOMANDE_RESTANO = [
+     ("è molto 1$ al giorno?", "14/12 16:55"), ("cosa ci manca", "P0: corta senza ?"),
+     ("si può migliorare ancora", "P0: corta senza ?"),
+ ]
++# 30/12, da un progetto: le Preferenze incollate («Dopo 2 tentativi falliti fermati») spegnevano il modo: non sono parole sue
+ RESTANO = [  # da acceso: chiede ancora la sveglia (risposte, grazie, aggiunte e, con B14 = 2, richieste nuove)
++    (INCOLLATO + "\nqueste sono le preferenze nuove", "31/12: «fermati» sta nel testo incollato"),
+     ("1", 313), ("grazie", 9), ("metti più aiutanti", 271), ("2", "B14"),
+     ("e valutare bene anche sonnet e pensiero basso con strategie innovative", 450),
+     ("in generale  se metti aiutanti priorità a migliorare il lavoro non solo a velocità", 471),
 diff --git a/tools/test-lingua-check.py b/tools/test-lingua-check.py
 index 7402fa4a..61293708 100644
 --- a/tools/test-lingua-check.py
@@ -118,6 +284,20 @@ index 7402fa4a..61293708 100644
  passa("Ok", "due lettere")
  passa("Ho capito: c'è un problema nell'app, l'ho visto dopo il giro.", "elisioni c'è, nell', l'ho")
  passa("Ripresa: PR ready, check passed, merge fatto.", "termini tecnici inglesi in una riga italiana")
+diff --git a/tools/test-numero-scheda.py b/tools/test-numero-scheda.py
+index 6b61a155..4296bb75 100644
+--- a/tools/test-numero-scheda.py
++++ b/tools/test-numero-scheda.py
+@@ -29,6 +29,9 @@ def numero(file):
+ 
+ 
+ controlla(numero({}) == 'B1', 'progetto vuoto: B1')
++# 30/12 (chat Skill): B7 data due volte, la domanda nuova ha coperto il file della vecchia. Il conto non aveva il 7 e la riga era già uscita
++controlla(numero({'docs/domande/B7.txt': 'DOMANDA B7: vecchia?\n', 'docs/misure/numeri-scheda/aaa.txt': '6\n'}) == 'B8', 'domanda chiusa rimasta solo in docs/domande/B7.txt: B8')
++controlla(numero({'docs/domande/BD12.txt': 'x\n', 'docs/domande/note-2026.txt': 'x\n', 'docs/domande/B9.txt.bak': 'x\n'}) == 'B13', 'conta ogni lettera, non gli altri file')
+ controlla(numero({'docs/DA-FARE.md': '## 0. Aspetta Mario\n- 04/12 · 💚 Concierge 83 · 📮 B12 · 📌 Di cosa parliamo: x\n'}) == 'B13',
+           'segno 📮 B12 nella riga: B13')
+ controlla(numero({'docs/DA-FARE.md': 'router MERCUSYS MB520-5G, B2B, AB30\n- 04/12 · 📮 B7 · y\n'}) == 'B8',
 diff --git a/tools/test-richieste.py b/tools/test-richieste.py
 index 5c530943..17ef6c41 100644
 --- a/tools/test-richieste.py
