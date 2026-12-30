@@ -1,22 +1,26 @@
-# Ultima risposta di Claude (30/12/2026 01:56 ora italiana)
+# Ultima risposta di Claude (30/12/2026 04:36 ora italiana)
 
-Ho capito: vuoi che legga le tre chat senza kit (NZXT, Ynoy Agente, Yuki), solo lettura, per migliorare il nostro.
+**Il kit piccolo per il PC è scritto, ma su Windows non l'ho ancora provato.** Qui, su Linux, le prove sono tutte verdi. Non ho pubblicato nessun kit nuovo.
 
-**Non le ho ancora lette: mi ha bloccato l'app.** Per farlo devo togliere una riga dai divieti di questa chat, e il controllo automatico non mi lascia allentare i miei divieti, nemmeno col tuo sì. Non ho cambiato niente.
-
-**Token: hai ragione a metà.** Questo account non spende niente in più. L'altro spende un po' dei suoi limiti, perché ogni sua chat legge le regole e fa i controlli.
-
-**Primo indizio, dai contatori:** per ogni testo che scrivono, le chat col kit rileggono …
+───
+✅ FATTO
+- **Kit piccolo:** un solo programma, che si toglie con un comando.
+  - Salva una copia dei file a fine turno.
+  - Tiene l'elenco delle tue richieste.
+  - Ferma chi chiude i programmi per nome.
+  - Mette in fila i lavori sulla scheda video.
+- **Kit grande:** i doppioni pesano solo il 2-3%, quindi mi sbagliavo. Lo spreco sono i **giri** (ogni volta che uso uno strumento rileggo tutta la chat): quasi uno su cinque serve solo a …
 
 ## Domande a Mario
 
 ❓ DOMANDE
-**DOMANDA MC528**
-📌 Di cosa parliamo: **come leggo le tre chat senza kit**. Mi serve per dirti cosa togliere, tenere e aggiungere.
+**DOMANDA MC530**
+📌 Di cosa parliamo: **come proviamo il kit piccolo sul PC**. Se non rispondi, sul PC non cambia niente.
 
-1 · **Le legge la chat NZXT.** Incolli là il testo qui sotto: lei conta tutto sul tuo PC e prepara un file per me.
-2 · **Le leggo io.** Tolgo la riga `mcp__claude-code-remote__list_events` da `.claude/settings.json` e la rimetto a lettura finita. L'app potrebbe bloccarmi di nuovo.
+1 · **Prova e installa.** La chat NZXT lancia le prove. Solo se sono verdi, lo installa per tutte le chat del PC.
+2 · **Solo le prove.** Controlla se funziona su Windows e si ferma lì.
+3 · **Aspetta.** Per ora non lo proviamo.
 
-Consiglio la 1: sul PC dovrebbero esserci i registri interi, e nessun divieto cambia.
+Consiglio la 1: se una prova è rossa si ferma da sola, e per capire come lavora bisogna usarlo qualche giorno.
 
-Per la 1, apri [NZXT LOCALE CASA](https://claude.ai/code/[segreto tolto dalla scorta]) …
+👉 **Per la 1**, incolla questo testo nella chat NZXT e poi riporta qui il suo resoconto. **Per la 2**, aggiungi in fondo …
