@@ -111,7 +111,7 @@ index 6db3dcb7..c9ef268f 100644
  
  ## Passi a mano
 diff --git a/tools/allineamenti.mjs b/tools/allineamenti.mjs
-index 677465ae..673e9abc 100644
+index 677465ae..635bba84 100644
 --- a/tools/allineamenti.mjs
 +++ b/tools/allineamenti.mjs
 @@ -6,7 +6,8 @@
@@ -128,7 +128,7 @@ index 677465ae..673e9abc 100644
      const testi = [];
      const giro = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT);
      for (let n = giro.nextNode(); n; n = giro.nextNode()) if (n.textContent.trim() && vede(n.parentElement) && !libero(n.parentElement)) testi.push(n);
-+    // 3 ter · staccato, due scritte di seguito (30/12, da RVC Main: «Toniin turno fino alle 16», nome e nota a 0 px in un tasto
++    // 3 ter · staccato, due scritte di seguito (30/12, da RVC Main: «Nomein turno fino alle 16», nome e nota a 0 px in un tasto
 +    // non flessibile, «a posto»). Solo due pezzi con un contenitore loro e una lettera ai due lati: «pre<b>fisso</b>», «12px»,
 +    // <mark>, <sup> e la punteggiatura sono una parola sola, scritta così apposta.
 +    for (let k = 0; k + 1 < testi.length; k++) {
@@ -189,15 +189,15 @@ index 5e60b976..09e8a29d 100644
      if perche:
          return perche
 diff --git a/tools/test-allineamenti.py b/tools/test-allineamenti.py
-index 5cd0e65a..696c8ebd 100644
+index 5cd0e65a..d40160c8 100644
 --- a/tools/test-allineamenti.py
 +++ b/tools/test-allineamenti.py
 @@ -99,6 +99,8 @@ STORTI = f"""
  <section id="no-numero"><span class="tondo" style="padding-top:10px">7</span></section>
  <section id="no-bollino" class="riga"><span class="pallino" style="position:relative; top:-7px"></span>
    <span>Da controllare</span></section>
-+<section id="no-scritte"><button class="nudo"><b>Toni</b><span>in turno fino alle 16</span></button></section>
-+<section id="no-scritte-frase"><p>Oggi: <b>Toni</b><i>in turno</i></p></section>
++<section id="no-scritte"><button class="nudo"><b>Nome</b><span>in turno fino alle 16</span></button></section>
++<section id="no-scritte-frase"><p>Oggi: <b>Nome</b><i>in turno</i></p></section>
  <section id="no-attaccata" class="riga" style="gap:1px">{CERCHIO16}<span>Pronta</span></section>
  <section id="no-capo" class="stretta"><span style="flex: none; width: 120px">Legenda</span><span class="pallino"></span>
    <span>Da controllare</span></section>
@@ -205,12 +205,12 @@ index 5cd0e65a..696c8ebd 100644
  <section id="si-icona"><span class="tondo">{CERCHIO}</span></section>
  <section id="si-numero"><span class="tondo">7</span></section>
  <section id="si-bollino" class="riga"><span class="pallino"></span><span>Da controllare</span></section>
-+<section id="si-scritte"><button class="nudo"><b>Toni</b> <span>in turno fino alle 16</span></button></section>
-+<section id="si-scritte-margine"><button class="nudo"><b>Toni</b><span style="margin-left:5px">in turno</span></button></section>
-+<section id="si-scritte-blocco"><button class="nudo"><b style="display:block">Toni</b><span>in turno</span></button></section>
-+<section id="si-scritte-parola"><p>pre<b>fisso</b> <span>Mar</span><mark>io</mark> <b>12</b><small>px</small> <b>Nome</b><span>: Toni</span> <b>n</b><sup>ro</sup></p></section>
-+<section id="si-scritte-minuta" style="font-size:9px"><p><b>Toni</b> <span>in turno</span></p></section>
-+<section id="si-scritte-libera"><p data-allinea="libero"><b>Jona</b><i>Ordini</i></p></section>
++<section id="si-scritte"><button class="nudo"><b>Nome</b> <span>in turno fino alle 16</span></button></section>
++<section id="si-scritte-margine"><button class="nudo"><b>Nome</b><span style="margin-left:5px">in turno</span></button></section>
++<section id="si-scritte-blocco"><button class="nudo"><b style="display:block">Nome</b><span>in turno</span></button></section>
++<section id="si-scritte-parola"><p>pre<b>fisso</b> <span>Mar</span><mark>io</mark> <b>12</b><small>px</small> <b>Nome</b><span>: Casa</span> <b>n</b><sup>ro</sup></p></section>
++<section id="si-scritte-minuta" style="font-size:9px"><p><b>Nome</b> <span>in turno</span></p></section>
++<section id="si-scritte-libera"><p data-allinea="libero"><b>Casa</b><i>Verde</i></p></section>
  <section id="si-attaccata" class="riga" style="gap:6px">{CERCHIO16}<span>Pronta</span></section>
  <section id="si-capo" class="stretta"><span style="flex: none; width: 120px">Legenda</span><span class="coppia">
    <span class="pallino"></span><span>Da controllare</span></span></section>
@@ -230,7 +230,7 @@ index 5cd0e65a..696c8ebd 100644
                    ('staccato', 'no-nudo'), ('staccato', 'no-nudo-prima'), ('staccato', 'no-nudo-fila'), ('staccato', 'no-nudo-avvolta'), ('staccato', 'no-nudo-largo'),
 -                  ('staccato', 'no-nudo-foto'), ('staccato', 'no-nudo-foglio')]
 +                  ('staccato', 'no-nudo-foto'), ('staccato', 'no-nudo-foglio'),
-+                  # 30/12, da RVC Main: «Toniin turno fino alle 16», nome e nota a 0 px in un tasto non flessibile, «a posto»
++                  # 30/12, da RVC Main: «Nomein turno fino alle 16», nome e nota a 0 px in un tasto non flessibile, «a posto»
 +                  ('staccato', 'no-scritte'), ('staccato', 'no-scritte-frase')]
          for tipo, dove in attesi:
              ok(any(f'· {tipo}: ' in r and re.search(re.escape(dove) + r'(?![\w-])', r) for r in righe), f'trovato «{tipo}» in #{dove}')

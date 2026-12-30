@@ -1,10 +1,9 @@
-# Ultima risposta di Claude (30/12/2026 07:28 ora italiana)
+# Ultima risposta di Claude (30/12/2026 15:16 ora italiana)
 
-Tutto salvato su GitHub: mancava solo il contatore delle versioni di questa chat, che ora è r178. Nessun kit è cambiato.
+La chat Skill ha trovato un difetto vero del kit: **può dare lo stesso numero a due domande**. Lì la domanda nuova aveva coperto quella vecchia, che poi è stata recuperata.
 
-Il difetto segnalato da RVC (due scritte attaccate che la misura non vede) resta fra le proposte per il Kit 150.
+L'ho rifatto qui in un progetto finto: il numero esce davvero doppio. La correzione è fra le proposte per il Kit 150. Le domande di questa chat non sono toccate.
 
-👉 DA FARE TU
-Serve a sapere se il kit piccolo funziona su Windows. Se hai già incollato il testo delle 04:59 nella chat NZXT, sul tuo PC, portami qui le 5 righe del suo resoconto.
+Per te non cambia niente: la prima cosa da fare resta la MC531, il testo da incollare in RVC Main.
 
-📮 Domande aperte: 5 · nel messaggio delle 04:59: MC506 · per leggerle scrivi «aperte»: MC530, MC527, MC470, MC463
+📮 Domande aperte: 5 · nel messaggio delle 15:14: MC531 · per leggerle scrivi «aperte»: MC530, MC527, MC506, MC470
