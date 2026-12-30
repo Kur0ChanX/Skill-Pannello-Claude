@@ -1,0 +1,11 @@
+# Preferenze v51: 1 difetto provato e 4 contrasti (da un progetto, 30/12)
+Controllo della v51 di `docs/kit-progetto/PREFERENZE-CHAT.txt` (Kit 148): il testo incollato dall'utente è identico al file; il link di `scarica-kit.py` risponde 200.
+
+1. Difetto provato · `.claude/hooks/da-solo.py`: un testo INCOLLATO fa scattare «ferma».
+   - Prova rossa: `classifica(<messaggio>)` con dentro `<pasted_content>…v51…</pasted_content>` = ('FERMA', None); lo stesso messaggio senza il blocco = ('NEUTRO', None). Lo fanno i «fermati» di 3 righe della v51 (Comandi, «Dopo 2 tentativi falliti fermati», «🛑 … fermati su quel lavoro»), presi dal regex `(?<!non )\bfermati\b`.
+   - Proposta: in `classifica()` togliere i blocchi `<pasted_content …>…</pasted_content …>` prima di cercare ordini e fermate. Prova verde: stesso messaggio = NEUTRO; «ferma» scritto fuori dal blocco = FERMA.
+2. Ordine del messaggio finale, in contrasto dentro la v51 e con REGOLE: «prima la conclusione, poi parere, domande, cose da fare» · «Domande in fondo» · «ricordamele in breve in fondo ai messaggi» · REGOLE: FATTO · PARERE · DA FARE TU · DOMANDE · ATTENZIONE. Proposta v52: «prima la conclusione, poi parere, cose da fare, domande; in fondo, in una riga, cosa aspetta me». Dire anche dove sta «Ho capito» (REGOLE), prima della conclusione.
+3. REGOLE «Mai lavori a metà» + v51 «Un lavoro che aspetta me non è finito: è a metà»: insieme fermano ogni lavoro nuovo finché c'è un'attesa dell'utente (nel progetto: 24). La v51 dice «il resto va avanti». Proposta REGOLE: «Mai lavori a metà: chiudo la mia parte (provata e salvata), poi il nuovo; ciò che aspetta Mario resta aperto e non blocca».
+4. Promemoria in fondo: v51 «in breve: le più vecchie e quante ne restano»; il FONDO di `tools/fine-turno.py` è di 43 righe (piano + 24 attese + 3 domande ripetute) e mette prima le 🛑. Proposta: FONDO di poche righe (le decisive, le più vecchie, il numero) e v52 «le decisive e le più vecchie, e quante ne restano».
+5. Lunghezza: v51 ~1.000 parole (2,5 volte la v43). Nessun limite ufficiale per le preferenze di claude.ai (ricerca del 30/12: centro assistenza Anthropic; guide del 2026 consigliano meno di 500 parole). Non urgente: al prossimo «pulizia».
+Da non toccare: il ragionamento interno in inglese è già deciso (21/12, skill `nuova-regola`).
