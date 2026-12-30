@@ -1,0 +1,11 @@
+Prova del Kit PC, un kit piccolo per le chat di questo computer.
+1. Scarica in una cartella nuova questi due file, e leggili prima di lanciarli:
+https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude/5285515b7f72c752b8e0a2cb2a0c8588d5c2aa8f/kit-pc/kit_pc.py
+https://raw.githubusercontent.com/Kur0ChanX/Skill-Pannello-Claude/5285515b7f72c752b8e0a2cb2a0c8588d5c2aa8f/kit-pc/prova_kit_pc.py
+2. Lancia: python prova_kit_pc.py
+Se l'ultima riga non comincia con «OK», fermati: non installare, e dammi le righe «ROSSO».
+3. Se è OK lancia: python kit_pc.py installa
+e poi: python kit_pc.py stato (deve dire «ganci 4 su 4»).
+4. Cerca quali programmi di questo PC usano la scheda video e aggiungi il loro nome in config.json, alla voce scheda_video.
+5. Dammi un resoconto di 5 righe: versione di Windows e di Python, esito delle prove, ganci, programmi aggiunti, cosa non è andato.
+Non cambiare kit_pc.py e non scrivere chiavi né password.

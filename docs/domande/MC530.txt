@@ -1,0 +1,12 @@
+❓ DOMANDE
+DOMANDA MC530
+📌 Di cosa parliamo: **il kit piccolo per il PC Windows è scritto**, ma su Windows non è mai stato provato. Serve una chat del PC.
+
+Se non rispondi: sul PC non cambia niente.
+
+Come lo proviamo?
+1 · **Prova e installa.** La chat NZXT lancia le prove; solo se sono verdi lo mette in tutte le chat del PC. Si toglie con un comando.
+2 · **Solo le prove.** La chat NZXT controlla se funziona su Windows e si ferma lì. A installarlo ci pensiamo dopo.
+3 · **Aspetta.** Non lo proviamo adesso.
+
+Consiglio la 1: se le prove sono rosse si ferma da sola, e per capire come lavora bisogna usarlo qualche giorno.
