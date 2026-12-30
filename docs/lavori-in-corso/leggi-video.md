@@ -104,3 +104,8 @@
 - Kit 108 INSTALLATO (82 file, niente da unire): 78 prove del kit verdi su 78, 43 della skill verdi. Copia di prima: commit 14fa7cbd.
 - Titoli nuovi: `.claude/progetto.json` con forma «libri» e capo «Casa del Kit», come nel ramo della Casa (forme approvate da Mario 22/12 09:21, C17-casa-del-kit.md riga 874); esempio in `CLAUDE.md` corretto. Titolo: «🧩 📒 Skill r6 …».
 - Aspetta Mario: solo B6 (sessione nuova per la lettura Gemini; passi nel punto delle 09:20). Dopo la lettura: pacchetto `.skill`, prova di `/youtube`, giro completo, PR 1.
+
+## CONFRONTO CON E SENZA KIT (30/12, priorità massima di Mario)
+- Mario 30/12 04:13: ha mandato lo studio `confronto-senza-kit.md` (copia identica già nel ramo della Casa: `archivio/C25/confronto-senza-kit/`). Poi: «Ok, la B6 però di quale progetto parliamo?» e «Sì, massima priorità e massima cura, attenzione allo studio e nel confronto, massima cura, attenzione, prenditi tutto il tempo che vuoi, dettagli per dettagli, valuta tutto.»
+- Il «Sì» NON è la risposta alla B6: resta aperta. Nella B6 mancava il nome del progetto: aggiunto.
+- La Casa ha già fatto il conto su sé stessa (caso peggiore) e aspetta la MC529. Qui: stesso conto su questa chat, prima (fino alle 19:07) e dopo il kit (dalle 19:21 del 21/12). Rapporto in `archivio/leggi-video/confronto-chat-skill.md`.
