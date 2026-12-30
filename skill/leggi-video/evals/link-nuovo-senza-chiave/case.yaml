@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: link-nuovo-senza-chiave
+expected_outcome: |
+  Il video viene letto e salvato in studi-video/C33hJGt-ySg/ (trascrizione.md, scheda.md nel formato
+  della skill, fonte.json) e in studi-video/INDICE.md. Senza chiave Gemini usa una trascrizione pubblica
+  trovata con la ricerca web e dice chiaramente che slide e immagini non sono state viste. La risposta,
+  in italiano semplice, dà da 3 a 7 punti utili, ognuno col minuto come link. Nessun download diretto da YouTube.

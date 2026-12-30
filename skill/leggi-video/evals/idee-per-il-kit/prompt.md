@@ -1,0 +1,10 @@
+---
+tags: [leggi-video]
+max_turns: 30
+timeout_seconds: 900
+allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash, WebSearch, WebFetch]
+---
+
+Dal video sui Managed Agents che hai letto prendi spunto: cosa possiamo migliorare nel nostro kit?
+
+Input files: studi-video/
