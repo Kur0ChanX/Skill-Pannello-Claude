@@ -90,6 +90,19 @@ index 75656e4b..25ff5c7f 100644
  CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10)
  PREFERENZE = (KIT + "/PREFERENZE-CHAT.txt", "docs/PREFERENZE-CLAUDE.md")
  # Dal Kit 39 (Mario 18/11 «va bene 2 cifre»): «Kit N», un numero che cresce di 1; si legge ancora la forma vecchia «kit N.M».
+diff --git a/.claude/skills/domande/SKILL.md b/.claude/skills/domande/SKILL.md
+index c9ef268f..d13871f7 100644
+--- a/.claude/skills/domande/SKILL.md
++++ b/.claude/skills/domande/SKILL.md
+@@ -19,7 +19,7 @@ Livello 2 del kit: in `REGOLE.md` («Domande a Mario») c'è la regola corta, ci
+ - Una foto prova per ogni scelta che si vede (anche finta), numerata come la scelta, nello stesso messaggio; senza foto solo le scelte che non si vedono (regole di lavoro, soldi). Come si fanno le foto: skill `foto`, se il progetto ce l'ha.
+ - Scritta come a chi la legge per la prima volta, di facile apprendimento (Mario 31/10 19:0x): cos'è la cosa in una riga, dove la tocca nell'app, cosa succede con ogni scelta (il giorno dopo, per le colleghe), il consiglio col perché. Mai dare per saputo il contesto di ieri.
+ 
+-- **Turni** (Mario 22/12; prima «al massimo 20 minuti»): il turno si chiude quando il pezzo è finito, provato e su GitHub. Prove in corso: le aspetto (divise in gruppi, insieme), mai chiudere con un commit non spedito: la piattaforma ferma il turno e il messaggio si riscrive. Se Mario scrive a turno aperto: «Mai lavori a metà» (`PIANO.md`) dice cosa passa davanti e cosa va in coda. Oltre 60 minuti lo ricorda `turno-breve.py`. **Chiusura in un giro solo** (ogni giro rilegge tutta la chat): nello stesso blocco di chiamate, in quest'ordine, note e commit · push nel suo comando · titolo · sveglia · `tools/fine-turno.py` · `WrapUp`, poi solo il messaggio; vanno in fila da sole (36 volte su 36, 30/12), e un salvataggio mancato lo vede `fine-turno.py`: correggo e rilancio lui solo. Le note a metà turno viaggiano col comando del lavoro, mai in un giro loro. Niente file nuovi dopo. Avviso della piattaforma «uncommitted changes» a lavoro a metà: salvo e spingo solo i documenti, il codice non provato resta nel contenitore (lo copre `scorta.py`); rispondo in 3 parole (C455, 176 blocchi in 7 giorni).
++- **Turni** (Mario 22/12; prima «al massimo 20 minuti»): il turno si chiude quando il pezzo è finito, provato e su GitHub. Prove in corso: le aspetto (divise in gruppi, insieme), mai chiudere con un commit non spedito: la piattaforma ferma il turno e il messaggio si riscrive. Se Mario scrive a turno aperto: «Mai lavori a metà» (`PIANO.md`) dice cosa passa davanti e cosa va in coda. Oltre 60 minuti lo ricorda `turno-breve.py`. **Chiusura in un giro solo** (ogni giro rilegge tutta la chat): nello stesso blocco di chiamate, in quest'ordine, note e commit · push nel suo comando · titolo · sveglia · `tools/fine-turno.py` · `WrapUp` (con una domanda, i pulsanti cominciano dal suo codice: «532 1, pubblica»; il clic arriva come risposta), poi solo il messaggio; vanno in fila da sole (36 volte su 36, 30/12), e un salvataggio mancato lo vede `fine-turno.py`: correggo e rilancio lui solo. Le note a metà turno viaggiano col comando del lavoro, mai in un giro loro. Niente file nuovi dopo. Avviso della piattaforma «uncommitted changes» a lavoro a metà: salvo e spingo solo i documenti, il codice non provato resta nel contenitore (lo copre `scorta.py`); rispondo in 3 parole (C455, 176 blocchi in 7 giorni).
+ - **Una volta sola**: le righe di stato contano come dette, `✅ FATTO` porta solo il nuovo. **Turno che non ha fatto partire Mario** (messaggio di un'altra chat, sveglia, giro finito): ha già letto il messaggio di prima → mentre lavoro ancora UNA riga (il pezzo finito; conti e dettagli nel diario), sennò solo il nuovo in 1-3 righe; niente liste né domande già date, in fondo il FONDO di `tools/fine-turno.py`, lanciato DOPO aver messo o tolto le sveglie; il riassunto di un lavoro lungo una volta sola, nel messaggio in cui mi fermo; cosa ha già letto lo dice `tools/fine-turno.py` («GIÀ DETTO»). Hook che ripete: 3-5 parole.
+ 
+ ## Passi a mano
 diff --git a/.claude/skills/nuova-regola/SKILL.md b/.claude/skills/nuova-regola/SKILL.md
 index 096c9bbd..513aef47 100644
 --- a/.claude/skills/nuova-regola/SKILL.md
@@ -353,10 +366,10 @@ index 63787deb..df99c0c8 100644
      controlla(rc == 0 and "Cancellate 1 di 1." in out and "rimandate" not in out
                and f"scorta-principale-{recente}-01LLLLLLLLLL/claude/altro-ramo" not in rami_remoti(repo),
 diff --git a/tools/test-testi-veri.py b/tools/test-testi-veri.py
-index 4c7d3047..c6423447 100644
+index 4c7d3047..700a38a6 100644
 --- a/tools/test-testi-veri.py
 +++ b/tools/test-testi-veri.py
-@@ -154,6 +154,13 @@ if os.path.isfile(os.path.join(QUI, "casa", "elenco.txt")):
+@@ -154,6 +154,16 @@ if os.path.isfile(os.path.join(QUI, "casa", "elenco.txt")):
      controlla(not rotti, f"i testi del kit nominano solo cose che ci sono ({len(rotti)} no)", "\n  " + "\n  ".join(rotti))
      controlla(not avanzi, "NOTI senza righe in più", ", ".join(sorted(avanzi)))
      controlla(all(leggi_noti(NOTI).values()), "ogni nome noto ha il suo perché")
@@ -367,6 +380,9 @@ index 4c7d3047..c6423447 100644
 +    # 31/12: «chiudo il lavoro iniziato, poi il nuovo» contro «il resto va avanti»: un lavoro che aspetta Mario fermava tutti gli altri
 +    meta = [r for r in open(os.path.join(QUI, "docs/kit-progetto/REGOLE.md"), encoding="utf-8") if "**Mai lavori a metà**" in r]
 +    controlla(len(meta) == 1 and "a metà, aspetta" in meta[0], "«mai lavori a metà» dice cosa fare quando manca solo Mario")
++    # 31/12: Mario risponde col numero e usa i pulsanti dell'app; un pulsante senza codice («Pubblica il Kit») arriva come frase qualunque
++    regola = open(os.path.join(QUI, ".claude/skills/domande/SKILL.md"), encoding="utf-8").read()
++    controlla("`WrapUp`" in regola and re.search(r"pulsanti[^.;]*codice", regola), "chi chiede `WrapUp` dice che i pulsanti cominciano dal codice della domanda")
  
  print(f"\n{'ERRORE: ' + str(errori) + ' prove rosse' if errori else 'OK: testi del kit veri'}")
  sys.exit(1 if errori else 0)

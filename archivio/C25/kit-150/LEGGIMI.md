@@ -9,6 +9,7 @@ Copia di lavoro: ramo locale `kit-150` in una cartella temporanea; la verità è
 6. **`pulisci-scorte.py` dice perché tiene una copia** · FATTO (C29-b): il perché accanto a ogni copia, il conto dei perché, quante sono di chat ancora aperte. Provato anche sulle 6 copie vere di qui: 2 «il ramo ha poi cambiato le stesse righe», 3 «lavoro o messaggi mai arrivati». In RVC si legge la prima notte dopo l'uscita.
 7. **`uscita-kit.py aggiungi` rifiuta un testo che comincia con «-»** · FATTO (il 31/12 «--help» era diventato un pezzo).
 8. **Elenco delle chat: fino a 10 righe, erano 4** · FATTO in una patch a parte, `kit-150-guardia.patch` (sopra `kit-150.patch`), perché tocca la guardia: entra solo se Mario dice sì a quel pezzo. Nessun divieto di sicurezza cambia: è un limite di spazio, nato quando una riga era lunghissima. Misura (31/12, 8 risposte vere): circa 700 caratteri a riga; dal 28/12 la guardia mi ha fermata 4 volte per questo, e con 4 righe servono due o tre giri.
+9. **I pulsanti di fine turno cominciano dal codice** · FATTO, mezza riga nella skill `domande`. Mario li usa: il 30/12 04:58 il clic «530 1, prova e installa» è arrivato come risposta. Ma due degli ultimi tre avvisi con pulsanti (30/12 15:14, 31/12 00:59) non avevano il codice, e nel kit non c'era scritto.
 Fuori dal 150, serve la v52 delle Preferenze: ordine del messaggio finale (proposta preferenze-v51, punto 2).
 
 ## Da dire a Mario nella domanda (al massimo 15 righe)
@@ -19,5 +20,5 @@ Fuori dal 150, serve la v52 delle Preferenze: ordine del messaggio finale (propo
 
 ## Prove (31/12) e passi dell'uscita
 - Giro intero nella copia coi punti 1-7: 116 verdi su 117 in 970 secondi. La rossa è `test-pagina-kit.py`: REGOLE.md è cambiata (punto 5) e la pagina «Il kit» lo deve sapere. Non è un guasto.
-- Il punto 8 (guardia) è arrivato dopo il giro: provato da solo (guardia 325 su 325, testi veri verde), non nel giro intero.
+- I punti 8 e 9 sono arrivati dopo il giro: provati da soli (guardia 325 su 325, testi veri, tetti, skill e rimandi verdi), non nel giro intero.
 - All'uscita: applicare le patch, rileggere «regole» in `docs/pagina-kit.json`, mettere «regole_viste» come dice la prova, `tools/pagina-kit.py`, pagina online, poi giro intero di quel giorno.
