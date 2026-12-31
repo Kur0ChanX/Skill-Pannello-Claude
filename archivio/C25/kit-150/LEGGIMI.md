@@ -8,9 +8,11 @@ Copia di lavoro: ramo locale `kit-150` in una cartella temporanea; la verità è
 5. **«Mai lavori a metà» contro «il resto va avanti»** · FATTO, `REGOLE.md`: i blocchi 🔴 fermano solo se li posso chiudere io; se manca solo Mario il lavoro è «a metà, aspetta …» e si va avanti. Il tetto delle regole sempre caricate sale da 7390 a 7420 (minimo che basta).
 6. **`pulisci-scorte.py` dice perché tiene una copia** · FATTO (C29-b): il perché accanto a ogni copia, il conto dei perché, quante sono di chat ancora aperte. Provato anche sulle 6 copie vere di qui: 2 «il ramo ha poi cambiato le stesse righe», 3 «lavoro o messaggi mai arrivati». In RVC si legge la prima notte dopo l'uscita.
 7. **`uscita-kit.py aggiungi` rifiuta un testo che comincia con «-»** · FATTO (il 31/12 «--help» era diventato un pezzo).
+8. **Elenco delle chat: fino a 10 righe, erano 4** · FATTO in una patch a parte, `kit-150-guardia.patch` (sopra `kit-150.patch`), perché tocca la guardia: entra solo se Mario dice sì a quel pezzo. Nessun divieto di sicurezza cambia: è un limite di spazio, nato quando una riga era lunghissima. Misura (31/12, 8 risposte vere): circa 700 caratteri a riga; dal 28/12 la guardia mi ha fermata 4 volte per questo, e con 4 righe servono due o tre giri.
 Fuori dal 150, serve la v52 delle Preferenze: ordine del messaggio finale (proposta preferenze-v51, punto 2).
 
 ## Da dire a Mario nella domanda (al massimo 15 righe)
 - Cambia il testo di due regole: il sì per i file di `.claude/` (punto 1) e «mai lavori a metà» (punto 5).
 - Le regole sempre caricate crescono di circa 30 token a chat.
 - Si spegne un promemoria (punto 3): per riaccenderlo basta tornare indietro.
+- La guardia: cambia un numero solo (punto 8), nessun divieto tolto. Bozza della domanda: `domanda-bozza.md`.

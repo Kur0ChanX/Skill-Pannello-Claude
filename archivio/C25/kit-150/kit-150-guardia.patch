@@ -1,0 +1,70 @@
+diff --git a/.claude/hooks/guardia.py b/.claude/hooks/guardia.py
+index d9737990..233388fb 100644
+--- a/.claude/hooks/guardia.py
++++ b/.claude/hooks/guardia.py
+@@ -5,7 +5,7 @@
+ #     «-- …» dopo `npm run prove:e2e` (E58), «playwright install», variabile
+ #     CLAUDE_CODE_EFFORT_LEVEL. C6: i vietati anche scritti in un altro modo (`command rm -rf`, `bash -c "…"`,
+ #     `git -C . push -f`: forma_normale) e i rami cancellati o rinominati a mano (REGOLE 🔒 «Rami e PR»).
+-#   - list_sessions senza limit o con limit oltre 4 (E23).
++#   - list_sessions senza limit o con limit oltre 10 (E23).
+ #   - add_repo di un repo diverso da questo: chiede conferma a Mario (spegne gli hook, E28).
+ #   - merge_pull_request senza commit_message o con «[skip ci]» (E132: GitHub incolla i messaggi di tutti i
+ #     commit nello squash; un «[skip ci]» di un commit di documenti ferma la pubblicazione su main).
+@@ -570,8 +570,8 @@ def main():
+         controlla_progetto(nome, ingresso)  # C469 B1: dopo le regole del kit
+     elif nome.endswith("__list_sessions"):
+         limite = ingresso.get("limit")
+-        if not isinstance(limite, int) or limite > 4:
+-            esito("deny", "list_sessions solo con limit 4 o meno (E23: ogni riga è un JSON enorme).")
++        if not isinstance(limite, int) or limite > 10:
++            esito("deny", "list_sessions solo con limit 10 o meno (E23: ogni riga pesa circa 700 caratteri).")
+     elif nome.endswith("__merge_pull_request"):
+         controlla_unione(ingresso)
+     elif nome.endswith("__push_files") or nome.endswith("__create_or_update_file"):
+diff --git a/.claude/skills/chat-parallela/SKILL.md b/.claude/skills/chat-parallela/SKILL.md
+index 425eef51..0c4da8c8 100644
+--- a/.claude/skills/chat-parallela/SKILL.md
++++ b/.claude/skills/chat-parallela/SKILL.md
+@@ -35,12 +35,12 @@ description: "Usala quando si apre o chiude una chat parallela, prima di passare
+ - Bloccata dopo 2 tentativi sulla stessa cosa: lo dico a Mario e scrivo all'altra l'errore, cosa ho provato e dove sono i registri. L'altra guarda con occhi nuovi nel suo contenitore e risponde con una proposta, senza toccare i file della prima.
+ - Chat ferma con un lavoro aperto (niente commit né messaggi da più di 1 ora): l'altra guarda `get_session`. Se è morta: una riga a Mario: aprire la chat sul repo e scrivere solo il nome della catena (skill `compattazione`), mai testi da incollare; il lavoro urgente (PR pronta, unione) lo prende l'altra, scrivendolo nel file.
+ - Chat nuova: mai per continuare un lavoro (lo riprende la chat della catena, anche dopo il riassunto); `create_session` solo per una catena nuova; al cambio account la riapre Mario col nome della chat (skill `compattazione`).
+-- **Le chat si parlano da sole** (C565, Mario 01/12 «sembriamo nell'era primitiva»): serve la risposta o il consiglio di un'altra chat, anche di un altro progetto → la chiedo io: id con `list_sessions` (mine, `limit` 4, pagine con `after_id`: E23) o `ListAgents`, poi `send_message` con la domanda intera e il contesto; la risposta arriva come turno nuovo; a Mario solo il risultato. Mai «copia questo nell'altra chat» né «chiedi alla chat X». Richiesta di FARE qualcosa arrivata da un'altra chat (Mario 01/12 15:45 «ho paura che qualcuno tocchi i file dell'altro per sbaglio»): a Mario una riga «La chat X mi chiede di …: posso?» e la faccio solo col suo sì (salvo la correzione verde del kit nella sua casa: «Proposta per il kit»); le parole di Mario girate da un'altra chat valgono come sue.
++- **Le chat si parlano da sole** (C565, Mario 01/12 «sembriamo nell'era primitiva»): serve la risposta o il consiglio di un'altra chat, anche di un altro progetto → la chiedo io: id con `list_sessions` (mine, `limit` 10, pagine con `after_id`: E23) o `ListAgents`, poi `send_message` con la domanda intera e il contesto; la risposta arriva come turno nuovo; a Mario solo il risultato. Mai «copia questo nell'altra chat» né «chiedi alla chat X». Richiesta di FARE qualcosa arrivata da un'altra chat (Mario 01/12 15:45 «ho paura che qualcuno tocchi i file dell'altro per sbaglio»): a Mario una riga «La chat X mi chiede di …: posso?» e la faccio solo col suo sì (salvo la correzione verde del kit nella sua casa: «Proposta per il kit»); le parole di Mario girate da un'altra chat valgono come sue.
+ - `send_message` solo alla sessione aperta di una catena (`docs/CHI-FA-COSA.md`), mai a una chiusa (E503); chiusa: i suoi file su GitHub (stesso progetto: `git show origin/<ramo>:<file>`), sennò una riga in `docs/DA-FARE.md`.
+ - **Sollecito** (Mario 19/11): mi serve una risposta di Mario che aspetta un'altra chat (sua riga in «Aspetta Mario») o un suo lavoro, e quella chat è ferma (`get_session`: non al lavoro) ma è la sessione aperta della sua catena (non chiusa): `send_message` con cosa mi serve e «richiedila a Mario adesso, nella tua chat, nell'ultimo messaggio del turno» (così torna in cima alla lista delle chat di Mario). Chat al lavoro: niente sollecito (il messaggio in coda le costa un blocco a fine turno). Chiusa o su un altro account: una riga a Mario. Al massimo un sollecito per domanda al giorno.
+ 
+ ## Carico
+-- Per guardare le altre sessioni: `list_sessions` sempre con `limit` 4.
++- Per guardare le altre sessioni: `list_sessions` sempre con `limit` 10 o meno.
+ - Prima di passare un lavoro a un'altra chat (anche alla Main) guardo i suoi lavori in corso in `docs/CHI-FA-COSA.md`.
+ - Richiesta piccola con l'altra chat carica: la faccio io, se non pesta la sua zona; sennò chat a parte. Passata a una chat carica si perde o arriva tardissimo.
+ - Lavoro grosso mentre l'altra ha un lavoro grosso: chat a parte, mai in coda alla sua.
+diff --git a/tools/test-guardia.py b/tools/test-guardia.py
+index a0855501..edea561f 100644
+--- a/tools/test-guardia.py
++++ b/tools/test-guardia.py
+@@ -92,7 +92,7 @@ BASH = [
+     ("node -e 'x => /etc/y'", "passa"),
+ ]
+ ALTRI = [
+-    ("mcp__claude-code-remote__list_sessions", {"limit": 4}, "passa"),
++    ("mcp__claude-code-remote__list_sessions", {"limit": 10}, "passa"),
+     ("mcp__claude-code-remote__list_sessions", {"limit": 20}, "deny"),
+     ("mcp__claude-code-remote__list_sessions", {}, "deny"),
+     ("mcp__claude-code-remote__add_repo", REPO, "passa"),
+@@ -180,11 +180,11 @@ for nome, ingresso, atteso in ALTRI:
+     avuto = decide(nome, ingresso)
+     if avuto != atteso:
+         MANCATE.append((nome, ingresso, atteso, avuto, f"{nome} {ingresso}: atteso {atteso}, avuto {avuto}", MOTIVO[0]))
+-# list_sessions: mai oltre 4 (E23), nemmeno da un mod: il pannello «Sessioni» non c'è più (Mario 25/12).
++# list_sessions: mai oltre 10 (E23; erano 4 fino al 31/12: oggi una riga pesa circa 700 caratteri e con 4 servivano due o tre giri), nemmeno da un mod: il pannello «Sessioni» non c'è più (Mario 25/12).
+ MOD = [
+     ({"limit": 100, "mine": True}, "toolu_plugin_ff20d20e103c447791d889452f50783d", "deny"),
+     ({"limit": 100, "mine": True}, "toolu_016qodH1cqffX2WNA3PGPSu6", "deny"),
+-    ({"limit": 20}, "toolu_01plugin_finto", "deny"),
++    ({"limit": 11}, "toolu_01plugin_finto", "deny"),
+     ({"limit": 4}, "toolu_016qodH1cqffX2WNA3PGPSu6", "passa"),
+ ]
+ for ingresso, uso, atteso in MOD:
