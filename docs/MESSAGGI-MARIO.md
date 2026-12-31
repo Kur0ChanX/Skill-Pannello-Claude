@@ -2,27 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-28 05:22 · 01WTjqUxA9Z1
-Vai avanti tutto da solo, io vado a letto.
-
-## 2026-12-28 11:58 · 01WTjqUxA9Z1
-519 1
-
-Poi questi punti: li ho controllati sul Kit 142 e mancano ancora. Se uno è già nelle correzioni pronte per il Kit 143, dimmelo e basta.
-
-1. Sveglie: quella di RVC Main (create_trigger, 07:13) è fallita con ACCESS_DENIED il 27/12 e il 28/12, e nessuno me l'ha detto. da-solo.py vede i rifiuti solo quando la sveglia viene messa. Aggiungi il controllo delle sveglie che falliscono quando suonano, con avviso a me e prova rossa/verde.
-
-2. Per RVC Main nuova, metti nei passi anche questo:
-- la vecchia prima finisce e salva su GitHub tutto il lavoro in corso, comprese le mie risposte B490, B491 e B494;
-- la nuova rimette la sveglia delle 07:13 e si spegne quella vecchia;
-- la nuova mette il suo indirizzo (chat.id) nelle schede RVC aperte della pagina «Stato Avanzamento Progetti», così il Postino le porta a lei;
-- alla fine prova vera: riceve un messaggio da un'altra chat e una sveglia.
-
-3. EdilCannas è in pausa finché non lo riapro io: niente avvisi né richieste di aggiornare il kit a quella chat.
-
-## 2026-12-28 13:38 · 01WTjqUxA9Z1
-1
-
 ## 2026-12-28 14:08 · 01WTjqUxA9Z1
 miglioriamo il kit deve sempre automigliorarsi senza conflitti o problemi stando attento a token e luccidità di penseriero e ragionamento
 
@@ -133,3 +112,12 @@ Però meno registri, quali sono i vantaggi che possiamo avere e quali sono gli s
 
 ## 2026-12-30 15:10 · 01WTjqUxA9Z1
 Cosa ci manca da fare? Hai domande da farmi?
+
+## 2026-12-31 00:36 · 01WTjqUxA9Z1
+fatto, ho incollato il testo in RVC Main
+
+## 2026-12-31 00:36 · 01WTjqUxA9Z1
+531 incollato poi continua con quello che ti manca
+
+## 2026-12-31 02:20 · 01WTjqUxA9Z1
+mc 532 1

@@ -1,10 +1,23 @@
-# Ultima risposta di Claude (30/12/2026 07:28 ora italiana)
+# Ultima risposta di Claude (31/12/2026 01:01 ora italiana)
 
-Tutto salvato su GitHub: mancava solo il contatore delle versioni di questa chat, che ora è r178. Nessun kit è cambiato.
+Ho capito: testo incollato, quindi MC531 = 1, e vado avanti con quello che tocca a me.
 
-Il difetto segnalato da RVC (due scritte attaccate che la misura non vede) resta fra le proposte per il Kit 150.
+**Le prove in RVC sono chiuse, e le tue richieste aperte scendono da 36 a 29.** Il Kit 149 è pronto: per pubblicarlo serve il tuo sì.
 
-👉 DA FARE TU
-Serve a sapere se il kit piccolo funziona su Windows. Se hai già incollato il testo delle 04:59 nella chat NZXT, sul tuo PC, portami qui le 5 righe del suo resoconto.
+───
+✅ FATTO
+- **RVC Main mi ha risposto.** Ha tolto la cartella di prova nel modo giusto. I vecchi guasti del kit, per quello che può vedere, non sono più tornati.
+- **Kit 149:** ho aggiunto tre correzioni segnalate ieri dalle altre chat. Nel giro intero 3 prove su 117 erano rosse. Due le ho corrette e rifatte; la terza chiede solo di aggiornare la pagina «Il kit» quando …
 
-📮 Domande aperte: 5 · nel messaggio delle 04:59: MC506 · per leggerle scrivi «aperte»: MC530, MC527, MC470, MC463
+## Domande a Mario
+
+❓ DOMANDE
+**DOMANDA MC532**
+📌 Di cosa parliamo: **il Kit 149**, pronto in una copia. Se dici sì, arriva nei progetti che hanno già il kit nuovo; qualche chat può chiederti ancora un sì. Finché non rispondi, resta tutto com'è.
+
+Cosa cambia:
+- **Meno token**: la chat chiude ogni risposta in meno passaggi.
+- **Testo incollato**: se dentro c'è «fermati», la chat non si ferma più per sbaglio.
+- **Numeri delle domande**: due domande non prendono più lo stesso numero.
+- **Scritte attaccate**: la misura della grafica adesso le vede.
+- **Lingua**: se una chat ti scrive in spagnolo, il controllo se ne …
