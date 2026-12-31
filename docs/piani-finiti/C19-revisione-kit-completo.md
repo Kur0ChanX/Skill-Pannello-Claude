@@ -1,3 +1,5 @@
+CHIUSO il 31/12/2026: revisione finita, nessun passo aperto; quello che resta vive nelle voci di Da fare (C17-e, C19-d, C19-f) e in C25.
+
 # C19 · Revisione del kit completo: conflitti, problemi, idee nuove, kit che si migliora da solo
 
 Chat: Casa del Kit (Fable in chat dal 19/12, messo da Mario), ramo `claude/kit-ramo-definitivo`. Nato il 19/12 00:33. Niente codice in questo lavoro: le proposte entrano poi dal cancello di C17 (`proposte/in-attesa/`), le rosse col sì di Mario.
@@ -93,7 +95,7 @@ Passi aperti di `docs/lavori-in-corso/C17-casa-del-kit.md` dopo D6 = 5 e K6 stre
 Parti da `archivio/C17/rapporti/10-come-fanno-i-professionisti.md` (non rifarlo). Dalla documentazione ufficiale di oggi (code.claude.com/docs, Context7): tutti gli eventi degli hook, hook `async`, hook che riscrivono l'ingresso o aggiungono contesto, hook dentro skill e aiutanti, `ConfigChange`, regole a percorso (`.claude/rules/` con `paths`), campi nuovi delle skill, aiutanti con motore e pensiero, plugin nel cloud, script d'avvio dell'ambiente. Per ognuno: quale pezzo fatto a mano del kit può sostituire o semplificare (nomi dei nostri controlli da `.claude/settings.json`), con la fonte (indirizzo e data).
 
 ### Come lanciarli (prompt corto)
-«Sei l'aiutante R<n> della revisione C19 del kit. Il tuo incarico è nel file /home/user/Skill-Pannello-Claude/docs/lavori-in-corso/C19-revisione-kit-completo.md: leggi "Incarico comune" e "R<n>", poi "Fatti visti dal vivo" e "Idee di Fable". Fai quello, scrivi il rapporto nel file indicato e torna con massimo 12 righe.»
+«Sei l'aiutante R<n> della revisione C19 del kit. Il tuo incarico è nel file /home/user/Skill-Pannello-Claude/docs/piani-finiti/C19-revisione-kit-completo.md: leggi "Incarico comune" e "R<n>", poi "Fatti visti dal vivo" e "Idee di Fable". Fai quello, scrivi il rapporto nel file indicato e torna con massimo 12 righe.»
 
 ## Sintesi di Fable (19/12 00:55) · dai rapporti R1-R6 in `archivio/C19/rapporti/`
 

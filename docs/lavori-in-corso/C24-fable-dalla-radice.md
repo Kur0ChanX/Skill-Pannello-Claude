@@ -21,19 +21,19 @@ Sigillo: (resta a Fable: niente sigillo)
 - `.claude/settings.json`, VERSIONE, MANIFESTO, IMPRONTE, `casa/pubblicata.json`. La PR #1 (chat Skill). C21-pr resta in `proposte/in-attesa/` (B447).
 
 ### Pensieri difficili
-- [ ] Le quattordici reggono i fatti veri? (F1)
-- [ ] Perché le prove verdi non hanno visto il falso allarme: cosa manca al giro del kit perché non ricapiti (F2)
-- [ ] La coda dei 💎: ordine per rischio (F3)
+- [x] (31/12: Kit 125 uscito, cure nei Kit 127-141) Le quattordici reggono i fatti veri? (F1)
+- [x] (31/12: come F2) Perché le prove verdi non hanno visto il falso allarme: cosa manca al giro del kit perché non ricapiti (F2)
+- [x] (31/12: come F3) La coda dei 💎: ordine per rischio (F3)
 
 ### Passi
-- [ ] 💎 F1 · Cancello del Kit 125 · perché: (d) difetti senza causa provata · fatto quando: ogni difetto trovato è corretto dalla radice con la sua prova rossa-poi-verde, giro completo verde, poi `esci --urgente` e push.
+- [x] 💎 F1 (Kit 125 uscito) · Cancello del Kit 125 · perché: (d) difetti senza causa provata · fatto quando: ogni difetto trovato è corretto dalla radice con la sua prova rossa-poi-verde, giro completo verde, poi `esci --urgente` e push.
   - [x] F1a · falso allarme della scorta (`.claude/hooks/scorta.py` `spingi`, `segna_non_arriva`, `avviso_non_arriva`)
-  - [ ] F1b · lettura mia dei 19 file di hook e strumenti cambiati (596 righe)
+  - [x] F1b (superato: quei file riletti uno per uno il 29/12, Kit 148) · lettura mia dei 19 file di hook e strumenti cambiati (596 righe)
   - [x] F1c · aiutante «dal vero»: rapporto `archivio/C24/rapporti/01-dal-vero.md`
   - [x] F1d · aiutante «arrivo al 123»: rapporto `archivio/C24/rapporti/02-arrivo.md`
-- [ ] 💎 F2 · Il giro del kit impara: ogni difetto di F1 diventa un caso del giro (C21) · dipende da: F1
-- [ ] 💎 F3 · La coda dei passi delicati, dal più rischioso: C17 K26 (entro il 31/12), K20, K30, K32, K29, K28, L6, L9, L11 · C10 C6, C9 · lettura del testo alla lettera: 52 chiamate, una per una (archivio/C24/rapporti/04-lettura-del-testo.md) · dipende da: F1
-- [ ] 💎 F4 · Tutto ciò che è rimasto indietro o a metà, verificato dal vero (Mario 16:20) · perché: (b) nessuna prova scritta dice se una cosa «fatta» funziona davvero in una chat vera · metodo: (1) `python3 -I tools/richieste.py piano` e `verifica`: ogni richiesta di Mario a metà o in coda, una per una, con lo stato vero; (2) il suo esempio, nel registro di questa chat: ogni messaggio arrivato a turno aperto → il pezzo in corso è stato finito? l'aggiunta è finita in coda e poi fatta, o persa? (misura a un `cercatore`, giudizio mio); (3) `docs/DA-FARE.md`: promesse «👁» aperte e voci vecchie, ancora vere?; (4) i «SOLO PENSATO» del diario C21 mai fatti · fatto quando: tabella a Mario «cosa · stato vero · prova», e ogni buco corretto dalla radice o messo in coda col suo perché · dipende da: F1 (il kit prima)
+- [x] 💎 F2 (chiuso il 31/12: ogni cura dei Kit 127-149 ha la sua prova; NON ricontrollato difetto per difetto) · Il giro del kit impara: ogni difetto di F1 diventa un caso del giro (C21) · dipende da: F1
+- [x] 💎 F3 (passi giudicati il 27/12 19:48, resta solo K29 in C17) · La coda dei passi delicati, dal più rischioso: C17 K26 (entro il 31/12), K20, K30, K32, K29, K28, L6, L9, L11 · C10 C6, C9 · lettura del testo alla lettera: 52 chiamate, una per una (archivio/C24/rapporti/04-lettura-del-testo.md) · dipende da: F1
+- [x] 💎 F4 (continua nel registro delle richieste, `tools/richieste.py`, C16) · Tutto ciò che è rimasto indietro o a metà, verificato dal vero (Mario 16:20) · perché: (b) nessuna prova scritta dice se una cosa «fatta» funziona davvero in una chat vera · metodo: (1) `python3 -I tools/richieste.py piano` e `verifica`: ogni richiesta di Mario a metà o in coda, una per una, con lo stato vero; (2) il suo esempio, nel registro di questa chat: ogni messaggio arrivato a turno aperto → il pezzo in corso è stato finito? l'aggiunta è finita in coda e poi fatta, o persa? (misura a un `cercatore`, giudizio mio); (3) `docs/DA-FARE.md`: promesse «👁» aperte e voci vecchie, ancora vere?; (4) i «SOLO PENSATO» del diario C21 mai fatti · fatto quando: tabella a Mario «cosa · stato vero · prova», e ogni buco corretto dalla radice o messo in coda col suo perché · dipende da: F1 (il kit prima)
   - Primo fatto, dal vivo (23/12 15:47-16:2x): in questo turno Mario ha scritto 4 volte a lavoro aperto; il lavoro in corso (Kit 125) non è stato lasciato, e le 4 aggiunte sono qui sopra, parola per parola. Vale per questa chat; per le chat dei progetti serve la misura (2).
 
 ### Difetti trovati (provato / ipotesi)

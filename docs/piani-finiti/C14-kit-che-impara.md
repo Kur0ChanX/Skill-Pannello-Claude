@@ -1,3 +1,5 @@
+CHIUSO il 31/12/2026: nessun passo aperto; il kit che impara è la pagella di ogni settimana, in C25.
+
 # C14 · Il kit che impara da solo (16/12/2026)
 
 ## Parole di Mario

@@ -10,7 +10,7 @@ Esce un kit → tutte le chat di tutti i progetti e dei due account lo usano da 
 ## Cosa si sa già (da ricontrollare: è del 18/12, le guide cambiano)
 - Oggi: una copia del kit dentro ogni progetto, aggiornata da `kit-aggiorna.py` (al massimo ogni 2 ore, prove del kit lanciate in ogni progetto, un commit, a volte `DA-UNIRE.txt` col sì di Mario).
 - `archivio/C17/rapporti/10-come-fanno-i-professionisti.md`: plugin dichiarato nel repo non aggiunto nelle sessioni cloud; plugin dell'account sì; script d'avvio con una memoria fino a circa 2 giorni; hook e skill in `~/.claude` scritti dallo script: «non risulta», mai provato.
-- C10 (`docs/lavori-in-corso/C10-fusione-a-tappe.md`): kit a forma di plugin, sentinella e canarini già progettati; C17 scelse la copia in ogni progetto. Questa richiesta riapre quella scelta.
+- C10 (`docs/piani-finiti/C10-fusione-a-tappe.md`): kit a forma di plugin, sentinella e canarini già progettati; C17 scelse la copia in ogni progetto. Questa richiesta riapre quella scelta.
 
 ## Guide ufficiali lette il 25/12/2026 (punto 1, a metà)
 - **Plugin dell'account** (`code.claude.com/docs/en/plugins/loading.md`, «Synced plugins»): un plugin acceso su claude.ai/customize/plugins si carica come `<nome>@synced` nelle sessioni cloud e «downloads when you start a session or Claude starts a thread in your project». Un negozio nostro si aggiunge con un indirizzo GitHub (`claude.com/docs/plugins/overview.md`, «Add marketplace»). Vale per ogni progetto dell'account; i due account vanno accesi tutti e due.
