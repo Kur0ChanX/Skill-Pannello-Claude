@@ -2,9 +2,9 @@
 Prima di questo elenco: Kit 121 · 22/12/2026 22:24
 
 ## Da parte
-- 29/12/2026 23:17 · il controllo dei file vecchi è più veloce nei progetti grandi e avvisa anche quando un'altra chat ha cambiato nome al file
 
 ## Uscite
+- 31/12/2026 02:21 · UTILE: ogni risposta si chiude con meno token, e quattro difetti visti dalle altre chat sono corretti · il controllo dei file vecchi è più veloce nei progetti grandi e avvisa anche quando un'altra chat ha cambiato nome al file; una risposta si chiude in meno passaggi e costa meno token; un testo incollato che contiene «fermati» non ferma più la chat; due domande non prendono più lo stesso numero; la misura della grafica vede due scritte attaccate; il controllo della lingua si accorge anche dello spagnolo
 - 29/12/2026 17:10 · URGENTE: il Kit 147 in RVC aveva 3 prove rosse e i file nuovi non si salvavano · nei progetti già passati al kit unico le prove vecchie rimaste ferme si tolgono e la guardia scritta nelle impostazioni torna pari: il kit se ne accorge da solo e dice il comando
 - 29/12/2026 13:40 · UTILE: i tuoi messaggi si copiano di nuovo ogni notte, un solo messaggio finale, e i controlli non fermano più i tuoi ordini · la copia notturna dei tuoi messaggi riparte nei progetti col kit unico; una domanda dimenticata la scrive il programma sotto il messaggio, senza un secondo messaggio finale; una chat nuova si prende le domande di quella finita; un tuo ordine sul motore non viene più fermato; due chat non si aspettano più a vicenda; una pagina dove le risposte andrebbero perse si ferma prima; il conto dei consumi è giusto; istruzioni più corte e coi nomi giusti degli strumenti
 - 29/12/2026 02:51 · UTILE: i controlli non si contraddicono più: un pezzo solo decide se un messaggio ti chiede qualcosa e chi l'ha scritto · un pezzo solo decide se un messaggio ti chiede qualcosa e chi l'ha scritto: i controlli non si contraddicono più

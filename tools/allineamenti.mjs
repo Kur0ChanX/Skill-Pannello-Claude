@@ -6,7 +6,8 @@
 //   dentro    icona (±1, forma del disegno), numero, «?» o emoji (±2, pixel veri) al centro del suo cerchio o tasto
 //   in riga   pezzi piccoli di una riga flessibile «al centro» con i centri allineati (±1,5)
 //   staccato  almeno 4 px fra un segno e la scritta accanto (3 fra due scritte); vale anche per un'icona con la scritta
-//             nuda accanto, fuori dalle righe flessibili (2 px dentro un bollino piccolo o con uno spazio scritto in mezzo)
+//             nuda accanto, fuori dalle righe flessibili (2 px dentro un bollino piccolo o con uno spazio scritto in mezzo),
+//             e per due scritte di seguito, ognuna nel suo pezzo
 //   insieme   un segno (icona, numero, emoji) non resta a fine riga con la sua scritta andata a capo
 //   simmetria (Mario 20/11 «lavorare simmetrico quando c'è bisogno») spazi uguali fra 3 o più pezzi uguali in fila
 //             (±1,5) e, dentro un tasto o bollino col contenuto al centro, lo stesso spazio ai due lati (±2)
@@ -390,6 +391,26 @@ export function scansione({ zona = null, tolleranze = {}, pixel = false } = {}) 
     const testi = [];
     const giro = document.createTreeWalker(radice, NodeFilter.SHOW_TEXT);
     for (let n = giro.nextNode(); n; n = giro.nextNode()) if (n.textContent.trim() && vede(n.parentElement) && !libero(n.parentElement)) testi.push(n);
+    // 3 ter · staccato, due scritte di seguito (30/12, da RVC Main: «Nomein turno fino alle 16», nome e nota a 0 px in un tasto
+    // non flessibile, «a posto»). Solo due pezzi con un contenitore loro e una lettera ai due lati: «pre<b>fisso</b>», «12px»,
+    // <mark>, <sup> e la punteggiatura sono una parola sola, scritta così apposta.
+    for (let k = 0; k + 1 < testi.length; k++) {
+      const [p, q] = [testi[k], testi[k + 1]], [s, d] = [p.textContent, q.textContent];
+      const a = s.trimEnd().length, da = d.search(/\S/);
+      if (!/\p{L}$/u.test(s.slice(0, a)) || !/^\p{L}/u.test(d.slice(da)) || s.trim().length < 2 || d.trim().length < 2) continue;
+      const tra = document.createRange();
+      tra.setStart(p, a); tra.setEnd(q, da);
+      const comune = tra.commonAncestorContainer;
+      if (p.parentElement === comune || q.parentElement === comune || /flex/.test(stile(comune).display)) continue; // fila: controllo 3
+      let salta = false;
+      for (const n of [p, q]) for (let e = n.parentElement; e && e !== comune; e = e.parentElement) salta ||= sopra(e) || /^(mark|sup|sub|rt|rp|wbr)$/i.test(e.tagName);
+      if (salta || tra.cloneContents().querySelector('svg, img, canvas, br, input, select, textarea, video')) continue;
+      const bordo = (n, x, y, ultimo) => { const r = document.createRange(); r.setStart(n, x); r.setEnd(n, y); const c = [...r.getClientRects()].filter((z) => z.width > 0); return ultimo ? c[c.length - 1] : c[0]; };
+      const [u, v] = [bordo(p, a - 1, a, true), bordo(q, da, da + 1, false)];
+      if (!u || !v || Math.min(u.bottom, v.bottom) - Math.max(u.top, v.top) < 3) continue; // non sulla stessa riga
+      const spazio = v.left - u.right, minimo = /\s/.test(tra.toString()) ? 1 : T.spazioTesti; // spazio scritto in mezzo: in piccolo è meno di 3 px
+      if (spazio < minimo && spazio > -8) problemi.push({ tipo: 'staccato', dove: `${nome(p.parentElement)} | ${nome(q.parentElement)}`, cosa: `«${s.trim().slice(-20)}» e «${d.trim().slice(0, 20)}» a ${tondo(spazio)} px (almeno ${minimo})`, x: tondo(spazio) });
+    }
     const riquadro = (n, da, a) => { const r = document.createRange(); r.setStart(n, da); r.setEnd(n, a); const q = [...r.getClientRects()].filter((x) => x.width > 0); return q[q.length - 1] || null; };
     for (let k = 0; k < testi.length; k++) {
       const n = testi[k], s = n.textContent;

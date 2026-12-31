@@ -11,6 +11,42 @@
  },
  "aspetta": [
   {
+   "t": "Incolla il testo nella chat NZXT",
+   "r": "Prova un kit piccolo sul tuo PC.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Si vede se tre programmi del kit funzionano anche su Windows."
+    ],
+    [
+     "Come si fa",
+     "Il testo è nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt): copialo nella chat NZXT, poi incolla qui il suo resoconto. Se non lo trovi scrivi «passi 530»."
+    ]
+   ],
+   "voci": [
+    "MC530"
+   ]
+  },
+  {
+   "t": "Porta il kit nell'altro account",
+   "r": "Primo passo: le Preferenze.",
+   "s": "te",
+   "d": [
+    [
+     "A cosa serve",
+     "Le chat di quell'account prendono il kit nuovo da sole, come qui."
+    ],
+    [
+     "Come si fa",
+     "Scrivi «passi 527» nella [chat Casa del Kit](https://claude.ai/code/session_01WTjqUxA9Z1yqgvFDZo6wYt): te li ridò uno alla volta."
+    ]
+   ],
+   "voci": [
+    "MC527"
+   ]
+  },
+  {
    "t": "Rispondi in Jona",
    "r": "Una domanda sul kit nella sua chat.",
    "s": "te",
@@ -66,25 +102,6 @@
    ]
   },
   {
-   "t": "Togli la chiave vecchia da Disneyland",
-   "r": "Impedisce al kit nuovo di arrivare.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Con la chiave vecchia il progetto cerca il kit con un accesso che non vale più."
-    ],
-    [
-     "Come si fa",
-     "Apri [la chat di Disneyland](https://claude.ai/code/session_01WTjqUtN2ZoLeC6itKWoqCh): i passi sono nella sua domanda B73. Finito, scrivi «fatto» lì."
-    ]
-   ],
-   "voci": [
-    "C26",
-    "MC488"
-   ]
-  },
-  {
    "t": "Proteggi il ramo principale su GitHub",
    "r": "Una regola da accendere una volta sola.",
    "s": "te",
@@ -100,26 +117,6 @@
    ],
    "voci": [
     "MC470"
-   ]
-  },
-  {
-   "t": "Manda le ultime prove in RVC",
-   "r": "Ne restano due principali.",
-   "s": "te",
-   "d": [
-    [
-     "A cosa serve",
-     "Si vede se il kit regge nel lavoro vero, non solo nelle prove automatiche."
-    ],
-    [
-     "Come si fa",
-     "Scrivi «prove» nella chat Casa del Kit: ti ridò i messaggi pronti."
-    ]
-   ],
-   "voci": [
-    "MC463",
-    "C24-q",
-    "C24-zq"
    ]
   }
  ],
@@ -140,10 +137,10 @@
   ],
   [
    "RVC",
-   "142",
-   "ok",
-   "Kit unico acceso: niente da installare",
-   "28/12"
+   "148",
+   "te",
+   "I file del 148 aspettano il tuo sì là: R570",
+   "31/12"
   ],
   [
    "Jona Ordini",
@@ -161,10 +158,10 @@
   ],
   [
    "Guida Disneyland",
-   "76",
-   "te",
-   "Chiave da togliere",
-   "26/12"
+   "148",
+   "ok",
+   "Kit 148 installato, si aggiorna da solo",
+   "30/12"
   ],
   [
    "Parigi in tasca",
@@ -269,24 +266,6 @@
    ]
   },
   {
-   "t": "Kit bloccato da un riavvio",
-   "r": "Corretto col Kit 129.",
-   "s": "vedi",
-   "d": [
-    [
-     "Prima",
-     "Se il computer della chat si spegneva durante l'installazione, il kit restava fermo in tutto il progetto."
-    ],
-    [
-     "Come lo vedi",
-     "Riprova da solo. Serve un riavvio vero per esserne certi."
-    ]
-   ],
-   "voci": [
-    "C29"
-   ]
-  },
-  {
    "t": "Troppi messaggi fra le chat",
    "r": "Corretto col Kit 130.",
    "s": "vedi",
@@ -327,34 +306,20 @@
    "v": [
     {
      "t": "Kit leggero",
-     "r": "I tagli sono usciti col Kit 147.",
+     "r": "Il Kit 149 chiude le risposte in meno passaggi.",
      "s": "",
      "d": [
       [
        "A che punto",
-       "Finite le istruzioni lunghe e i controlli doppi. Le regole corte restano: accorciarle farebbe risparmiare meno dell’1 % di una chat."
+       "Chiudere una risposta costa circa un terzo in meno, misurato su sole 7 risposte. Sul totale vale poco: circa il 5 %, è una stima."
+      ],
+      [
+       "Dopo",
+       "Una settimana di misura, poi si decide cosa togliere ancora."
       ]
      ],
      "voci": [
       "C25-b"
-     ]
-    },
-    {
-     "t": "I quattro guasti visti da RVC",
-     "r": "Corretti. Mancano le sue risposte.",
-     "s": "",
-     "d": [
-      [
-       "Corretti",
-       "Memoria a fine turno, progetto fermo in silenzio, pannello Sessioni rimasto in giro, kit vecchio."
-      ],
-      [
-       "Da fare",
-       "RVC ha il kit nuovo dal 28 dicembre. Mancano le sue risposte alle mie domande. Disneyland e Parigi in tasca sono al 76."
-      ]
-     ],
-     "voci": [
-      "C29"
      ]
     },
     {
@@ -439,7 +404,7 @@
     },
     {
      "t": "Prova «senza»",
-     "r": "Dal 31 dicembre.",
+     "r": "Dopo la misura del Kit 149.",
      "s": "",
      "d": [
       [

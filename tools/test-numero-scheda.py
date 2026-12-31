@@ -29,6 +29,9 @@ def numero(file):
 
 
 controlla(numero({}) == 'B1', 'progetto vuoto: B1')
+# 30/12 (chat Skill): B7 data due volte, la domanda nuova ha coperto il file della vecchia. Il conto non aveva il 7 e la riga era già uscita
+controlla(numero({'docs/domande/B7.txt': 'DOMANDA B7: vecchia?\n', 'docs/misure/numeri-scheda/aaa.txt': '6\n'}) == 'B8', 'domanda chiusa rimasta solo in docs/domande/B7.txt: B8')
+controlla(numero({'docs/domande/BD12.txt': 'x\n', 'docs/domande/note-2026.txt': 'x\n', 'docs/domande/B9.txt.bak': 'x\n'}) == 'B13', 'conta ogni lettera, non gli altri file')
 controlla(numero({'docs/DA-FARE.md': '## 0. Aspetta Mario\n- 04/12 · 💚 Concierge 83 · 📮 B12 · 📌 Di cosa parliamo: x\n'}) == 'B13',
           'segno 📮 B12 nella riga: B13')
 controlla(numero({'docs/DA-FARE.md': 'router MERCUSYS MB520-5G, B2B, AB30\n- 04/12 · 📮 B7 · y\n'}) == 'B8',
