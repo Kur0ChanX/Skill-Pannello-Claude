@@ -6,6 +6,6 @@ Copia di lavoro: ramo locale `kit-150` in una cartella temporanea; la verità è
 3. **«Secondo sguardo» spento** · da fare. 132 scatti; nei 18 testi letti dopo lo scatto il difetto l'avevano trovato le prove. `cancello-fatto.py` (SGUARDO, SGUARDO_CORTO). Terzo passo della «prova del senza», ordine approvato il 24/12.
 4. **FONDO corto** in `fine-turno.py` · da fare (era di 43 righe: le decisive, le più vecchie, quante restano).
 5. **«Mai lavori a metà» contro «il resto va avanti»** · da fare, `REGOLE.md`: chiudo la mia parte, ciò che aspetta Mario non blocca.
-6. **`pulisci-scorte.py` dice perché tiene una copia** · da fare (C29-b): vecchia, lavoro nuovo, messaggi nuovi; e quante sono di chat aperte.
-7. **`uscita-kit.py aggiungi` rifiuta un testo che comincia con «-»** · da fare (il 31/12 «--help» era diventato un pezzo).
+6. **`pulisci-scorte.py` dice perché tiene una copia** · FATTO (C29-b): il perché accanto a ogni copia, il conto dei perché, quante sono di chat ancora aperte. Provato anche sulle 6 copie vere di qui: 2 «il ramo ha poi cambiato le stesse righe», 3 «lavoro o messaggi mai arrivati». In RVC si legge la prima notte dopo l'uscita.
+7. **`uscita-kit.py aggiungi` rifiuta un testo che comincia con «-»** · FATTO (il 31/12 «--help» era diventato un pezzo).
 Fuori dal 150, serve la v52 delle Preferenze: ordine del messaggio finale (proposta preferenze-v51, punto 2).

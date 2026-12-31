@@ -78,6 +78,63 @@ index ee2cc9a4..86c06807 100644
      return 0
  
  
+diff --git a/tools/pulisci-scorte.py b/tools/pulisci-scorte.py
+index 6a04cbe8..59586391 100644
+--- a/tools/pulisci-scorte.py
++++ b/tools/pulisci-scorte.py
+@@ -43,6 +43,7 @@ GIORNI = 30
+ # Quelle del ramo di lavoro e quelle già nel ramo (controllo veloce) si guardano sempre tutte.
+ TEMPO = 120
+ RIMANDATE = []  # lasciate alla notte dopo dall'ultimo `scegli`
++PERCHE = {}     # C29-b (31/12): nome della copia tenuta → perché resta. «0 tolte, 43 tenute» da solo non diceva dove guardare
+ TESTA_MSG = re.compile(r"^\+?## (\d{4}-\d{2}-\d{2} \S+) · ([A-Za-z0-9]+)", re.M)  # «## 2026-11-09 18:27 · 01FINTaxYwFh»
+ NOME = re.compile(r"scorta-(principale|parallela)(?:-(\d{8})-([A-Za-z0-9]{1,12}))?/(.+?)(?:-ferma-(\d{8})-\d{6}-[0-9a-f]+)?")
+ FILTRO = "blob:limit=200k"  # E381: testi e codice sì (279 MB in tutta la storia, 11/11), foto no (arrivano solo se servono)
+@@ -129,6 +130,7 @@ def scegli(voci, ramo, giorni=GIORNI, oggi=None, unite=False, attive=None, mia="
+         run("fetch", "-q", "--unshallow", "origin", timeout=600)
+     via, tenute = [], []
+     RIMANDATE.clear()
++    PERCHE.clear()
+     visti = messaggi_nel_ramo(ramo) if unite else set()
+     inizio = time.monotonic()
+     for v in vecchie:
+@@ -161,11 +163,17 @@ def solo_automatica(v, ramo, visti):
+     """C469 C2 (Mario 09/11 «vai come consiglio»): scorta di sessione chiusa col solo commit automatico (file della
+     scorta: ultimo messaggio, registro, ultima risposta) mai unito. Si toglie solo se unirla non porta niente E ogni
+     messaggio di Mario della sua sessione è già arrivato nel ramo: un messaggio mai arrivato la tiene (E290)."""
+-    if not visti or lavoro_della_scorta(f"origin/{v[0]}", head=f"origin/{ramo}") != "niente":
++    if not visti:
++        PERCHE[v[0]] = "messaggi del ramo non letti: nel dubbio resta"
++        return False
++    porta = lavoro_della_scorta(f"origin/{v[0]}", head=f"origin/{ramo}")
++    if porta != "niente":
++        PERCHE[v[0]] = "il ramo ha poi cambiato le stesse righe" if porta == "vecchia" else "lavoro o messaggi mai arrivati nel ramo"
+         return False
+     for f in FILE_REGISTRO.values():
+         rc, testo = run("show", f"origin/{v[0]}:{f}")
+         if rc == 0 and any(m[1] == v[3] and m not in visti for m in TESTA_MSG.findall(testo)):
++            PERCHE[v[0]] = "un messaggio di Mario mai arrivato nel ramo"
+             return False
+     return True
+ 
+@@ -313,10 +321,16 @@ def main(argv=None):
+     else:
+         print(f"Scorte del ramo {a.ramo} su GitHub: {len(voci)}; più vecchie di {a.giorni} giorni e già nel ramo: {len(via)}; "
+               f"vecchie con lavoro non nel ramo (restano, da guardare): {len(tenute)}.")
++    if a.unite:
++        conto = {p: sum(PERCHE.get(v[0]) == p for v in tenute) for p in sorted(set(PERCHE.values()))}
++        if any(conto.values()):
++            print("  perché restano: " + " · ".join(f"{n} {p}" for p, n in conto.items() if n))
++        vive = [v for v in voci if v[3] and v[3] in attive]
++        print(f"  di chat ancora aperte, mai toccate: {len(vive)}, di cui messe da parte: {sum('-ferma-' in v[0] for v in vive)}")
+     if RIMANDATE:
+         print(f"  rimandate alla notte dopo (tetto di {a.tempo} secondi per le scorte degli altri rami): {len(RIMANDATE)}")
+     for nome, _, data, _ in (tenute if a.elenco else tenute[:10]):  # C469 A1: in chat solo 10 (181 righe = ~6k token)
+-        print(f"  tenuta: {nome} ({data[:4]}-{data[4:6]}-{data[6:]})")
++        print(f"  tenuta: {nome} ({data[:4]}-{data[4:6]}-{data[6:]})" + (f" · {PERCHE[nome]}" if nome in PERCHE else ""))
+     if len(tenute) > 10 and not a.elenco:
+         print(f"  … e altre {len(tenute) - 10} tenute (elenco intero: --elenco)")
+     if not via:
 diff --git a/tools/test-guscio.py b/tools/test-guscio.py
 index 5c52fcbf..7ad219fb 100644
 --- a/tools/test-guscio.py
@@ -92,6 +149,30 @@ index 5c52fcbf..7ad219fb 100644
          t2, _ = guscio(HV, V, 'SessionStart')
          ok('modelli del kit cambiati: l\'avvio lo dice, «aggiorna» rimette le lezioni e poi tace', '.mcp.json, docs/ERRORI.md' in t and r.returncode == 0
             and 'sono cambiati i modelli' not in t2 and leggi(V + '/docs/ERRORI.md') == diario and json.loads(leggi(V + '/.claude/kit-unico.json')) == segnale,
+diff --git a/tools/test-pulisci-scorte.py b/tools/test-pulisci-scorte.py
+index 63787deb..df99c0c8 100644
+--- a/tools/test-pulisci-scorte.py
++++ b/tools/test-pulisci-scorte.py
+@@ -110,6 +110,10 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla(rc == 0 and "già nel ramo (o col solo commit automatico): 3;" in out and "da guardare): 1; di altri rami: 1." in out and "(1 aperte in docs/CHI-FA-COSA.md, più questa)" in out
+               and "01FFFFFFFFFF" in out and "01GGGGGGGGGG" in out and "01EEEEEEEEEE" not in out.split("Toglierebbe")[1]
+               and "01DDDDDD" not in out.split("Toglierebbe")[1], "--unite a secco: via le 3 di sessioni chiuse, tenuta quella col lavoro")
++    # C29-b (31/12): in RVC «0 tolte, 43 tenute» senza dire perché: da fuori la causa non si poteva sapere
++    controlla(f"01DDDDDD/{ramo} ({vecchia[:4]}-{vecchia[4:6]}-{vecchia[6:]}) · messaggi del ramo non letti" in out and "perché restano: 1 messaggi del ramo non letti" in out,
++              "--unite: di ogni copia tenuta dice perché, e il conto dei perché")
++    controlla("di chat ancora aperte" in out, "--unite: dice quante copie sono di chat ancora aperte")
+     rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
+     dopo = rami_remoti(repo)
+     controlla(rc == 0 and "Cancellate 3 di 3." in out
+@@ -159,6 +163,8 @@ with tempfile.TemporaryDirectory() as tmp:
+               "C2: via la scorta chiusa col solo commit automatico e i messaggi già nel ramo")
+     controlla(f"scorta-principale-{recente}-01KKKKKKKKKK/{ramo}" in dopo and f"scorta-parallela-{vecchia}-01DDDDDD/{ramo}" in dopo,
+               "C2: restano quella con un messaggio di Mario mai arrivato e quella col lavoro")
++    controlla("perché restano: 2 lavoro o messaggi mai arrivati nel ramo" in out and f"01KKKKKKKKKK/{ramo} (" in out and out.count("· lavoro o messaggi mai arrivati") == 2,
++              "C29-b: le due che restano dicono tutte e due perché")
+     rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
+     controlla(rc == 0 and "Cancellate 1 di 1." in out and "rimandate" not in out
+               and f"scorta-principale-{recente}-01LLLLLLLLLL/claude/altro-ramo" not in rami_remoti(repo),
 diff --git a/tools/test-testi-veri.py b/tools/test-testi-veri.py
 index 4c7d3047..bfc353c8 100644
 --- a/tools/test-testi-veri.py
@@ -107,3 +188,29 @@ index 4c7d3047..bfc353c8 100644
  
  print(f"\n{'ERRORE: ' + str(errori) + ' prove rosse' if errori else 'OK: testi del kit veri'}")
  sys.exit(1 if errori else 0)
+diff --git a/tools/test-uscita-kit.py b/tools/test-uscita-kit.py
+index 5544f032..dd196552 100644
+--- a/tools/test-uscita-kit.py
++++ b/tools/test-uscita-kit.py
+@@ -42,6 +42,8 @@ with tempfile.TemporaryDirectory() as d:
+     controlla(c == 3 and '0 pezzi' in detto, 'file nuovo, niente chiesto: da parte', detto)
+     c, detto = u('esci')
+     controlla(c == 1 and 'niente da parte' in detto, 'uscita senza pezzi: no', detto)
++    c, detto = u('aggiungi', '--help')                      # 31/12: «--help» era diventato un pezzo dell'uscita del Kit 149
++    controlla(c != 0 and '0 pezzi' in u('stato')[1], 'un\'opzione non diventa un pezzo', detto)
+     u('aggiungi', 'la lista  aperte')
+     c, detto = u('aggiungi', 'le uscite a gruppi')
+     controlla(c == 0 and '2 pezzi' in detto and 'esce' in detto, 'due pezzi da parte, e dice quando escono', detto)
+diff --git a/tools/uscita-kit.py b/tools/uscita-kit.py
+index e2bff6ef..dabb7c1e 100644
+--- a/tools/uscita-kit.py
++++ b/tools/uscita-kit.py
+@@ -147,7 +147,7 @@ def main(argv):
+         return uscita
+     testo, t = leggi(), adesso()
+     fermi = righe(testo, ATTESA)
+-    if argv[:1] == ['aggiungi'] and len(argv) == 2 and argv[1].strip():
++    if argv[:1] == ['aggiungi'] and len(argv) == 2 and argv[1].strip() and not argv[1].lstrip().startswith('-'):
+         with open(FILE, 'w', encoding='utf-8') as f:
+             f.write(scrivi_riga(testo, ATTESA, f'- {t:%d/%m/%Y %H:%M} · ' + ' '.join(argv[1].split())))
+         print(f'da parte: {len(fermi) + 1} pezzi · il gruppo esce appena porta una cosa utile (esci --utile)')
