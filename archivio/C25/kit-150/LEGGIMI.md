@@ -16,3 +16,8 @@ Fuori dal 150, serve la v52 delle Preferenze: ordine del messaggio finale (propo
 - Le regole sempre caricate crescono di circa 30 token a chat.
 - Si spegne un promemoria (punto 3): per riaccenderlo basta tornare indietro.
 - La guardia: cambia un numero solo (punto 8), nessun divieto tolto. Bozza della domanda: `domanda-bozza.md`.
+
+## Prove (31/12) e passi dell'uscita
+- Giro intero nella copia coi punti 1-7: 116 verdi su 117 in 970 secondi. La rossa è `test-pagina-kit.py`: REGOLE.md è cambiata (punto 5) e la pagina «Il kit» lo deve sapere. Non è un guasto.
+- Il punto 8 (guardia) è arrivato dopo il giro: provato da solo (guardia 325 su 325, testi veri verde), non nel giro intero.
+- All'uscita: applicare le patch, rileggere «regole» in `docs/pagina-kit.json`, mettere «regole_viste» come dice la prova, `tools/pagina-kit.py`, pagina online, poi giro intero di quel giorno.
