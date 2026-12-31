@@ -218,3 +218,5 @@
 - 30/12 · C25 · 📮 MC528 = 1 (Mario 30/12 02:07, dal PC: testo incollato nella chat NZXT): studio arrivato, `archivio/C25/confronto-senza-kit/confronto-senza-kit.md`
 - 30/12 · C25 · 📮 MC529 = 3 (Mario 30/12 04:19 «Proviamo la 3 e poi li facciamo dei test per vedere come lavora»): prima registri dimezzati, poi kit piccolo per il PC, poi le prove
 - 30/12 · C25 · 📮 MC530 = 1 (Mario 30/12 04:58 «530 1, prova e installa»): il kit piccolo si prova e, se verde, si installa per tutte le chat del PC; resta il 👉 con lo stesso numero finché torna il resoconto
+- 31/12 · C25 · 📮 MC532 = 1 (Mario 31/12 02:20 «mc 532 1»): Kit 149 USCITO alle 02:39, copia di f0827ad; giro intero 116 su 117, la rossa (pagina «Il kit») verde dopo averla messa online; cinque file letti dal progetto pubblico, uguali a quelli di casa
+- 31/12 · C29-a · Controllo dei file vecchi più veloce: uscito col Kit 149 (📋 Mario 29/12 23:17)
