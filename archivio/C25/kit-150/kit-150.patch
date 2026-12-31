@@ -1,0 +1,109 @@
+diff --git a/.claude/skills/nuova-regola/SKILL.md b/.claude/skills/nuova-regola/SKILL.md
+index 096c9bbd..513aef47 100644
+--- a/.claude/skills/nuova-regola/SKILL.md
++++ b/.claude/skills/nuova-regola/SKILL.md
+@@ -30,7 +30,7 @@ description: "Usala ogni volta che Mario dà o cambia una regola sul modo di lav
+ | vale solo per questo progetto | — | `CLAUDE.md` del progetto; solo per una zona del codice → `.claude/rules/<zona>.md` con `paths:` |
+ | è la lezione di un errore | — | una riga in `docs/ERRORI.md`, la storia in `docs/ERRORI-STORIA.md` |
+ 
+-Una frase si dimentica, un hook no: se si può controllare, va imposta. Una regola 🔒 non cambia testo senza il consenso esplicito di Mario. I file di `.claude/` e `CLAUDE.md` li può bloccare il controllo di sicurezza di Claude («Self-Modification»): serve l'ok di Mario scritto nella chat di quella sessione.
++Una frase si dimentica, un hook no: se si può controllare, va imposta. Una regola 🔒 non cambia testo senza il consenso esplicito di Mario. I file di `.claude/` e `CLAUDE.md` li può bloccare il controllo di sicurezza di Claude («Self-Modification»): serve l'ok di Mario scritto nella chat di quella sessione. Quelli che porta il kit unico (`passa-al-kit-unico.py aggiorna`, file messi pari all'avvio) il sì ce l'hanno già, dato nella Casa del Kit: commit subito, senza richiederlo.
+ 
+ **Scala delle difese** (C19 T5). La riga sopra vale per le regole che devono valere sempre e per i divieti. La difesa di un ERRORE: prima la domanda di `REGOLE.md` «Impara dagli errori», una regola lo vietava già? Sì → si corregge ciò che l'ha battuta (doppione, conflitto, skill o piano contrario; vincono REGOLE e Preferenze, poi skill, poi piano) e non si sale di gradino (E752, Mario 21/12: problemi risolti dalla causa, niente pezze). Solo se nessuna regola c'era, si parte dal gradino più basso che basta, in ordine: testo (`ERRORI.md` o REGOLE) → skill → avviso di un hook → blocco di un hook. Un errore che torna 2 volte sale di un gradino: la pagella della settimana lo segna «⬆ difesa da alzare» (`python3 -I tools/registro.py pagella`).
+ **Una proposta alla volta**: si cambia un controllo per volta; una settimana dopo si rilancia la pagella e si guardano gli stessi numeri (fermate, costo del rifare, rumore, errori tornati). Numeri migliori: il cambio resta. Peggiori: si torna indietro e lo si scrive nel diario del lavoro.
+@@ -65,6 +65,6 @@ Una frase si dimentica, un hook no: se si può controllare, va imposta. Una rego
+ - **E414** Un hook che legge i miei messaggi salta le righe che ripetono parole d'altri («Ho capito:», «⚠️ Aspettano te», citazioni) e non legge due celle di tabella come una frase (4 fermate false su 12 il 12/11). Ogni falso: prova rossa e verde coi casi veri di `archivio/consumo/`.
+ - **E224** Un hook oltre il suo tempo viene fermato e il suo avviso si perde senza segno (P47: avvio a 65 s, limite 60). Ogni hook: tempo misurato nel caso peggiore e guardia che avvisa prima del limite.
+ - **E69** Script di un altro repo che scrive `.claude/`: bloccato anche con l'ok. `CLAUDE.md`, hook e `.mcp.json`: negati `cp` ed Edit dopo un «Accendi» generico; copia nella scratchpad = aggiramento (P43). Serve un ok scritto che nomini i file; poi Write, un file per volta.
+-- **E59** File di `.claude/`: ok di Mario nella chat di quella sessione. Un agente nuovo si carica dopo qualche minuto.
++- **E59** File di `.claude/` cambiati da me: ok di Mario nella chat di quella sessione; quelli del kit unico ce l'hanno già. Un agente nuovo si carica dopo qualche minuto.
+ - **E399** Prova del kit legata al progetto ospite (git, flussi veri): rossa nel progetto nuovo. Prove del kit: progetto finto in cartella temporanea. Ore nei file: hook `ora-futura.py`.
+ - **E422** Hook nuovo `piano.py` (C487 R2) che nega a Opus il comando del sigillo con una regex larga (`piano\.py\S*\s+pronto`): ha fermato un mio `git commit` perché il MESSAGGIO diceva «piano.py: pronto/…». Un hook che ferma un comando guarda solo l'invocazione vera (`python3 … piano.py pronto`, come `PUSH` di `kit-push.py`); nella prova anche un messaggio di commit e un `grep` che lo nominano.
+diff --git a/casa/guscio/attiva.py b/casa/guscio/attiva.py
+index d8e9a30c..d02087bb 100644
+--- a/casa/guscio/attiva.py
++++ b/casa/guscio/attiva.py
+@@ -290,7 +290,7 @@ def rimasto_indietro(progetto):
+     cose = ([f'{len(ferme)} prove del kit ferme a un kit vecchio ({", ".join(ferme[:3])}{" …" if len(ferme) > 3 else ""})'] if ferme else []) \
+         + (['la guardia scritta nelle impostazioni'] if guardia else [])
+     return (f'Rimasto indietro rispetto al kit: {" e ".join(cose)}. `python3 -I tools/passa-al-kit-unico.py aggiorna` mette tutto pari '
+-            '(i cambi della guardia hanno già il sì di Mario, dato nella Casa del Kit), poi un commit.') if cose else ''
++            '(i cambi della guardia hanno già il sì di Mario, dato nella Casa del Kit: non richiederglielo), poi subito un commit.') if cose else ''
+ 
+ 
+ def pezzi_nuovi(progetto, elenco, restano):
+@@ -420,7 +420,7 @@ def evento(ev, primo, nuovo):
+         suoi = [c for c in suoi if c not in notte]
+         if nuovi:
+             dire.append(f'Ho messo alla versione del kit {len(nuovi)} file veri del progetto (li usano i lavori automatici su GitHub): '
+-                        f'{", ".join(nuovi)}. Salvali col prossimo commit.')
++                        f'{", ".join(nuovi)}. Salvali adesso con un commit: il sì di Mario c\'è già (Casa del Kit).')
+         indietro = rimasto_indietro(progetto)
+         if indietro:
+             dire.append(indietro)
+diff --git a/casa/modelli/docs/ERRORI.md b/casa/modelli/docs/ERRORI.md
+index 1dda8a23..9f9b5109 100644
+--- a/casa/modelli/docs/ERRORI.md
++++ b/casa/modelli/docs/ERRORI.md
+@@ -18,7 +18,7 @@ Errore nuovo che fa perdere tempo o lavoro: una riga qui, la riga completa in `d
+ - **RVC E30** Mai dire «non è successo» senza una prova che lo possa vedere.
+ - **RVC E31** Dopo lo squash: unire `main` PRIMA di ogni altro commit.
+ - **RVC E37 E48 E49** Foto: io guardo una copia piccola, al massimo ~1000×1000 px (contano i pixel, non i KB; hook `foto-check.py`); a Mario un telefono per foto, una schermata per foto, pezzi alti al massimo ~1100 px.
+-- **RVC E59** File di `.claude/`: ok di Mario (scritto) nella chat di quella sessione.
++- **RVC E59** File di `.claude/` cambiati da me: ok di Mario (scritto) nella chat di quella sessione; quelli del kit unico ce l'hanno già.
+ - **RVC E60** Dopo un riavvio: unire la scorta e leggere `docs/ULTIMO-MESSAGGIO.md`.
+ - **RVC E64** Scheda delle domande persa: rifarla subito, scritta anche in chiaro con le scelte numerate. Foto e domanda nello stesso messaggio.
+ - **RVC E61** Prima di ogni push `git fetch`: lavoro di un'altra chat si unisce con un merge normale, mai forzare.
+diff --git a/tools/passa-al-kit-unico.py b/tools/passa-al-kit-unico.py
+index ee2cc9a4..86c06807 100644
+--- a/tools/passa-al-kit-unico.py
++++ b/tools/passa-al-kit-unico.py
+@@ -23,6 +23,10 @@ RIGA = ('Se `docs/kit-progetto/REGOLE.md` manca (chat dei Projects o con più pr
+ # `classe-cambio.py`: guardia o controlli cambiati senza il file del suo sì = il robot non pubblica il kit.
+ CHI_DECIDE = ('Controlli e guardia non cambiano da soli: un kit che li tocca esce solo col sì di Mario, dato una volta sola nella Casa del Kit. '
+               'Da qui in poi quel sì vale anche per questo progetto.')
++# Concierge 31/12: 27 file del kit lasciati aperti aspettando un sì già dato; a ogni fine turno la piattaforma ferma la chat per i file
++# non salvati e le fa riscrivere la domanda. Qui niente da aspettare, e se il commit è bloccato i file tornano com'erano: si rifà tutto da qui
++SALVA = ('Adesso un commit, subito: il sì di Mario c\'è già (Casa del Kit), non richiederglielo. Se il controllo di Claude blocca il commit: '
++         'riporta questi file com\'erano (`git restore --staged --worktree -- <file>`), poi UNA domanda a Mario; col suo sì rilancia questo comando.')
+ DEL_KIT = re.compile(r'\.claude/hooks/([\w-]+\.py)')
+ 
+ 
+@@ -168,7 +172,7 @@ def aggiorna():
+         git('add', '--', IMPOSTAZIONI)
+         print('Guardia scritta nelle impostazioni: pari a quella del kit. ' + CHI_DECIDE)
+     scorte(corrente, segnale)
+-    print('FATTO: riserva e modelli di oggi. Adesso un commit.')
++    print('FATTO: riserva e modelli di oggi. ' + SALVA)
+     return 0
+ 
+ 
+diff --git a/tools/test-guscio.py b/tools/test-guscio.py
+index 5c52fcbf..7ad219fb 100644
+--- a/tools/test-guscio.py
++++ b/tools/test-guscio.py
+@@ -670,6 +670,9 @@ try:
+         r = passa('aggiorna')
+         ok('«aggiorna» rinfresca anche il guscio di partenza (RVC 28/12: restava quello di un kit fa)',
+            open(os.path.join(V, '.claude/kit/guscio.py'), encoding='utf-8').read() == open(os.path.join(HV, '.kit-ynoy/corrente/unico/guscio.py'), encoding='utf-8').read())
++        # Concierge 31/12 (foto di Mario, 02:43): 27 file del kit fermi in attesa di un sì già dato, e a ogni fine turno la domanda scritta due volte
++        ok('«aggiorna»: dice che il sì c\'è già, di salvare subito e cosa fare se il commit è bloccato', 'non richiederglielo' in r.stdout
++           and 'commit, subito' in r.stdout and 'git restore --staged --worktree' in r.stdout, r.stdout)
+         t2, _ = guscio(HV, V, 'SessionStart')
+         ok('modelli del kit cambiati: l\'avvio lo dice, «aggiorna» rimette le lezioni e poi tace', '.mcp.json, docs/ERRORI.md' in t and r.returncode == 0
+            and 'sono cambiati i modelli' not in t2 and leggi(V + '/docs/ERRORI.md') == diario and json.loads(leggi(V + '/.claude/kit-unico.json')) == segnale,
+diff --git a/tools/test-testi-veri.py b/tools/test-testi-veri.py
+index 4c7d3047..bfc353c8 100644
+--- a/tools/test-testi-veri.py
++++ b/tools/test-testi-veri.py
+@@ -154,6 +154,10 @@ if os.path.isfile(os.path.join(QUI, "casa", "elenco.txt")):
+     controlla(not rotti, f"i testi del kit nominano solo cose che ci sono ({len(rotti)} no)", "\n  " + "\n  ".join(rotti))
+     controlla(not avanzi, "NOTI senza righe in più", ", ".join(sorted(avanzi)))
+     controlla(all(leggi_noti(NOTI).values()), "ogni nome noto ha il suo perché")
++    # 31/12: «ok di Mario in ogni chat» contro «il sì dato nella Casa vale per tutti» (passa-al-kit-unico.py): RVC e Skill lo richiedevano
++    soli = [f"{f}:{n}" for f in (".claude/skills/nuova-regola/SKILL.md", "casa/modelli/docs/ERRORI.md")
++            for n, r in enumerate(open(os.path.join(QUI, f), encoding="utf-8"), 1) if "nella chat di quella sessione" in r and "kit unico" not in r]
++    controlla(not soli, "chi chiede l'ok per i file di .claude dice che quelli del kit unico ce l'hanno già", ", ".join(soli))
+ 
+ print(f"\n{'ERRORE: ' + str(errori) + ' prove rosse' if errori else 'OK: testi del kit veri'}")
+ sys.exit(1 if errori else 0)
