@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-28 14:08 · 01WTjqUxA9Z1
-miglioriamo il kit deve sempre automigliorarsi senza conflitti o problemi stando attento a token e luccidità di penseriero e ragionamento
-
 ## 2026-12-28 14:10 · 01WTjqUxA9Z1
 aggiungerei 3 domande se per te va bene come prima ma sempre con le tisposte 2 2 3 4 i numeri delle domande partono con b non sò perché e poi non sò se è stato risolto il problema di domande con lo stesso numero di riconoscimento
 
@@ -121,3 +118,6 @@ fatto, ho incollato il testo in RVC Main
 
 ## 2026-12-31 02:20 · 01WTjqUxA9Z1
 mc 532 1
+
+## 2026-12-31 02:25 · 01WTjqUxA9Z1
+poi continua da solo con massima cura professionalita del settore e attenzione
