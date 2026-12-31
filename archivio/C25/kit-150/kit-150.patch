@@ -1,3 +1,95 @@
+diff --git a/.claude/hooks/cancello-fatto.py b/.claude/hooks/cancello-fatto.py
+index 704b2ea4..309a07c9 100644
+--- a/.claude/hooks/cancello-fatto.py
++++ b/.claude/hooks/cancello-fatto.py
+@@ -11,10 +11,8 @@ Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) solo se tutto
+      e non dice già che non è provato (o che è rosso);
+   5. non è già un secondo giro del cancello (`stop_hook_active`).
+ Progetto senza prove note, transcript illeggibile, qualunque errore: silenzio, uscita 0.
+-Modo `commit` (PostToolUse su Bash, C333, E208, Mario 29/10 «a volte sei superficiale … attenzione in generale»): dopo
+-un `git commit` riuscito ricorda il secondo sguardo prima del «fatto» (c'è già? come lo vede Mario? cosa chiederà?),
+-al massimo una volta ogni 15 minuti (.git/secondo-sguardo.json); intero la prima volta della sessione, poi corto;
+-mai negli aiutanti (C469). Mai blocca.
++Modo `commit` (PostToolUse su Bash): dopo un `git commit` o un merge riuscito dice solo fatti, file tolti (E306) e promesse rotte di Da fare
++(E309); mai negli aiutanti (C469), mai blocca. Il promemoria «Secondo sguardo» (C333) è spento dal 31/12 (C25): la regola è «Occhio critico».
+ Prova: python3 -I tools/test-cancello-fatto.py
+ """
+ import hashlib
+@@ -69,13 +67,6 @@ NIENTE_DA_SALVARE = re.compile(r'nothing to commit|nothing added to commit|no ch
+ MERGE = re.compile(r'(?:^|[;&|(]\s*)git\s+(?:-C\s+\S+\s+)?(?:merge|pull)(?=\s|$|[;&|)])(?![^;&|\n]*--abort)', re.M)
+ GIA_ALLINEATO = re.compile(r'Already up[ -]to[ -]date', re.I)
+ DA_FARE_FILE = ('docs/DA-FARE.md', 'docs/DA-FARE-FATTE.md')
+-PAUSA_SGUARDO = 15 * 60
+-SGUARDO = ('🔎 Secondo sguardo (C333, E208), prima di scrivere a Mario «fatto»: 1. c\'è già qualcosa che fa lo stesso '
+-           '(file, voce di Da fare, funzione, regola) o che questo contraddice? 2. dove lo vede Mario: in quanti tocchi, '
+-           'senza scorrere, coi dati veri? 3. cosa chiederà leggendo: cosa manca, cosa si rompe nelle altre funzioni, '
+-           'il giorno dopo, due persone insieme? Un buco → correggilo o scrivilo nel 💡 PARERE; niente → non parlarne.')
+-SGUARDO_CORTO = ('🔎 Secondo sguardo (C333): c\'è già? · come lo vede Mario? · cosa chiederà? '
+-                 'Buco → correggi o 💡 PARERE.')  # C469: dal secondo avviso della stessa sessione
+ IN_CORSO = ('playwright test', 'vitest', 'emulators:exec', 'pytest')
+ 
+ 
+@@ -354,7 +345,7 @@ def promesse_rotte(progetto):
+     return [x[len('PROMESSE: '):] for x in r.stdout.splitlines() if x.startswith('PROMESSE: ')] if r.returncode == 1 else []
+ 
+ 
+-def secondo_sguardo():
++def dopo_commit():
+     dati = json.load(sys.stdin)
+     entrata = dati.get('tool_input') or {}
+     if dati.get('agent_id'):
+@@ -380,37 +371,15 @@ def secondo_sguardo():
+         if rotte:
+             avvisi.append('⚠️ Da fare (E309): ' + '; '.join(rotte[:3]) + '. Correggi prima del push '
+                           '(`python3 -I .claude/hooks/promesse.py --controlla`; test-promesse rossa = giro perso).')
+-        sguardo = testo_sguardo(dati, progetto)
+-        if sguardo:
+-            avvisi.append(sguardo)
+     if avvisi:
+         print(json.dumps({'hookSpecificOutput': {'hookEventName': 'PostToolUse', 'additionalContext': ' '.join(avvisi)}},
+                          ensure_ascii=False))
+     return 0
+ 
+ 
+-def testo_sguardo(dati, progetto):
+-    cartella = os.path.join(progetto, '.git')
+-    mem = os.path.join(cartella if os.path.isdir(cartella) else progetto, 'secondo-sguardo.json')
+-    adesso = datetime.now().timestamp()
+-    sessione = str(dati.get('session_id') or '')
+-    gia_detto = False
+-    try:
+-        with open(mem, encoding='utf-8') as f:
+-            vecchio = json.load(f)
+-        if adesso - float(vecchio.get('ultimo', 0)) < PAUSA_SGUARDO:
+-            return ''
+-        gia_detto = bool(sessione) and vecchio.get('sessione') == sessione
+-    except (OSError, ValueError, AttributeError):
+-        pass
+-    with open(mem, 'w', encoding='utf-8') as f:
+-        json.dump({'ultimo': adesso, 'sessione': sessione}, f)
+-    return SGUARDO_CORTO if gia_detto else SGUARDO  # C469: intero una volta per sessione, poi corto
+-
+-
+ if __name__ == '__main__':
+     try:
+-        sys.exit(secondo_sguardo() if sys.argv[1:] == ['commit'] else main())
++        sys.exit(dopo_commit() if sys.argv[1:] == ['commit'] else main())
+     except Exception as guasto:  # noqa: BLE001
+         try:  # il guasto resta scritto: lo mostra tools/controlli-rotti.py (B385)
+             with open(os.path.join(os.environ['CLAUDE_PROJECT_DIR'], '.git', 'hook-guasti.log'), 'a', encoding='utf-8') as g:
+diff --git a/.claude/hooks/kit-check.py b/.claude/hooks/kit-check.py
+index 75656e4b..25ff5c7f 100644
+--- a/.claude/hooks/kit-check.py
++++ b/.claude/hooks/kit-check.py
+@@ -22,7 +22,7 @@ import time
+ 
+ KIT = "docs/kit-progetto"
+ IMPORTA = "@docs/kit-progetto/REGOLE.md"
+-TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7390))  # token, tetti di Mario (23/10; REGOLE 7390 dal kit 130 C24-zz; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up)
++TETTI = (("CLAUDE.md", 1000), (KIT + "/REGOLE.md", 7420))  # token, tetti di Mario (23/10; REGOLE 7420 dal kit 150 C25; REGOLE 7390 dal kit 130 C24-zz; REGOLE 7320 dal kit 82; REGOLE 7200 dal kit 77; REGOLE 6100 Mario 12/11, 6150 dal kit 38.51, 6225 dal kit 41 C502, 6275 dal kit 42 C516, 6475 dal kit 47 C530, 6600 dal kit 48 C531, 6710 dal kit 54 C544, 6740 dal kit 55 E562, 6880 dal kit 58: chiavi e ambiente, 6940 dal kit 61 C561: controlli 🔎, 7080 dal kit 67 C565: le chat si parlano, 7160 dal kit 69 C568: follow-up)
+ CARATTERI_PER_TOKEN = 2.1  # stima tarata su /context vero (23/10)
+ PREFERENZE = (KIT + "/PREFERENZE-CHAT.txt", "docs/PREFERENZE-CLAUDE.md")
+ # Dal Kit 39 (Mario 18/11 «va bene 2 cifre»): «Kit N», un numero che cresce di 1; si legge ancora la forma vecchia «kit N.M».
 diff --git a/.claude/skills/nuova-regola/SKILL.md b/.claude/skills/nuova-regola/SKILL.md
 index 096c9bbd..513aef47 100644
 --- a/.claude/skills/nuova-regola/SKILL.md
@@ -54,6 +146,45 @@ index 1dda8a23..9f9b5109 100644
  - **RVC E60** Dopo un riavvio: unire la scorta e leggere `docs/ULTIMO-MESSAGGIO.md`.
  - **RVC E64** Scheda delle domande persa: rifarla subito, scritta anche in chiaro con le scelte numerate. Foto e domanda nello stesso messaggio.
  - **RVC E61** Prima di ogni push `git fetch`: lavoro di un'altra chat si unisce con un merge normale, mai forzare.
+diff --git a/docs/kit-progetto/REGOLE.md b/docs/kit-progetto/REGOLE.md
+index 367cd67d..2852b70a 100644
+--- a/docs/kit-progetto/REGOLE.md
++++ b/docs/kit-progetto/REGOLE.md
+@@ -51,7 +51,7 @@ Importate dal `CLAUDE.md` del progetto, che nei dettagli vince. Due livelli: qui
+ 
+ ## Cosa decido e quando mi fermo
+ - **Chat e carico**: quante chat insieme lo decide Mario; prima di passare un lavoro a una chat guardo il suo carico, mai lavori accavallati (→ skill `chat-parallela` «Carico»); «⚠️ Aspettano te» (1 per suo messaggio), Quadro, lotti «👁», richieste nuove → skill `domande`.
+-- Prima i blocchi: con voci 🔴 aperte (chiavi, segreti, PR da unire, prove fallite, errori) niente lavoro nuovo; a una richiesta nuova lo ricordo in una riga. **Mai lavori a metà**: chiudo il lavoro iniziato (provato e salvato), poi il nuovo. Le rifiniture estetiche aspettano.
++- Prima i blocchi: con voci 🔴 aperte che posso chiudere io (chiavi, segreti, PR da unire, prove fallite, errori) niente lavoro nuovo; a una richiesta nuova lo ricordo in una riga. **Mai lavori a metà**: chiudo il lavoro iniziato (provato e salvato; manca solo Mario: «a metà, aspetta …»), poi il nuovo. Le rifiniture estetiche aspettano.
+ - **Follow-up**: `docs/DA-FARE.md` «## 0. Aspetta Mario»: una riga per ogni cosa che chiedo a Mario, appena è pronta, aperta finché risponde o dice che è fatta, anche parlando d'altro e passa alla chat dopo (→ skill `domande` «0. Aspetta Mario»).
+ - Mi fermo e scrivo a Mario in 1-2 righe, con le opzioni, se: vedo errori, codice rotto o il rischio di guastare ciò che funziona; mancano dipendenze, ci sono conflitti (anche di merge) o la richiesta non è realizzabile; un comando fallisce e la soluzione non è normale e sicura (→ skill `domande` «Quando mi fermo»).
+ 
+diff --git a/docs/pagina-kit-funzioni.json b/docs/pagina-kit-funzioni.json
+index f2b06df5..a1b3b5f5 100644
+--- a/docs/pagina-kit-funzioni.json
++++ b/docs/pagina-kit-funzioni.json
+@@ -807,7 +807,7 @@
+      "modo": "manuale",
+      "forza": "aiuta",
+      "esempio": "",
+-     "limite": "Dopo il salvataggio un avviso gli ricorda di riguardare il codice a mente fresca.",
++     "limite": "È una regola scritta, non un controllo automatico.",
+      "nata": "",
+      "tu": "Chiedi «cosa manca?».",
+      "file": [
+@@ -815,11 +815,7 @@
+       ".claude/skills/nuova-funzione/ALLINEAMENTI.md"
+      ],
+      "prove": [
+-      "tools/test-skill-intestazioni.py",
+-      "tools/test-cancello-fatto.py"
+-     ],
+-     "anche": [
+-      ".claude/hooks/cancello-fatto.py"
++      "tools/test-skill-intestazioni.py"
+      ]
+     },
+     {
 diff --git a/tools/passa-al-kit-unico.py b/tools/passa-al-kit-unico.py
 index ee2cc9a4..86c06807 100644
 --- a/tools/passa-al-kit-unico.py
@@ -135,6 +266,54 @@ index 6a04cbe8..59586391 100644
      if len(tenute) > 10 and not a.elenco:
          print(f"  … e altre {len(tenute) - 10} tenute (elenco intero: --elenco)")
      if not via:
+diff --git a/tools/test-cancello-fatto.py b/tools/test-cancello-fatto.py
+index 7534a462..ecd7bf8b 100644
+--- a/tools/test-cancello-fatto.py
++++ b/tools/test-cancello-fatto.py
+@@ -185,7 +185,8 @@ try:
+     r = subprocess.run([sys.executable, "-I", HOOK], input=json.dumps({"transcript_path": "/non/esiste"}), capture_output=True, text=True, env=env)
+     controlla(r.returncode == 0, "transcript che non c'è = silenzio")
+ 
+-    # Modo commit (C333, E208): secondo sguardo dopo un git commit, una volta ogni 15 minuti, mai blocca.
++    # Modo commit: dopo un commit o un merge parla solo di fatti (file tolti, promesse rotte); mai blocca. Il promemoria «Secondo sguardo» è
++    # stato spento il 31/12 (C25, prova del senza): 132 scatti in 3 giorni, nei testi letti dopo lo scatto nessun difetto trovato da lui.
+     def sguardo(entrata, risposta=None, nome="Bash", extra=None):
+         dati = {"tool_name": nome, "tool_input": entrata, "tool_response": risposta or {"stdout": "1 file changed"},
+                 "session_id": "sess-a"}
+@@ -195,31 +196,14 @@ try:
+         controlla(r.returncode == 0 and r.stderr == "", "modo commit: mai blocca")
+         return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if r.stdout.strip() else ""
+     os.makedirs(os.path.join(progetto, ".git"), exist_ok=True)
+-    mem = os.path.join(progetto, ".git", "secondo-sguardo.json")
+-    if os.path.exists(mem):
+-        os.remove(mem)
+     controlla(sguardo({"command": "git status"}) == "", "senza commit = silenzio")
+     controlla(sguardo({"command": "git commit -qm x"}, {"stdout": "nothing to commit, working tree clean"}) == "",
+               "commit vuoto = silenzio")
+     controlla(sguardo({"command": "git commit --dry-run -m x"}) == "", "commit di prova = silenzio")
+     controlla(sguardo({"command": "echo 'dopo un `git commit` riuscito' >> docs/X.md"}) == "", "git commit dentro un testo = silenzio")
+     controlla(sguardo({"command": "git commit"}, nome="Write") == "", "altro strumento = silenzio")
+-    testo = sguardo({"command": "git add -A && git commit -qm 'C1: cosa'"})
+-    controlla("Secondo sguardo" in testo and "c'è già" in testo and "dove lo vede Mario" in testo,
+-              "commit riuscito = secondo sguardo con le domande", testo)
+-    controlla(sguardo({"command": "git -C . commit -qm y"}) == "", "secondo commit entro 15 minuti = silenzio")
+-    with open(mem, "w", encoding="utf-8") as f:
+-        json.dump({"ultimo": time.time() - 16 * 60, "sessione": "sess-a"}, f)
+-    corto =sguardo({"command": "git -C . commit -qm y"})
+-    controlla(corto != "", "dopo 15 minuti = di nuovo")
+-    # C469 fase 2 (rapporto 14 voce 9): intero la prima volta della sessione, poi corto; mai negli aiutanti.
+-    controlla("Secondo sguardo" in corto and "c'è già?" in corto and len(corto) < 200 and "dove lo vede Mario" not in corto,
+-              "stessa sessione, secondo avviso = testo corto", corto)
+-    with open(mem, "w", encoding="utf-8") as f:
+-        json.dump({"ultimo": time.time() - 16 * 60, "sessione": "sess-a"}, f)
+-    controlla(sguardo({"command": "git -C . commit -qm y"}, extra={"agent_id": "ag1"}) == "", "aiutante = silenzio")
+-    nuovo = sguardo({"command": "git -C . commit -qm y"}, extra={"session_id": "sess-b"})
+-    controlla("dove lo vede Mario" in nuovo, "sessione nuova = di nuovo il testo intero", nuovo)
++    controlla(sguardo({"command": "git add -A && git commit -qm 'C1: cosa'"}) == "" and not os.path.exists(os.path.join(progetto, ".git", "secondo-sguardo.json")),
++              "commit riuscito senza guasti = silenzio")
+     r = subprocess.run([sys.executable, "-I", HOOK, "commit"], input="rotto", capture_output=True, text=True, env=env)
+     controlla(r.returncode == 0 and r.stdout == "", "modo commit, entrata rotta = silenzio")
+ 
 diff --git a/tools/test-guscio.py b/tools/test-guscio.py
 index 5c52fcbf..7ad219fb 100644
 --- a/tools/test-guscio.py
@@ -174,10 +353,10 @@ index 63787deb..df99c0c8 100644
      controlla(rc == 0 and "Cancellate 1 di 1." in out and "rimandate" not in out
                and f"scorta-principale-{recente}-01LLLLLLLLLL/claude/altro-ramo" not in rami_remoti(repo),
 diff --git a/tools/test-testi-veri.py b/tools/test-testi-veri.py
-index 4c7d3047..bfc353c8 100644
+index 4c7d3047..c6423447 100644
 --- a/tools/test-testi-veri.py
 +++ b/tools/test-testi-veri.py
-@@ -154,6 +154,10 @@ if os.path.isfile(os.path.join(QUI, "casa", "elenco.txt")):
+@@ -154,6 +154,13 @@ if os.path.isfile(os.path.join(QUI, "casa", "elenco.txt")):
      controlla(not rotti, f"i testi del kit nominano solo cose che ci sono ({len(rotti)} no)", "\n  " + "\n  ".join(rotti))
      controlla(not avanzi, "NOTI senza righe in più", ", ".join(sorted(avanzi)))
      controlla(all(leggi_noti(NOTI).values()), "ogni nome noto ha il suo perché")
@@ -185,6 +364,9 @@ index 4c7d3047..bfc353c8 100644
 +    soli = [f"{f}:{n}" for f in (".claude/skills/nuova-regola/SKILL.md", "casa/modelli/docs/ERRORI.md")
 +            for n, r in enumerate(open(os.path.join(QUI, f), encoding="utf-8"), 1) if "nella chat di quella sessione" in r and "kit unico" not in r]
 +    controlla(not soli, "chi chiede l'ok per i file di .claude dice che quelli del kit unico ce l'hanno già", ", ".join(soli))
++    # 31/12: «chiudo il lavoro iniziato, poi il nuovo» contro «il resto va avanti»: un lavoro che aspetta Mario fermava tutti gli altri
++    meta = [r for r in open(os.path.join(QUI, "docs/kit-progetto/REGOLE.md"), encoding="utf-8") if "**Mai lavori a metà**" in r]
++    controlla(len(meta) == 1 and "a metà, aspetta" in meta[0], "«mai lavori a metà» dice cosa fare quando manca solo Mario")
  
  print(f"\n{'ERRORE: ' + str(errori) + ' prove rosse' if errori else 'OK: testi del kit veri'}")
  sys.exit(1 if errori else 0)
