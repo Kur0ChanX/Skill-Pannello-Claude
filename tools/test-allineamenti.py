@@ -99,6 +99,8 @@ STORTI = f"""
 <section id="no-numero"><span class="tondo" style="padding-top:10px">7</span></section>
 <section id="no-bollino" class="riga"><span class="pallino" style="position:relative; top:-7px"></span>
   <span>Da controllare</span></section>
+<section id="no-scritte"><button class="nudo"><b>Nome</b><span>in turno fino alle 16</span></button></section>
+<section id="no-scritte-frase"><p>Oggi: <b>Nome</b><i>in turno</i></p></section>
 <section id="no-attaccata" class="riga" style="gap:1px">{CERCHIO16}<span>Pronta</span></section>
 <section id="no-capo" class="stretta"><span style="flex: none; width: 120px">Legenda</span><span class="pallino"></span>
   <span>Da controllare</span></section>
@@ -121,6 +123,12 @@ CORRETTI = f"""
 <section id="si-icona"><span class="tondo">{CERCHIO}</span></section>
 <section id="si-numero"><span class="tondo">7</span></section>
 <section id="si-bollino" class="riga"><span class="pallino"></span><span>Da controllare</span></section>
+<section id="si-scritte"><button class="nudo"><b>Nome</b> <span>in turno fino alle 16</span></button></section>
+<section id="si-scritte-margine"><button class="nudo"><b>Nome</b><span style="margin-left:5px">in turno</span></button></section>
+<section id="si-scritte-blocco"><button class="nudo"><b style="display:block">Nome</b><span>in turno</span></button></section>
+<section id="si-scritte-parola"><p>pre<b>fisso</b> <span>Mar</span><mark>io</mark> <b>12</b><small>px</small> <b>Nome</b><span>: Casa</span> <b>n</b><sup>ro</sup></p></section>
+<section id="si-scritte-minuta" style="font-size:9px"><p><b>Nome</b> <span>in turno</span></p></section>
+<section id="si-scritte-libera"><p data-allinea="libero"><b>Casa</b><i>Verde</i></p></section>
 <section id="si-attaccata" class="riga" style="gap:6px">{CERCHIO16}<span>Pronta</span></section>
 <section id="si-capo" class="stretta"><span style="flex: none; width: 120px">Legenda</span><span class="coppia">
   <span class="pallino"></span><span>Da controllare</span></span></section>
@@ -203,15 +211,17 @@ def main():
         finta.write_text(pagina(GIUSTI + STORTI), encoding='utf-8')
         e, testo = lancia(t, str(finta), '--larghezze', '390')
         righe = [r for r in testo.splitlines() if r.startswith('390 px · ')]
-        ok(e == 1, f'pagina con i 15 storti: esce 1 (uscita {e})')
-        ok(len(righe) == 15, f'esattamente 15 problemi (trovati {len(righe)}):\n' + testo)
+        ok(e == 1, f'pagina con i 17 storti: esce 1 (uscita {e})')
+        ok(len(righe) == 17, f'esattamente 17 problemi (trovati {len(righe)}):\n' + testo)
         ok(not any('ok-' in r for r in righe), 'nessun caso giusto segnalato (falsi)')
         attesi = [('dentro', 'no-icona'), ('dentro', 'no-numero'), ('in riga', 'no-bollino'),
                   ('staccato', 'no-attaccata'), ('insieme', 'no-capo'), ('simmetria', 'no-fila'), ('simmetria', 'no-lati'),
                   ('insieme', 'no-emoji'),
                   # C24 24/12, da RVC Main: icona attaccata alla scritta nuda, 4 tasti andati online con «a posto»
                   ('staccato', 'no-nudo'), ('staccato', 'no-nudo-prima'), ('staccato', 'no-nudo-fila'), ('staccato', 'no-nudo-avvolta'), ('staccato', 'no-nudo-largo'),
-                  ('staccato', 'no-nudo-foto'), ('staccato', 'no-nudo-foglio')]
+                  ('staccato', 'no-nudo-foto'), ('staccato', 'no-nudo-foglio'),
+                  # 30/12, da RVC Main: «Nomein turno fino alle 16», nome e nota a 0 px in un tasto non flessibile, «a posto»
+                  ('staccato', 'no-scritte'), ('staccato', 'no-scritte-frase')]
         for tipo, dove in attesi:
             ok(any(f'· {tipo}: ' in r and re.search(re.escape(dove) + r'(?![\w-])', r) for r in righe), f'trovato «{tipo}» in #{dove}')
         numero = next((r for r in righe if 'no-numero' in r), '')

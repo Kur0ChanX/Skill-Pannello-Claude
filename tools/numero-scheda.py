@@ -34,6 +34,7 @@ DOCUMENTI = ("docs/DA-FARE.md", "docs/DA-FARE-FATTE.md")
 SCHEDE_VECCHIE = ("atlante/bacheca.json", "archivio/C572/bacheca.json")
 LAVORI = "docs/lavori-in-corso"
 CONTO = "docs/misure/numeri-scheda"
+DOMANDE = "docs/domande"
 NEI_LAVORI = re.compile(r"(?:📮 |[a-z0-9]--)[A-Z]{1,2}(\d{1,4})(?![A-Za-z0-9])")
 
 
@@ -60,6 +61,11 @@ def piu_alto(radice):
                 alto = max([alto] + [int(n) for n in NEI_LAVORI.findall(f.read())])
         except OSError:
             pass
+    # 30/12 (chat Skill, B7 data due volte): riga uscita e numero mai nel conto → resta il file della domanda, che la nuova copriva
+    try:
+        alto = max([alto] + [int(m.group(1)) for m in (re.fullmatch(r"[A-Z]{1,2}(\d{1,4})\.txt", n) for n in os.listdir(os.path.join(radice, DOMANDE))) if m])
+    except OSError:
+        pass
     for nome in SCHEDE_VECCHIE:
         try:
             with open(os.path.join(radice, nome), encoding="utf-8") as f:

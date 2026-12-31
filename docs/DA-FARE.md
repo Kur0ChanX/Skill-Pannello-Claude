@@ -9,7 +9,6 @@
 <!-- Voce 🔴 aggiunta o chiusa, domanda 📮 nuova: aggiorna docs/pagina-kit.json, lancia python3 -I tools/pagina-kit.py e metti la pagina online (C33) -->
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
-- 31/12 · ❗ · 📒 Casa del Kit r178 · 📮 MC532 · ❓ C25, il Kit 149 , pronto in una copia: 1 · Pubblicalo. Rifaccio tutte le prove, poi esce. Se una è rossa, non esce e resta il 148 (consiglio) · 2 · Aspetta una settimana. Misuro ancora il risparmio, e intanto i difetti restano · 3 · Non pubblicarlo. Resta il 148
 - 30/12 · 📒 Casa del Kit r177 · 📮 MC530 · 👉 C25, il kit piccolo sul PC (scelta 1, 30/12 04:58): incollare il testo nella chat NZXT (`archivio/C25/kit-pc/messaggio-per-nzxt.txt`, è nel messaggio delle 04:37), poi riportare qui il suo resoconto di 5 righe
 - 30/12 · 📒 Casa del Kit r176 · 📮 MC527 · 👉 C26, il kit nell'account Ynoy (scelta 1, 30/12 01:41): dopo la MC528: passo 1 di 3, le Preferenze v51 in quell'account; poi GitHub collegato, poi la prova. In più: via `api.openai.com` dai segreti di rete di Disneyland
 - 26/12 · 📒 Casa del Kit r144 · 📮 MC506 · 👉 C20-d: dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita (il kit nuovo in RVC c'è dal 28/12)

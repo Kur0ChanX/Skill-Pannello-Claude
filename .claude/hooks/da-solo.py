@@ -141,11 +141,16 @@ def frasi(testo):
     return out
 
 
+# 31/12: ordini e fermate valgono solo nelle parole di Mario, non in un testo che incolla (le Preferenze dicono «fermati» tre volte)
+INCOLLATO = re.compile(r"<pasted_content\b[^>]*>.*?</pasted_content\b[^>]*>", re.S)
+
+
 def classifica(testo):
     """('ORDINE', fine|None) · ('FERMA',) · ('DOMANDA',) · ('NEUTRO',) · ('IGNORA',)"""
     t = (testo or "").strip()
     if not mittente.di_mario(t):
         return ("IGNORA", None)
+    t = INCOLLATO.sub("\n", t).strip()
     ultimo, pos, base = None, -1, 0
     domanda = False
     for f, chiede in frasi(t):

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Messaggi a Mario solo in italiano (hook Stop, E139; Mario, parallela C227 P9: «perché in inglese ?!?!» → «hook lingua sì»).
 
-Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se il messaggio finale è in inglese:
+Blocca la fine del turno UNA volta (uscita 2, una riga su stderr) se il messaggio finale è in inglese o in spagnolo:
   - si tolgono codice (``` e `…`), indirizzi, percorsi e nomi di file, citazioni «…» e "…" (testi d'altri);
-  - si contano le parole che ci sono solo in inglese (the, and, will, I'm…) e quelle solo in italiano (il, che, è…);
-  - inglese se le parole inglesi sono almeno 2 e almeno il triplo di quelle italiane.
+  - si contano le parole straniere (the, and, will, I'm… · pero, también, ahora…) e quelle solo in italiano (il, che, è…);
+  - straniero se le parole straniere sono almeno 2 e almeno il triplo di quelle italiane; «No response requested.» sempre.
 Parole uguali nelle due lingue o usate anche in italiano (a, in, come, test, merge, push…) non contano.
 Avvisa (nota al messaggio dopo, mai un fermo: nota-turno.py) se rimando a «domani» senza scrivere il perché nella stessa riga:
 Mario 22/12 22:00 e 23:53, 23/12 00:46 «quando un lavoro si può fare subito non si aspetta» (E93; 11 volte in 475 messaggi).
@@ -25,6 +25,12 @@ about into over from or on at if all any some every each nothing something every
 waiting wait ready done resume resuming merged running sorry thanks please yes i'll i'm i've i'd let's you're we're
 that's there's what's
 '''.split())
+# spagnolo (Kit 149: Ynoy Agente, 29/12, un pezzo di messaggio): solo parole che in italiano non esistono
+SPAGNOLO = set('''
+el los las pero muy más está están estoy estamos hay qué cómo también ahora aquí allí entonces todavía porque para por cuando
+donde desde hasta sin puedo puede puedes tengo tiene quieres quieras hacer hecho listo nuevo nueva eres soy sólo usted
+'''.split())
+FISSE = re.compile(r'^\W*no response requested\W*$', re.I)  # la frase che resta dopo un'interruzione
 ITALIANO = set('''
 il lo la gli le un una uno di da che e è non per con su del della dello dei degli delle al alla allo ai alle
 nel nella nei nelle sul sulla sui dal dalla dai l dell nell dall sull c o
@@ -42,13 +48,13 @@ PAROLE = re.compile(r"[A-Za-zÀ-ÿ]+(?:'[A-Za-z]+)?")
 
 
 def conta(testo):
-    """→ (parole solo inglesi, parole solo italiane) nel testo, senza codice, indirizzi e citazioni."""
+    """→ (parole solo inglesi o spagnole, parole solo italiane) nel testo, senza codice, indirizzi e citazioni."""
     pulito = CODICE.sub(' ', testo.replace('’', "'"))
     pulito = INDIRIZZI.sub(' ', CITAZIONI.sub(' ', pulito))
     en = it = 0
     for parola in PAROLE.findall(pulito):
         p = parola.lower()
-        if p in INGLESE:
+        if p in INGLESE or p in SPAGNOLO:
             en += 1
             continue
         pezzi = p.split("'")  # «dell'app», «c'è», «l'ho» contano come italiano
@@ -61,7 +67,7 @@ def in_inglese(testo):
     """Il messaggio intero, o un suo pezzo (C24-u): una riga in inglese non passa perché sotto c'è una domanda in italiano.
     Misura 24/12: 1.713 messaggi veri, 5.201 pezzi, nessun falso."""
     en, it = conta(testo)
-    return en >= 2 and en >= 3 * it or any(e >= 3 and e >= 3 * i for e, i in map(conta, PEZZI.split(testo)))
+    return bool(FISSE.match(testo)) or en >= 2 and en >= 3 * it or any(e >= 3 and e >= 3 * i for e, i in map(conta, PEZZI.split(testo)))
 
 
 def rimanda(testo):
@@ -94,7 +100,7 @@ def main():
         riga = rimanda(finale)
         return 2 if riga and nota(f'Rimandi a domani senza un perché: «{riga[:90]}». Si può fare subito? Fallo adesso. Sennò scrivi '
                                   'il motivo nella stessa riga (REGOLE.md «Prova»).', str(dati.get('session_id') or '')) else 0
-    print('Messaggio per Mario in inglese (E139): riscrivilo tutto in italiano, frasi corte. '
+    print('Messaggio per Mario in inglese o in spagnolo (E139): riscrivilo tutto in italiano, frasi corte. '
           'Codice, comandi e nomi tecnici possono restare come sono.', file=sys.stderr)
     return 2
 

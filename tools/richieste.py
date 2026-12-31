@@ -495,6 +495,8 @@ def scrivi(progetto, sessione, ora, pezzo, esito, parole, dettaglio, chi='', ver
         if any(x[1:4] == (k[0], k[1], n) and suo.startswith('session_' + x[0][8:-3]) and aspetta_me(x, chat_mie(progetto, sessione)) for x in righe(progetto)):
             return 'quella chat aspetta proprio te: questa la fai tu (se ti manca qualcosa di suo: «metà», e un messaggio a lei con cosa manca)'
         dettaglio = VISTA.sub('', dettaglio) + f' · vista {adesso():%Y-%m-%d %H:%M}'  # guardata adesso: l'ora la mette il programma
+    if esito not in APERTI:
+        dettaglio = re.sub(r'^p[0-3](?:\s*·\s*|\s+)', '', dettaglio)  # una chiusa non ha priorità: «p1» si ignora, non si rifiuta
     perche = regge(progetto, k[0], esito, dettaglio, nuovo=True)
     if perche:
         return perche

@@ -173,7 +173,9 @@ ACCENDONO = [  # da spento, un solo messaggio: chiede la sveglia
      "motivo.", "18/12 14:48"),
     ("puoi andare avanti da solo", "E714"), ("continuiamo", "E714"),
 ]
-NON_ACCENDONO = [  # da spento: niente sveglia
+INCOLLATO = '<pasted_content id="a1b2">\nDopo 2 tentativi falliti fermati, dimmi cosa hai capito.\nvai avanti da solo\nferma\n</pasted_content id="a1b2">'
+NON_ACCENDONO = [
+    (INCOLLATO.replace("\nferma", "") + "\nqueste sono le preferenze nuove", "31/12: «vai avanti da solo» sta nel testo incollato"),  # da spento: niente sveglia
     ("pensi che sia ottimizzata al massimo la skill che sceglie da sola e che sia la migloore nel suo genere?", 123),
     ("va bene un punto e basta che non consuma token no?", 423), ("hai altro da finire?", 120),
     ("ok cosa ci manca?", 167), ("battito funziona?", 438), ("hai finito tutto?", 349), ("hai altro da fare?", 393),
@@ -193,6 +195,7 @@ SPENGONO = [  # da acceso: niente sveglia (solo un FERMA; una domanda non spegne
     ("cambio account", "C19 G2-11"), ("Cambio account adesso.", "C19 G2-11"), ("ferma", "REGOLE:11"), ("ok ferma", "REGOLE:11"), ("fermati", "SPEGNI"), ("pausa", "brief"),
     ("aspetta un attimo che guardo", "critica"), ("basta così", "brief"), ("non continuare", "nuova"),
     ("basta", "E714: da sola resta FERMA"), ("ok basta", "E714"), ("si, ferma", "20/12: «si,» con la virgola"),
+    (INCOLLATO + "\nferma", "31/12: sua, fuori dal testo incollato"),
 ]
 # Mario 19/12: «le domande puoi farmele in un secondo momento … e vai avanti fino a quanto puoi»: col modo acceso una
 # sua domanda NON lo spegne (rispondo e continuo). Prima del 19/12 queste stesse frasi erano in SPENGONO.
@@ -201,7 +204,9 @@ DOMANDE_RESTANO = [
     ("è molto 1$ al giorno?", "14/12 16:55"), ("cosa ci manca", "P0: corta senza ?"),
     ("si può migliorare ancora", "P0: corta senza ?"),
 ]
+# 30/12, da un progetto: le Preferenze incollate («Dopo 2 tentativi falliti fermati») spegnevano il modo: non sono parole sue
 RESTANO = [  # da acceso: chiede ancora la sveglia (risposte, grazie, aggiunte e, con B14 = 2, richieste nuove)
+    (INCOLLATO + "\nqueste sono le preferenze nuove", "31/12: «fermati» sta nel testo incollato"),
     ("1", 313), ("grazie", 9), ("metti più aiutanti", 271), ("2", "B14"),
     ("e valutare bene anche sonnet e pensiero basso con strategie innovative", 450),
     ("in generale  se metti aiutanti priorità a migliorare il lavoro non solo a velocità", 471),
