@@ -1,0 +1,194 @@
+diff --git a/.claude/hooks/messaggio.py b/.claude/hooks/messaggio.py
+index 038df375..ddf96796 100644
+--- a/.claude/hooks/messaggio.py
++++ b/.claude/hooks/messaggio.py
+@@ -24,6 +24,7 @@ TESTATE = [(nome, re.compile(ORNI + segno, re.I)) for nome, segno in (
+     ('attenzione', r'⚠️?[\s*_]*ATTENZIONE'),
+ )]
+ ELENCO = re.compile(r'[ \t]*[-·•*][ \t]')
++SERVE = re.compile(ORNI + r'A cosa serve', re.I)
+ DOMANDA = re.compile(r'[^\w\n]*DOMANDA\W{0,4}([A-Z]{1,2})(\d+)\b')
+ CHIEDONO = ('domande', 'passi', 'provare')
+ 
+@@ -60,8 +61,9 @@ def senza(testo, *nomi):
+ 
+ 
+ def riproposto(testo):
+-    """Un blocco (o una domanda) con «🔁» nella testata o nella prima riga è già stato chiesto: non chiede di nuovo (tools/riproponi.py)."""
+-    return any('🔁' in r for r in [r for r in testo.split('\n') if r.strip()][:2])
++    """Un blocco (o una domanda) con «🔁» nella testata o nella prima riga è già stato chiesto: non chiede di nuovo (tools/riproponi.py).
++    La riga «A cosa serve: …» non conta: sotto «👉 DA FARE TU» la vuole per prima domande-chiare.py (fermata a vuoto del 31/12)."""
++    return any('🔁' in r for r in [r for r in testo.split('\n') if r.strip() and not SERVE.match(r)][:2])
+ 
+ 
+ def nuove(testo):
+diff --git a/.claude/hooks/titolo-giallo.py b/.claude/hooks/titolo-giallo.py
+index 843c283d..98aab4c4 100644
+--- a/.claude/hooks/titolo-giallo.py
++++ b/.claude/hooks/titolo-giallo.py
+@@ -373,6 +373,10 @@ def righe_sue(finale, righe):
+         return citate
+     if re.search(r'📌|\bDOMANDA\b|^\W*1\s*·', nuovo, re.M):
+         return []
++    # «470 fatto»: la risposta che chiedo a Mario porta il numero senza la sigla (29/12: passi della 470 rifatti, riga già lì)
++    risposte = [r for n in re.findall(r'(?:«|\*\*)(\d{2,4}) [a-zàèéìòù]', nuovo) for r in di(n)]
++    if risposte:
++        return risposte
+     m = re.search(r'👉|🔎', nuovo)
+     return [r for n in re.findall(r'\b' + LETTERE + r'(\d+)\b', nuovo[m.start():] if m else messaggio.senza(finale, 'fondo')) for r in di(n)]
+ 
+diff --git a/casa/fuori-dal-kit.txt b/casa/fuori-dal-kit.txt
+index 46f6496c..409286e3 100644
+--- a/casa/fuori-dal-kit.txt
++++ b/casa/fuori-dal-kit.txt
+@@ -57,3 +57,4 @@ tools/pagina-kit.py
+ tools/test-pagina-kit.py
+ tools/test-guscio.py
+ tools/test-memoria-controlli.py
++tools/test-messaggi-montati.py
+diff --git a/tools/test-messaggi-montati.py b/tools/test-messaggi-montati.py
+new file mode 100644
+index 00000000..34facf42
+--- /dev/null
++++ b/tools/test-messaggi-montati.py
+@@ -0,0 +1,117 @@
++#!/usr/bin/env python3
++"""Prova dei messaggi MONTATI: due controlli giusti da soli possono scontrarsi insieme (01/01/2027: «A cosa serve» voluta per prima sotto 👉 da
++domande-chiare.py, il «🔁» cercato solo nelle prime due righe da messaggio.py: fermata a vuoto sulla MC470, con tutte le prove verdi).
++Qui pezzi giusti di messaggio (domanda nuova, riproposta, passi, passi riproposti, frase finale, i due ordini) si combinano a coppie e passano
++dai controlli VERI di fine turno: nessuno deve fermare né lasciare appunti. Poi gli stessi messaggi con un errore messo apposta: uno deve accorgersene.
++Uso: python3 -I tools/test-messaggi-montati.py · 0 = verde, 1 = rosso. Un pezzo nuovo del messaggio: aggiungilo a DOMANDE, PASSI o FINALI."""
++import itertools
++import json
++import os
++import subprocess
++import sys
++import tempfile
++from concurrent.futures import ThreadPoolExecutor
++
++RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++CONTROLLI = ('domande-chiare', 'titolo-giallo', 'lingua-check', 'promesse')
++FATTO = '✅ FATTO\n- La pagina si apre anche senza rete: provata col telefono finto, prima restava bianca.'
++PARERE = '💡 PARERE\nConviene così: costa poco e si toglie in un colpo.'
++ATTENZIONE = '⚠️ ATTENZIONE\n- La quota gratuita è al 70 %.'
++NUOVA = ('**DOMANDA MC601 · Il colore del pulsante**\n\n📌 **Di cosa parliamo:** il pulsante «Salva» in fondo alla pagina, quello che tocchi quando '
++         'hai finito.\n\n**La domanda:** di che colore lo vuoi?\n\n1 · **verde**: si vede meglio di notte\n2 · **blu**: come gli altri\n'
++         '3 · lo lascio com\'è\n4 · altro, scrivilo tu\n\n💡 Consiglio la 1: è quello che si sbaglia di meno.\n\nRispondi «601 1».')
++VECCHIA = ('🔁 Te la ripropongo · **DOMANDA MC602** · il nome della pagina (dal 28/12)\n1 · «Casa»\n2 · «Inizio»\n3 · lascia così\n'
++           '4 · non serve più\n💡 Consiglio la 1.\nRispondi «602 1».')
++SERVE = 'A cosa serve: a proteggere il ramo principale.'
++RIFATTI = '🔁 Te la ripropongo · MC604 · creare la [regola](https://example.com/regole) (dal 25/12).'
++DOMANDE = {'nessuna': '', 'nuova': '❓ DOMANDE\n' + NUOVA, 'riproposta': '❓ DOMANDE\n' + VECCHIA, 'tutte e due': f'❓ DOMANDE\n{NUOVA}\n\n{VECCHIA}'}
++PASSI = {'nessuno': '',
++         'nuovi': ("👉 DA FARE TU\nA cosa serve: a far partire l'avviso sul telefono.\n**MC603** · l'avviso\n1. Apri la "
++                   '[pagina degli avvisi](https://example.com/avvisi)\n2. Tocca **Attiva**\n\nPoi scrivi «603 fatto».'),
++         'riproposti, prima a cosa serve': f'👉 DA FARE TU\n{SERVE}\n{RIFATTI}',
++         'riproposti, prima 🔁': f'👉 DA FARE TU\n{RIFATTI}\n{SERVE}',
++         'ridati interi, senza sigla': f'👉 DA FARE TU\n{SERVE}\n1. Apri la [pagina delle regole](https://example.com/regole)\n2. Tocca **Crea**\n\nPoi scrivi «604 fatto».'}
++FINALI = {'niente': '', 'frase sui passi': '\n\nHai già fatto la 604 (**604 fatto**) o ti ridò i passi?', 'scelta': '\n\nFaccio il pulsante verde: 1 o 2?'}
++RIGHE = {'MC601': '- 01/01 · 📒 Casa r9 · 📮 MC601 · ❓ il colore del pulsante', 'MC602': '- 28/12 · 📒 Casa r6 · 📮 MC602 · ❓ il nome della pagina',
++         'MC603': "- 01/01 · 📒 Casa r9 · 📮 MC603 · 👉 attivare l'avviso", 'MC604': '- 25/12 · 📒 Casa r5 · 📮 MC604 · 👉 creare la regola'}
++
++
++def sensato(d, p, f):
++    return not (f == 'frase sui passi' and not p.startswith('riproposti')) and not (f == 'scelta' and d not in ('nuova', 'tutte e due'))
++
++
++def a_coppie():
++    """I casi che coprono ogni COPPIA di pezzi almeno una volta: pochi casi, tutti gli incontri a due."""
++    tutti = [c for c in itertools.product(DOMANDE, PASSI, FINALI, ('kit', 'preferenze')) if sensato(*c[:3])]
++    coppie = lambda c: {(i, c[i], j, c[j]) for i, j in itertools.combinations(range(4), 2)}  # noqa: E731
++    restano, scelti = set().union(*map(coppie, tutti)), []
++    while restano:
++        scelti.append(max(tutti, key=lambda c: len(coppie(c) & restano)))
++        restano -= coppie(scelti[-1])
++    return scelti
++
++
++def monta(d, p, f, ordine):
++    pezzi = [x for x in ((PASSI[p], DOMANDE[d]) if ordine == 'kit' else (DOMANDE[d], PASSI[p])) if x]
++    resto = [c for c in RIGHE if not any(c in x or f'«{c[2:]} fatto»' in x for x in pezzi)]
++    fondo = f'📮 Domande aperte: 4 · per leggerle scrivi «aperte»: {", ".join(resto) or "tutte qui sopra"}'
++    return '**La pagina ora si apre senza rete.**\n\n' + '\n\n───\n'.join([FATTO, PARERE, *pezzi, ATTENZIONE, fondo]) + FINALI[f]
++
++
++def ferma(testo, righe=RIGHE):
++    """→ i controlli che fermano il turno o lasciano un appunto su questo messaggio (note-turno.json nella casa finta)."""
++    with tempfile.TemporaryDirectory(prefix='messaggi-montati-') as td:
++        casa = os.path.join(td, 'casa')
++        os.makedirs(os.path.join(casa, 'docs'))
++        os.makedirs(os.path.join(casa, '.claude'))
++        subprocess.run(['git', 'init', '-q', casa], check=True, capture_output=True)
++        with open(os.path.join(casa, 'docs', 'DA-FARE.md'), 'w', encoding='utf-8') as f:
++            f.write('# Da fare\n\n## 0. Aspetta Mario\n' + '\n'.join(righe.values()) + '\n\n## 1. Claude da solo\n')
++        with open(os.path.join(casa, '.claude', 'progetto.json'), 'w', encoding='utf-8') as f:
++            json.dump({'titoli': {'lettera': 'MC'}}, f)
++        registro = os.path.join(td, 'registro.jsonl')
++        titolo = {'session_id': 'session_x', 'title': '🧩 📒 Casa r9 ❓4 · aspetta te'}
++        with open(registro, 'w', encoding='utf-8') as f:
++            for v in ({'type': 'user', 'origin': {'kind': 'human'}, 'timestamp': '2027-01-01T17:00:00Z', 'message': {'role': 'user', 'content': 'sistema la pagina'}},
++                      {'type': 'assistant', 'timestamp': '2027-01-01T17:05:00Z', 'message': {'role': 'assistant', 'content': [
++                          {'type': 'tool_use', 'id': 't1', 'name': 'mcp__claude-code-remote__set_session_title', 'input': titolo}]}},
++                      {'type': 'user', 'timestamp': '2027-01-01T17:05:01Z', 'message': {'role': 'user', 'content': [
++                          {'type': 'tool_result', 'tool_use_id': 't1', 'content': 'ok'}]}}):
++                f.write(json.dumps(v, ensure_ascii=False) + '\n')
++        dati = json.dumps({'session_id': 'prova', 'transcript_path': registro, 'cwd': casa, 'hook_event_name': 'Stop', 'stop_hook_active': False,
++                           'last_assistant_message': testo, 'background_tasks': []})
++        amb = {k: v for k, v in os.environ.items() if not k.startswith(('CLAUDE', 'FORMA_', 'DOMANDA_'))}
++        amb.update(CLAUDE_PROJECT_DIR=casa, TMPDIR=td, HOME=td, TITOLO_GIALLO_OGGI='02/01')  # nessuna riga di oggi: ognuna va riconosciuta dal numero
++        detti = []
++        for c in CONTROLLI:
++            r = subprocess.run([sys.executable, '-I', os.path.join(RADICE, '.claude', 'hooks', c + '.py')], input=dati, capture_output=True,
++                               text=True, timeout=60, env=amb, cwd=casa)
++            if r.returncode or '"block"' in r.stdout:
++                detti.append(f'{c}: {(r.stderr or r.stdout).strip()[:220]}')
++        note = os.path.join(casa, '.git', 'note-turno.json')
++        if os.path.exists(note):
++            with open(note, encoding='utf-8') as f:
++                detti += [f"appunto di {n.get('nome')}: {str(n.get('testo'))[:220]}" for n in json.load(f)]
++        return detti
++
++
++def main():
++    casi = a_coppie()
++    senza = lambda *via: {k: v for k, v in RIGHE.items() if k not in via}  # noqa: E731
++    tutto = monta('nuova', 'nuovi', 'niente', 'kit')
++    rotti = [('manca «A cosa serve»', tutto.replace("A cosa serve: a far partire l'avviso sul telefono.\n", ''), RIGHE),
++             ('manca 📌', tutto.replace('📌 ', ''), RIGHE),
++             ('mancano le scelte', tutto.replace('\n1 · **verde**: si vede meglio di notte\n2 · **blu**: come gli altri', ''), RIGHE),
++             ('posto senza link', tutto.replace('[pagina degli avvisi](https://example.com/avvisi)', 'pagina degli avvisi'), RIGHE),
++             ('nessuna riga per la domanda e i passi', tutto, senza('MC601', 'MC603'))]
++    with ThreadPoolExecutor(4) as ex:
++        giusti = list(ex.map(lambda c: ferma(monta(*c)), casi))
++        presi = list(ex.map(lambda x: ferma(x[1], x[2]), rotti))
++    err = [f'FERMATA A VUOTO · {" + ".join(c)}\n    ' + '\n    '.join(d) for c, d in zip(casi, giusti) if d]
++    err += [f'NESSUNO SE NE ACCORGE · {x[0]}' for x, d in zip(rotti, presi) if not d]
++    print('\n'.join(err + [f'{len(casi)} messaggi montati, {len(rotti)} con un errore apposta · ERRORI: {len(err)}']))
++    return 1 if err else 0
++
++
++if __name__ == '__main__':
++    sys.exit(main())
+diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
+index b546f6dd..ddc355e1 100644
+--- a/tools/test-titolo-giallo.py
++++ b/tools/test-titolo-giallo.py
+@@ -352,6 +352,18 @@ _s = _U.spec_from_file_location("tg", HOOK); tg = _U.module_from_spec(_s); _s.lo
+ controlla(not tg.messaggio.chiede("Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no"),
+           "C16: sola domanda 🔁: non chiede la riga di oggi")
+ controlla(not tg.messaggio.chiede("Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare"), "C16: sola cosa 🔁: idem")
++# Esame del 01/01/2027, messaggi veri: due regole del kit si scontravano. «A cosa serve» è la prima riga sotto 👉 (domande-chiare.py),
++# e il «🔁» della riga dopo non si vedeva (31/12); la risposta «470 fatto» non riconosceva la sua riga (29/12)
++VERO_31 = ("✅ FATTO\n- cosa\n───\n👉 DA FARE TU\nA cosa serve: a impedire che qualcosa finisca su `main`.\n"
++           "🔁 MC470 · creare la regola. Ho controllato adesso: non c'è ancora.\n\nHai già creato la regola (**470 fatto**)?")
++controlla(not tg.messaggio.chiede(VERO_31), "31/12: «A cosa serve» prima del 🔁: è una riproposta, non chiede di nuovo")
++controlla(tg.messaggio.chiede(VERO_31.replace("🔁 ", "")), "31/12: senza 🔁 la stessa cosa chiede")
++controlla(tg.messaggio.chiede("👉 DA FARE TU\nA cosa serve: x\n1. Apri il link\n2. Tocca\n🔁 B12 · vecchia"), "🔁 più sotto: il blocco chiede lo stesso")
++RIGHE = ["- 25/12 · 📒 Casa r174 · 📮 MC470 · 👉 la regola", "- 30/12 · 📒 Casa r177 · 📮 MC530 · 👉 altro"]
++VERO_29 = "👉 DA FARE TU\n**A cosa serve**: accendere la protezione.\n1. Apri la pagina\n\nQuando hai finito scrivi «470 fatto»: a che punto sei?"
++controlla(tg.righe_sue(VERO_29, RIGHE) == RIGHE[:1], "29/12: «470 fatto» riconosce la riga della MC470")
++controlla(tg.righe_sue(VERO_29.replace("470", "471"), RIGHE) == [], "un numero senza riga resta senza riga")
++controlla(tg.righe_sue("👉 DA FARE TU\nA cosa serve: x\n1. Libera 470 MB sul disco", RIGHE) == [], "«470 MB» non è una risposta")
+ controlla(tg.messaggio.chiede("❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no"), "C16: domanda nuova: chiede ancora")
+ # C24-zj: se la chat riparte lo dice un posto solo (da-solo.py `decidi`), lo stesso che decide sveglia e domande. Prima qui bastava un send_later
+ # qualunque nel turno: verde con un promemoria fra 2 giorni, giallo con un aiutante al lavoro o con la sveglia messa nel turno prima
