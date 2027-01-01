@@ -182,6 +182,38 @@ index 00000000..34facf42
 +
 +if __name__ == '__main__':
 +    sys.exit(main())
+diff --git a/tools/test-mittente.py b/tools/test-mittente.py
+index 29111e7f..be84fea5 100644
+--- a/tools/test-mittente.py
++++ b/tools/test-mittente.py
+@@ -61,5 +61,27 @@ for cartella in ('.claude/hooks', 'tools'):
+                 altri += [f'{cartella}/{f}:{n}' for n, r in enumerate(x, 1) if SUA.search(r)]
+ ok('una lista sola: nessun altro file la rifà', not altri, altri)
+ 
++# Esame del 01/01/2027 (guasti finti): questi punti nessuna prova li guardava
++import json  # noqa: E402
++import tempfile  # noqa: E402
++umano = {'kind': 'human'}
++di = lambda testo, **altro: {'type': 'user', 'origin': umano, 'message': {'role': 'user', 'content': testo}, **altro}  # noqa: E731
++esito_con_testo = [{'type': 'text', 'text': 'usa opus'}, {'type': 'tool_result', 'tool_use_id': 't', 'content': 'x'}]
++ok('testo mescolato all\'esito di uno strumento: non è Mario', m.voce_di_mario(di(esito_con_testo)) == '')
++ok('un allegato che non è un messaggio in coda: non è Mario',
++   m.voce_di_mario({'type': 'attachment', 'attachment': {'type': 'file', 'origin': umano, 'prompt': 'usa opus'}}) == '')
++REGISTRO = [di('usa haiku'), di('uno'), di('due'), di('tre'), di('quattro'),
++            {'type': 'assistant', 'message': {'role': 'assistant', 'content': [{'type': 'text', 'text': 'uso sonnet'}]}},
++            di(esito_con_testo), di('pensiero medio', isMeta=True),
++            {'type': 'attachment', 'attachment': {'type': 'queued_command', 'origin': umano, 'prompt': 'metti Fable al massimo'}}]
++with tempfile.TemporaryDirectory() as td:
++    f = os.path.join(td, 'r.jsonl')
++    with open(f, 'w', encoding='utf-8') as g:
++        g.write('\n'.join(json.dumps(v, ensure_ascii=False) for v in REGISTRO) + '\nriga tagliata "user" {\n')
++    for quanti, atteso in ((5, {'fable', 'max'}), (6, {'fable', 'max', 'haiku'}), (1, {'fable', 'max'}), (0, set())):
++        avuto = m.scelte_di_mario(f, quanti)
++        ok(f'motori e livelli negli ultimi {quanti} messaggi di Mario', avuto == atteso, avuto)
++    ok('registro che non c\'è: nessuna scelta', m.scelte_di_mario(f + '-no') == set())
++
+ print('ERRORI:', errori)
+ sys.exit(1 if errori else 0)
 diff --git a/tools/test-notifiche-lette.py b/tools/test-notifiche-lette.py
 index a316103b..f552ba17 100644
 --- a/tools/test-notifiche-lette.py

@@ -5,7 +5,7 @@ S='/tmp/claude-0/s/765275681647/scratchpad'
 banco,secondi,hooks=sys.argv[1],float(sys.argv[2]),sys.argv[3:]
 B=f'{S}/esame/banco{banco}'
 if not os.path.isdir(B):
-    subprocess.run(['git','clone','-q','--shared',S+'/wt-esame',B],check=True)
+    subprocess.run(['git','clone','-q','--shared',S+'/wt-cura',B],check=True)
     subprocess.run(['git','-C',B,'checkout','-q','-B','claude/kit-ramo-definitivo'],check=True)
     subprocess.run(['git','-C',B,'remote','set-url','origin','https://github.com/Kur0ChanX/Skill-Pannello-Claude'],check=True)
     subprocess.run(['git','-C',B,'remote','set-url','--push','origin','nessuno'],check=True)
