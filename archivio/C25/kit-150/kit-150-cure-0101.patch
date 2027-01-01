@@ -216,23 +216,24 @@ index a316103b..f552ba17 100644
 +
  print(f"OK: {ok_n} controlli di notifiche-lette.py")
 diff --git a/tools/test-titolo-giallo.py b/tools/test-titolo-giallo.py
-index b546f6dd..ddc355e1 100644
+index b546f6dd..0cc18406 100644
 --- a/tools/test-titolo-giallo.py
 +++ b/tools/test-titolo-giallo.py
-@@ -352,6 +352,18 @@ _s = _U.spec_from_file_location("tg", HOOK); tg = _U.module_from_spec(_s); _s.lo
+@@ -352,6 +352,19 @@ _s = _U.spec_from_file_location("tg", HOOK); tg = _U.module_from_spec(_s); _s.lo
  controlla(not tg.messaggio.chiede("Fatto.\n───\n❓ DOMANDE\n**DOMANDA B14** · 🔁 te la ripropongo · x?\n1 · sì\n2 · no"),
            "C16: sola domanda 🔁: non chiede la riga di oggi")
  controlla(not tg.messaggio.chiede("Fatto.\n───\n👉 DA FARE TU\n🔁 Te la ripropongo · B15 · incollare"), "C16: sola cosa 🔁: idem")
 +# Esame del 01/01/2027, messaggi veri: due regole del kit si scontravano. «A cosa serve» è la prima riga sotto 👉 (domande-chiare.py),
 +# e il «🔁» della riga dopo non si vedeva (31/12); la risposta «470 fatto» non riconosceva la sua riga (29/12)
 +VERO_31 = ("✅ FATTO\n- cosa\n───\n👉 DA FARE TU\nA cosa serve: a impedire che qualcosa finisca su `main`.\n"
-+           "🔁 MC470 · creare la regola. Ho controllato adesso: non c'è ancora.\n\nHai già creato la regola (**470 fatto**)?")
++           "🔁 B470 · creare la regola. Ho controllato adesso: non c'è ancora.\n\nHai già creato la regola (**470 fatto**)?")
 +controlla(not tg.messaggio.chiede(VERO_31), "31/12: «A cosa serve» prima del 🔁: è una riproposta, non chiede di nuovo")
 +controlla(tg.messaggio.chiede(VERO_31.replace("🔁 ", "")), "31/12: senza 🔁 la stessa cosa chiede")
 +controlla(tg.messaggio.chiede("👉 DA FARE TU\nA cosa serve: x\n1. Apri il link\n2. Tocca\n🔁 B12 · vecchia"), "🔁 più sotto: il blocco chiede lo stesso")
-+RIGHE = ["- 25/12 · 📒 Casa r174 · 📮 MC470 · 👉 la regola", "- 30/12 · 📒 Casa r177 · 📮 MC530 · 👉 altro"]
++# «B» vale in ogni progetto: questa prova viaggia col kit (la sigla «MC» la faceva rossa altrove)
++RIGHE = ["- 25/12 · 📒 Casa r174 · 📮 B470 · 👉 la regola", "- 30/12 · 📒 Casa r177 · 📮 B530 · 👉 altro"]
 +VERO_29 = "👉 DA FARE TU\n**A cosa serve**: accendere la protezione.\n1. Apri la pagina\n\nQuando hai finito scrivi «470 fatto»: a che punto sei?"
-+controlla(tg.righe_sue(VERO_29, RIGHE) == RIGHE[:1], "29/12: «470 fatto» riconosce la riga della MC470")
++controlla(tg.righe_sue(VERO_29, RIGHE) == RIGHE[:1], "29/12: «470 fatto» riconosce la riga della B470")
 +controlla(tg.righe_sue(VERO_29.replace("470", "471"), RIGHE) == [], "un numero senza riga resta senza riga")
 +controlla(tg.righe_sue("👉 DA FARE TU\nA cosa serve: x\n1. Libera 470 MB sul disco", RIGHE) == [], "«470 MB» non è una risposta")
  controlla(tg.messaggio.chiede("❓ DOMANDE\n**DOMANDA B16** 🛑 · nuova?\n1 · sì\n2 · no"), "C16: domanda nuova: chiede ancora")
