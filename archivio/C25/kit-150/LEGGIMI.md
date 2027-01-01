@@ -24,6 +24,6 @@ Fuori dal 150, serve la v52 delle Preferenze: ordine del messaggio finale (propo
 ## Prove (31/12) e passi dell'uscita
 - Giro intero nella copia coi punti 1-7: 116 verdi su 117 in 970 secondi. La rossa è `test-pagina-kit.py`: REGOLE.md è cambiata (punto 5) e la pagina «Il kit» lo deve sapere. Non è un guasto.
 - I punti 8 e 9 sono arrivati dopo il giro: provati da soli (guardia 325 su 325, testi veri, tetti, skill e rimandi verdi), non nel giro intero.
-- Esame del 01/01 (calendario 2027): i punti 1-9 in un giro intero, 116 verdi su 117 (rossa la stessa). I punti 10-12 nel giro dopo: esito nel file del lavoro C25.
+- Esame del 01/01 (calendario 2027): i punti 1-9 in un giro intero, 116 verdi su 117 (rossa la stessa). Coi punti 10-12, giro dopo: 116 verdi su 118; oltre alla stessa rossa, `test-prove-nel-finto.py` ha trovato che la prova nuova valeva solo qui (sigla «MC»). Corretta e rilanciata da sola: verde, 45 prove nel progetto finto. Dopo la correzione il giro intero non è stato rifatto: si fa all'uscita. Le quattro patch in fila sul ramo del 01/01 danno la copia provata.
 - Ordine delle patch: `kit-150.patch`, `kit-150-guardia.patch`, `kit-150-cure-0101.patch`, `kit-150-divieti.patch`.
 - All'uscita: applicare le patch, rileggere «regole» in `docs/pagina-kit.json`, mettere «regole_viste» come dice la prova, `tools/pagina-kit.py`, pagina online, poi giro intero di quel giorno.
