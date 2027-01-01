@@ -1,0 +1,54 @@
+diff --git a/.claude/settings.json b/.claude/settings.json
+index 46622584..faca8ceb 100644
+--- a/.claude/settings.json
++++ b/.claude/settings.json
+@@ -462,6 +462,14 @@
+       "AskUserQuestion",
+       "ScheduleWakeup",
+       "MarkChapter",
++      "TaskCreate",
++      "TaskGet",
++      "TaskUpdate",
++      "TaskList",
++      "Agent(claude-code-guide)",
++      "Agent(statusline-setup)",
++      "Agent(Plan)",
++      "Agent(claude)",
+       "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__*",
+       "mcp__claude-code-remote__archive_session",
+       "mcp__claude-code-remote__unarchive_session",
+@@ -481,7 +489,6 @@
+       "mcp__claude-code-remote__create_environment",
+       "mcp__claude-code-remote__update_environment",
+       "mcp__claude-code-remote__switch_environment",
+-      "mcp__claude-code-remote__get_environment",
+       "mcp__claude-code-remote__create_trigger",
+       "mcp__claude-code-remote__offer_new_repository",
+       "mcp__claude-code-remote__resolve_project_session",
+diff --git a/casa/modelli/.claude/settings.json.modello b/casa/modelli/.claude/settings.json.modello
+index d9d92785..0e6281dc 100644
+--- a/casa/modelli/.claude/settings.json.modello
++++ b/casa/modelli/.claude/settings.json.modello
+@@ -462,6 +462,14 @@
+       "AskUserQuestion",
+       "ScheduleWakeup",
+       "MarkChapter",
++      "TaskCreate",
++      "TaskGet",
++      "TaskUpdate",
++      "TaskList",
++      "Agent(claude-code-guide)",
++      "Agent(statusline-setup)",
++      "Agent(Plan)",
++      "Agent(claude)",
+       "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__*",
+       "mcp__claude-code-remote__archive_session",
+       "mcp__claude-code-remote__unarchive_session",
+@@ -481,7 +489,6 @@
+       "mcp__claude-code-remote__create_environment",
+       "mcp__claude-code-remote__update_environment",
+       "mcp__claude-code-remote__switch_environment",
+-      "mcp__claude-code-remote__get_environment",
+       "mcp__claude-code-remote__create_trigger",
+       "mcp__claude-code-remote__offer_new_repository",
+       "mcp__claude-code-remote__resolve_project_session",

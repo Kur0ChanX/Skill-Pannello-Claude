@@ -51,7 +51,7 @@ for h in hooks:
     if e!='verde': print(json.dumps({'hook':h,'base':e,'s':round(dt),'coda':c}),flush=True);continue
     ms=mutanti(orig);random.Random(h).shuffle(ms);n=max(6,int(secondi/max(dt,.5)));ris=[]
     fine=time.time()+secondi
-    for m,nuovo in ms[:n]:
+    for m,nuovo in ms[int(os.environ.get('SALTA','0')):][:n]:
         if time.time()>fine and len(ris)>=6: break
         open(f,'wb').write(nuovo)
         e,_,_=prova(h,max(20,dt*3));ris.append((e,*m[:4]))

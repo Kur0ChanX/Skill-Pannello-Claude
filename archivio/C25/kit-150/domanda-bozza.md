@@ -9,12 +9,14 @@ Cosa cambia per te:
 - **Un lavoro che aspetta te non ferma gli altri**: due regole dicevano il contrario.
 - **Un promemoria in meno** a ogni mio salvataggio: 136 volte in 3 giorni, senza mai trovare un difetto nei casi letti.
 
+- **Due controlli non si scontrano più**: mi fermavano a vuoto quando ti riproponevo una cosa vecchia.
+
 Nella **guardia** (il programma che ferma i comandi pericolosi) cambia un numero: posso leggere 10 chat per volta, erano 4. Nessun divieto di sicurezza viene tolto.
 Cambia il testo di **due regole** (il sì per i file del kit; «mai lavori a metà»). Non provato: come va nei progetti veri.
 Se non rispondi: resta il 149.
 
 1 · **Sì, esce**. Per tornare indietro basta un comando.
-2 · **Sì, e spengo anche 3 strumenti mai usati** (aggiungere altri progetti alla chat, modificare le sveglie, lista delle revisioni): ogni ripartenza della chat pesa circa il 5 % in meno (stima); se un giorno servono, si riaccendono col tuo sì.
+2 · **Sì, e spengo anche gli strumenti mai usati** (elenco compiti, 4 aiutanti generici, 3 altri), e riapro la lettura dell'ambiente, che serve prima di salvare una chiave: la chat pesa meno a ogni ripartenza (quanto: da rimisurare prima di chiedere).
 3 · **No, resta il 149**.
 
-Consiglio la 1: corregge due fastidi veri. La 2 fa risparmiare poco.
+Consiglio la 2: l'app mi ha ricordato quei compiti 295 volte in 5 giorni e non li ho mai usati. Si riaccendono col tuo sì.
