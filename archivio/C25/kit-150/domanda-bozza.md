@@ -11,6 +11,8 @@ Cosa cambia per te:
 
 - **Due controlli non si scontrano più**: mi fermavano a vuoto quando ti riproponevo una cosa vecchia.
 
+- **L'avviso sulla guardia di riserva** te lo dico una volta sola, e dice come si risolve davvero: prima tornava ogni giorno.
+
 Nella **guardia** (il programma che ferma i comandi pericolosi) cambia un numero: posso leggere 10 chat per volta, erano 4. Nessun divieto di sicurezza viene tolto.
 Cambia il testo di **due regole** (il sì per i file del kit; «mai lavori a metà»). Non provato: come va nei progetti veri.
 Se non rispondi: resta il 149.

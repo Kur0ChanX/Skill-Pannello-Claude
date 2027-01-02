@@ -200,6 +200,64 @@ index d1157975..af50b2b7 100644
 +        shutil.rmtree(p)
 +
  print(f"test-promesse: {ok_n} controlli ok")
+diff --git a/tools/test-rimandi-regole.py b/tools/test-rimandi-regole.py
+index 5f3aac57..c29c0366 100644
+--- a/tools/test-rimandi-regole.py
++++ b/tools/test-rimandi-regole.py
+@@ -5,8 +5,9 @@ Perché: `REGOLE.md` tiene il «cosa» e rimanda il «come» a una skill («→
+ c'è, la regola resta senza il suo «come» e nessuno se ne accorge. Prima lo fermava `fai-kit.py`, che col trasloco
+ nella casa del kit non c'è più. Qui: ogni skill nominata in `docs/kit-progetto/REGOLE.md` ha il suo `SKILL.md`; nella
+ casa del kit (dove c'è `casa/elenco.txt`) ha anche la sua riga nell'elenco, sennò ai progetti non arriva.
++E134 (02/01/2027): nella casa, regole, skill e aiutanti non mandano mai a uno strumento che `.claude/settings.json` vieta.
+ """
+-import os, re, sys, tempfile
++import glob, json, os, re, sys, tempfile
+ 
+ QUI = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ REGOLE = os.path.join("docs", "kit-progetto", "REGOLE.md")
+@@ -47,6 +48,23 @@ def rotti(base):
+     return nominate, fuori
+ 
+ 
++NEGA = re.compile(r"\b(?:mai|non|niente|senza|vietat\w*|spent\w*)\b", re.I)
++
++
++def vietati(base):
++    """Le righe di regole, skill e aiutanti che nominano uno strumento vietato senza dire di non usarlo: [(file, riga, nome)]."""
++    vieta = ((json.loads(leggi(os.path.join(base, ".claude", "settings.json")) or "{}").get("permissions") or {}).get("deny")) or []
++    nomi = {v[len("Agent("):-1] if v.startswith("Agent(") else v.split("__")[-1] for v in vieta if not v.startswith("Bash(") and not v.endswith("*")}
++    nomi = [n for n in nomi if re.search(r"[_-]|[a-z][A-Z]", n)]  # «Plan» e «claude» sono anche parole qualsiasi
++    trovati = []
++    for f in [os.path.join(base, REGOLE), *sorted(glob.glob(os.path.join(base, ".claude", "skills", "**", "*.md"), recursive=True)),
++              *sorted(glob.glob(os.path.join(base, ".claude", "agents", "*.md")))]:
++        for i, riga in enumerate((leggi(f) or "").splitlines(), 1):
++            trovati += [(os.path.relpath(f, base), i, n) for n in nomi
++                        if re.search(r"(?<![\w-])" + re.escape(n) + r"(?![\w-])", riga) and not NEGA.search(riga)]
++    return trovati
++
++
+ def finto(base, regole, skill, elenco=None):
+     os.makedirs(os.path.join(base, os.path.dirname(REGOLE)))
+     with open(os.path.join(base, REGOLE), "w", encoding="utf-8") as f:
+@@ -79,9 +97,18 @@ with tempfile.TemporaryDirectory() as t:
+     e = os.path.join(t, "e")
+     os.makedirs(e)
+     controlla(rotti(e)[1] == [("REGOLE.md", "manca")], "5 · senza REGOLE.md → lo dice, non «tutto bene»")
++    g = os.path.join(t, "g")
++    finto(g, TESTO + "- Si ripara con `cambia_ambiente`.\n- Mai `cambia_ambiente` da soli.\n- Un aiutante guida-generica.\n- Plan.\n- non_cambia_ambiente2\n", ["uno", "due"])
++    with open(os.path.join(g, ".claude", "settings.json"), "w", encoding="utf-8") as f:
++        json.dump({"permissions": {"deny": ["Bash(un_comando*)", "mcp__casa__cambia_ambiente", "mcp__altro__*", "Agent(guida-generica)", "Agent(Plan)"]}}, f)
++    controlla(vietati(g) == [(REGOLE, 3, "cambia_ambiente"), (REGOLE, 5, "guida-generica")],
++              f"5b · E134: una regola manda a uno strumento vietato → la nomina; chi dice «mai» va bene ({vietati(g)})")
+ 
+ nominate, fuori = rotti(QUI)
+ controlla(len(nominate) >= 5, f"6 · qui: REGOLE.md nomina {len(nominate)} skill (almeno 5: sennò la ricerca è rotta)")
+ controlla(not fuori, "7 · qui: ogni skill nominata in REGOLE.md è nel kit" + ("" if not fuori else ": " + "; ".join(f"{n} ({p})" for n, p in fuori)))
++if os.path.exists(os.path.join(QUI, ELENCO)):  # solo nella casa: un progetto può avere una skill sua per uno strumento che riaccende
++    persi = vietati(QUI)
++    controlla(not persi, "8 · qui: nessuna regola, skill o aiutante manda a uno strumento vietato" + "".join(f" · {f}:{i} {n}" for f, i, n in persi))
+ print(f"ERRORI: {errori}")
+ sys.exit(1 if errori else 0)
 diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
 index eaabea2f..6438ce5a 100644
 --- a/tools/test-scorta-chiavi.py
