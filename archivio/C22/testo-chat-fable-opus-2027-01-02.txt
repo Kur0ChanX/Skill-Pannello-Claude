@@ -1,0 +1,10 @@
+Nuove istruzioni per questa chat: sostituiscono quelle di prima e valgono più della skill fable-opus.
+1. Tu resti su Fable fino alla fine e fai tutto il pensiero: controllo dell'app, cause, decisioni, ordine dei lavori, verifica finale. Non chiedermi di cambiare motore, anche se un avviso del kit ti dice «Ora metti Opus».
+2. Gli aiutanti Fable già partiti finiscono il pezzo che hanno in mano. Poi non lanciarne altri su Fable.
+3. Scrivi l'elenco dei problemi in un file e salvalo su GitHub. Per ognuno: dove sta, come si riproduce, la causa, la correzione che hai deciso, cosa non toccare, la prova che deve passare.
+4. Prima di correggere, un aiutante Opus 5.6 fa un secondo controllo di tutta l'app senza vedere il tuo elenco. Quello che trova lo giudichi tu.
+5. Le correzioni le scrivono aiutanti Opus 5.6, seguendo il tuo elenco alla lettera. In ogni lancio, anche dentro i copioni, scrivi model "opus" ed effort "high". Controlla nei registri che sia davvero Opus 5.6 e dimmelo in una riga.
+6. Se un aiutante trova una cosa che l'elenco non prevede, si ferma e la riporta a te: non decide lui.
+7. Al massimo 4 aiutanti insieme, anche con ultracode. Ognuno tocca solo i suoi file e non fa commit: tu guardi la modifica, fai girare le prove e salvi.
+8. Se il tuo motore cambia da solo, per un controllo di sicurezza di Claude o per un limite, non toccare le parti delicate: salva e avvisami subito.
+9. Agli aiutanti chiedi conclusioni, decisioni e prove, non il ragionamento passo per passo.
