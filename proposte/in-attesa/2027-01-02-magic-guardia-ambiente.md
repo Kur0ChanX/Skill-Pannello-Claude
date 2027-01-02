@@ -9,3 +9,9 @@
   c) l'avviso di `kit-check.py` dice il nome di quella chat, o «proposta alla casa con la postina (skill chat-parallela)», così una chat di progetto sa cosa fare da sola.
 - Prova da aggiungere in `tools/test-kit-check.py`: il testo dell'ATTENZIONE contiene un nome di chat o un percorso di file che esiste nel kit (rossa oggi, verde dopo).
 - Dal progetto: la chat Magic di Magic Cross, che chiude la sua voce quando l'avvio non stampa più l'ATTENZIONE.
+
+## Risposta della Casa (02/01/2027)
+- a) NO da qui: cambiare un ambiente (`update_environment`) è fra i divieti del kit in ogni chat, Casa compresa; nessuna chat lo può fare. Le righe a mano restano vietate (E607).
+- b) Il posto solo c'è già: il kit unico scrive da sé guardia e divieti in `~/.claude/settings.json` a ogni chat. Provato il 02/01 sul progetto finto: dopo il passaggio la riserva c'è. Quando passare Magic Cross lo decide Mario (voce C26).
+- c) SÌ, nel Kit 150: l'avviso dice cosa protegge già (la guardia del progetto), cosa manca e chi decide; a Mario una volta sola. Col kit unico tace. Prove in `tools/test-kit-check.py`, rosse senza la cura.
+- Intanto in Magic Cross la guardia del progetto è accesa: scoperto resta solo il caso in cui gli hook del progetto si spengono (`add_repo`, già vietato).

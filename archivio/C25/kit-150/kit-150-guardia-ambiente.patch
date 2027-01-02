@@ -1,0 +1,239 @@
+diff --git a/.claude/hooks/kit-check.py b/.claude/hooks/kit-check.py
+index 25ff5c7f..d649e14d 100644
+--- a/.claude/hooks/kit-check.py
++++ b/.claude/hooks/kit-check.py
+@@ -223,32 +223,36 @@ DIVIETI_AMBIENTE = ("git push -f", "git reset --hard", "rm -rf")  # i tre che de
+ def guardia_ambiente():
+     """C569 (E607, 02/12): lo script d'avvio dell'ambiente rifatto a mano ha perso le righe della guardia e per 30 minuti
+     nessuna chat se n'è accorta. Solo nel cloud: sul PC la guardia dell'ambiente non c'è (resta quella del progetto).
+-    Guarda i tre pezzi che lo script scrive: `guardia-sempre.sh`, i divieti e l'hook PreToolUse che la chiama."""
++    Guarda i tre pezzi che lo script scrive: `guardia-sempre.sh`, i divieti e l'hook PreToolUse che la chiama. Il kit unico
++    mette da solo la stessa difesa nello stesso posto (guardia e divieti in ~/.claude/settings.json): dove c'è, vale quella."""
+     if os.environ.get("CLAUDE_CODE_REMOTE") != "true":
+         return ""
+     conf = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
+-    mancano = [] if os.path.isfile(os.path.join(conf, "guardia-sempre.sh")) else ["~/.claude/guardia-sempre.sh"]
+     try:
+         with open(os.path.join(conf, "settings.json"), encoding="utf-8") as f:
+             impostazioni = json.load(f)
+     except (OSError, ValueError):
+         impostazioni = {}
+     impostazioni = impostazioni if isinstance(impostazioni, dict) else {}
++    prima = impostazioni.get("hooks") if isinstance(impostazioni.get("hooks"), dict) else {}
++    prima = json.dumps(prima.get("PreToolUse") or [])
++    unico = (".kit-ynoy/corrente/.claude/hooks/" in prima and "guardia.py" in prima
++             and os.path.isfile(os.path.expanduser("~/.kit-ynoy/corrente/.claude/hooks/guardia.py")))
++    mancano = [] if unico or os.path.isfile(os.path.join(conf, "guardia-sempre.sh")) else ["~/.claude/guardia-sempre.sh"]
+     permessi = impostazioni.get("permissions") if isinstance(impostazioni.get("permissions"), dict) else {}
+     divieti = permessi.get("deny") if isinstance(permessi.get("deny"), list) else []
+     assenti = [d for d in DIVIETI_AMBIENTE if d not in " ".join(x for x in divieti if isinstance(x, str))]
+     if assenti:
+         mancano.append("i divieti (" + ", ".join(assenti) + ") in ~/.claude/settings.json")
+-    hooks = impostazioni.get("hooks") if isinstance(impostazioni.get("hooks"), dict) else {}
+-    if "guardia-sempre.sh" not in json.dumps(hooks.get("PreToolUse") or []):
++    if not unico and "guardia-sempre.sh" not in prima:
+         mancano.append("l'hook PreToolUse che chiama la guardia")
+     if not mancano:
+         return ""
+-    return ("ATTENZIONE guardia dell'ambiente (C569, E607): manca " + "; ".join(mancano) + ". Lo script d'avvio di "
+-            "questo ambiente non ha le righe della guardia: se gli hook del progetto si spengono (es. add_repo) nessun "
+-            "divieto ferma i comandi pericolosi. Dillo a Mario nel blocco «⚠️» (una riga, col nome dell'ambiente da "
+-            "get_session); si ripara dalla chat che cura gli ambienti, con una chat-sonda, mai con "
+-            "righe da incollare a mano (E607).")
++    return ("ATTENZIONE guardia dell'ambiente (C569, E607): manca " + "; ".join(mancano) + ". Oggi i comandi pericolosi li ferma "
++            "la guardia del progetto; manca la riserva, che serve se gli hook del progetto si spengono (es. add_repo: non usarlo). "
++            "Nessuna chat può ripararla da qui: cambiare l'ambiente è fra i divieti, e le righe incollate a mano la ruppero (E607). "
++            "La mette da solo il kit unico, quando Mario decide di passarci questo progetto (Casa del Kit, voce C26). A Mario una "
++            "riga nel blocco «⚠️» solo la prima volta; poi basta la riga in «Aspetta Mario» o nel diario.")
+ 
+ 
+ PREAVVISI = (200000, 270000)  # come VALORI di soglia-riassunto.py; li cambia «preavvisi» di .claude/riassunto.json
+diff --git a/tools/test-avvio-check.py b/tools/test-avvio-check.py
+index 96a3e5d3..382d168e 100644
+--- a/tools/test-avvio-check.py
++++ b/tools/test-avvio-check.py
+@@ -232,6 +232,47 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla(giudizi().get("claude/ferma") == "vecchia" and seste == 0 and "rami" not in sei.split("RIAVVIO")[0].lower(),
+               f"il sottofondo finisce il giudizio, l'avvio dopo lo legge e basta ({seste} unioni di prova)")
+ 
++# E687 (caso aggiunto il 02/01/2027: nessuna prova passava di qui): commit salvati solo nel contenitore e GitHub andato avanti →
++# unione normale; stesse righe cambiate → annullata senza perdere niente; l'unione vale anche partendo da un altro ramo
++for caso in ("file diversi", "stessa riga", "da un altro ramo"):
++    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
++        repo, altra = os.path.join(tmp, "repo"), os.path.join(tmp, "altra")
++        git(tmp, "init", "-q", "--bare", "-b", "claude/prova", "origin.git")
++        git(tmp, "init", "-q", "-b", "claude/prova", "repo")
++
++        def salva_in(dove, file, testo):
++            with open(os.path.join(dove, file), "w", encoding="utf-8") as f:
++                f.write(testo)
++            git(dove, "add", "-A")
++            git(dove, "-c", "user.email=p@example.com", "-c", "user.name=p", "commit", "-q", "-m", f"{file} {testo.strip()}")
++        os.makedirs(os.path.join(repo, ".claude"))
++        git(repo, "config", "user.email", "prova@example.com")
++        git(repo, "config", "user.name", "prova")
++        with open(os.path.join(repo, ".claude", "ramo-di-lavoro.txt"), "w") as f:
++            f.write("claude/prova\n")
++        salva_in(repo, "a.txt", "inizio\n")
++        git(repo, "remote", "add", "origin", os.path.join(tmp, "origin.git"))
++        git(repo, "push", "-q", "-u", "origin", "claude/prova")
++        git(tmp, "clone", "-q", "origin.git", "altra")
++        salva_in(altra, "a.txt", "dall'altra chat\n")
++        git(altra, "push", "-q", "origin", "claude/prova")
++        salva_in(repo, "a.txt" if caso == "stessa riga" else "b.txt", "solo qui\n")
++        mio, suo = git(repo, "rev-parse", "HEAD"), git(altra, "rev-parse", "HEAD")
++        if caso == "da un altro ramo":
++            git(repo, "checkout", "-q", "-b", "claude/nato-con-la-chat", "HEAD~1")
++        r = subprocess.run([sys.executable, "-I", HOOK, "--ramo"], cwd=repo, input="{}", capture_output=True, text=True, timeout=120,
++                           env=dict(os.environ, CLAUDE_PROJECT_DIR=repo, AVVIO_TEMPO_HOOK="60"))
++        u = r.stdout + r.stderr
++        ramo, sporco = git(repo, "symbolic-ref", "--short", "HEAD"), git(repo, "status", "--porcelain", "--untracked-files=no")
++        dentro = git(repo, "rev-list", "HEAD").split()
++        if caso == "stessa riga":
++            controlla("ha conflitti" in u and "annullato, niente perso" in u and git(repo, "rev-parse", "HEAD") == mio and not sporco
++                      and not os.path.exists(os.path.join(repo, ".git", "MERGE_HEAD")), f"E687 {caso}: unione annullata, il mio commit resta, niente a metà: " + u[:160])
++        else:
++            controlla("uniti a origin/claude/prova con un merge normale" in u and ramo == "claude/prova" and not sporco and {mio, suo} <= set(dentro)
++                      and git(repo, "show", "HEAD:a.txt") == "dall'altra chat" and git(repo, "show", "HEAD:b.txt") == "solo qui",
++                      f"E687 {caso}: uniti i due lavori, nessuno dei due perso: " + u[:160])
++
+ # E330 (rifatto 13/11, Giri 61): fetch fallito = file vecchi → niente 🛑 né «Aspetta Mario», una riga per rileggerle
+ with tempfile.TemporaryDirectory() as tmp:
+     repo = os.path.join(tmp, "repo")
+diff --git a/tools/test-da-solo.py b/tools/test-da-solo.py
+index 146b2c5b..5bb92889 100644
+--- a/tools/test-da-solo.py
++++ b/tools/test-da-solo.py
+@@ -435,6 +435,9 @@ c = Chat(); c.mario(ON); lancio(c, "A1", IN_SFONDO); lancio(c, "A2", IN_SFONDO.r
+ r = [detto_a(c, "poi la pagina", 3), detto_a(c, "e il logo", 4), detto_a(c, fine("A1"), 5)]
+ conta(G14, "lavori in sottofondo: «niente sveglia» la prima volta, non a ogni messaggio né a ogni lavoro che finisce",
+       "2 lavori in sottofondo ancora aperti, niente sveglia" in r[0] and INTERA not in r[0] and r[1:] == ["", ""])
++r = detto_a(c, "continua da solo fino alle 14", 5.5)
++conta(G14, "ora di fine spostata coi lavori ancora aperti: la dice, e niente sveglia finché non finiscono",
++      "fino alle 14:00" in r and "ancora aperti" in r and "niente sveglia finché" in r and "metti la sveglia" not in r)
+ lavora(c, riga("fine-aiutante", tid="A1")).stop(6)
+ r = [detto_a(c, fine("A2"), 7)]
+ lavora(c, riga("fine-aiutante", tid="A2"), SVEGLIA_MESSA).stop(8)
+diff --git a/tools/test-kit-aggiorna.py b/tools/test-kit-aggiorna.py
+index 43abd9ad..2d440043 100644
+--- a/tools/test-kit-aggiorna.py
++++ b/tools/test-kit-aggiorna.py
+@@ -681,6 +681,25 @@ with tempfile.TemporaryDirectory() as BASE:
+               and nel_commit(d) == FILE_82 and not segni(d), "caso 25: l'hook torna subito, il lavoro staccato finisce da solo",
+               (subito, ancora, segni(d), detto(d)))
+ 
++    # 26 · l'hook stesso si rompe DOPO che installa ha scritto (02/01/2027: nessuna prova ci passava) → i file tornano quelli di prima
++    sano, rotto = HOOK, os.path.join(d, "..", "kit-aggiorna-rotto.py")
++    with open(sano, encoding="utf-8") as f:
++        testo_hook = f.read()
++    qui_si_rompe = '        nomi = sorted(r.split("  ", 2)[2] for r in (leggi(b, INSTALLATO)'
++    controlla(testo_hook.count(qui_si_rompe) == 1, "caso 26: il punto da rompere c'è ancora")
++    with open(rotto, "w", encoding="utf-8") as f:
++        f.write(testo_hook.replace(qui_si_rompe, '        open(os.path.join(b, ".git", "a-meta"), "w").write(leggi(b, "a.txt"))\n'
++                                   '        raise RuntimeError("guasto finto")\n' + qui_si_rompe))
++    d = progetto("c26")
++    versione_prima = leggi(d, VERSIONE)
++    HOOK = rotto
++    lavora(d, "nuovo", T0)
++    HOOK = sano
++    controlla(leggi(d, ".git/a-meta") == "a2\n" and leggi(d, "a.txt") == "a1\n" and leggi(d, VERSIONE) == versione_prima and tentativi(d, K82) == 1
++              and not segni(d) and "errore dell'hook kit-aggiorna a metà; rimesso il kit di prima" in detto(d)
++              and "errore dell'hook" in (leggi(d, ESITO_KIT) or ""), "caso 26: l'hook si rompe a metà → rimesso il kit di prima, detto, un tentativo, nessun lucchetto",
++              (leggi(d, ".git/a-meta"), leggi(d, "a.txt"), stato(d), detto(d), segni(d), leggi(d, ESITO_KIT)))
++
+     server.shutdown()
+ 
+ # C24 F1b (rilettura del Kit 125): la «riga rossa» dell'avviso è la riga che dice cosa non va, comunque la prova la scriva.
+diff --git a/tools/test-kit-check.py b/tools/test-kit-check.py
+index 191c0d81..75af6af7 100644
+--- a/tools/test-kit-check.py
++++ b/tools/test-kit-check.py
+@@ -119,7 +119,7 @@ try:
+     controlla(g == u, "C569: sul PC (fuori dal cloud) silenzio anche senza guardia", g)
+     g = riga(cartella, **nube)
+     controlla(g.startswith("ATTENZIONE guardia dell'ambiente (C569") and g.endswith(u)
+-              and all(x in g for x in ("~/.claude/guardia-sempre.sh", "git reset --hard", "PreToolUse")) and "update_environment" not in g and "chat che cura gli ambienti" in g,
++              and all(x in g for x in ("~/.claude/guardia-sempre.sh", "git reset --hard", "PreToolUse")) and "update_environment" not in g and "kit unico" in g and "chat che cura" not in g,
+               "C569: cloud senza niente → in testa, tutti e tre i pezzi e come si ripara, poi la riga del kit", g)
+     open(marca, "w").close()
+     r_ = riga(cartella, **nube)
+@@ -140,6 +140,20 @@ try:
+     impostazioni({"permissions": {"deny": divieti}, "hooks": hook})
+     g = riga(cartella, **nube)
+     controlla("~/.claude/guardia-sempre.sh" in g and "divieti (" not in g, "C569: hook che chiama uno script sparito → avviso", g)
++    # il kit unico mette guardia e divieti nello stesso posto: niente avviso; se però il suo file è sparito, l'avviso torna
++    casa_finta = os.path.join(cartella, "casa-finta")
++    unico = {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command":
++             'K="$CLAUDE_PROJECT_DIR/.claude/hooks/guardia.py"; K="$HOME/.kit-ynoy/corrente/.claude/hooks/guardia.py"; python3 -I "$K"'}]}]}
++    impostazioni({"permissions": {"deny": divieti}, "hooks": unico})
++    g = riga(cartella, HOME=casa_finta, **nube)
++    controlla("~/.claude/guardia-sempre.sh" in g and "PreToolUse" in g, "kit unico nominato ma senza il suo file → avviso", g)
++    scrivi(cartella, "casa-finta/.kit-ynoy/corrente/.claude/hooks/guardia.py", "")
++    g = riga(cartella, HOME=casa_finta, **nube)
++    controlla("guardia dell'ambiente" not in g, "kit unico con la sua guardia e i divieti → nessun avviso", g)
++    impostazioni({"permissions": {"deny": divieti[:2]}, "hooks": unico})
++    g = riga(cartella, HOME=casa_finta, **nube)
++    controlla("divieti (" in g and "PreToolUse" not in g, "kit unico coi divieti a metà → avviso solo su quelli", g)
++    shutil.rmtree(casa_finta)
+     for rotto in ("{rotto", "[]", '{"permissions": [], "hooks": "x"}', '{"permissions": {"deny": "rm -rf"}}'):
+         impostazioni(rotto)
+         g = riga(cartella, **nube)
+diff --git a/tools/test-promesse.py b/tools/test-promesse.py
+index d1157975..af50b2b7 100644
+--- a/tools/test-promesse.py
++++ b/tools/test-promesse.py
+@@ -406,4 +406,17 @@ rc, err, scritto = col_guasto("stop(dati)", entrata=json.dumps({"last_assistant_
+ controlla(rc == 0 and not err and "guasto finto" in scritto, "D8: guasto da hook: la chat non si ferma, il guasto resta scritto",
+           f"esce {rc} · {err!r} · {scritto!r}")
+ 
++# Senza «last_assistant_message» il messaggio si legge dal registro: solo quello dopo l'ultima parola di Mario, a pezzi compresi.
++for prima, pezzi, atteso in (("Guarda.", ["Tutto bene.", "Caricherò la bolla di ieri."], 2), ("Caricherò la bolla di ieri.", ["Tutto bene."], 0)):
++    p = progetto()
++    try:
++        righe = [{"type": "assistant", "message": {"content": [{"type": "text", "text": prima}]}}, {"type": "user", "message": {"content": "vai"}}]
++        righe += [{"type": "assistant", "message": {"content": [{"type": "text", "text": x}]}} for x in pezzi]
++        with open(os.path.join(p, "registro.jsonl"), "w", encoding="utf-8") as fh:
++            fh.write("".join(json.dumps(x, ensure_ascii=False) + "\n" for x in righe) + "riga storta\n")
++        r = lancia(p, entrata=json.dumps({"transcript_path": os.path.join(p, "registro.jsonl"), "stop_hook_active": False}))
++        controlla(r.returncode == atteso and ("Caricherò la bolla" in r.stderr) == (atteso == 2), f"messaggio letto dal registro → {atteso}", f"esce {r.returncode} · {r.stderr!r}")
++    finally:
++        shutil.rmtree(p)
++
+ print(f"test-promesse: {ok_n} controlli ok")
+diff --git a/tools/test-scorta-chiavi.py b/tools/test-scorta-chiavi.py
+index eaabea2f..6438ce5a 100644
+--- a/tools/test-scorta-chiavi.py
++++ b/tools/test-scorta-chiavi.py
+@@ -369,6 +369,10 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+         x.wait(timeout=100)
+     controlla(git(origine, 'rev-parse', '-q', '--verify', 'refs/heads/scorta-prova/x') == c2 and not os.path.exists(ko),
+               'due invii partiti insieme: arriva la più nuova, nessun segno', git(origine, 'for-each-ref', 'refs/heads/scorta-prova'))
++    scrivi(r, '.git/scorta-ko', 'rifiuto di prima\n')
++    subprocess.run([sys.executable, '-I', os.path.join(HOOKS, 'scorta.py'), 'spingi', c1, 'scorta-prova/x'], cwd=r, env=ambiente, timeout=100)
++    controlla(git(origine, 'rev-parse', '-q', '--verify', 'refs/heads/scorta-prova/x') == c2 and not os.path.exists(ko),
++              'una scorta vecchia già contenuta in quella su GitHub: non torna indietro, e l\'allarme di prima si spegne')
+     gancio_che(f'echo "error: RPC failed; HTTP 503 at {CON_PASSWORD} refs/heads/scorta-principale-20261218-01WTjqUtM4X1 {"1" * 40}" >&2\nexit 1\n')
+     scrivi(r, 'b.txt', 'guasto mai visto\n')
+     hook('scorta.py', 'stop')
+diff --git a/tools/test-scorta.py b/tools/test-scorta.py
+index f8260876..c333fed1 100644
+--- a/tools/test-scorta.py
++++ b/tools/test-scorta.py
+@@ -1053,6 +1053,17 @@ with cartella() as t22:
+     controlla(not os.path.exists(os.path.join(r, ".git", "scorta-ferma")) and su_github22(r) == creati[-1]
+               and git(r, "show", f"{creati[-1]}:b.txt") == "arrivato dopo", "C24-g a: tutte e due spinte, nessun segno «ferma»")
+ 
++    r = banco22(t22, "senza-indice")  # indice di git sparito (contenitore caduto a metà): la scorta riparte dall'ultimo commit
++    scrivi22(r, ".gitignore", "*.tenuto\n")
++    scrivi22(r, "c.tenuto", "salvato anche se ignorato\n")  # è lui che si perdeva: «git add -A» da un indice vuoto lo salta
++    git(r, "add", "-f", ".gitignore", "c.tenuto")
++    git(r, "commit", "-q", "-m", "un file ignorato ma salvato")
++    tutti = set(git(r, "ls-tree", "-r", "--name-only", "HEAD").split())
++    os.remove(os.path.join(r, ".git", "index"))
++    creati = corsa22(t22, r, False)
++    controlla("c.tenuto" in tutti and len(creati) == 1 and git(r, "show", f"{creati[0]}:a.txt") == "due"
++              and tutti <= set(git(r, "ls-tree", "-r", "--name-only", creati[0]).split()), "senza l'indice di git: il lavoro si salva lo stesso, nessun file perso")
++
+     r = banco22(t22, "occupato")
+     import fcntl
+     with open(os.path.join(r, ".git", "scorta-turno.lucchetto"), "a") as tengo:
