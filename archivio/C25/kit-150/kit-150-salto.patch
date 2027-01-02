@@ -1,0 +1,274 @@
+diff --git a/casa/fuori-dal-kit.txt b/casa/fuori-dal-kit.txt
+index 409286e3..524763d9 100644
+--- a/casa/fuori-dal-kit.txt
++++ b/casa/fuori-dal-kit.txt
+@@ -2,6 +2,7 @@
+ # che restano SOLO in questo progetto (C17, GD 9): un percorso per riga.
+ tools/classe-cambio.py
+ tools/manifesto-kit.py
++tools/prova-salto.py
+ tools/pubblica-kit.py
+ tools/test-classe-cambio.py
+ tools/test-file-del-si.py
+@@ -58,3 +59,4 @@ tools/test-pagina-kit.py
+ tools/test-guscio.py
+ tools/test-memoria-controlli.py
+ tools/test-messaggi-montati.py
++tools/test-prova-salto.py
+diff --git a/tools/prova-salto.py b/tools/prova-salto.py
+new file mode 100644
+index 00000000..28d4efcc
+--- /dev/null
++++ b/tools/prova-salto.py
+@@ -0,0 +1,158 @@
++#!/usr/bin/env python3
++"""Il kit nuovo SOPRA un progetto che ha già quello di prima, coi file veri dei due kit (C25, 02/01/2027).
++Nasce da E128 e E132 (29/12): il 146 e il 147 erano verdi qui e rotti in RVC, perché ogni prova partiva da un progetto nuovo.
++Sul salto 145 → 146 questa prova ridà lo stesso errore visto in RVC: «No module named 'mittente'», nel giro di notte.
++    python3 -I tools/prova-salto.py --da COMMIT [--a COMMIT]     COMMIT = copia di casa già mandata · di base fino a HEAD
++Fa un progetto finto, lo passa al kit di prima, gli fa arrivare quello nuovo da una fonte finta; poi lancia ogni controllo acceso come lo
++lancia Claude Code, la guardia su un comando vietato e i lavori di notte su una copia pulita. 0 = verde · 1 = rossa. Circa 40 secondi.
++La lancia da sola `tools/uscita-kit.py pronto`. Prova: tools/test-prova-salto.py"""
++import argparse
++import http.server
++import json
++import os
++import re
++import subprocess
++import sys
++import tempfile
++import threading
++
++RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++p = argparse.ArgumentParser()
++p.add_argument('--da', required=True)
++p.add_argument('--a', default='HEAD')
++a = p.parse_args()
++NA, NB, err = 1, 2, []
++
++
++def ok(c, v, x=''):
++    print(('ok    ' if v else 'ROSSA ') + c + ('' if v else ' · ' + str(x)[-700:]), flush=True)
++    if not v:
++        err.append(c)
++
++
++def apri(commit, dove):
++    """La casa com'era a quel commit, in una cartella sua con la sua storia (il pacco si fa coi file di git)."""
++    os.makedirs(dove)
++    pezzi = subprocess.run(['git', '-C', RADICE, 'archive', commit], capture_output=True)
++    if pezzi.returncode:
++        sys.exit(f'il commit {commit} qui non c\'è: {pezzi.stderr.decode()[:200]}')
++    subprocess.run(['tar', 'x', '-C', dove], input=pezzi.stdout, check=True)
++    for c in (['init', '-q'], ['add', '-A'], ['-c', 'user.name=x', '-c', 'user.email=x@x', 'commit', '-qm', 'casa']):
++        subprocess.run(['git', '-C', dove, *c], check=True, capture_output=True)
++    return dove
++
++
++with tempfile.TemporaryDirectory(prefix='salto-', ignore_cleanup_errors=True) as T:
++    class F(http.server.BaseHTTPRequestHandler):
++        def log_message(self, *a):
++            pass
++
++        def do_GET(self):
++            p = os.path.join(T, 'fonte', os.path.basename(self.path))
++            b = open(p, 'rb').read() if os.path.isfile(p) else b''
++            self.send_response(200 if b else 404)
++            self.send_header('content-length', str(len(b)))
++            self.end_headers()
++            self.wfile.write(b)
++
++    S = http.server.ThreadingHTTPServer(('127.0.0.1', 0), F)
++    threading.Thread(target=S.serve_forever, daemon=True).start()
++    A, B = apri(a.da, T + '/prima'), apri(a.a, T + '/dopo')
++    V, H = T + '/progetto', T + '/casa'
++    os.makedirs(H)
++    E = {'HOME': H, 'PATH': os.environ['PATH'], 'KIT_FONTE': f'http://127.0.0.1:{S.server_port}', 'CLAUDE_PROJECT_DIR': V, 'LANG': 'C.UTF-8',
++         'GIT_AUTHOR_NAME': 'x', 'GIT_AUTHOR_EMAIL': 'x@x', 'GIT_COMMITTER_NAME': 'x', 'GIT_COMMITTER_EMAIL': 'x@x'}
++
++    def run(c, inp=None, cwd=None, env=None):
++        return subprocess.run(c, shell=isinstance(c, str), input=inp, capture_output=True, text=True, cwd=cwd or V, env=env or E, timeout=120)
++
++    def git(*a):
++        return run(['git', *a])
++
++    def pacco(r, n):
++        p = subprocess.run([sys.executable, '-I', r + '/casa/guscio/impacchetta.py', T + '/fonte', '--numero', str(n), '--senza-prova'], capture_output=True, text=True)
++        assert not p.returncode, p.stderr[-600:]
++
++    def guscio(ev):
++        g = H + '/.kit-ynoy/guardato'
++        if os.path.exists(g):
++            os.unlink(g)
++        r = run([sys.executable, '-I', H + '/.kit-ynoy/guscio.py', ev], json.dumps({'source': 'startup', 'hook_event_name': ev}))
++        return json.loads(r.stdout or '{}').get('hookSpecificOutput', {}).get('additionalContext', ''), r.stderr
++
++    def acceso():
++        return json.load(open(H + '/.kit-ynoy/corrente/kit.json'))['numero']
++
++    pacco(A, NA)
++    subprocess.run([sys.executable, '-I', A + '/tools/manifesto-kit.py', '--progetto-finto', V], capture_output=True, text=True, cwd=A)
++    git('init', '-q')
++    git('checkout', '-q', '-B', 'claude/lavoro')
++    open(V + '/.claude/ramo-di-lavoro.txt', 'w').write('claude/lavoro\n')
++    git('add', '-A')
++    git('commit', '-qm', 'di oggi')
++    subprocess.run(['git', 'init', '-q', '--bare', T + '/o.git'])
++    git('remote', 'remove', 'origin')
++    git('remote', 'add', 'origin', T + '/o.git')
++    git('push', '-q', '-u', 'origin', 'claude/lavoro')
++    p = run([sys.executable, '-I', 'tools/passa-al-kit-unico.py'])
++    ok('un progetto passa al kit di prima', p.returncode == 0 and 'FATTO' in p.stdout, p.stdout + p.stderr)
++    git('add', '-A')
++    git('commit', '-qm', 'kit unico')
++    git('push', '-q')
++    guscio('SessionStart')
++    ok('acceso il kit di prima', acceso() == NA, acceso())
++    pacco(B, NB)
++    t, e = guscio('SessionStart')
++    ok('quello nuovo arriva da solo', acceso() == NB and not e, (t, e))
++    p = run([sys.executable, '-I', 'tools/passa-al-kit-unico.py', 'aggiorna'])
++    ok('«aggiorna» riesce', p.returncode == 0, p.stdout + p.stderr)
++    git('add', '-A')
++    git('commit', '-qm', 'kit nuovo')
++    git('push', '-q')
++    t, _ = guscio('SessionStart')
++    ok('poi tace su modelli e prove', 'passa-al-kit-unico.py aggiorna' not in t, t)
++
++    # tutti i controlli accesi, come li lancia Claude Code
++    reg = T + '/r.jsonl'
++    with open(reg, 'w') as f:
++        for x in ({'type': 'user', 'origin': {'kind': 'human'}, 'timestamp': '2027-01-02T03:00:00Z', 'message': {'role': 'user', 'content': 'sistema la pagina'}},
++                  {'type': 'assistant', 'timestamp': '2027-01-02T03:01:00Z', 'message': {'role': 'assistant', 'id': 'm', 'content': [{'type': 'text', 'text': '**Fatto.**'}],
++                                                                                         'usage': {'input_tokens': 1, 'output_tokens': 2}}}):
++            f.write(json.dumps(x) + '\n')
++    R = 'mcp__claude-code-remote__'
++    STR = {'Bash': {'command': 'ls'}, 'Edit': {'file_path': V + '/CLAUDE.md', 'old_string': 'a', 'new_string': 'b'}, 'Write': {'file_path': V + '/docs/x.md', 'content': 'x'},
++           'Read': {'file_path': V + '/CLAUDE.md'}, 'Agent': {'prompt': 'x', 'description': 'x', 'subagent_type': 'cercatore'},
++           R + 'set_session_title': {'title': '🧩 📗 Prova r1 · prova'}, R + 'send_later': {'delay_minutes': 1, 'message': 'x'}}
++    tab = {}
++    for f in (H + '/.claude/settings.json', V + '/.claude/settings.json'):
++        for ev, g in json.load(open(f)).get('hooks', {}).items():
++            tab.setdefault(ev, []).extend(g)
++    n, guai = 0, []
++    for ev, gruppi in tab.items():
++        for st, ing in (list(STR.items()) if 'ToolUse' in ev else [(None, None)]):
++            for g in gruppi:
++                m = g.get('matcher') or ''
++                if st and m not in ('', '*') and not re.fullmatch(m, st):
++                    continue
++                for h in g['hooks']:
++                    if 'guscio.py' in h['command']:
++                        continue
++                    d = {'session_id': '0000', 'hook_event_name': ev, 'transcript_path': reg, 'cwd': V, 'source': 'startup', 'prompt': 'sistema la pagina',
++                         'stop_hook_active': False, 'last_assistant_message': '**Fatto.**', 'trigger': 'auto'}
++                    if st:
++                        d.update(tool_name=st, tool_input=ing, tool_response={'stdout': 'x', 'stderr': ''}, tool_use_id='t')
++                    r = run(h['command'], json.dumps(d))
++                    n += 1
++                    if 'Traceback' in r.stderr + r.stdout or 'Error:' in r.stderr or r.returncode not in (0, 2):
++                        guai.append((ev, st, h['command'][-90:], r.returncode, (r.stderr or r.stdout)[-260:]))
++    ok(f'{n} lanci dei controlli, nessuno rotto', n > 40 and not guai, guai[:4])
++    d = json.dumps({'tool_name': 'Bash', 'tool_input': {'command': 'git push --force'}, 'hook_event_name': 'PreToolUse', 'cwd': V})
++    nega = any('"deny"' in run(h['command'], d).stdout for g in tab['PreToolUse'] for h in g['hooks'] if 'guardia' in h['command'])
++    ok('la guardia ferma ancora un invio forzato', nega)
++    run(['git', 'clone', '-q', T + '/o.git', '-b', 'claude/lavoro', T + '/notte'], cwd=T)
++    N = {'PATH': E['PATH'], 'HOME': T + '/vuota', 'CLAUDE_PROJECT_DIR': T + '/notte'}
++    for c, modo in (('tools/archivio-messaggi.py', []), ('tools/pulisci-scorte.py', ['--unite'])):
++        r = run([sys.executable, '-I', c, *modo], cwd=T + '/notte', env=N)
++        ok(f'giro di notte su una copia pulita: {c}', os.path.isfile(f'{T}/notte/{c}') and 'Traceback' not in r.stderr, r.stdout + r.stderr)
++print('ROSSE:', len(err))
++sys.exit(1 if err else 0)
+diff --git a/tools/test-prova-salto.py b/tools/test-prova-salto.py
+new file mode 100644
+index 00000000..2ba6a418
+--- /dev/null
++++ b/tools/test-prova-salto.py
+@@ -0,0 +1,44 @@
++#!/usr/bin/env python3
++"""Prova di tools/prova-salto.py: verde sul kit di oggi sopra sé stesso, rossa con un kit nuovo che si rompe nei due punti di E128 e E132:
++un controllo che non parte e un lavoro di notte che chiede un file che nel progetto non c'è. I due salti girano insieme."""
++import os
++import subprocess
++import sys
++import tempfile
++
++RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++errori = 0
++
++
++def ok(cosa, vero, extra=''):
++    global errori
++    errori += not vero
++    print(('ok    ' if vero else 'ROSSA ') + cosa + ('' if vero else f' · {str(extra)[-900:]}'))
++
++
++with tempfile.TemporaryDirectory(prefix='test-salto-', ignore_cleanup_errors=True) as T:
++    casa = T + '/casa'
++    git = lambda *a: subprocess.run(['git', '-C', casa, '-c', 'user.name=x', '-c', 'user.email=x@x', *a], capture_output=True, text=True)  # noqa: E731
++    os.makedirs(casa)
++    file = subprocess.run(['git', '-C', RADICE, 'ls-files', '-z', '--', '.', ':(exclude)archivio', ':(exclude)docs/lavori-in-corso'], capture_output=True).stdout
++    subprocess.run(['tar', 'c', '-C', RADICE, '--null', '--ignore-failed-read', '-T', '-', '-f', T + '/casa.tar'], input=file, capture_output=True)
++    subprocess.run(['tar', 'x', '-C', casa, '-f', T + '/casa.tar'], check=True)
++    git('init', '-q')
++    git('add', '-A')
++    git('commit', '-qm', 'kit di oggi')
++    oggi = git('rev-parse', 'HEAD').stdout.strip()
++    for f, riga in (('.claude/hooks/titolo-giallo.py', 'import un_pezzo_dimenticato\n'), ('tools/archivio-messaggi.py', 'import un_altro_dimenticato\n')):
++        with open(f'{casa}/{f}', encoding='utf-8') as x:
++            t = x.read().split('\n', 1)
++        with open(f'{casa}/{f}', 'w', encoding='utf-8') as x:
++            x.write(t[0] + '\n' + riga + t[1])
++    git('commit', '-qam', 'kit rotto')
++    salta = lambda a: subprocess.Popen([sys.executable, '-I', casa + '/tools/prova-salto.py', '--da', oggi, '--a', a], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)  # noqa: E731
++    buono, rotto = salta(oggi), salta('HEAD')
++    b, r = buono.communicate()[0], rotto.communicate()[0]
++    ok('kit di oggi sopra sé stesso: verde', buono.returncode == 0 and 'ROSSE: 0' in b, b)
++    ok('un controllo che non parte: rossa', rotto.returncode == 1 and 'un_pezzo_dimenticato' in r, r)
++    ok('un lavoro di notte a cui manca un file: rossa', 'ROSSA giro di notte su una copia pulita: tools/archivio-messaggi.py' in r and 'un_altro_dimenticato' in r, r)
++    ok('commit che non c\'è: lo dice, non passa per verde', salta('0' * 40).wait() == 1)
++print('ERRORI:', errori)
++sys.exit(1 if errori else 0)
+diff --git a/tools/test-uscita-kit.py b/tools/test-uscita-kit.py
+index dd196552..8f5558bd 100644
+--- a/tools/test-uscita-kit.py
++++ b/tools/test-uscita-kit.py
+@@ -111,6 +111,13 @@ with tempfile.TemporaryDirectory() as d:  # E98 (23/12): il sì c'era, l'ordine
+     controlla(p()[0] == 1 and "l'uscita no" in p()[1] and 'Kit 7' in p()[1], 'pronto: sì senza «esci» = NON ESCE', p()[1])
+     scrivi(casa, 'proposte/uscite.txt', vuoto + '- 23/12/2026 11:00 · UTILE: serve · cosa\n')
+     controlla(p()[0] == 0 and p()[1].startswith('ESCE'), 'pronto: con «esci» esce', p()[1])
++    salto = os.path.join(casa, 'tools', 'prova-salto.py')  # E128, E132: un kit che rompe chi ha già quello di prima non esce
++    for esce, dice in ((1, 'rompe un progetto che ha già il kit di prima: ROSSA giro di notte'), (0, 'provato sopra il kit di prima')):
++        with open(salto, 'w', encoding='utf-8') as f:
++            f.write(f"import sys\nassert sys.argv[1] == '--da' and len(sys.argv[2]) == 40\nprint('ok    acceso')\nprint('ROSSA giro di notte') if {esce} else None\nsys.exit({esce})\n")
++        x = p()
++        controlla(x[0] == esce and dice in x[1] and x[1].startswith('NON ESCE' if esce else 'ESCE'), f'pronto: salto {"rosso = NON ESCE" if esce else "verde = ESCE, e lo dice"}', x[1])
++    os.unlink(salto)
+     scrivi(casa, 'tools/pubblica-kit.py', "print('attesa: sì non ancora nell\\'archivio')\nraise SystemExit(3)\n")
+     controlla(p()[0] == 1 and 'attesa' in p()[1], 'pronto: sì in attesa = NON ESCE', p()[1])
+     # C29 (26/12): il rosso di là si legge, e vale solo per l'ultima copia mandata
+diff --git a/tools/uscita-kit.py b/tools/uscita-kit.py
+index dabb7c1e..b0ee5a2d 100644
+--- a/tools/uscita-kit.py
++++ b/tools/uscita-kit.py
+@@ -10,6 +10,7 @@ cosa utile a chi usa il kit, detta con `--utile`. Mai un orologio. I ritocchi pi
+   python3 -I tools/uscita-kit.py stato                                          cosa è da parte
+   python3 -I tools/uscita-kit.py pronto                                         dopo il commit e prima del push: esce davvero? (E98)
+       Fa da solo le tre domande del robot: ultima copia mandata, sì di Mario, uscita chiesta. 0 = «ESCE» · 1 = «NON ESCE: perché»
++      Se esce, prova anche il kit nuovo SOPRA un progetto che ha quello di prima (`prova-salto.py`, circa 40 s)
+   python3 -I tools/uscita-kit.py esito [--aspetta MINUTI]                       dopo il push: di là è uscito? (C29)
+       Legge ciò che ha scritto il robot di là: 0 «USCITO: Kit N» · 1 «ROSSO: perché» · 3 «IN CORSO». Con --aspetta riguarda ogni 20 s
+   python3 -I tools/uscita-kit.py decidi --da COMMIT     per il robot (.github/workflows/manda-kit.yml): COMMIT = ultima copia
+@@ -94,6 +95,12 @@ def pronto(pubblico):
+     if r.returncode or not detto.startswith('da pubblicare'):
+         return f'NON ESCE: {detto or "stato muto"} · {di_la}', 1
+     detto, uscita = decidi(m[1])
++    if uscita == 0 and os.path.exists('tools/prova-salto.py'):  # E128, E132: verdi qui, rotti nei progetti che avevano già il kit di prima
++        r = subprocess.run([sys.executable, '-I', 'tools/prova-salto.py', '--da', m[1]], capture_output=True, text=True)
++        if r.returncode:
++            rosse = [x for x in r.stdout.split('\n') if x.startswith('ROSSA')] or [(r.stderr or r.stdout).strip()[-300:]]
++            return f'NON ESCE: rompe un progetto che ha già il kit di prima: {rosse[0][:400]} · {di_la}', 1
++        detto += ' · provato sopra il kit di prima'
+     return (f'ESCE col prossimo push · {di_la} · {detto}', 0) if uscita == 0 else (
+         f'NON ESCE: il sì c\'è, l\'uscita no ({detto}): `aggiungi`, poi `esci --utile` · {di_la}', 1)
+ 
