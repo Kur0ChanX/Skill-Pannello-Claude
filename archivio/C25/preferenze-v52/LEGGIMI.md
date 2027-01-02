@@ -9,7 +9,7 @@ Nasce da `proposte/in-attesa/2026-12-30-progetto-preferenze-v51-contrasti.md`, p
 | `REGOLE.md` riga 17 | ⚠️ ATTENZIONE |
 | skill `domande` riga 15 e l'app | la domanda, in un paragrafo suo |
 
-Ordine unico: conclusione (✅) · parere (💡) · avvisi (⚠️) · cose da fare (👉) · domande (❓), la domanda per ultima.
+Ordine unico: conclusione (✅) · parere (💡) · avvisi (⚠️) · cose da fare (👉) · domande (❓), la domanda per ultima. Provato il 02/01 sulla copia: `test-messaggi-montati.py` con questo ordine, 22 messaggi giusti e nessuna fermata, 5 sbagliati apposta tutti presi.
 
 ## Cosa cambia nel testo
 - Un ordine solo, scritto una volta; «in fondo» tolto dagli altri due punti.
