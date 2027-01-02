@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-28 17:16 · 01WTjqUxA9Z1
-aggiungi un agente per darti una mano al meglio studiati bene il modo come farlo lavorare
-
 ## 2026-12-28 17:35 · 01WTjqUxA9Z1
 Aggiungi un agente e toglilo solo quando te lo dico io. Continua il lavoro da solo, dagli un lavoro intelligente da fargli fare, studiali un bel lavoro.
 
@@ -121,3 +118,6 @@ fai una super ricerca approfondita e usa dei test migliori per provare il kit e 
 
 ## 2027-01-01 18:21 · 01WTjqUxA9Z1
 vai avanti da solo
+
+## 2027-01-02 03:06 · 01WTjqUxA9Z1
+continua quello rimasto da solo
