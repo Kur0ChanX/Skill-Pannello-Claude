@@ -1,12 +1,8 @@
-# Ultima risposta di Claude (02/01/2027 05:45 ora italiana)
+# Ultima risposta di Claude (02/01/2027 17:06 ora italiana)
 
-Ho capito: vuoi rivedere i passi della MC527 (il kit nell'account Ynoy). Sono 3, te li do uno alla volta. Tocca al passo 1.
+Ho capito: di là lavorano Fable a livello max con Ultracode e 4 aiutanti Fable extra, e vuoi sapere se il kit crea problemi. **Sì, ne crea: può far partire gli aiutanti su Opus senza dirtelo.** Incolla subito questo nell'altra chat:
 
-💡 **PARERE**
-- **Errore mio del 30 dicembre:** ti avevo detto di incollare una frase in «Ynoy Agente». Non serve: quella chat sta in questo account, non nell'altro. Se l'hai già incollata, non fa danni.
-- Dopo il 7 gennaio uscirà la v52 delle Preferenze e andrà incollata di nuovo, nei due account. Ti consiglio di non aspettarla: 12 tue richieste sono ferme su questo lavoro.
-
-───
-👉 **DA FARE TU · passo 1 di 3**
-
-A cosa serve: le Preferenze dicono alle chat nuove di …
+```
+Correzione per questa chat: vale più della skill fable-opus.
+1. Il lavoro che ti ho chiesto qui lo finisci tu con Fable. Fermati alla fine, non dopo le prime parti difficili, e non chiedermi di cambiare motore.
+2. Confermo: usa ultracode, tu su Fable a livello max, più 4 aiutanti Fable con pensiero extra. In ogni lancio, anche dentro i copioni, scrivi model …
