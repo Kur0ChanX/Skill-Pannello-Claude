@@ -10,7 +10,7 @@
 ## 0. Aspetta Mario
 Una riga per ogni cosa che aspetta Mario (skill domande).
 - 30/12 · 📒 Casa del Kit r177 · 📮 MC530 · 👉 C25, il kit piccolo sul PC (scelta 1, 30/12 04:58): incollare il testo nella chat NZXT (`archivio/C25/kit-pc/messaggio-per-nzxt.txt`, è nel messaggio delle 04:37), poi riportare qui il suo resoconto di 5 righe
-- 30/12 · 📒 Casa del Kit r185 · 📮 MC527 · 👉 C26, il kit nell'account Ynoy (scelta 1, 30/12 01:41): passo 1 di 3, le Preferenze v51 in quell'account (passi ridati e corretti il 02/01); poi GitHub collegato, poi la prova. In più: via `api.openai.com` dai segreti di rete di Disneyland
+- 30/12 · 📒 Casa del Kit r185 · 📮 MC527 · 👉 C26, il kit nell'account Ynoy (scelta 1, 30/12 01:41): passo 1 fatto (Mario 02/01 «ha la 51»). Aspetto il passo 2 di 3: GitHub collegato in quell'account, oppure «solo PC» (allora il kit del cloud là non serve e si chiude con MC530); poi la prova in una chat nuova. In più: via `api.openai.com` dai segreti di rete di Disneyland
 - 26/12 · 📒 Casa del Kit r144 · 📮 MC506 · 👉 C20-d: dal portatile aprire una chat di RVC e dire se la colonna «Sessioni» è sparita (il kit nuovo in RVC c'è dal 28/12)
 - 25/12 · 📒 Casa del Kit r174 · 📮 MC470 · 👉 [regola su `main`](https://github.com/Kur0ChanX/Skill-Pannello-Claude/settings/rules): creare la regola nuova «Solo PR su main» (tuo sì del 25/12 01:15); passi dati in chat il 29/12 14:13, poi «470 fatto» e la controllo io
 
