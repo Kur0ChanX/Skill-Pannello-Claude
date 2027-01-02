@@ -1,0 +1,95 @@
+diff --git a/tools/pulisci-scorte.py b/tools/pulisci-scorte.py
+index 59586391..dd5e5e72 100644
+--- a/tools/pulisci-scorte.py
++++ b/tools/pulisci-scorte.py
+@@ -21,9 +21,12 @@ QUI = os.path.dirname(os.path.abspath(__file__))
+ BASE = os.environ.get("CLAUDE_PROJECT_DIR") or os.path.dirname(QUI)
+ sys.path.insert(0, os.path.join(os.path.dirname(QUI), ".claude", "hooks"))  # gli hook del repo di questo script
+ try:
+-    from scorta import sessioni_attive, sessione_corta, lavoro_della_scorta, FILE_REGISTRO, ARCHIVIO, configura_driver
++    from scorta import sessioni_attive, sessione_corta, lavoro_della_scorta, FILE_REGISTRO, ARCHIVIO, FILE_SCORTA, configura_driver, messaggi_nuovi
+ except Exception:  # noqa: BLE001
+-    FILE_REGISTRO, ARCHIVIO = {}, ""
++    FILE_REGISTRO, ARCHIVIO, FILE_SCORTA = {}, "", ()
++
++    def messaggi_nuovi(scorta, head="HEAD"):
++        return ["non so"]
+ 
+     def configura_driver():
+         pass
+@@ -37,6 +40,10 @@ except Exception:  # noqa: BLE001
+     def sessione_corta(sessione):
+         return (re.match(r"[A-Za-z0-9]*", re.sub(r"^(session|cse)_", "", str(sessione or ""))).group(0))[:12]
+ GIORNI = 30
++# Li scrivono gli hook da soli (contatore del riassunto, misure): non sono lavoro di nessuno. Una chat chiusa subito dopo un
++# riavvio li lasciava nella sua scorta, che restava per sempre (02/01: 149 scorte su 3939 erano così). SOLO qui, per le chat
++# chiuse: una chat che riparte li riprende ancora dalla sua scorta (`lavoro_della_scorta` non cambia).
++DEGLI_HOOK = (".claude/riassunti/", "docs/misure/riti.json", "docs/misure/riti-storia.jsonl")
+ # Tetto di tempo (22/12): una scorta di un ALTRO ramo non ancora nel ramo di lavoro va aperta per guardarla, circa 1 secondo
+ # l'una (misura: 6 scorte, 6,8 s), e il lavoro su GitHub si ferma a 5 minuti: con 200 scorte del ramo di prima non finirebbe
+ # mai. Oltre TEMPO secondi le altre passano alla notte dopo, in un ordine che cambia ogni notte: nessuna resta sempre in fondo.
+@@ -167,7 +174,7 @@ def solo_automatica(v, ramo, visti):
+         PERCHE[v[0]] = "messaggi del ramo non letti: nel dubbio resta"
+         return False
+     porta = lavoro_della_scorta(f"origin/{v[0]}", head=f"origin/{ramo}")
+-    if porta != "niente":
++    if porta != "niente" and not solo_degli_hook(f"origin/{v[0]}", f"origin/{ramo}"):
+         PERCHE[v[0]] = "il ramo ha poi cambiato le stesse righe" if porta == "vecchia" else "lavoro o messaggi mai arrivati nel ramo"
+         return False
+     for f in FILE_REGISTRO.values():
+@@ -178,6 +185,15 @@ def solo_automatica(v, ramo, visti):
+     return True
+ 
+ 
++def solo_degli_hook(scorta, ramo):
++    """Da dove si è staccata dal ramo, la scorta ha cambiato solo file scritti dagli hook (più quelli della scorta stessa) e
++    non porta messaggi nuovi. Nel dubbio (niente punto in comune, git che non risponde) no: la scorta resta."""
++    rc, base = run("merge-base", ramo, scorta)
++    rc2, file = run("diff", "--name-only", base, scorta) if base and not rc else (1, "")
++    return not rc2 and not messaggi_nuovi(scorta, ramo) and all(
++        f in FILE_SCORTA or f.startswith((ARCHIVIO + "/", CONSUMO, *DEGLI_HOOK)) for f in file.splitlines())
++
++
+ def lucchetto():
+     """Un solo giro alla volta (l'hook di avvio lo lancia in sottofondo): None se un altro giro è in corso."""
+     rc, gitdir = run("rev-parse", "--absolute-git-dir")
+diff --git a/tools/test-pulisci-scorte.py b/tools/test-pulisci-scorte.py
+index df99c0c8..6a218c97 100644
+--- a/tools/test-pulisci-scorte.py
++++ b/tools/test-pulisci-scorte.py
+@@ -169,6 +169,35 @@ with tempfile.TemporaryDirectory() as tmp:
+     controlla(rc == 0 and "Cancellate 1 di 1." in out and "rimandate" not in out
+               and f"scorta-principale-{recente}-01LLLLLLLLLL/claude/altro-ramo" not in rami_remoti(repo),
+               "tetto di tempo: la notte dopo (col tempo) la scorta dell'altro ramo si guarda e va via")
++    # 4b-bis. Esame 02/01: i file che gli hook scrivono da soli (contatore del riassunto, misure) non sono lavoro. Una chat
++    #     chiusa subito dopo un riavvio li lasciava nella sua scorta, che restava per sempre. Con un messaggio nuovo o un file vero: resta.
++    RIA, RITI, NOTA = ".claude/riassunti/Chat.json", "docs/misure/riti.json", "docs/nota.md"
++    for f in (RIA, RITI):
++        os.makedirs(os.path.dirname(os.path.join(repo, f)), exist_ok=True)
++        open(os.path.join(repo, f), "w").write('{"n": 1}\n')
++    git(repo, "add", RIA, RITI)
++    git(repo, "commit", "-q", "-m", "file degli hook nel ramo")
++    for sess, cambia, extra in (("01SSSSSSSSSS", (RIA, RITI), ""), ("01TTTTTTTTTT", (RIA, NOTA), ""),
++                                ("01UUUUUUUUUU", (RIA,), "\n## 2026-11-03 11:00 · 01UUUUUUUUUU\nmai arrivato\n")):
++        git(repo, "checkout", "-q", "-b", "tmp")
++        for f in cambia:
++            open(os.path.join(repo, f), "w").write('{"n": 2, "di": "%s"}\n' % sess)
++        open(reg, "a").write(extra)
++        git(repo, "add", reg, *cambia)
++        git(repo, "commit", "-q", "-m", f"Scorta automatica {sess}")
++        git(repo, "push", "-q", "origin", f"HEAD:refs/heads/scorta-principale-{recente}-{sess}/{ramo}")
++        git(repo, "checkout", "-q", ramo)
++        git(repo, "branch", "-q", "-D", "tmp")
++    open(os.path.join(repo, RITI), "w").write('{"n": 3}\n')  # il ramo va avanti sulle stesse righe: senza la cura «vecchia»
++    git(repo, "add", RITI)
++    git(repo, "commit", "-q", "-m", "misure di oggi")
++    git(repo, "push", "-q", "origin", ramo)
++    rc, out = pulisci(repo, "--unite", "--cancella", "--mia", "01HHHHHHHHHH")
++    dopo = rami_remoti(repo)
++    controlla(rc == 0 and f"scorta-principale-{recente}-01SSSSSSSSSS/{ramo}" not in dopo, "coi soli file degli hook: via, anche se il ramo è andato avanti")
++    controlla(f"scorta-principale-{recente}-01TTTTTTTTTT/{ramo}" in dopo, "file degli hook più un file vero: resta")
++    controlla(f"scorta-principale-{recente}-01UUUUUUUUUU/{ramo}" in dopo, "file degli hook più un messaggio di Mario mai arrivato: resta")
++    git(repo, "push", "-q", "origin", "--delete", *[f"scorta-principale-{recente}-{s}/{ramo}" for s in ("01TTTTTTTTTT", "01UUUUUUUUUU")])
+     # 4c. C469: cancellazione rifiutata dal remoto (come il contenitore in cloud, 09/11 «0 di 171»): dopo 3 rifiuti si ferma
+     for sess in ("01MMMMMMMMMM", "01NNNNNNNNNN", "01PPPPPPPPPP", "01QQQQQQQQQQ"):
+         git(repo, "push", "-q", "origin", f"{base}:refs/heads/scorta-principale-{recente}-{sess}/{ramo}")
