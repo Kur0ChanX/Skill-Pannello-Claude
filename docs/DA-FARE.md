@@ -2,7 +2,7 @@
 
 | N | Cosa | Chi | Urgenza |
 |---|---|---|---|
-| C17 | 18/12 · **La casa del kit** (📋 15/12 10:34 · 18/12 15:12 · 19/12 00:28 · 19/12 11:15; `docs/lavori-in-corso/C17-casa-del-kit.md`). K29 scritta: `proposte/in-attesa/2026-12-27-K29-correzioni-senza-si.md`. Manca: la settimana di kit unico in due progetti (PIT e SPA, fino al 03/01), poi la domanda a Mario. 🤖 Lo chiude Claude: domanda data e scelta scritta | Claude | ⚪ |
+| C17 | 18/12 · **La casa del kit** (📋 15/12 10:34 · 18/12 15:12 · 19/12 00:28 · 19/12 11:15; `docs/lavori-in-corso/C17-casa-del-kit.md`). K29 scritta: `proposte/in-attesa/2026-12-27-K29-correzioni-senza-si.md`. Manca: una settimana senza guasti nei progetti (ripartita il 31/12 → 07/01), poi la domanda a Mario. 🤖 Lo chiude Claude: domanda data e scelta scritta | Claude | ⚪ |
 | C11 | 📋 15/12 12:06 · «Pubblica da solo» = la chat sceglie il meglio e pubblica senza domande (Mario 15/12): `docs/lavori-in-corso/C11-pubblica-da-solo.md`; va con B27. 👁 Lo vedi: una tua chat qualsiasi → scrivi «pubblica da solo» · Cosa devi vedere: pubblica senza farti domande e a fine lavoro ti dice cosa ha scelto · prova: lettura della chat · ✔ 18/12 (L10): vale; è una regola del kit, entra dal cancello dopo K18 (C17). | Claude | media |
 | C16 | 📋 16/12 20:52 · **Niente si dimentica** (`docs/lavori-in-corso/C16-niente-si-dimentica.md`). Studio con Fable: 👁 Lo vedi: questa chat → rapporto · prova: lettura. Tabella della settimana (B358): 👁 Lo vedi: questa chat → «📋 Le tue cose aperte», dalla più vecchia · prova: lettura. | Claude | alta |
 

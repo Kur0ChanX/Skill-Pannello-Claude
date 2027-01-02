@@ -23,6 +23,9 @@ Col sì di Mario come oggi, sempre: `REGOLE.md`, skill, aiutanti, Preferenze, pe
 - Il robot deve saper dire «rossa prima, verde dopo» da solo: oggi non lo fa. È il lavoro da scrivere, con la sua prova, prima di accendere.
 - **Da quando**: dopo una settimana di kit unico acceso in almeno due progetti senza guasti. Prima si resta come oggi.
 
+- **Aggiornamento del 02/01: la settimana senza guasti NON c'è stata.** Il Kit 146 ha fermato la copia notturna dei messaggi (E128, 29/12); il 147 in RVC ha dato 3 prove rosse e file nuovi non salvati (E132, 29/12). Tutti e due erano usciti col sì di Mario e con le prove verdi qui: il sì non li ha visti, ma nemmeno le prove. Il conto riparte dal Kit 149 (31/12): prima data utile il 07/01, con la misura di quel giorno. Un guasto in un progetto prima di allora: riparte ancora.
+- Da quei due guasti una condizione in più, la 7: **provata anche SOPRA un progetto già passato al kit unico**, non solo nella casa e nel progetto finto nuovo.
+
 ## Le strade, per la domanda a Mario
 1. (consiglio) Come scritto qui: guasti piccoli e provati da soli, il resto col sì. 👍 Meno domande e correzioni più veloci. 👎 Le leggi dopo, non prima.
 2. Come oggi: ogni cambio col sì. 👍 Decidi tutto tu. 👎 Circa 9 sì al giorno, e le correzioni aspettano te.
