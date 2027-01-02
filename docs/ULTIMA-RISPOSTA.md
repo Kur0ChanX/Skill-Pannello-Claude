@@ -1,12 +1,12 @@
-# Ultima risposta di Claude (02/01/2027 04:16 ora italiana)
+# Ultima risposta di Claude (02/01/2027 05:45 ora italiana)
 
-Il lavoro rimasto è finito. Il **Kit 150** è pronto e provato, ma non pubblicato: te lo chiedo il 7 gennaio, dopo la misura del 149.
+Ho capito: vuoi rivedere i passi della MC527 (il kit nell'account Ynoy). Sono 3, te li do uno alla volta. Tocca al passo 1.
 
-✅ **FATTO**
-- **Giro intero:** 118 prove verdi su 119. La rossa è attesa: è la pagina «Il kit», che si aggiorna all'uscita.
-- **Righe mai provate:** le prove eseguono almeno il 94 % del codice dei controlli. Due pezzi delicati non erano mai stati provati:
-  - l'unione dei lavori rimasti fuori da GitHub, all'avvio di una chat;
-  - il ritorno al kit di prima, se l'aggiornamento si rompe a metà.
+💡 **PARERE**
+- **Errore mio del 30 dicembre:** ti avevo detto di incollare una frase in «Ynoy Agente». Non serve: quella chat sta in questo account, non nell'altro. Se l'hai già incollata, non fa danni.
+- Dopo il 7 gennaio uscirà la v52 delle Preferenze e andrà incollata di nuovo, nei due account. Ti consiglio di non aspettarla: 12 tue richieste sono ferme su questo lavoro.
 
-  Funzionano tutti e due, e ora hanno la loro prova.
-- **Avviso …
+───
+👉 **DA FARE TU · passo 1 di 3**
+
+A cosa serve: le Preferenze dicono alle chat nuove di …
