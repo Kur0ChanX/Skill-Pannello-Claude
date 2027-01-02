@@ -2,15 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-28 17:48 · 01WTjqUxA9Z1
-Fai un lavoro accurato, non dar per scontato nulla, ragiona anche in modo un po' fuori dagli schemi, come non hai mai fatto, per cercare problemi nuovi, che siano problemi veri, e che una correzione non porti degli altri, porti più malus, ecco. Sempre controllo della massima lucidità, non spreco token, che mi aiuti a lavorare, ecco. Tu con queste cose le sai già.
-
-## 2026-12-28 17:49 · 01WTjqUxA9Z1
-Aggiungiti un agente e vai avanti da solo.
-
-## 2026-12-28 18:17 · 01WTjqUxA9Z1
-fai fare il lavoro più difficile e che può fare solo lui una gente fable max
-
 ## 2026-12-28 18:29 · 01WTjqUxA9Z1
 Dopo che gli agenti finiscono il loro lavoro, solo quando hanno finito li interrompi e vai solo con quello principale, solo però senza lasciare lavoro a metà.
 
@@ -121,3 +112,12 @@ si
 
 ## 2027-01-02 16:53 · 01WTjqUxA9Z1
 ha la 51
+
+## 2027-01-02 16:59 · 01WTjqUxA9Z1
+Guarda che non c'è bisogno, nella chat NZXT, quella locale, mi sembra che non ha nessun kit. Controlla
+
+## 2027-01-02 17:01 · 01WTjqUxA9Z1
+Esamina anche la skill fable ho paura che cinsiano problemi che non riesca a lavorare bene con fable
+
+## 2027-01-02 17:03 · 01WTjqUxA9Z1
+Siccome sto facendo un lavoro molto approfondito con Fable su un'altra sessione e ho visto che si è attivata la skill, non vorrei che ci fossero dei problemi. Se ci sono me li scrivi e quindi la correggo subito nell'altra sessione con un testo. Non vorrei perché lo sto facendo lavorare con Fable e Ultra Code, e poi gli ho detto di mettere altri 4 agenti in Fable extra, ma non vorrei che succedesse un po' di casino.
