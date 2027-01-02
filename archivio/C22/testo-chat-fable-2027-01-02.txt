@@ -1,0 +1,8 @@
+Correzione per questa chat: vale più della skill fable-opus.
+1. Il lavoro che ti ho chiesto qui lo finisci tu con Fable. Fermati alla fine, non dopo le prime parti difficili, e non chiedermi di cambiare motore.
+2. Confermo: usa ultracode, tu su Fable a livello max, più 4 aiutanti Fable con pensiero extra. In ogni lancio, anche dentro i copioni, scrivi model "fable" ed effort "xhigh". Se non lo scrivi, il kit può usare un altro motore in silenzio.
+3. Controlla adesso con che motore state girando davvero, tu e gli aiutanti già partiti: guarda nei registri, non a memoria, e dimmelo in una riga. Quelli sbagliati rilanciali giusti, tenendo il lavoro già fatto.
+4. Se un copione lancia altri aiutanti oltre ai 4, scrivimi quanti sono e poi vai avanti.
+5. Ogni aiutante tocca solo i suoi file e non fa commit: unisci, provi e salvi tu.
+6. Se il motore cambia da solo, per un controllo di sicurezza di Claude o per un limite, non toccare le parti delicate: salva e avvisami subito.
+7. Agli aiutanti chiedi conclusioni, decisioni e prove, non il ragionamento passo per passo: può far bloccare la risposta.
