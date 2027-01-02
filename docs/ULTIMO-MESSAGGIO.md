@@ -1,3 +1,3 @@
-# Ultimo messaggio di Mario (02/01/2027 16:53 ora italiana)
+# Ultimo messaggio di Mario (02/01/2027 17:01 ora italiana)
 
-ha la 51
+Esamina anche la skill fable ho paura che cinsiano problemi che non riesca a lavorare bene con fable
