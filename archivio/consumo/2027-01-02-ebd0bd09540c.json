@@ -1,0 +1,37 @@
+{
+"account": "108763",
+"sessione": "ebd0bd09540c",
+"giorno": "2027-01-02",
+"turni": 2,
+"peso": 1758210,
+"uscita": 64683,
+"contesto_max": 280128,
+"anomalie": [],
+"remota": "01WTjqUxA9Z1",
+"aiutanti": 0,
+"strumenti": 74,
+"motori": {
+"opus": 1758210
+},
+"bilancia": 2,
+"grezzi": {
+"opus": [
+96,
+10850384,
+279729,
+0,
+64683
+]
+},
+"costo": 5.702,
+"costo_fredde": 0.8276,
+"memoria_scaduta": 1,
+"ricreati": 103453,
+"fredde": [
+[
+103,
+456,
+0
+]
+]
+}
