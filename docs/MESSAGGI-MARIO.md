@@ -2,21 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-28 17:48 · 01WTjqUxA9Z1
-Fai un lavoro accurato, non dar per scontato nulla, ragiona anche in modo un po' fuori dagli schemi, come non hai mai fatto, per cercare problemi nuovi, che siano problemi veri, e che una correzione non porti degli altri, porti più malus, ecco. Sempre controllo della massima lucidità, non spreco token, che mi aiuti a lavorare, ecco. Tu con queste cose le sai già.
-
-## 2026-12-28 17:49 · 01WTjqUxA9Z1
-Aggiungiti un agente e vai avanti da solo.
-
-## 2026-12-28 18:17 · 01WTjqUxA9Z1
-fai fare il lavoro più difficile e che può fare solo lui una gente fable max
-
-## 2026-12-28 18:29 · 01WTjqUxA9Z1
-Dopo che gli agenti finiscono il loro lavoro, solo quando hanno finito li interrompi e vai solo con quello principale, solo però senza lasciare lavoro a metà.
-
-## 2026-12-28 18:32 · 01WTjqUxA9Z1
-Usa per 20 minuti massimo studia per 20m le cose più difficili solo che può fare fable max ultracode e poi fermati a lavoro finito max 20minuti
-
 ## 2026-12-29 02:05 · 01WTjqUxA9Z1
 si esatto se ti dico uso ultracod e o metto e fable anche se vedi che stanno per finire i limiti vai avanti ti ho fatto continuare perché non lascio mai token se si sta per riavviare la settimana capisci? quindi volevo sfruttare la settimana e finirlo per quello ho messo fable max con ultracod e tu mi hai bloccato in alcune sessioni
 
@@ -121,3 +106,18 @@ si
 
 ## 2027-01-02 16:53 · 01WTjqUxA9Z1
 ha la 51
+
+## 2027-01-02 16:59 · 01WTjqUxA9Z1
+Guarda che non c'è bisogno, nella chat NZXT, quella locale, mi sembra che non ha nessun kit. Controlla
+
+## 2027-01-02 17:01 · 01WTjqUxA9Z1
+Esamina anche la skill fable ho paura che cinsiano problemi che non riesca a lavorare bene con fable
+
+## 2027-01-02 17:03 · 01WTjqUxA9Z1
+Siccome sto facendo un lavoro molto approfondito con Fable su un'altra sessione e ho visto che si è attivata la skill, non vorrei che ci fossero dei problemi. Se ci sono me li scrivi e quindi la correggo subito nell'altra sessione con un testo. Non vorrei perché lo sto facendo lavorare con Fable e Ultra Code, e poi gli ho detto di mettere altri 4 agenti in Fable extra, ma non vorrei che succedesse un po' di casino.
+
+## 2027-01-02 17:04 · 01WTjqUxA9Z1
+Te lo sto chiedendo perché una volta in passato avevo messo Fable Ultra Code a livello max, quindi ripeto, c'è un Fable Ultra Code a livello max e 4 agenti Fable extra in aiuto. Ti dicevo, in passato avevo messo Fable Ultra Code in una sessione, non mi ricordo come, e aveva messo Opus, cioè assurdo.
+
+## 2027-01-02 17:06 · 01WTjqUxA9Z1
+Poi alcune cose non so se farle fare a Opus 5.6 o a Fable, perché il nuovo Opus dicono sia più potente del vecchio Fable, cioè Fable dico quello attuale. Non so, per questo tipo di lavoro che gli sto facendo fare, di fare un check completo in tutta un'applicazione per scovare problemi di codice, problemi tutto in generale. Non so che sia meglio farglielo fare.
