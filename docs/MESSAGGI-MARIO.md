@@ -2,9 +2,6 @@
 
 Scritto da `.claude/hooks/scorta.py` (C291): arriva nel ramo unendo la scorta. Non si modifica a mano.
 
-## 2026-12-28 17:48 · 01WTjqUxA9Z1
-Fai un lavoro accurato, non dar per scontato nulla, ragiona anche in modo un po' fuori dagli schemi, come non hai mai fatto, per cercare problemi nuovi, che siano problemi veri, e che una correzione non porti degli altri, porti più malus, ecco. Sempre controllo della massima lucidità, non spreco token, che mi aiuti a lavorare, ecco. Tu con queste cose le sai già.
-
 ## 2026-12-28 17:49 · 01WTjqUxA9Z1
 Aggiungiti un agente e vai avanti da solo.
 
@@ -121,3 +118,6 @@ si
 
 ## 2027-01-02 16:53 · 01WTjqUxA9Z1
 ha la 51
+
+## 2027-01-02 16:59 · 01WTjqUxA9Z1
+Guarda che non c'è bisogno, nella chat NZXT, quella locale, mi sembra che non ha nessun kit. Controlla
